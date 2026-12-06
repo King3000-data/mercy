@@ -4,7 +4,7 @@
   const T = THREE, UP = new T.Vector3(0, 1, 0);
   const W3 = { BR: {}, list: [], fires: [], TPL: {}, MAN: null };
   // ---------- deterministic random / noise ----------
-  let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+  let seed = (window.LEVEL && window.LEVEL.seed) || 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }; // LEVEL.seed: same seed = same scatter
   W3.rnd = rnd; W3.seed = (s) => { seed = s; };
   const hash = (x, z) => { const s = Math.sin(x * 127.1 + z * 311.7) * 43758.5453; return s - Math.floor(s); };
   function vn(x, z) { const xi = Math.floor(x), zi = Math.floor(z), xf = x - xi, zf = z - zi, u = xf * xf * (3 - 2 * xf), v = zf * zf * (3 - 2 * zf);
@@ -46,6 +46,12 @@
   W3.at = at; W3.tan = tan;
 
   function buildPaths() {
+    const L = window.LEVEL; // data-driven level (game/v3/levels/*.js); the literal graph below is the fallback copy of Act I
+    if (L && L.branches) {
+      for (const d of L.branches) branch(d.id, d.pts, { r: d.r, raw: d.raw, loop: d.loop, meta: d.meta });
+      for (const [a, c] of L.links || []) link(a, c);
+      for (const f of L.forks || []) if (W3.BR[f.br]) W3.BR[f.br].alt = { id: f.alt, side: f.side || 1 };
+    } else {
     branch("road", [[0, 0, 0], [30, 0, .3], [62, 0, 0], [96, 0, 0], [96, -26, 0], [60, -26, 0]], { meta: { name: "The Burning Road", music: "valley", paved: 1 } });
     branch("lane", [[60, -26, 0], [14, -26, 0], [14, -104, 0]], { meta: { name: "Lane of the Smiths", music: "valley", paved: 1 } });
     branch("orchard", [[60, -26, 0], [50, -36, .2], [48, -50, .6], [48, -84, .3], [24, -98, 0], [14, -104, 0]], { meta: { name: "The Orchard Walk", music: "village" } });
@@ -54,13 +60,14 @@
     branch("hollow", [[-24, -178, 0], [-12, -188, -1], [-6, -200, -3.5], [-6, -240, -4], [-14, -256, -1.5], [-24, -266, 0]], { r: 7, meta: { name: "The Hollow of Tenebrae", music: "dread" } });
     branch("gate", [[-24, -266, 0], [-24, -300, 0]], { meta: { name: "The Pyre Gate", music: "requiem" } });
     const ring = []; for (let i = 0; i <= 240; i++) { const th = -i / 240 * Math.PI * 2; ring.push([-42 + 18 * Math.cos(th), -300 + 18 * Math.sin(th), 0]); }
-    branch("ring", ring, { raw: 1, loop: 1, meta: { name: "The Pyre of Malacoda", music: "requiem" } });
+    branch("ring", ring, { raw: 1, loop: 1, meta: { name: "The Pyre of Malacoda", music: "tension" } });
     branch("calvary", [[-24, -300, 0], [-24, -330, 1.5], [-20, -350, 4.2], [-10, -366, 6.5], [-6, -372, 6.8]], { r: 8, meta: { name: "Calvary at Dawn", music: "dawn" } });
     link("road", "lane"); link("road", "orchard"); W3.BR.road.alt = { id: "orchard", side: 1 };
     link("lane", "chapel"); link("orchard", "chapel");
     link("chapel", "ridge"); link("chapel", "hollow"); W3.BR.chapel.alt = { id: "hollow", side: 1 };
     link("ridge", "gate"); link("hollow", "gate");
     link("gate", "ring"); link("ring", "calvary"); link("ring", "ring"); W3.BR.ring.alt = { id: "ring", side: -1 };
+    }
     // downsampled samples (1 m) for spatial queries
     const S = []; for (const b of W3.list) { for (let s = 0; s <= b.len; s += 1) { const p = at(b, s, [0, 0, 0]), t = tan(b, s); S.push({ b, s, x: p[0], y: p[1], z: p[2], tx: t[0], tz: t[1], nx: -t[1], nz: t[0] }); } }
     W3.samples = S;
@@ -160,11 +167,14 @@
     const mats = window.MATS ? { 1: MATS.mat("cobble", { color: 0xb0a89c, po: 1, edge: 1 }), 0: MATS.mat("dirt", { color: 0xd8ccbc, po: 1, edge: 1 }) } // photo cobbles / packed earth, ragged edges
       : { 1: new T.MeshLambertMaterial({ map: cobbleTex(), color: 0x9a8f86, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }),
       0: new T.MeshLambertMaterial({ map: dirtTex(), color: 0x8a7c6a, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }) };
+    // one width rule per surface (cobbles in the village, packed earth outside); where strips meet at a fork they are
+    // stacked in a fixed order (paved > main earth > side way) a few mm apart, so junctions never z-fight
+    const alts = new Set(W3.list.filter((b) => b.alt && b.alt.id !== b.id).map((b) => b.alt.id));
     for (const b of W3.list) {
-      const wdt = (b.paved ? 1.9 : 1.6) * (window.MATS ? 1.25 : 1), P = [], N = [], UV = [], I = [], AE = []; let k = 0;
+      const wdt = (b.paved ? 1.9 : 1.6) * (window.MATS ? 1.25 : 1), lift = b.paved ? .055 : alts.has(b.id) ? .035 : .045, P = [], N = [], UV = [], I = [], AE = []; let k = 0;
       for (let s = 0; s <= b.len + .001; s += .5) {
         const p = at(b, s, [0, 0, 0]), t = tan(b, s), nx = -t[1], nz = t[0];
-        for (const sd of [-1, 1]) { const x = p[0] + nx * wdt * sd, z = p[2] + nz * wdt * sd; P.push(x, Math.max(p[1], groundH(x, z)) + .045, z); N.push(0, 1, 0); UV.push(sd * .5 + .5, s / 3); AE.push(sd * .5 + .5); }
+        for (const sd of [-1, 1]) { const x = p[0] + nx * wdt * sd, z = p[2] + nz * wdt * sd; P.push(x, Math.max(p[1], groundH(x, z)) + lift, z); N.push(0, 1, 0); UV.push(sd * .5 + .5, s / 3); AE.push(sd * .5 + .5); }
         if (k) { const a = (k - 1) * 2; I.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } k++;
       }
       const g = new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute(P, 3)); g.setAttribute("normal", new T.Float32BufferAttribute(N, 3)); g.setAttribute("uv", new T.Float32BufferAttribute(UV, 2)); g.setAttribute("aEdge", new T.Float32BufferAttribute(AE, 1)); g.setIndex(I);
@@ -428,8 +438,37 @@
   W3.windows = []; W3.burnHouses = [];
   // furnished ground floor + ceiling, so a look through a window or door shows a lived-in room, not grass
   const woodFloorMat = window.MATS ? MATS.mat("wood", { color: 0x8a6a52 }) : new T.MeshLambertMaterial({ color: 0x4a3222 }), ceilMat = window.MATS ? MATS.mat("wood", { color: 0x5a4434, side: T.DoubleSide }) : new T.MeshLambertMaterial({ color: 0x2a1c14, side: T.DoubleSide }),
-    charMat = window.MATS ? MATS.mat("wood", { color: 0x231a15 }) : new T.MeshLambertMaterial({ color: 0x17110e });
+    charMat = window.MATS ? (MATS.charMat ? MATS.charMat() : MATS.mat("wood", { color: 0x231a15 })) : new T.MeshLambertMaterial({ color: 0x17110e });
   const boxG = new T.BoxGeometry(1, 1, 1);
+  // [AUDIO] burnt-house dressing (all merged per material by putMesh): soot plumes above burning windows/doors,
+  // fallen charred roof timbers, heaps of broken coppi and ash-black rubble; W3.smoulder feeds smoke wisps (fx.js)
+  W3.smoulder = [];
+  const sootMat = (() => { const c = document.createElement("canvas"); c.width = 64; c.height = 128; const g = c.getContext("2d");
+    for (let i = 0; i < 90; i++) { const t = Math.random(), y = 128 - Math.pow(t, .8) * 120, w = 10 + t * 26, x = 32 + (Math.random() - .5) * w * 1.1, r = 7 + t * 16;
+      const gr = g.createRadialGradient(x, y, 0, x, y, r); const a = .2 * (1 - t * .85); gr.addColorStop(0, `rgba(0,0,0,${a})`); gr.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gr; g.fillRect(0, 0, 64, 128); }
+    const fade = g.createLinearGradient(0, 0, 0, 128); fade.addColorStop(0, "rgba(0,0,0,1)"); fade.addColorStop(.97, "rgba(0,0,0,0)"); fade.addColorStop(1, "rgba(0,0,0,1)");
+    g.globalCompositeOperation = "destination-out"; g.fillStyle = fade; g.fillRect(0, 0, 64, 128);
+    const t = new T.CanvasTexture(c); return new T.MeshBasicMaterial({ color: 0x0c0907, alphaMap: t, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, fog: true }); })();
+  const sootG = new T.PlaneGeometry(1.9, 2.7); sootG.translate(0, 1.35, 0);
+  const tileG = (() => { const g = new T.CylinderGeometry(.09, .075, .44, 6, 1, true, 0, Math.PI); g.rotateZ(Math.PI / 2); return g; })();
+  const heapG = (() => { const g = new T.IcosahedronGeometry(1, 1); const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i); p.setY(i, y < 0 ? -.05 : y * (.75 + .5 * Math.abs(Math.sin(i * 12.9898) * 43758.5453 % 1))); } g.computeVertexNormals(); return g; })();
+  const tileMat = window.MATS ? MATS.mat("roof", { color: 0xb8826a }) : new T.MeshLambertMaterial({ color: 0x8a4a30 }), heapMat = window.MATS ? MATS.mat("rock", { color: 0x4a403a }) : new T.MeshLambertMaterial({ color: 0x2a2420 });
+  function soot(x, y, z, ry, sx = 1, sy = 1) { putMesh(sootG, sootMat, new T.Matrix4().compose(new T.Vector3(x, y, z), new T.Quaternion().setFromAxisAngle(UP, ry), new T.Vector3(sx, sy, 1)), { ns: 1 }); }
+  const _rq = new T.Quaternion(), _re = new T.Euler();
+  function ruin(x, z, ry, W, D, y0, top, L2W) { // collapsed timbers + tile heap along the street side of a burnt house
+    const beam = (lx, lz, len, pitch, yaw, y) => { const [wx, wz] = L2W(lx, lz); _re.set(pitch, ry + yaw, 0, "YXZ"); _rq.setFromEuler(_re);
+      putMesh(boxG, charMat, new T.Matrix4().compose(new T.Vector3(wx, y, wz), _rq, new T.Vector3(.24 + rnd() * .08, .24 + rnd() * .06, len))); W3.smoulder.push([wx, y + .2, wz]); };
+    const fz = D / 2 + 1.1;
+    for (let i = 0; i < 3; i++) { const lx = (rnd() - .5) * (W - 1), len = 2.6 + rnd() * 1.6, p = -.35 - rnd() * .5; beam(lx, fz - .2 + rnd() * .6, len, p, (rnd() - .5) * .9, y0 + Math.sin(-p) * len * .5 + .05); }
+    beam((rnd() - .5) * W * .5, fz + .9, 3 + rnd(), 0, Math.PI / 2 + (rnd() - .5) * .5, y0 + .14); // one lying flat across the street edge
+    for (let i = 0; i < 2; i++) { const lx = (rnd() - .5) * (W - 1.5), lz = (rnd() - .5) * (D - 1.5); beam(lx, lz, 3 + rnd(), -.5 - rnd() * .4, (rnd() - .5) * 2, y0 + 1.1); } // fallen through the floor
+    for (let h = 0; h < 2; h++) { const hx = (h ? 1 : -1) * W * (.18 + rnd() * .15), hz = fz + .2 + rnd() * .5, [wx, wz] = L2W(hx, hz), r = .9 + rnd() * .5;
+      putMesh(heapG, heapMat, new T.Matrix4().compose(new T.Vector3(wx, y0, wz), new T.Quaternion().setFromAxisAngle(UP, rnd() * 6), new T.Vector3(r * 1.3, .42 + rnd() * .2, r)));
+      for (let k = 0; k < 16; k++) { const a = rnd() * 6.283, d = Math.sqrt(rnd()) * r * 1.5, [tx, tz] = L2W(hx + Math.cos(a) * d * 1.2, hz + Math.sin(a) * d), hk = Math.max(0, 1 - d / (r * 1.4));
+        _re.set((rnd() - .5) * .9, rnd() * 6.283, (rnd() < .5 ? Math.PI : 0) + (rnd() - .5) * .6, "YXZ"); _rq.setFromEuler(_re);
+        putMesh(tileG, tileMat, new T.Matrix4().compose(new T.Vector3(tx, y0 + .04 + hk * .45, tz), _rq, new T.Vector3(1, 1, rnd() < .4 ? .6 : 1))); } }
+  }
+  
   function interior(x, z, ry, W, D, y0, floors, L2W, o) {
     const q = new T.Quaternion().setFromAxisAngle(UP, ry);
     const slab = (lx, ly, lz, sx, sy, sz, mat) => { const [wx, wz] = L2W(lx, lz); putMesh(boxG, mat, new T.Matrix4().compose(new T.Vector3(wx, y0 + ly, wz), q, new T.Vector3(sx, sy, sz)), { ns: 1 }); };
@@ -480,9 +519,10 @@
             if (lit) putMesh(plane, glowMat[lit], M, { ns: 1 });
             const [ox, oz] = L2W(lx + Math.sin(sr) * .45, lz + Math.cos(sr) * .45);
             W3.windows.push({ x: gx, y: yy + 1.8, z: gz, ox, oz, oy: yy + 1.15, burn: !!o.burn, f });
+            if (o.burn) { const [sx2, sz2] = L2W(lx + Math.sin(sr) * .2, lz + Math.cos(sr) * .2); soot(sx2, yy + 2.15, sz2, ry + sr, /Wide/.test(piece) ? 1.15 : .85, .9 + rnd() * .35); } // [AUDIO] soot plume above the window
             if (!o.burn && f > 0 && /Wide/.test(piece) && rnd() < .45) put("WindowShutters_Wide_Round_Open", wx, yy, wz, ry + sr, 1, op);
           }
-          if (/Door/.test(piece)) { put(rnd() < .5 || window.MATS ? "Door_1_Round" : "Door_2_Round", wx, yy, wz, ry + sr, 1, op); if (!o.burn) { const [lx2, lz2] = L2W(lx + 1.05, lz + .25); put("Lantern_Wall", lx2, yy + 1.6, lz2, ry + sr, 1, op); W3.fires.push({ x: lx2, y: yy + 2.2, z: lz2, s: .12, kind: "lamp" }); } }
+          if (/Door/.test(piece)) { if (o.burn) { const [sx3, sz3] = L2W(lx + Math.sin(sr) * .2, lz + Math.cos(sr) * .2); soot(sx3, yy + 2.3, sz3, ry + sr, 1.2, 1.1); } put(rnd() < .5 || window.MATS ? "Door_1_Round" : "Door_2_Round", wx, yy, wz, ry + sr, 1, op); if (!o.burn) { const [lx2, lz2] = L2W(lx + 1.05, lz + .25); put("Lantern_Wall", lx2, yy + 1.6, lz2, ry + sr, 1, op); W3.fires.push({ x: lx2, y: yy + 2.2, z: lz2, s: .12, kind: "lamp" }); } }
         }
       });
       // dressed-stone quoins at the corners (12 triangles each instead of the kit's 3,100-triangle toon brick corner)
@@ -511,6 +551,7 @@
       const [dx, dz] = L2W(0, D / 2 + .6); W3.fires.push({ x: dx, y: y0 + .2, z: dz, s: .8, kind: "fire", smoke: .5 });
       for (let i = 0; i < 4; i++) { const [px, pz] = L2W((rnd() - .5) * W, D / 2 + 1 + rnd() * 1.5); put(["Prop_Brick1", "Prop_Brick2", "Prop_Brick3", "Vase_Rubble_Medium"][i], px, null, pz, rnd() * 6, 1, op); }
       { const [px, pz] = L2W(-W / 2 + .5, D / 2 + 1.2); put("Roof_Support2", px, null, pz, rnd() * 6, 1, { dark: .4, rz: 1.2 }); }
+      ruin(x, z, ry, W, D, y0, top, L2W); // [AUDIO] fallen charred timbers + broken-tile heaps
     }
     if (o.deco !== false) {
       const [bx, bz] = L2W(W / 2 - .8, D / 2 + .7); if (rnd() < .7) put(rnd() < .5 ? "Barrel" : "Crate_Wooden", bx, null, bz, rnd() * 6, 1, op);
@@ -542,6 +583,11 @@
       putMesh(new T.BoxGeometry(1.25, .3, .06), W3.signMat, M); });
     if (b.loop) return;
     W3.fires.push({ x, y: y + 2.7, z, s: .1, kind: "lamp" });
+    // a lantern on a post marks the mouth of the side way (on its far edge, never between path and camera), so the split reads from a distance
+    const ab = W3.BR[b.alt.id], aq = at(ab, 7, [0, 0, 0]), at2 = tan(ab, 7), e0 = at(b, b.len, [0, 0, 0]), en = tan(b, b.len - 1);
+    let sg = 1; { const tx = aq[0] + at2[1] * 3.2, tz = aq[2] - at2[0] * 3.2; if ((tx - e0[0]) * -en[1] + (tz - e0[2]) * en[0] > 0) sg = -1; } // the side away from the camera
+    const ax = aq[0] + at2[1] * 3.2 * sg, az = aq[2] - at2[0] * 3.2 * sg, ay = groundH(ax, az);
+    if (free(ax, az, .2, 1, 2.0)) { putMesh(new T.BoxGeometry(.12, 2.1, .12), W3.woodMat, new T.Matrix4().makeTranslation(ax, ay + 1.05, az)); W3.fires.push({ x: ax, y: ay + 2.2, z: az, s: .09, kind: "lamp" }); W3.forkLamp = (W3.forkLamp || 0) + 1; }
   }
   // ---------- procedural props (kit has no wells, hay, gravestones, shrines or laundry) ----------
   let PM = null;
@@ -615,7 +661,7 @@
   // ---------- level dressing ----------
   function dress() {
     W3.woodMat = new T.MeshLambertMaterial({ color: 0x4a3626 }); W3.signMat = new T.MeshLambertMaterial({ color: 0x7a5a38 });
-    for (const id of ["road", "chapel"]) signpost(id);
+    for (const b of W3.list) if (b.alt && b.alt.id !== b.id) signpost(b.id); // every fork of the level gets its signpost + lanterns
     const N = (x, z) => nearest(x, z);
     const row = [[8, 4, 2, 0], [20, 4, 2, 1], [32, 3, 3, 0], [45, 4, 2, 1], [58, 3, 2, 0], [70, 4, 2, 1]];
     for (const [x, w, fl, burn] of row) house(x, -11, 0, 1, w, 4, fl, { burn, tag: "row" + x });
@@ -630,9 +676,9 @@
       if (k < .3) put("Rock_Medium_" + (1 + Math.floor(rnd() * 3)), x, groundH(x, z) - .25, z, rnd() * 6, .35 + rnd() * .2, { dark: .7 });
       else if (k < .55) W3.hay(x, z, rnd() * 6, 1); else put(rnd() < .5 ? "Bush_Common" : "Grass_Wispy_Tall", x, null, z, rnd() * 6, .55 + rnd() * .2, { ns: 1, dark: .75, sway: 3 }); }
     put("Prop_Wagon", 26, null, -4.2, Math.PI / 2 + .2, 1, { dark: .5 }); W3.fires.push({ x: 26, y: 1.3, z: -4.2, s: .9, kind: "fire", smoke: .8, light: 1 });
-    put("Prop_Wagon", 78, null, -27, 1.4, 1);
+    put("Prop_Wagon", 78, null, -21.4, 1.4, 1); // beside the road, not on it (Elias walks a line: anything on the strip is walked through)
     for (let i = 0; i < 14; i++) { const x = 6 + rnd() * 84; put(["Barrel", "Crate_Wooden", "Bucket_Wooden_1", "Bag", "Pot_1", "Vase_2"][i % 6], x, null, -4 - rnd() * 1.5, rnd() * 6); }
-    for (let i = 0; i < 8; i++) put(["Bench", "Barrel_Apples", "Stool", "Chair_1"][i % 4], 63 + rnd() * 30, null, -30 - rnd(), rnd() * 6);
+    for (let i = 0; i < 8; i++) { const x = 63 + rnd() * 30, z = -30 - rnd(), r = rnd() * 6; if (free(x, z, .5, 1, 2.6)) put(["Bench", "Barrel_Apples", "Stool", "Chair_1"][i % 4], x, null, z, r); } // never on a path (the orchard way starts here)
     /* the wayside-cross checkpoint (game.js buildShrine) stands here now */ put("CandleStick_Stand", 6.2, null, -3.4); W3.fires.push({ x: 6.2, y: groundH(6.2, -3.4) + 1.35, z: -3.4, s: .1, kind: "candle" });
     for (let x = 28; x <= 44; x += 5.5) for (let z = -42; z >= -84; z -= 6) { const xx = x + (rnd() - .5) * 2, zz = z + (rnd() - .5) * 2; if (free(xx, zz, 1.5, 7)) put(["CommonTree_1", "CommonTree_2", "CommonTree_5"][Math.floor(rnd() * 3)], xx, null, zz, rnd() * 6, .65 + rnd() * .2, { sway: 1.2 }); }
     for (let z = -40; z > -84; z -= 2.1) put("Prop_WoodenFence_Extension1", 45.6, null, z, Math.PI / 2);
@@ -666,11 +712,11 @@
     }
     dress2();
     { const x = -4, z = -376; cross(x, z, 5.5, null, 1.15); cross(x - 4, z + 2, 4, null, .9); cross(x + 4, z + 2, 4, null, .9); }
-      for (let i = 0; i < 1800; i++) { const x = TB_rand("x"), z = TB_rand("z"), q = N(x, z); if (q.d < 22) continue;
+      for (let i = 0, nT = Math.round(1800 * PROPK("trees")); i < nT; i++) { const x = TB_rand("x"), z = TB_rand("z"), q = N(x, z); if (q.d < 22) continue;
       const ridge = x < -20 && z < -170 && z > -320;
       if (q.d < 38) { if (rnd() < .45 && free(x, z, 2.5, 10, 4)) put(ridge ? ["DeadTree_1", "DeadTree_2", "DeadTree_3"][i % 3] : ["Pine_1", "Pine_2", "Pine_3", "CommonTree_3", "CommonTree_4"][i % 5], x, null, z, rnd() * 6, .9 + rnd() * .6, { dark: .8, sway: ridge ? .5 : 1 }); }
       else if (free(x, z, 2, 10, 4)) farTree(x, z, 1.4 + rnd() * 1.2, ridge && rnd() < .7); }
-    for (let i = 0; i < 3000; i++) {
+    for (let i = 0, nS = Math.round(3000 * PROPK("scatter")); i < nS; i++) {
       const q0 = W3.samples[Math.floor(rnd() * W3.samples.length)]; const side = rnd() < .5 ? -1 : 1, d = 2.6 + rnd() * 16, x = q0.x + q0.nx * d * side + (rnd() - .5) * 2, z = q0.z + q0.nz * d * side + (rnd() - .5) * 2;
       const camSide = side > 0, sc = camSide ? .5 + rnd() * .3 : .8 + rnd() * .5, h = camSide ? 1 : 1.6;
       if (!free(x, z, .4, h * sc, 2.5)) continue;
@@ -681,12 +727,15 @@
   }
   function TB_rand(a) { return a === "x" ? TB.x0 + 10 + rnd() * (TB.x1 - TB.x0 - 20) : TB.z0 + 10 + rnd() * (TB.z1 - TB.z0 - 20); }
 
+  // level prop density (LEVEL.props.trees / .scatter, 1 = as authored) and per-level dressers (hand-placed set pieces)
+  const PROPK = (k) => { const L = window.LEVEL; const v = L && L.props && L.props[k]; return v == null ? 1 : Math.max(0, v); };
+  W3.dressers = { act1: () => dress() };
   W3.build = function (scene, gltf, manifest) {
     W3.MAN = manifest; W3.scorch = [];
     buildPaths(); prepTemplates(gltf);
     // dressing needs heights; build a provisional terrain first (scorch colours are applied after dressing)
     buildTerrainHeights();
-    dress();
+    { const L = window.LEVEL, dz = W3.dressers[(L && (L.dresser || L.id)) || "act1"]; if (dz) dz(); else { W3.woodMat = new T.MeshLambertMaterial({ color: 0x4a3626 }); W3.signMat = new T.MeshLambertMaterial({ color: 0x7a5a38 }); for (const b of W3.list) if (b.alt && b.alt.id !== b.id) signpost(b.id); } }
     buildTerrain(scene); buildPathStrips(scene); buildSky(scene); flush(scene);
   };
   function buildTerrainHeights() { const s = W3.scorch; W3.scorch = []; const fake = { add() {} }; buildTerrain({ add() {} }); W3.scorch = s; }

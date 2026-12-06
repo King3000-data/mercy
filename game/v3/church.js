@@ -16,6 +16,54 @@
   const P = (x, y, z) => new T.Vector3(CX + x, y, CZ + z);
   const MOB = () => !!window.V3MOBILE;
 
+  // =====================================================================================================================
+  // CUTAWAY — see-through near walls, reusable for any building or level (window.CUTAWAY).
+  //   const h = CUTAWAY.add(meshesOrGroups, opts)   materials of every mesh inside are cloned once and patched
+  //     opts.ghost      (.16)  opacity the whole set keeps while cut away (0 = gone, 1 = solid; the wall still "reads")
+  //     opts.radius     (2.4)  radius in world metres of the fully clear circle round the target (Elias)
+  //     opts.soft       (1.6)  width in metres of that circle's soft rim
+  //     opts.solidBelow (-1e9) world height below which the surface stays solid (pair it with a capped low stub so the
+  //                            player sees the wall's thickness where it has been "cut")
+  //     opts.edge       (0x1c140e or null) colour of a thin darker ring just outside the clear circle (the cut section)
+  //     opts.order      (20)   renderOrder while cut (cut walls are the frontmost layer, so sorting is trivial)
+  //   h.amtT = 1 / 0 (or h.set(on)): eases between an ordinary solid building (0) and the cut-away view (1)
+  //   CUTAWAY.update(dt, camera, target, renderer)  once per frame before rendering; target = world Vector3 (his chest)
+  // How: onBeforeCompile appends a mask to the fragment shader — a screen-space circle round the projected target,
+  // sized from its view depth so the radius is in metres — that scales the fragment alpha; PBR shading is untouched.
+  // While cut, materials are transparent with depthWrite off; at amt 0 they return to opaque (no cost when outside).
+  // Shadows are unaffected (the depth pass ignores the mask): a cut wall still shades the room like the real wall.
+  // =====================================================================================================================
+  const CUTAWAY = window.CUTAWAY = window.CUTAWAY || (function () {
+    const sets = [], _v = new T.Vector3(), _s = new T.Vector2();
+    function patch(m0, U) { const m = m0.clone(); m.userData.cutU = U; const prev = m0.onBeforeCompile;
+      m.onBeforeCompile = function (sh, r) { if (prev) prev.call(this, sh, r); Object.assign(sh.uniforms, U);
+        sh.vertexShader = "varying vec3 vCutW;\n" + sh.vertexShader.replace("#include <project_vertex>", "#include <project_vertex>\n vCutW = (modelMatrix * vec4(transformed, 1.0)).xyz;");
+        sh.fragmentShader = "varying vec3 vCutW; uniform vec2 uCutC; uniform float uCutR, uCutS, uCutAmt, uCutGhost, uCutSolid, uCutEdgeK; uniform vec3 uCutEdge;\n" +
+          sh.fragmentShader.replace("#include <dithering_fragment>", "#include <dithering_fragment>\n {" +
+          " float cd = distance(gl_FragCoord.xy, uCutC); float hole = 1.0 - smoothstep(uCutR, uCutR + uCutS, cd);" +
+          " float keep = mix(1.0, uCutGhost * (1.0 - hole), uCutAmt);" +
+          " float rim = smoothstep(uCutR + uCutS * .55, uCutR + uCutS * .8, cd) * (1.0 - smoothstep(uCutR + uCutS * .9, uCutR + uCutS * 1.25, cd)) * uCutEdgeK * uCutAmt;" +
+          " gl_FragColor.rgb = mix(gl_FragColor.rgb, uCutEdge, rim * .8); keep = max(keep, rim * .7);" +
+          " if (vCutW.y < uCutSolid) keep = 1.0; gl_FragColor.a *= keep; if (gl_FragColor.a < .003) discard; }"); };
+      m.customProgramCacheKey = () => "cutaway|" + (m0.customProgramCacheKey ? m0.customProgramCacheKey() : m0.type);
+      return m; }
+    function add(list, o = {}) { const U = { uCutC: { value: new T.Vector2(-9999, -9999) }, uCutR: { value: 0 }, uCutS: { value: 1 }, uCutAmt: { value: 0 },
+        uCutGhost: { value: o.ghost != null ? o.ghost : .16 }, uCutSolid: { value: o.solidBelow != null ? o.solidBelow : -1e9 },
+        uCutEdge: { value: new T.Color(o.edge === undefined ? 0x1c140e : (o.edge || 0)) }, uCutEdgeK: { value: o.edge === null ? 0 : 1 } };
+      const h = { U, mats: [], meshes: [], amt: 0, amtT: 0, radius: o.radius || 2.4, soft: o.soft || 1.6, order: o.order || 20, set(on) { this.amtT = on ? 1 : 0; } }, cache = new Map();
+      for (const it of [].concat(list)) it.traverse((ms) => { if (!ms.isMesh) return; const one = !Array.isArray(ms.material);
+        const out = (one ? [ms.material] : ms.material).map((m0) => { if (!cache.has(m0)) { const m = patch(m0, U); cache.set(m0, m); h.mats.push(m); } return cache.get(m0); });
+        ms.material = one ? out[0] : out; ms.userData.cutOrder = ms.renderOrder; h.meshes.push(ms); });
+      sets.push(h); return h; }
+    function update(dt, cam, target, R) { if (!cam || !target) return; R.getDrawingBufferSize(_s);
+      _v.copy(target).applyMatrix4(cam.matrixWorldInverse); const depth = Math.max(.5, -_v.z), f = _s.y / 2 / Math.tan(cam.fov * Math.PI / 360);
+      _v.copy(target).project(cam); const cx = (_v.x * .5 + .5) * _s.x, cy = (_v.y * .5 + .5) * _s.y;
+      for (const h of sets) { h.amt += (h.amtT - h.amt) * (1 - Math.exp(-dt * 3)); if (Math.abs(h.amt - h.amtT) < .002) h.amt = h.amtT;
+        const U = h.U; U.uCutAmt.value = h.amt; U.uCutC.value.set(cx, cy); U.uCutR.value = h.radius * f / depth; U.uCutS.value = h.soft * f / depth;
+        const cut = h.amt > .001; if (cut !== h.cut) { h.cut = cut; for (const m of h.mats) { m.transparent = cut; m.depthWrite = !cut; m.needsUpdate = true; } for (const ms of h.meshes) ms.renderOrder = cut ? h.order : ms.userData.cutOrder; } } }
+    return { add, update, sets };
+  })();
+
   // ---------------- textures (static files under v3/art/church; each file is loaded once and shared) ----------------
   const ART = "v3/art/church/", TL = new T.TextureLoader(), TXC = {};
   function tx(n, srgb) { const id = n + (srgb ? "|s" : ""); if (TXC[id]) return TXC[id]; const t = TL.load(ART + n + ".jpg"); t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = MOB() ? 2 : 8; t.colorSpace = srgb ? T.SRGBColorSpace : T.NoColorSpace; return (TXC[id] = t); }
@@ -184,6 +232,20 @@
     // shadow-only roof over the nave (keeps the moon out except through the windows)
     const roofM = new T.MeshBasicMaterial({ colorWrite: false, depthWrite: false }); const rf = box(36, .3, 16, roofM, 15, ridge + .7, 1); rf.receiveShadow = false;
 
+    // ---- south (camera-side) wall: the church is closed on all four sides; this wall is cut away round Elias ----
+    // A plain nave wall (no south aisle, as in many village churches), three small round-headed windows high up, a low
+    // side door for the village, painted dado. Below CUT_Y it stays solid and is capped, so the player sees the section
+    // of a real wall .8 m thick; above, CUTAWAY fades it to a ghost with a clear circle round Elias.
+    { const CUT_Y = .62, sx0 = -1.6, sx1 = 30.8, ssh = new T.Shape(); ssh.moveTo(sx0, CUT_Y); ssh.lineTo(sx1, CUT_Y); ssh.lineTo(sx1, top); ssh.lineTo(sx0, top); ssh.lineTo(sx0, CUT_Y);
+      CH.southWin = [5.0, 13.4, 21.6]; for (const c of CH.southWin) archHole(ssh, c, 6.9, 8.1, .3);
+      const sg = uvS(new T.ExtrudeGeometry(ssh, { depth: .8, bevelEnabled: false, curveSegments: 16 }), 1 / 3, 1 / 3);
+      const sw = new T.Group(); root.add(sw); mesh(sg, [M.plaster, M.ashlar], 0, 0, 3.4, { parent: sw });
+      mbox(31.8, .2, .14, M.stone, 14.2, 5.95, 3.33, { parent: sw }); mbox(31.8, .28, .2, M.stone, 14.2, top - .14, 3.34, { parent: sw }); // string course, wall plate
+      mbox(32.4, 1.25 - CUT_Y, .02, M.ochre, 14.6, (1.25 + CUT_Y) / 2, 3.39, { cast: false, parent: sw }); // red ochre dado (continues the north aisle's)
+      CH.southWall = sw;
+      // the solid stub below the cut: same wall, capped with the stone of its core (rubble between ashlar faces), so it reads as a section
+      mbox(32.4, CUT_Y, .8, M.ashlar, 14.6, CUT_Y / 2, 3.8, {}, 1.2); mbox(32.4, .03, .82, M.stoneB, 14.6, CUT_Y + .012, 3.8, { cast: false }, .6); }
+
     // ---- west wall with the great door ----
     const wsh = new T.Shape(); wsh.moveTo(-8.4, 0); wsh.lineTo(-1.15, 0); wsh.lineTo(-1.15, 2.6); wsh.absarc(0, 2.6, 1.15, Math.PI, 0, true); wsh.lineTo(13, 0); wsh.lineTo(13, 13.4); wsh.lineTo(-8.4, 13.4); wsh.lineTo(-8.4, 0);
     mesh(uvS(new T.ExtrudeGeometry(wsh, { depth: .7, bevelEnabled: false, curveSegments: 20 }), 1 / 3, 1 / 3), [M.plaster, M.ashlar], -1.6, 0, 0, { ry: -Math.PI / 2 });
@@ -225,8 +287,14 @@
       const cg = new T.SphereGeometry(3.25, 48, 16, Math.PI / 2, Math.PI, 0, Math.PI / 2); uvS(cg, -1, 1, 1, 0); mesh(cg, cm, 34.6, 6.56, -.4, { cast: false });  }
     // the night outside, beyond the chancel and above the aisle roof (never a sky-blue void)
     { const nm = new T.MeshBasicMaterial({ color: 0x07060a, fog: false }); mesh(new T.PlaneGeometry(30, 22), nm, 38.3, 8, -.4, { ry: -Math.PI / 2, cast: false }); mesh(new T.PlaneGeometry(50, 14), nm, 18, 9, -8.8, { cast: false }); }
-    // a narrow round-headed window in the apse, alabaster-pale moonlight
-    mesh(new T.PlaneGeometry(.42, 1.5), new T.MeshBasicMaterial({ color: 0x34405a, fog: false }), 37.8, 3.9, -.4, { ry: -Math.PI / 2, cast: false });
+    // a narrow round-headed window in the apse: the church's one coloured window (a small lancet of pot-metal glass:
+    // blue ground, red border, white beading, a cross in a medallion — the glazier's simplest ornamental scheme)
+    { const sgT = ctex(64, 224, (g, w, h) => { g.fillStyle = "#1d2e6a"; g.fillRect(0, 0, w, h); g.fillStyle = "#8a1a16"; g.fillRect(0, 0, 9, h); g.fillRect(w - 9, 0, 9, h);
+        g.fillStyle = "#e8e2c8"; for (let y = 6; y < h; y += 10) { g.beginPath(); g.arc(13, y, 2.4, 0, 6.3); g.arc(w - 13, y, 2.4, 0, 6.3); g.fill(); }
+        for (const cy of [62, 150]) { g.fillStyle = "#c8a030"; g.beginPath(); g.arc(w / 2, cy, 19, 0, 6.3); g.fill(); g.fillStyle = "#2a6a3a"; g.beginPath(); g.arc(w / 2, cy, 15, 0, 6.3); g.fill(); g.fillStyle = "#f0e6c0"; g.fillRect(w / 2 - 3, cy - 12, 6, 24); g.fillRect(w / 2 - 10, cy - 5, 20, 6); }
+        g.strokeStyle = "#141414"; g.lineWidth = 2; for (const y of [30, 106, 120, 194]) { g.beginPath(); g.moveTo(9, y); g.lineTo(w - 9, y); g.stroke(); } g.strokeRect(9, 0, w - 18, h); });
+      mesh(new T.PlaneGeometry(.42, 1.5), new T.MeshBasicMaterial({ map: sgT, color: 0x8a90a8, fog: false }), 37.8, 3.9, -.4, { ry: -Math.PI / 2, cast: false });
+      mesh(new T.CircleGeometry(.21, 16, 0, Math.PI), new T.MeshBasicMaterial({ color: 0x1d2e6a, fog: false }), 37.8, 4.65, -.4, { ry: -Math.PI / 2, cast: false }); }
     // the altar: a stone mensa on a block, linen, a painted antependium (Guido di Graziano's St Peter frontal, Siena, c.1280)
     mbox(.95, 1.0, 2.0, M.stone, 33.6, .86, -.6, {}, 1.2); mbox(1.2, .12, 2.36, M.stone, 33.6, 1.42, -.6, {}, 1.2);
     mbox(1.22, .015, 2.4, M.linen, 33.6, 1.487, -.6, { cast: false }, 1); mesh(new T.PlaneGeometry(2.4, .22), M.linen, 32.995, 1.38, -.6, { ry: -Math.PI / 2, cast: false });
@@ -236,6 +304,42 @@
     CH.altarC = []; for (const z of [-1.55, .35]) { const prof = [[0, 0], [.09, 0], [.09, .03], [.03, .06], [.022, .26], [.05, .28], [.06, .31], [0, .31]].map(([r, y]) => new T.Vector2(r, y)); mesh(new T.LatheGeometry(prof, 14), M.brass, 33.75, 1.495, z); CH.altarC.push(candle(33.75, 1.8, z, "lamp", 1, .32)); }
     // great iron standing candlesticks at the chancel step
     for (const z of [-2.7, 1.7]) { const k = kit("CandleStick_Stand", 30.9, .36, z, 0, 1, M.iron); if (!k) { mesh(new T.CylinderGeometry(.03, .045, 1.3, 8), M.iron, 30.9, 1.0, z); mesh(new T.CylinderGeometry(.22, .26, .06, 10), M.iron, 30.9, .39, z); } candle(30.9, .36 + 1.32, z, "candle", 1, .36); }
+    // the altar cross: a small cross of gilt copper on a foot, standing on the mensa between the two candlesticks
+    // ("inter duo candelabra in altari crux collocatur media" — Innocent III, De sacro altaris mysterio II.21, c.1198)
+    { const cg = new T.Group(); cg.position.set(CX + 33.72, 1.495, CZ - .6); cg.rotation.y = -Math.PI / 2; root.add(cg);
+      const foot = new T.Mesh(new T.LatheGeometry([[0, 0], [.1, 0], [.1, .02], [.05, .06], [.03, .12], [.045, .14], [.02, .17], [0, .17]].map(([r, y]) => new T.Vector2(r, y)), 12), M.gilt); cg.add(foot);
+      const up = new T.Mesh(new T.BoxGeometry(.035, .44, .02), M.gilt); up.position.y = .17 + .22; cg.add(up); const ar = new T.Mesh(new T.BoxGeometry(.26, .035, .02), M.gilt); ar.position.y = .48; cg.add(ar);
+      for (const [x, y] of [[0, .62], [-.13, .48], [.13, .48], [0, .17 + .03]]) { const t = new T.Mesh(new T.BoxGeometry(.06, .06, .024), M.gilt); t.position.set(x, y, 0); cg.add(t); }
+      cg.traverse((o) => { if (o.isMesh) o.castShadow = true; }); }
+    // the missal, closed, on a cushion at the Epistle (south) end of the mensa, ready for the morning Mass
+    mbox(.34, .07, .44, new T.MeshStandardMaterial({ color: 0x6a1a18, roughness: .85 }), 33.5, 1.53, .05, {}, .5); { const bk = mbox(.24, .06, .32, new T.MeshStandardMaterial({ color: 0x4a2a1a, roughness: .7 }), 33.5, 1.59, .05, {}, .5); bk.rotation.z = .18; }
+    // the chancel enclosure: low marble plutei either side of the opening, inlaid with green serpentine in the Tuscan
+    // Romanesque manner (cf. the chancel screen of San Miniato al Monte, 1207); the people stand in the nave, the clergy within
+    { const pT = ctex(256, 128, (g, w, h) => { g.fillStyle = "#e4dccb"; g.fillRect(0, 0, w, h); g.fillStyle = "#24382c"; g.fillRect(8, 8, w - 16, 6); g.fillRect(8, h - 14, w - 16, 6); g.fillRect(8, 8, 6, h - 16); g.fillRect(w - 14, 8, 6, h - 16);
+        for (let i = 0; i < 3; i++) { const cx = 46 + i * 82, cy = h / 2; g.fillStyle = "#24382c"; g.beginPath(); g.arc(cx, cy, 34, 0, 6.3); g.fill(); g.fillStyle = "#e4dccb"; g.beginPath(); g.arc(cx, cy, 28, 0, 6.3); g.fill();
+          g.fillStyle = "#24382c"; g.save(); g.translate(cx, cy); g.rotate(Math.PI / 4); g.fillRect(-15, -15, 30, 30); g.restore(); g.fillStyle = "#8a2c22"; g.beginPath(); g.arc(cx, cy, 7, 0, 6.3); g.fill(); }
+        for (let k = 0; k < 900; k++) { g.fillStyle = `rgba(${Math.random() < .5 ? "90,80,70" : "255,250,240"},${Math.random() * .08})`; g.fillRect(Math.random() * w, Math.random() * h, 3, 1); } });
+      const pM = new T.MeshStandardMaterial({ map: pT, roughness: .42, metalness: 0, envMap: E_, envMapIntensity: .35 }), mrb = new T.MeshStandardMaterial({ color: 0xe0d8c6, roughness: .45, envMap: E_, envMapIntensity: .35 });
+      for (const [z0, z1] of [[-3.4, -1.55], [.75, 2.6]]) { const L = z1 - z0, zc = (z0 + z1) / 2; box(.16, .86, L, [pM, pM, mrb, mrb, mrb, mrb], 31.35, .36 + .43, zc);
+        mbox(.26, .08, L + .06, mrb, 31.35, .36 + .9, zc, {}, 1); for (const z of [z0 + .04, z1 - .04]) mbox(.22, .98, .14, mrb, 31.35, .36 + .49, z, {}, 1); } }
+    // the floor of the nave: burials under incised slabs (a rector, the master mason who built the church, a benefactor)
+    { const slab = (lines, emblem) => ctex(192, 448, (g, w, h) => { g.fillStyle = "#7c7468"; g.fillRect(0, 0, w, h); for (let k = 0; k < 2200; k++) { g.fillStyle = `rgba(${Math.random() < .5 ? "30,26,22" : "190,182,168"},${Math.random() * .18})`; g.fillRect(Math.random() * w, Math.random() * h, 2, 2); }
+        g.strokeStyle = "rgba(28,22,18,.85)"; g.lineWidth = 3; g.strokeRect(10, 10, w - 20, h - 20); g.lineWidth = 2; g.strokeRect(34, 34, w - 68, h - 68);
+        g.fillStyle = "rgba(28,22,18,.85)"; g.font = "600 15px Georgia, serif"; g.textAlign = "center";
+        const edge = lines.join(" · "), per = edge.length / 4 | 0; const side = [edge.slice(0, per), edge.slice(per, 2 * per), edge.slice(2 * per, 3 * per), edge.slice(3 * per)];
+        g.save(); g.translate(w / 2, 26); g.fillText(side[0], 0, 0); g.restore(); g.save(); g.translate(w - 22, h / 2); g.rotate(Math.PI / 2); g.fillText(side[1], 0, 0); g.restore();
+        g.save(); g.translate(w / 2, h - 18); g.rotate(Math.PI); g.fillText(side[2], 0, 0); g.restore(); g.save(); g.translate(22, h / 2); g.rotate(-Math.PI / 2); g.fillText(side[3], 0, 0); g.restore();
+        g.strokeStyle = "rgba(28,22,18,.8)"; g.lineWidth = 4; emblem(g, w, h); });
+      const cross = (g, w, h) => { g.beginPath(); g.moveTo(w / 2, 80); g.lineTo(w / 2, h - 90); g.moveTo(w / 2 - 40, 150); g.lineTo(w / 2 + 40, 150); g.stroke(); g.beginPath(); g.moveTo(w / 2 - 34, h - 90); g.lineTo(w / 2 - 20, h - 110); g.lineTo(w / 2 + 20, h - 110); g.lineTo(w / 2 + 34, h - 90); g.closePath(); g.stroke(); };
+      const chalice = (g, w, h) => { cross(g, w, h); g.beginPath(); g.moveTo(w / 2 - 22, 210); g.quadraticCurveTo(w / 2, 262, w / 2 + 22, 210); g.moveTo(w / 2, 248); g.lineTo(w / 2, 280); g.moveTo(w / 2 - 16, 282); g.lineTo(w / 2 + 16, 282); g.stroke(); };
+      const mason = (g, w, h) => { g.beginPath(); g.moveTo(w / 2 - 40, 120); g.lineTo(w / 2 - 40, 210); g.lineTo(w / 2 + 30, 210); g.stroke(); g.beginPath(); g.moveTo(w / 2 + 8, 250); g.lineTo(w / 2 + 8, 340); g.moveTo(w / 2 - 22, 250); g.lineTo(w / 2 + 36, 250); g.lineTo(w / 2 + 36, 266); g.lineTo(w / 2 - 22, 266); g.closePath(); g.stroke(); };
+      const shield = (g, w, h) => { g.beginPath(); g.moveTo(w / 2 - 44, 150); g.lineTo(w / 2 + 44, 150); g.lineTo(w / 2 + 44, 210); g.quadraticCurveTo(w / 2 + 40, 270, w / 2, 300); g.quadraticCurveTo(w / 2 - 40, 270, w / 2 - 44, 210); g.closePath(); g.stroke(); g.beginPath(); g.moveTo(w / 2 - 44, 200); g.lineTo(w / 2 + 44, 200); g.stroke(); };
+      const S_ = [[8.6, 1.3, ["+ HIC IACET PRESBITER BONIFATIVS", "RECTOR HVIVS ECCLESIE", "A D MCCLXXXVII"], chalice], [18.4, -1.7, ["+ MAGISTER GVIDO LAPICIDA", "QVI HANC ECCLESIAM EDIFICAVIT", "A D MCCXIIII"], mason], [24.2, 1.5, ["+ S VGOLINI DE VALCORVO", "ET HEREDVM SVORVM", "A D MCCLXII"], shield]];
+      for (const [x, z, lines, em] of S_) { const m = new T.MeshStandardMaterial({ map: slab(lines, em), roughness: .78, normalMap: tx("floor_n"), normalScale: new T.Vector2(.4, .4), polygonOffset: true, polygonOffsetFactor: -2 });
+        const s = mesh(new T.PlaneGeometry(.82, 1.92), m, x, .004, z, { rx: -Math.PI / 2, cast: false }); s.rotation.z = Math.PI / 2; } }
+    // the bell rope: down from the bell-cote through a hole in the roof boards at the west end (it swings by itself in the attack)
+    { const rp = new T.Group(); rp.position.set(CX + .3, 9.7, CZ + 2.7); root.add(rp); const rM = new T.MeshStandardMaterial({ color: 0x8a7656, roughness: .95 });
+      const r = new T.Mesh(new T.CylinderGeometry(.018, .018, 8.6, 6), rM); r.position.y = -4.3; rp.add(r); const tail = new T.Mesh(new T.TorusGeometry(.09, .018, 5, 12), rM); tail.position.y = -8.68; rp.add(tail); CH.rope = rp; CH.ropeK = 0; }
     // ---- the painted cross (croce dipinta: Cimabue, Arezzo, c.1270), a real cut panel hung on chains in the triumphal arch ----
     { const H = 3.36, W = H * .8247; const cr = panel3D({ outer: CROSS_O, inner: CROSS_I, W, H, depth: .085, frame: .032, mat: artMat("cross_cimabue") });
       const ry = -Math.PI / 2 + .55; cr.position.set(CX + 30.3, 5.0, CZ - .45); cr.rotation.y = ry; root.add(cr); CH.crossG = cr;
@@ -277,9 +381,9 @@
       for (let i = 0; i < 3; i++) { const a = i / 3 * 6.28; chain(new T.Vector3(x + Math.cos(a) * .18, 3.97, -1.2 + Math.sin(a) * .18), new T.Vector3(x, 4.6, -1.2), .06); } chain(new T.Vector3(x, 4.6, -1.2), new T.Vector3(x, 9.8, -1.2), .1);
       CH.nave = CH.nave || []; CH.nave.push(candle(x, 3.96, -1.2, "lamp", 1, .01)); }
     // ---- glass: pale leaded glass in the clerestory and aisle windows, moonlight shafts through them ----
-    const glassT = ctex(64, 128, (g, w, h) => { g.fillStyle = "#b8c4c8"; g.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 16) for (let x = (y / 16 % 2) * 8 - 8; x < w; x += 16) { const v = 150 + Math.random() * 60 | 0; g.fillStyle = `rgb(${v - 20},${v},${v + 10})`; g.beginPath(); g.moveTo(x + 8, y); g.lineTo(x + 16, y + 8); g.lineTo(x + 8, y + 16); g.lineTo(x, y + 8); g.fill(); }
+    const glassT = ctex(64, 128, (g, w, h) => { g.fillStyle = "#b4c2a4"; g.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 16) for (let x = (y / 16 % 2) * 8 - 8; x < w; x += 16) { const v = 150 + Math.random() * 60 | 0; g.fillStyle = `rgb(${v - 14},${v},${v - 30})`; g.beginPath(); g.moveTo(x + 8, y); g.lineTo(x + 16, y + 8); g.lineTo(x + 8, y + 16); g.lineTo(x, y + 8); g.fill(); }
       g.strokeStyle = "#2a2a2a"; g.lineWidth = 1.5; for (let i = -h; i < w + h; i += 16) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i + h, h); g.stroke(); g.beginPath(); g.moveTo(i, 0); g.lineTo(i - h, h); g.stroke(); } });
-    const glassM = new T.MeshBasicMaterial({ map: glassT, color: 0x7888a0, fog: false, transparent: true, opacity: .92 });
+    const glassM = new T.MeshBasicMaterial({ map: glassT, color: 0x7f9078, fog: false, transparent: true, opacity: .92 }); // pale greenish glass in small leaded quarries (uncoloured, as most village glazing was)
     const shaftMat = (col) => new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide, uniforms: { col: { value: new T.Color(col) }, a: { value: .0 } },
       vertexShader: "varying vec2 vU; varying vec3 vN; varying vec3 vV; void main(){ vU=uv; vec4 mv=modelViewMatrix*vec4(position,1.); vN=normalize(normalMatrix*normal); vV=normalize(-mv.xyz); gl_Position=projectionMatrix*mv; }",
       fragmentShader: "uniform vec3 col; uniform float a; varying vec2 vU; varying vec3 vN; varying vec3 vV; void main(){ float e=pow(abs(dot(vN,vV)),2.0); float l=smoothstep(1.,.82,vU.y)*smoothstep(0.,.45,vU.y)*(.55+.45*vU.y); gl_FragColor=vec4(col*e*l*a,1.); }" });
@@ -287,6 +391,9 @@
     const mkShaft = (x, y, z, rTop, rBot, mat) => { const L = (y - .02) / -d.y; const geo = new T.CylinderGeometry(rTop, rBot, L, 12, 1, true); geo.translate(0, -L / 2, 0); const m = new T.Mesh(geo, mat); m.position.set(CX + x, y, CZ + z); m.quaternion.setFromUnitVectors(new T.Vector3(0, -1, 0), d); m.renderOrder = 5; m.frustumCulled = false; root.add(m); return m; };
     for (const c of clere) { const p = mesh(new T.PlaneGeometry(.68, 1.7), glassM, c, 7.7, -3.85, { cast: false }); CH.panes.push(p); CH.shafts.push({ m: mkShaft(c, 7.7, -3.8, .3, .9, shaftMat(0xa8b8ff)), k: 1 }); }
     for (const c of aWin) { const p = mesh(new T.PlaneGeometry(.64, 1.4), glassM, c, 3.05, -8.05, { cast: false }); CH.panes.push(p); CH.shafts.push({ m: mkShaft(c, 3.1, -8.0, .3, .7, shaftMat(0x98a8ff)), k: .8 }); }
+    for (const c of CH.southWin) { const p = mesh(new T.PlaneGeometry(.58, 1.48), glassM, c, 7.66, 3.8, { cast: false, ry: Math.PI, parent: CH.southWall }); CH.panes.push(p); }
+    // the near wall dissolves round Elias while he is inside (see CUTAWAY at the top of this file)
+    CH.cut = CUTAWAY.add([CH.southWall], { ghost: .5, radius: 2.3, soft: 1.5, edge: 0x7a6650 }); // ghost: the dark outer face still closes the room; stone-coloured rim = the cut
     // the prayer: a shaft of gold from above the chancel onto the kneeling boy and the cross
     CH.goldShaft = mkShaft(31.5, 11, -.8, .5, 1.6, shaftMat(0xffd890)); { const v = P(27.6, 0, 0).sub(P(31.5, 11, -.8)).normalize(); CH.goldShaft.quaternion.setFromUnitVectors(new T.Vector3(0, -1, 0), v); CH.goldShaft.scale.y = 1.05; }
     // a warm light that the scenes can raise (the prayer rays, Anselm's "Vade retro")
@@ -294,9 +401,9 @@
     CH.glow = new T.PointLight(0xffd8a0, 0, 16, 1.2); CH.glow.position.copy(P(29, 4, -.5)); root.add(CH.glow);
     // ---- the cast (hidden until their entrances) ----
     CH.buildCast = function () { if (CH.cast) return; const S = ST(); CH.cast = 1;
-      CH.mira = S.actor("mira", 1.22, "church", .5, .3, 1); CH.tomas = S.actor("tomas", 1.8, "church", .3, .4, 1); CH.anselm = S.actor("anselm", 1.74, "church", .2, .5, 1); CH.count = S.actor("count", 1.9, "church", .6, .4, 1);
+      CH.mira = S.actor("mira", 1.22, "church", .5, .3, 1); CH.tomas = S.actor("tomas", 1.8, "church", .3, .4, 1); CH.anselm = S.actor("anselm", 1.74, "church", .2, .5, 1); CH.count = window.COUNT ? COUNT.make(S, 1.9, "church", .6, .4, 1) : S.actor("count", 1.9, "church", .6, .4, 1);
       for (const a of [CH.mira, CH.tomas, CH.anselm, CH.count]) a.vis = 0;
-      buildLegion(); };
+      if (window.LEGION) { CH.legion = LEGION.build(root, G()); CH.legionA = 0; CH.legionS = 17.6; } else buildLegion(); };
   };
 
   // ---------------- Legion: "a darkness made of many" ----------------
@@ -360,12 +467,13 @@
   const faceTo = (g, p, k) => { const y = Math.atan2(p.x - g.position.x, p.z - g.position.z); let d = y - g.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); g.rotation.y += d * k; };
 
   // ---------------- per-frame: lighting mood, door, lamps, shafts, Legion, poses ----------------
-  let saved = null, inside = 0;
+  let saved = null, inside = 0; const _cutT = new T.Vector3();
   CH.update = function (dt, I) {
     const g = G(), x = X(); if (!g || !g.E || !W3.BR.church) return; const E = g.E, inC = E.br === "church";
     if (!CH.firesIn) { CH.firesIn = 1; for (const k of CH.cands) W3.fires.push(k.f); }
     if (inC !== !!inside) { inside = inC; mood(inC); root.visible = inC; }
     if (!inC) return;
+    if (CH.cut && g.cam && window.V3DBG && V3DBG.R) { CH.cut.amtT = CH.cutOff ? 0 : 1; E.g.getWorldPosition(_cutT); _cutT.y += 1.1; CUTAWAY.update(dt, g.cam, _cutT, V3DBG.R); }
     CH.dark = lerp(CH.dark, CH.darkT, 1 - Math.exp(-dt * 1.2)); const dk = CH.dark;
     x.hemi.intensity = lerp(.85, .26, dk); x.ambL.intensity = lerp(.5, .18, dk); x.moon.intensity = lerp(2.3, 2.9, dk);
     CH.rays = lerp(CH.rays, CH.raysT, 1 - Math.exp(-dt * 1.5)); CH.goldShaft.material.uniforms.a.value = CH.rays * .55; CH.glow.intensity = CH.rays * 7 + (CH.flash || 0) + 5 * (1 - dk) + .8;
@@ -377,6 +485,7 @@
     CH.doorK = lerp(CH.doorK, CH.doorT, 1 - Math.exp(-dt * (CH.doorFast ? 9 : 2.2))); for (const l of CH.leaves) l.pv.rotation.y = -l.sd * CH.doorK * 1.45; CH.doorGlow.intensity = CH.doorK * (9 + 3 * Math.sin(ST().t * 11) * Math.sin(ST().t * 7.3));
     if (CH.doorK > .05 && CH.portal) { CH.portal.t += dt; CH.portal.mat.uniforms.t.value += dt; if (!CH.portal.done || CH.portal.t > (MOB() ? 6 : 2.5)) portalShot(); }
     CH.nearPier.visible = CH.yaw < .15;
+    if (CH.rope) { CH.ropeK = Math.max(0, CH.ropeK - dt * .12); const rt = ST().t || 0; CH.rope.rotation.x = Math.sin(rt * 2.1) * .07 * CH.ropeK; CH.rope.position.y = 9.7 + Math.max(0, Math.sin(rt * 4.2)) * .5 * CH.ropeK; }
     CH.aumbryK = lerp(CH.aumbryK, CH.aumbryT, 1 - Math.exp(-dt * 3)); CH.aumbryDoor.rotation.y = -CH.aumbryK * 1.7;
     CH.lampCup.material.emissiveIntensity = CH.lamp.f.kind === "out" ? .05 : .85 + .15 * Math.sin(ST().t * 9);
     if (CH.doorK > .3 && Math.random() < dt * 5) FX.ember(CX - 3.5, 1 + Math.random() * 2, CZ + (Math.random() - .5) * 2, { vy: 1 });
@@ -385,7 +494,8 @@
     // praying: Elias kneels toward the cross and the altar (or beside his father), not toward the camera
     if (E.anim.cur === "Fixing_Kneeling" && CH.faceT) { const tg = CH.faceT === "tomas" && CH.tomas ? G().wpos({ br: "church", s: CH.tomas.s - .8, lat: CH.tomas.lat }) : CH.crossPos; faceTo(E.g, tg, CH.faceSnap ? 1 : 1 - Math.exp(-dt * 6)); CH.faceSnap = 0; E.g.updateMatrixWorld(true); }
     // Legion: a darkness made of many — shadow figures writhing in black smoke, ember eyes opening and closing
-    if (CH.legion) { const L = CH.legion; L.g.visible = CH.legionA > .01; if (L.g.visible) { L.t += dt; const w = g.wpos({ br: "church", s: CH.legionS, lat: -1.4 }); L.g.position.set(w.x, w.y, w.z); x.face(L.g, w, -1, .25, 1);
+    if (CH.legion && CH.legion.ext) { const L = CH.legion; L.g.visible = CH.legionA > .01; if (L.g.visible) LEGION.update(L, dt, CH.legionA, g.wpos({ br: "church", s: CH.legionS, lat: -1.4 })); } // [enemies: legion.js]
+    else if (CH.legion) { const L = CH.legion; L.g.visible = CH.legionA > .01; if (L.g.visible) { L.t += dt; const w = g.wpos({ br: "church", s: CH.legionS, lat: -1.4 }); L.g.position.set(w.x, w.y, w.z); x.face(L.g, w, -1, .25, 1);
       for (const p of L.parts) { p.anim.update(dt * p.sp); p.g.position.y += Math.sin(L.t * p.sp * 1.3 + p.sp * 9) * .004; p.g.rotation.z = Math.sin(L.t * .7 * p.sp + p.sp * 3) * .08; }
       const A = CH.legionA; L.mats.forEach((m) => { m.opacity = A * .96; m.depthWrite = A > .9; });
       for (const s of L.smoke) { s.material.uniforms.t.value = L.t; s.material.uniforms.a.value = A * (s.userData.front ? .5 : .95); s.quaternion.copy(G().cam.quaternion); s.quaternion.premultiply(_qp.copy(L.g.quaternion).invert()); }
@@ -406,7 +516,7 @@
     else if (saved) { x.hemi.color.copy(saved.hc); x.hemi.groundColor.copy(saved.hg); x.hemi.intensity = saved.hi; x.ambL.color.copy(saved.ac); x.ambL.intensity = saved.ai; x.moon.intensity = saved.mi; x.moon.color.copy(saved.mc); sc.fog.color.copy(saved.fc); sc.fog.near = saved.fn; sc.fog.far = saved.ff; } }
   // camera: side-on in the nave; as you near the chancel it swings west and turns to face the altar and the cross
   CH.cam = function (want, look, dt) {
-    const E = G().E; const tgt = CH.yawT != null ? CH.yawT : sstep(20, 27.5, E.s) * .6 - (CH.doorK > .5 ? sstep(9, 3, E.s) * .6 : 0); CH.yaw = lerp(CH.yaw, tgt, 1 - Math.exp(-dt * 1.8)); const yk = CH.yaw;
+    const E = G().E; const tgt = CH.yawT != null ? CH.yawT : sstep(20, 27.5, E.s) * .6 - (CH.doorK > .5 ? sstep(9, 3, E.s) * .6 : 0); CH.yaw = lerp(CH.yaw, tgt, 1 - Math.exp(-dt * 1.1)); const yk = CH.yaw;
     const lx = clamp(E.g.position.x, CX + 3.2, CX + 30) + yk * 1.6, ly = 2.45 + E.y * .4 + yk * .2, lz = CZ - .3 * yk;
     const ang = yk * .55, dist = 15.5 + yk * 2; look.set(lx, ly, lz); want.set(lx - Math.sin(ang) * dist, ly + .55, lz + Math.cos(ang) * dist);
   };
@@ -435,6 +545,7 @@
     if (from > 0) { S.black = 0; S.blackT = 0; CH.faceT = null; CH.yawT = null; CH.raysT = 0; S.boxT = 0; S.zoomT = 1; S.focusKT = 0; S.freeE(); E.anim.play("Idle_Loop", { restart: 1 }); } // debug starts skip the card
     if (from >= 2) { place(Mi, 15, -.6, -1); S.pose(Mi, "Idle_Loop"); CH.light(CH.topCandle, 1); }
     if (from >= 3) { place(Tm, 11.4, .2, 1); place(An, 9.8, .3, 1); CH.flags.sword = 1; E.s = 12.6; S.freeE(); }
+    else { CH.flags.sword = 0; if ("hasSword" in g) g.hasSword = 0; } // before Tomas's gift Elias carries only the pilgrim staff
     if (from === 4) { for (const c of CH.cands) if (c !== CH.lamp) { c.f.kind = "out"; if (c.flame) c.flame.on = 0; } CH.darkT = 1; CH.dark = 1; CH.broken = 1; for (const p of CH.panes) p.visible = false; place(Mi, 14.8, -.6, -1); S.pose(Mi, "Crouch_Idle_Loop"); }
     if (from >= 5) { for (const c of CH.cands) if (c !== CH.lamp) CH.light(c, 0); CH.darkT = 1; place(Ct, .8, .3, 1); CH.shatter(); }
     if (from >= 7) { place(Tm, 14.3, .1, 1); Tm.m.anim.play("Death01", { once: 1, at: .99 }); Tm.idle = "Death01"; place(An, 22.4, .3, -1); An.m.anim.play("Death01", { once: 1, at: .99 }); An.idle = "Death01"; CH.light(CH.lamp, 0); }
@@ -442,44 +553,52 @@
 
     if (later("intro")) {
       S.boxT = 1; S.zoomT = .95; CH.yawT = 1; S.focus = CH.crossPos; S.focusKT = .12;
-      yield* S.card("MERCY", "The church of St Lucy, Valcorvo. Holy Week, in the Year of Our Lord 1300.", 4.4);
-      yield* S.fade(0, 2.4);
-      yield* S.holdSeq("pray", [[0, "", "Adoramus te, Christe, et benedicimus tibi,", 1], [2.2, "", "quia per sanctam crucem tuam redemisti mundum.", 1], [4.4, "", "We adore You, O Christ, and we bless You,", 1], [6.6, "", "because by Your holy Cross You have redeemed the world.", 1]], 8.8,
+      yield* S.card("MERCY", "The church of St Lucy, Valcorvo. Holy Week, in the Year of Our Lord 1300.", 5.6);
+      yield* S.fade(0, 3.4); yield 1.6; // let the church breathe: the lamps, the moonlight, the boy at prayer
+      yield* S.holdSeq("pray", [[0, "", "Adoramus te, Christe, et benedicimus tibi,", 1], [2.8, "", "quia per sanctam crucem tuam redemisti mundum.", 1], [5.6, "", "We adore You, O Christ, and we bless You,", 1], [8.4, "", "because by Your holy Cross You have redeemed the world.", 1]], 11.2,
         { onP: (p) => { CH.raysT = p; } });
-      yield 1.0; CH.raysT = 0; S.focusKT = 0; S.zoomT = 1; S.boxT = 0; CH.yawT = null; CH.faceT = null; S.freeE(); g.toast("Walk with ← → or A / D (left stick on a pad).", 4);
+      yield 2.2; CH.raysT = 0; yield 1.2; S.focusKT = 0; S.zoomT = 1; S.boxT = 0; CH.yawT = null; yield 1.4; CH.faceT = null; S.freeE(); g.toast("Walk with {move}.", 4);
     }
     if (later("mira")) {
-      yield 1.4; CH.doorT = 1; g.sfx("step", 2); place(Mi, .5, .3, 1); S.mus = "ave"; yield .5;
-      S.go(Mi, Math.max(1.5, E.s - 1.4), 3.4, "Jog_Fwd_Loop"); yield () => Mi.tgt == null || Math.abs(Mi.s - E.s) < 1.6; Mi.tgt = null; S.pose(Mi, "Idle_Loop"); Mi.f = Math.sign(E.s - Mi.s) || 1; CH.doorT = 0;
-      yield* S.say([["MIRA", "Elias! Papa says we leave at first light! Rome, Elias. Rome!"]]);
-      yield* S.walk(Mi, 15.0, 3.2, "Jog_Fwd_Loop"); Mi.f = -1; Mi.lat = -.6;
-      for (let i = 0; i < 3; i++) { for (let k = 0; k < 20; k++) { Mi.y = Math.sin(k / 20 * Math.PI) * .28; yield 1 / 60; } } Mi.y = 0;
-      yield* S.say([["MIRA", "Mamma's candle is the top one. I can't reach it…"]]);
+      yield 2.4; CH.doorT = 1; g.sfx("step", 2); place(Mi, .5, .3, 1); S.mus = "ave"; yield 1.0;
+      S.go(Mi, Math.max(1.5, E.s - 1.4), 2.6, "Jog_Fwd_Loop"); yield () => Mi.tgt == null || Math.abs(Mi.s - E.s) < 1.6; Mi.tgt = null; S.pose(Mi, "Idle_Loop"); Mi.f = Math.sign(E.s - Mi.s) || 1; yield .5; CH.doorT = 0;
+      S.pose(Mi, "Idle_Talking_Loop"); yield* S.say([["MIRA", "Elias! Papa says we leave at first light! Rome, Elias. Rome!"]]); S.pose(Mi, "Idle_Loop"); yield .9;
+      yield* S.walk(Mi, 15.0, 2.4, "Jog_Fwd_Loop"); Mi.f = -1; Mi.lat = -.6; yield .7;
+      for (let i = 0; i < 3; i++) { for (let k = 0; k < 26; k++) { Mi.y = Math.sin(k / 26 * Math.PI) * .28; yield 1 / 60; } yield .18; } Mi.y = 0; yield .6;
+      Mi.f = 1; S.pose(Mi, "Idle_Talking_Loop"); yield* S.say([["MIRA", "Mamma's candle is the top one. I can't reach it…"]]); S.pose(Mi, "Idle_Loop"); Mi.f = -1;
       yield* S.interact("Lift her", "church", 14.6, 1.4);
-      S.lockE(); E.s = 13.85; E.f = 1; E.anim.play("Spell_Simple_Idle_Loop", { fade: .3 }); place(Mi, 14.12, -.45, 1); Mi.toward = -.6; S.pose(Mi, "Idle_Loop");
-      for (let k = 0; k < 30; k++) { Mi.y = k / 30 * 1.02; yield 1 / 60; } S.pose(Mi, "Interact", { once: 1, restart: 1 }); yield .7;
-      CH.light(CH.topCandle, 1); g.sfx("pick"); g.goldFlash = .25; yield .8; S.pose(Mi, "Idle_Loop");
-      yield* S.say([["MIRA", "For Mamma. Do you think she can see it?"], ["ELIAS", "We pray for her, Mira. And she prays for us."], ["MIRA", "Then she'll pray for us all the way to Rome."]]);
-      for (let k = 0; k < 24; k++) { Mi.y = (1 - k / 24) * 1.02; yield 1 / 60; } place(Mi, 15.0, -.6, -1); Mi.toward = .3; S.freeE();
+      S.lockE(); yield* S.walkE(13.85, 1.2); E.f = 1; E.anim.play("Spell_Simple_Idle_Loop", { fade: .4 }); place(Mi, 14.12, -.45, 1); Mi.toward = -.6; S.pose(Mi, "Idle_Loop"); yield .4;
+      for (let k = 0; k < 60; k++) { const t = k / 59; Mi.y = t * t * (3 - 2 * t) * 1.02; yield 1 / 60; } yield .5; S.pose(Mi, "Interact", { once: 1, restart: 1 }); yield 1.1;
+      CH.light(CH.topCandle, 1); g.sfx("pick"); g.goldFlash = .25; yield 1.6; S.pose(Mi, "Idle_Loop"); yield .6;
+      yield* S.say([["MIRA", "For Mamma. Do you think she can see it?"]]); yield .8;
+      yield* S.say([["ELIAS", "We pray for her, Mira. And she prays for us."]]); yield .6;
+      yield* S.say([["MIRA", "Then she'll pray for us all the way to Rome."]]); yield .5;
+      for (let k = 0; k < 50; k++) { const t = k / 49; Mi.y = (1 - t * t * (3 - 2 * t)) * 1.02; yield 1 / 60; } place(Mi, 15.0, -.6, -1); Mi.toward = .3; yield .4; S.freeE();
     }
     if (later("family")) {
-      yield .8; CH.doorT = 1; g.sfx("step", 2); place(Tm, .4, .4, 1); place(An, .1, -.1, 1); yield .3;
-      S.go(Tm, 11.4, 1.7); S.go(An, 9.8, 1.5); yield () => Tm.tgt == null && An.tgt == null; CH.doorT = 0; Tm.f = 1; An.f = 1;
-      yield* S.say([["TOMAS", "There you are, both of you. Elias, come here. I have something for you."]]);
+      yield 2.0; CH.doorT = 1; g.sfx("step", 2); place(Tm, .4, .4, 1); place(An, .1, -.1, 1); yield 1.2;
+      S.go(Tm, 11.4, 1.25); yield 1.1; S.go(An, 9.8, 1.05); yield () => Tm.tgt == null && An.tgt == null; yield .4; CH.doorT = 0; Tm.f = 1; An.f = 1; yield .8;
+      Tm.m.anim.play("Idle_Talking_Loop", { fade: .3 }); yield* S.say([["TOMAS", "There you are, both of you. Elias, come here. I have something for you."]]); S.pose(Tm, "Idle_Loop");
       yield* S.interact("Take it", "church", Tm.s + .4, 1.4);
-      S.lockE(); E.f = Math.sign(Tm.s - E.s) || -1; CH.flags.sword = 1; g.sfx("block", .5); Tm.m.anim.play("Idle_Talking_Loop", { fade: .3 });
-      yield* S.say([["TOMAS", "My father's sword. He carried it home from the wars, hung it over the door, and never drew it in anger again."], ["TOMAS", "Pray God you never need it. But the road to Rome is long, and a brother keeps his sister safe."],
-        ["FATHER ANSELM", "Before a journey, a blessing. Kneel, children."]]);
-      S.pose(Tm, "Idle_Loop"); E.f = -1; S.go(Mi, E.s + .75, 2.6, "Jog_Fwd_Loop"); S.go(Tm, E.s - .1, 1.2); yield () => Mi.tgt == null && Tm.tgt == null; Mi.lat = -.35; Tm.lat = .6; Mi.f = -1; Tm.f = -1; S.kneelE(); S.pose(Mi, "kneel"); S.pose(Tm, "kneel"); An.f = 1; An.m.anim.play("Spell_Simple_Idle_Loop", { fade: .4 }); S.boxT = 1;
-      yield* S.say([["FATHER ANSELM", "Benedicat vos omnipotens Deus, Pater, et Filius, et Spiritus Sanctus."], ["", "Amen."]]);
-      S.pose(An, "Idle_Loop"); S.pose(Tm, "Idle_Loop"); S.mus = ""; S.boxT = 0;
+      S.lockE(); E.f = Math.sign(Tm.s - E.s) || -1; yield .6; Tm.m.anim.play("Interact", { once: 1, restart: 1 }); yield .9;
+      CH.flags.sword = 1; if ("hasSword" in g) g.hasSword = 1; g.sfx("block", .5); yield 1.0; Tm.m.anim.play("Idle_Talking_Loop", { fade: .3 });
+      yield* S.say([["TOMAS", "My father's sword. He carried it home from the wars, hung it over the door, and never drew it in anger again."]]); yield .7;
+      yield* S.say([["TOMAS", "Pray God you never need it. But the road to Rome is long, and a brother keeps his sister safe."]]); S.pose(Tm, "Idle_Loop"); yield 1.0;
+      An.m.anim.play("Idle_Talking_Loop", { fade: .3 }); yield* S.say([["FATHER ANSELM", "Before a journey, a blessing. Kneel, children."]]); S.pose(An, "Idle_Loop"); yield .5;
+      E.f = -1; S.go(Mi, E.s + .75, 1.6); S.go(Tm, E.s - .1, 1.0); yield () => Mi.tgt == null && Tm.tgt == null; Mi.lat = -.35; Tm.lat = .6; Mi.f = -1; Tm.f = -1; yield .4; S.kneelE(); yield .5; S.pose(Mi, "kneel"); yield .4; S.pose(Tm, "kneel"); yield .9; An.f = 1; An.m.anim.play("Spell_Simple_Idle_Loop", { fade: .6 }); S.boxT = 1; yield 1.0;
+      yield* S.say([["FATHER ANSELM", "Benedicat vos omnipotens Deus, Pater, et Filius, et Spiritus Sanctus."]]); yield .6; yield* S.say([["", "Amen."]]); yield 1.6;
+      S.pose(An, "Idle_Loop"); yield .6; S.pose(Tm, "Idle_Loop"); S.mus = ""; S.boxT = 0; yield 1.4;
     }
     if (later("attack")) {
-      yield .9; g.sfx("bell", 1.2); g.sfx("boom", .5); g.shake = 1; yield 2.2; S.mus = "dread";
-      yield* S.say([["FATHER ANSELM", "The bell… there is no one in the tower."]]);
-      E.anim.play("Idle_Loop", { fade: .3 }); E.f = 1; S.pose(Mi, "Crouch_Idle_Loop"); S.go(Mi, 14.8, 2.5);
-      for (const c of CH.cands) { if (c === CH.lamp || c.f.kind === "out") continue; CH.light(c, 0); g.sfx("step", .8); CH.darkT = Math.min(1, CH.darkT + .07); yield .26; } CH.darkT = 1;
-      yield* S.say([["FATHER ANSELM", "The sanctuary lamp still burns. He is here. Do not be afraid."]]);
+      // the tension builds: silence, the wind, a bell that no one rings, then the candles die one by one
+      yield 1.6; g.sfx("bell", .7); CH.ropeK = 1; yield 2.6; S.pose(Tm, "Idle_Loop"); Tm.f = -1; An.f = -1; yield 1.2; g.sfx("bell", 1.0); CH.ropeK = 1; yield 1.8;
+      g.sfx("bell", 1.2); g.sfx("boom", .5); g.shake = 1; CH.ropeK = 1; yield 2.4; S.mus = "dread";
+      An.m.anim.play("Idle_Talking_Loop", { fade: .3 }); yield* S.say([["FATHER ANSELM", "The bell… there is no one in the tower."]]); S.pose(An, "Idle_Loop"); yield 1.0;
+      E.anim.play("Idle_Loop", { fade: .3 }); E.f = 1; S.pose(Mi, "Crouch_Idle_Loop"); S.go(Mi, 14.8, 1.8); yield .8;
+      { const cs = CH.cands.filter((c) => c !== CH.lamp && c.f.kind !== "out").sort((a, b) => b.x - a.x); let i = 0;
+        for (const c of cs) { CH.light(c, 0); g.sfx("step", .5); CH.darkT = Math.min(1, CH.darkT + .9 / cs.length); yield i++ < 4 ? 1.0 : .45; } }
+      CH.darkT = 1; yield 1.8;
+      yield* S.say([["FATHER ANSELM", "The sanctuary lamp still burns. He is here. Do not be afraid."]]); yield 1.6;
       CH.doorFast = 1; CH.doorT = 1; g.whiteFlash = .8; g.shake = 1.4; g.sfx("boom"); FX.flash(CX - 1, 2, CZ, 0xff7a2a, 30, .8, 20); place(Ct, .8, .3, 1); S.pose(Ct, "Idle_Loop"); yield 1.1; CH.doorFast = 0;
       yield* S.say([["COUNT RUGGERO", "Good evening, Father Anselm. I have come for what you keep behind that little door."], ["FATHER ANSELM", "You will not touch Him, Ruggero."], ["COUNT RUGGERO", "Then I will take something else."]]);
       CH.shatter(); g.sfx("block", 1.4); g.sfx("shriek"); g.shake = 1; spawnC("imp", 6); spawnC("imp", 21);
@@ -487,9 +606,9 @@
       S.go(An, 28.6, 2.2); An.lat = -1.0; S.go(Tm, 15.6, 2.2); Tm.lat = .3; S.pose(Mi, "Crouch_Idle_Loop");
     }
     if (later("fight")) {
-      S.mus = "battle"; S.freeE(); E.flasks = Math.max(E.flasks, 3); g.toast("Strike with X or J (□ on a pad). Three strikes make a combo.", 5);
+      S.mus = "battle"; S.freeE(); E.flasks = Math.max(E.flasks, 3); g.toast("Strike with {attack}. Three strikes make a combo; {heavy} is a heavy blow.", 5);
       const waves = [() => { spawnC("imp", 6); spawnC("imp", 21); },
-        () => { g.toast("Block with C, roll with Shift. Throw holy water with V. Hold F to pray when you are hurt.", 5.5); spawnC("cultist", 2.5); spawnC("imp", 9); spawnC("imp", 24); },
+        () => { g.toast("Guard with {guard}, roll with {roll}, holy water with {water}. Hold {pray} to pray when hurt.", 5.5); spawnC("cultist", 2.5); spawnC("imp", 9); spawnC("imp", 24); },
         () => { spawnC("hound", 1.5); spawnC("hound", 3); spawnC("imp", 22); }];
       for (let w = 0; w < waves.length; w++) { CH.wave = w;
         if (w > 0 || !G().foes.some((e) => e.br === "church" && e.alive && !e.gone)) waves[w]();
@@ -512,8 +631,8 @@
       // the lash: Tomas throws himself between it and his daughter
       CH.legion.anim.play("Spell_Simple_Shoot", { once: 1, restart: 1 }); S.go(Tm, 14.3, 6, "Jog_Fwd_Loop"); yield .35;
       { const w = G().wpos(Tm); CH.lashTo(CH.legionPos().add(new T.Vector3(0, 3.2, 0)), new T.Vector3(w.x, w.y + 1.2, w.z)); }
-      g.whiteFlash = .6; g.shake = 1.6; g.hitstop = .25; g.sfx("hurt"); g.sfx("growl"); Tm.tgt = null; Tm.f = 1; Tm.m.anim.play("Death01", { once: 1, restart: 1 }); Tm.idle = "Death01"; yield 1.2;
-      yield* S.say([["MIRA", "PAPA!"]]);
+      g.whiteFlash = .6; g.shake = 1.6; g.hitstop = .25; g.sfx("hurt"); g.sfx("growl"); Tm.tgt = null; Tm.f = 1; Tm.m.anim.play("Death01", { once: 1, restart: 1 }); Tm.idle = "Death01"; yield 1.8;
+      yield* S.say([["MIRA", "PAPA!"]]); yield .6;
       S.go(Ct, 14.0, 3.4); yield () => Ct.tgt == null; Ct.f = -1; yield .2; Mi.carry = Ct; Mi.m.anim.play("Jump_Loop"); g.sfx("shriek", .6);
       yield* S.say([["MIRA", "Elias! ELIAS!"]]);
       E.anim.play("Jog_Fwd_Loop"); E.f = 1; for (let i = 0; i < 18; i++) { E.vs = 6; yield 1 / 60; } E.vs = 0;
@@ -538,12 +657,12 @@
       yield* S.interact("Papa", "church", Tm.s + .6, 1.4);
       S.lockE(); E.s = Tm.s - .85; CH.holdLat = Tm.lat - .5; E.f = 1; S.kneelE(); CH.faceT = "tomas"; CH.holdHand = 1; S.mus = "requiem"; S.boxT = 1; S.zoomT = .62; S.focus = P(Tm.s, 1.0, Tm.lat); S.focusKT = .5;
       An.f = -1; An.s = Tm.s + 1.9; An.lat = -.2; S.pose(An, "kneel"); An.toward = .4;
-      yield* S.holdSeq("stay with him", [[0, "TOMAS", "Elias… is she…?"], [2.4, "ELIAS", "They took her, Papa."], [4.8, "TOMAS", "Then bring her home. Promise me."], [7.2, "ELIAS", "I promise. I promise."],
-        [9.6, "FATHER ANSELM", "Per istam sanctam unctionem et suam piissimam misericordiam, indulgeat tibi Dominus quidquid deliquisti.", 1, () => { An.m.anim.play("Interact", { once: 1, restart: 1, speed: .5 }); const w = G().wpos(Tm); FX.holy(w.x, w.y + .5, w.z, 14, .8); }],
-        [13.4, "", "Through this holy anointing and His most tender mercy, may the Lord forgive you whatever you have done wrong.", 1],
-        [17.2, "TOMAS", "Don't let them teach you to hate, son. Hate is theirs…"], [20, "TOMAS", "…tell Mira… your mother… we…"]], 23,
+      yield* S.holdSeq("stay with him", [[0, "TOMAS", "Elias… is she…?"], [3.4, "ELIAS", "They took her, Papa."], [6.8, "TOMAS", "Then bring her home. Promise me."], [10.2, "ELIAS", "I promise. I promise."],
+        [13.6, "FATHER ANSELM", "Per istam sanctam unctionem et suam piissimam misericordiam, indulgeat tibi Dominus quidquid deliquisti.", 1, () => { An.m.anim.play("Interact", { once: 1, restart: 1, speed: .5 }); const w = G().wpos(Tm); FX.holy(w.x, w.y + .5, w.z, 14, .8); }],
+        [18.0, "", "Through this holy anointing and His most tender mercy, may the Lord forgive you whatever you have done wrong.", 1],
+        [22.6, "TOMAS", "Don't let them teach you to hate, son. Hate is theirs…"], [26.4, "TOMAS", "…tell Mira… your mother… we…"]], 30,
         { heart: 1, onP: (p) => { S.dimT = p * .5; } });
-      yield 2.4; S.dimT = .3;
+      yield 3.4; S.dimT = .3;
       yield* S.say([["FATHER ANSELM", "Elias. Listen. My strength is going."],
         ["FATHER ANSELM", "Take this letter to Rome, to the Cardinal Penitentiary, before Easter. Ruggero has sold himself to the Father of Lies. He goes to Rome for the Jubilee, and he means harm to all of it."],
         ["FATHER ANSELM", "Whatever the Enemy promises you, it is a lie. Christ has already won. Go with God, my son."], ["FATHER ANSELM", "In manus tuas, Domine, commendo spiritum meum."]]);

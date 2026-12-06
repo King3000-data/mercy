@@ -89,7 +89,7 @@
   // ---------------- HUD overlay (called from drawHUD before the dialogue box) ----------------
   ST.hud = function (g, W, H) {
     if (!window.V3API) return;
-    const lbl = (k) => (navigator.getGamepads && [...navigator.getGamepads()].some((p) => p && p.connected)) ? { pry: "RB" }[k] : matchMedia("(pointer: coarse)").matches ? { pry: ST.hold ? "Hold" : "Tap" }[k] : { pry: "F" }[k];
+    const lbl = (k) => window.INPUT ? INPUT.glyph(k) : "F"; // [controls] live device glyph (F / RT / R2 / ZR / ✋ Pray)
     if (ST.dim > .005) { g.fillStyle = `rgba(4,2,6,${ST.dim})`; g.fillRect(0, 0, W, H); }
     if (ST.box > .005) { const b = H * .11 * ST.box; g.fillStyle = "#000"; g.fillRect(0, 0, W, b); g.fillRect(0, H - b, W, b); }
     if (ST.hold) { const h = ST.hold, L = h.lines[h.shown];
@@ -99,7 +99,7 @@
         if (L[1]) { g.font = "600 14px Georgia"; g.fillStyle = "#d8a850"; g.fillText(L[1], W / 2, H * .3 - 34); } g.textAlign = "left"; }
       const cx = W / 2, cy = H * .8, k = h.p / h.total; g.lineWidth = 4; g.strokeStyle = "rgba(255,255,255,.15)"; g.beginPath(); g.arc(cx, cy, 22, 0, 7); g.stroke();
       g.strokeStyle = "#e8c060"; g.beginPath(); g.arc(cx, cy, 22, -Math.PI / 2, -Math.PI / 2 + k * Math.PI * 2); g.stroke();
-      g.font = "600 14px Georgia"; g.textAlign = "center"; g.fillStyle = "#f2e6cc"; g.fillText(lbl("pry"), cx, cy + 5); g.font = "italic 16px Georgia"; g.fillStyle = `rgba(242,230,204,${.6 + .4 * Math.sin(ST.t * 3)})`; g.fillText(matchMedia("(pointer: coarse)").matches ? "Hold your finger anywhere to " + h.label : "Hold to " + h.label, cx, cy + 50); g.textAlign = "left"; }
+      g.font = "600 14px Georgia"; g.textAlign = "center"; g.fillStyle = "#f2e6cc"; g.fillText(lbl("pry"), cx, cy + 5); g.font = "italic 16px Georgia"; g.fillStyle = `rgba(242,230,204,${.6 + .4 * Math.sin(ST.t * 3)})`; g.fillText(window.INPUT && INPUT.device === "touch" ? "Hold ✋ or your finger anywhere to " + h.label : "Hold " + lbl("pry") + " to " + h.label, cx, cy + 50); g.textAlign = "left"; }
     if (ST.prompt) { const p = ST.prompt, E = G().E; const near = E.br === p.br && Math.abs(E.s - p.s) < p.r;
       const v = G().wpos({ br: p.br, s: p.s, lat: 0, y: 2.3 }), q = new T.Vector3(v.x, v.y, v.z).project(G().cam);
       if (q.z < 1) { const x = (q.x * .5 + .5) * W, y = (-q.y * .5 + .5) * H; g.textAlign = "center"; g.globalAlpha = near ? 1 : .55;

@@ -111,7 +111,7 @@
     const guarding = () => ["walk", "chase", "intro", "idle", "back"].includes(e.st);
     e.guard = () => { if (!e.alive || !guarding()) return false; if (Math.sign(G.dS(e, G.E) || 1) !== e.f) return false; // shield faces one way only
       const P = G.E; if (P.st === "atk" && P.M && (P.M.heavy || P.M.plunge) && !(e.brkT > 0)) { guardBreak(e); return false; } // a veteran: the same trick will not work twice in a row
-      e.blocks++; e.blockFx = .2; if (e.blocks === 2) G.toast("His shield turns the blade — break it with the heavy third strike, or get behind him.", 3.5);
+      e.blocks++; e.blockFx = .2; if (e.blocks === 2) G.toast("His shield turns the blade — break it with a heavy blow ({heavy}) or the third strike, or roll ({roll}) behind him.", 3.5);
       if (e.blocks % 4 === 0 && e.st !== "intro") { e.st = "back"; e.t = 0; } // a shove after a flurry
       return true; };
     e.onHit = (dmg) => { if (!e.alive) return; const open = e.st === "stagger" || e.st === "broken"; if (!open) e.poise -= dmg; G.shake = Math.max(G.shake, .2); // no stagger-lock: poise only breaks from guard
@@ -393,7 +393,7 @@
     const lbT = (B.phase === "intro" && !B.quick) || B.phase === "dying" || (B.scene && B.scene.step >= 2 && B.scene.step < 4) || B.mal ? 1 : 0; B.lb = lerp(B.lb, lbT, 1 - Math.exp(-dt * 4));
   };
   BOSSES.lock = function () { if (!B.ar || B.phase === "off" || B.phase === "won") return null; return { br: B.ar.br, a: B.ar.a, b: B.ar.b }; };
-  BOSSES.music = function () { if (B.scene && B.scene.step >= 1 && B.scene.step < 4) return "memory"; if (B.ar && (B.phase === "intro" || B.phase === "fight")) return "boss2"; if (B.phase === "dying") return null; return null; };
+  BOSSES.music = function () { if (B.scene && B.scene.step >= 1 && B.scene.step < 4) return "memory"; if (B.ar && (B.phase === "intro" || B.phase === "fight")) return "boss_" + (B.cur && B.cur.id || "malacoda"); /* [AUDIO] one theme per boss: boss_corrado / boss_hound / boss_malacoda */ if (B.phase === "dying") return null; return null; };
   BOSSES.reset = function () { // Elias fell: the boss withdraws; the fight begins again (shorter intro) when he returns
     if (!B.foe || B.phase === "off" || B.phase === "won") return; const f = B.foe; f.alive = 0; f.gone = 1; f.cleanup && f.cleanup(); G.destroyFoe(f);
     for (const o of G.foes) if (o.bossAdd) { o.alive = 0; o.gone = 1; G.destroyFoe(o); }

@@ -12,7 +12,7 @@
   const SKIN_LIGHT = 0xffe2cc, SKIN_MID = 0xf0c8a8, SKIN_OLD = 0xf3d4c0;
   const BROWN = [8, 55], GREEN = [60, 170];
   const CAST = {
-    elias: { body: "male", parts: ["male_peasant", "hair_parted", "brows_m"], yaw: 0.42, mantle: { color: 0x4a3b2c, len: 0.98 },
+    elias: { body: "male", parts: ["male_peasant", "hair_parted", "brows_m"], yaw: 0.42, mantle: { color: 0x6c6a66, len: 0.98 }, // grey pilgrim cloak (undyed wool) over the brown tunic
       mats: { MI_Peasant: { filt: "contrast(1.12)", rules: [{ smax: 0.22, lmin: 0.45, l: 0.86, s: 0.6 }, { h: BROWN, to: 24, s: 0.95, l: 0.78 }] },
               MI_Hair: { color: 0x3a2414 }, MI_Superhero_Male: { color: SKIN_MID }, MI_Regular_Male: { color: SKIN_MID } } },
     young: { body: "male", parts: ["male_peasant", "hair_parted", "brows_m"], yaw: 0.42, child: 1,

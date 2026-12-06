@@ -23,9 +23,10 @@
     const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t;
   }
   const VS = `attribute float size; attribute float alpha; attribute vec3 pcol; attribute float rot;
-    varying float vA; varying vec3 vC; varying float vR; uniform float scale;
+    varying float vA; varying vec3 vC; varying float vR; uniform float scale; uniform float nf;
     #include <fog_pars_vertex>
     void main(){ vA=alpha; vC=pcol; vR=rot; vec4 mvPosition=modelViewMatrix*vec4(position,1.);
+      if(nf>0.){ float sz=size*.5; vA*=smoothstep(sz*.4+nf*.3, sz+nf, -mvPosition.z); } // [AUDIO] smoke fades out as it nears the camera (no screen-filling dark blobs)
       gl_PointSize=min(900., size*scale/max(.1,-mvPosition.z)); gl_Position=projectionMatrix*mvPosition;
       #include <fog_vertex>
     }`;
@@ -46,7 +47,7 @@
       g.setAttribute("size", new T.BufferAttribute(this.sz, 1).setUsage(T.DynamicDrawUsage));
       g.setAttribute("rot", new T.BufferAttribute(this.ro, 1).setUsage(T.DynamicDrawUsage));
       g.setDrawRange(0, 0);
-      this.u = T.UniformsUtils.merge([T.UniformsLib.fog, { map: { value: map }, scale: { value: 500 } }]); this.u.map.value = map;
+      this.u = T.UniformsUtils.merge([T.UniformsLib.fog, { map: { value: map }, scale: { value: 500 }, nf: { value: fog ? 3 : 0 } }]); this.u.map.value = map;
       const m = new T.ShaderMaterial({ uniforms: this.u, vertexShader: VS, fragmentShader: FS, transparent: true, depthWrite: false, fog: !!fog,
         blending: additive ? T.AdditiveBlending : T.NormalBlending });
       this.pts = new T.Points(g, m); this.pts.frustumCulled = false; this.pts.renderOrder = additive ? 3 : 2; this.g = g;
@@ -172,7 +173,7 @@
         const gy = (window.W3 && W3.groundH ? W3.groundH(b.x, b.z) : 0) + .14;
         if (b.y <= gy) { b.y = gy; b.ground = 1; b.t = 0; b.rx = Math.PI / 2; b.rz = 0; b.ry += (R() - .5) * 1.5;
           FX.spark(b.x, b.y + .2, b.z, MOB() ? 18 : 36, [1, .78, .35], 7); for (let i = 0; i < 5; i++) FX.puff(b.x + (R() - .5) * 2, b.y + .2, b.z + (R() - .5) * 2, { s: 1.2, life: 2.5, vy: 1.4, c0: [.35, .22, .14], c1: [.16, .13, .12], a: .5 });
-          FX.flash(b.x, b.y + .6, b.z, 0xff7020, 46, .6, 22); for (let i = 0; i < 10; i++) FX.ember(b.x, b.y + .2, b.z, { vy: 2 }); if (window.V3DBG && V3DBG.sfx) try { V3DBG.sfx("hit"); } catch (e) {} } }
+          FX.flash(b.x, b.y + .6, b.z, 0xff7020, 46, .6, 22); for (let i = 0; i < 10; i++) FX.ember(b.x, b.y + .2, b.z, { vy: 2 }); if (window.AUD && AUD.on && AUD.shot) AUD.shot("snap" + (1 + (R() * 4 | 0)), .5, 0, .6 + R() * .2); else if (window.V3DBG && V3DBG.sfx) try { V3DBG.sfx("hit"); } catch (e) {} } }
       else { const k = b.t / 9; b.mesh.material.emissiveIntensity = 1.4 * Math.max(0, 1 - k) * (.75 + .25 * Math.sin(b.t * 11));
         if (k < .7) FX.flameDyn(b.x, b.y, b.z, 1.6 * (1 - k), .9 * (1 - k) + .2, .9, b.ry, .6);
         if (R() < dt * 5 * (1 - k)) FX.puff(b.x, b.y + .3, b.z, { s: .7, life: 3, vy: .8, c0: [.3, .17, .1], c1: [.18, .16, .16], a: .35 });
@@ -183,6 +184,9 @@
   FX.burnUpdate = function (dt, px, pz) {
     updateBeams(dt);
     const W = window.W3; if (!W || !W.burnHouses) return; const mob = MOB(), q = mob ? .5 : 1;
+    // [AUDIO] thin grey wisps curling off the smouldering fallen timbers (world.js ruin) near the player
+    if (W.smoulder) for (let i = 0; i < W.smoulder.length; i++) { const p = W.smoulder[i]; if (Math.abs(p[0] - px) + Math.abs(p[2] - pz) > 34 || R() > dt * 1.6 * q) continue; const l = 4 + R() * 2.5;
+      FX.smoke.add({ x: p[0] + (R() - .5) * 1.4, y: p[1], z: p[2] + (R() - .5) * 1.4, vx: 0, vy: .45 + R() * .3, vz: 0, life: l, max: l, s0: .25, s1: 1.9, c0: [.5, .48, .46], c1: [.42, .41, .41], a: .22, r: R() * 6, vr: (R() - .5) * .8, drag: .99, wind: .9, wob: 1.2, ph: R() * 9, fin: .2, fo: 1.2 }); }
     for (const h of W.burnHouses) { const d = Math.hypot(h.x - px, h.z - pz); if (d > 85) continue;
       const near = d < 60 ? 1 : .4, rp = h.ridge, rt = h.rt;
       // thick rolling smoke column, lit orange from beneath, leaning downwind
@@ -233,7 +237,7 @@
     if (FX.Q < 1 && R() > FX.Q) return;
     const l = (o.life || 3.5) * (.7 + R() * .6), s = (o.s || 1) * (FX.Q < 1 ? 1 + (1 - FX.Q) * .5 : 1);
     FX.smoke.add({ x: x + (R() - .5) * .3 * s, y, z: z + (R() - .5) * .3 * s, vx: (R() - .5) * .4 + (o.vx || 0), vy: (o.vy != null ? o.vy : .9) * (.6 + R() * .8), vz: (R() - .5) * .4 + (o.vz || 0),
-      life: l, max: l, s0: (o.s0 || .6) * s, s1: (o.s1 || 3.2) * s, c0: o.c0 || [.13, .11, .11], c1: o.c1 || [.32, .29, .3], a: o.a || .5, r: R() * 6, vr: (R() - .5) * .6,
+      life: l, max: l, s0: (o.s0 || .6) * s, s1: (o.s1 || 3.2) * s, c0: o.c0 || [.3, .27, .25], c1: o.c1 || [.46, .44, .43], a: (o.a || .5) * .8, r: R() * 6, vr: (R() - .5) * .6,
       drag: o.drag || .992, wind: o.wind != null ? o.wind : 1, fin: .12, fo: 1.4 });
   };
   FX.spark = function (x, y, z, n = 10, c = [1, .85, .5], sp = 6) {

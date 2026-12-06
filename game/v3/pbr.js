@@ -53,7 +53,12 @@
   // fragment: sampling helpers
   const FS_PARS = `varying vec3 vWP; varying vec3 vWN; varying float vEdge; uniform sampler2D tC; uniform sampler2D tN; uniform sampler2D tR; uniform float uS;\n${BURN_PARS}\n${NOISE}
     vec3 mUnpack(vec4 t){ return t.xyz*2.-1.; }
-    float burnK=0., emberK=0.;
+    float burnK=0., emberK=0., charA=0., charC=1.;
+    // [AUDIO] alligator-cracked char: F2-F1 cellular noise (x: distance to crack, y: F1, z: cell id)
+    vec3 mVor(vec2 p){ vec2 i=floor(p),f=fract(p); float d1=8.,d2=8.,id=0.;
+      for(int y=-1;y<=1;y++) for(int x=-1;x<=1;x++){ vec2 g=vec2(float(x),float(y)); vec2 o=vec2(mH(i+g),mH(i+g+17.31))*.85+.075; vec2 r=g+o-f; float d=dot(r,r);
+        if(d<d1){ d2=d1; d1=d; id=mH(i+g+3.7); } else if(d<d2) d2=d; }
+      return vec3(sqrt(d2)-sqrt(d1),d1,id); }
 `;
   // computes: vec4 mAlb, float mRgh, vec3 mNw (world normal)
   const SAMPLE = {
@@ -91,6 +96,25 @@
         float k=(1.-smoothstep(a.z*.45,a.z*1.08,d))*a.w; k*=.55+.45*smoothstep(b.z,b.y+1.,vWP.y);
         float nn=mN3(vWP*1.7)*.6+mN3(vWP*5.3)*.4; burnK=max(burnK,smoothstep(.25,.62,k+(nn-.5)*.7));
         float cr=pow(max(0.,1.-abs(mN3(vWP*3.1+vec3(0.,uT*.05,0.))-.5)*7.),3.); emberK=max(emberK,cr*smoothstep(.55,.95,k)*b.w*(.65+.35*sin(uT*3.1+nn*9.))); } }`;
+  // [AUDIO] charred timber: wood (and fully charred M_CHAR beams) breaks into blocky alligator cells along the grain; cracks are
+  // deep black and, while hot, glow with embers that pulse cell by cell. Cells get a faint charcoal sheen (lower roughness).
+  const CHAR_FS = `
+    #if defined(M_WOOD) || defined(M_CHAR)
+    {
+      #ifdef M_CHAR
+        burnK=1.;
+      #endif
+      if(burnK>.04){ vec3 an2=abs(normalize(vWN)); vec2 cu=an2.x>an2.y&&an2.x>an2.z?vWP.zy:(an2.y>an2.z?vWP.xz:vWP.xy);
+        vec3 v=mVor(cu*vec2(7.,3.6)); float cr=1.-smoothstep(.025,.11,v.x+(mN(cu*23.)-.5)*.05);
+        charA=cr*burnK; charC=(.6+.8*v.z)*(1.-.35*smoothstep(.3,0.,v.y));
+        #ifdef M_CHAR
+          float hot=smoothstep(.42,.9,v.z)*(.25+.75*pow(.5+.5*sin(uT*(.9+v.z*1.3)+v.z*41.),3.));
+          emberK=max(emberK,cr*hot*.55);
+        #else
+          emberK=emberK*(.2+1.7*cr);
+        #endif
+      } }
+    #endif`;
   function patch(mat, kind, o = {}) {
     const K = KINDS[kind], cheap = !Q.P.tri && K.mode === "tri";
     mat.userData.pbr = { kind, o };
@@ -98,18 +122,19 @@
     mat.onBeforeCompile = (sh) => {
       Object.assign(sh.uniforms, U); sh.uniforms.tC = { value: tex(K.t + "_c", true) }; sh.uniforms.tN = { value: tex(K.t + "_n") }; sh.uniforms.tR = { value: tex(K.t + "_r") }; sh.uniforms.uS = { value: sc };
       sh.vertexShader = (o.edge ? "#define M_EDGE\n" : "") + VS_PARS + sh.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n" + VS_BODY);
-      sh.fragmentShader = (o.edge ? "#define M_EDGE\n" : "") + FS_PARS + sh.fragmentShader
+      sh.fragmentShader = (o.edge ? "#define M_EDGE\n" : "") + (kind === "wood" || kind === "bark" ? "#define M_WOOD\n" : "") + (o.char ? "#define M_CHAR\n" : "") + FS_PARS + sh.fragmentShader
         .replace("#include <map_fragment>", SAMPLE[K.mode](cheap) + `
           { float mv=mN(vWP.xz*.23+vWP.y*.11)*.7+mN(vWP.xz*1.1)*.3; mAlb.rgb*=.82+.36*mv; }
           ${o.grime ? "mAlb.rgb*=mix(.62,1.,smoothstep(.0,1.4,vWP.y-" + o.grime.toFixed(2) + "+mN(vWP.xz*2.)*.6));" : ""}
           ${BURN_FS}
+          ${CHAR_FS}
           diffuseColor.rgb*=mAlb.rgb;`)
-        .replace("#include <color_fragment>", "#include <color_fragment>\n diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.028,.022,.02)*(.7+.6*mN3(vWP*9.)),burnK*.92);")
-        .replace("#include <roughnessmap_fragment>", "float roughnessFactor=mix(roughness*(.45+.75*mRgh),1.,burnK);")
+        .replace("#include <color_fragment>", "#include <color_fragment>\n diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.03,.024,.021)*(.7+.6*mN3(vWP*9.))*charC*(1.-.85*charA),burnK*.94);")
+        .replace("#include <roughnessmap_fragment>", "float roughnessFactor=mix(roughness*(.45+.75*mRgh),.58+.4*charA+.25*(1.-charC),burnK);")
         .replace("#include <normal_fragment_maps>", "normal=normalize((viewMatrix*vec4(mNw,0.)).xyz);")
         .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\n totalEmissiveRadiance+=vec3(1.,.32,.05)*emberK*2.6;");
     };
-    mat.customProgramCacheKey = () => "pbr_" + K.mode + (cheap ? "c" : "") + (o.edge ? "e" : "") + (o.grime ? "g" : "") + (mat.vertexColors ? "v" : "");
+    mat.customProgramCacheKey = () => "pbr_" + K.mode + (cheap ? "c" : "") + (o.edge ? "e" : "") + (o.grime ? "g" : "") + (o.char ? "x" : "") + (mat.vertexColors ? "v" : "") + kind;
     return mat;
   }
   const mcache = {};
@@ -178,7 +203,8 @@
           #ifndef T_CHEAP
             { vec2 ru=abs(n0.x)>abs(n0.z)?vWP.zy/4.:vWP.xy/4.; vec4 Rr=texture2D(rC,ru*.9+p*.05); float wr=smoothstep(.3,.7,vW3.y+(dot(Rr.rgb,vec3(.33))-.3)*.8);
               alb=mix(alb,Rr.rgb*vec3(1.05,1.,.95),wr); tn=mix(tn,tU(texture2D(rN,ru*.9+p*.05)),wr); rg=mix(rg,.85,wr); }
-            { vec4 B=texture2D(bC,p/2.9); float wb=smoothstep(.2,.6,vW3.z+(mN(p*.5)-.5)*.3); alb=mix(alb,B.rgb*.55,wb); }
+            { vec4 B=texture2D(bC,p/2.9); float wb=smoothstep(.2,.6,vW3.z+(mN(p*.5)-.5)*.3); alb=mix(alb,B.rgb*.55,wb);
+              alb=mix(alb,vec3(.36,.35,.34)*(.7+.5*mN(p*3.1)),wb*smoothstep(.45,.75,mN(p*.8+3.)+mN(p*4.3)*.25)*.55); } // [AUDIO] drifts of pale ash
           #else
             alb=mix(alb,vec3(.3,.29,.28),smoothstep(.4,.7,vW3.y)); alb*=1.-.75*smoothstep(.2,.6,vW3.z);
           #endif
@@ -216,8 +242,10 @@
       for (let i = 0; i < (Q.MOBILE ? 6 : 14); i++) FX.puff(h.x + (R() - .5) * h.W, h.top + R() * 2, h.z + (R() - .5) * h.D, { s: 2.4, life: 5, vy: 2.4, c0: [.45, .25, .12], c1: [.12, .11, .11], a: .55 });
       for (let i = 0; i < 24; i++) FX.ember(h.x + (R() - .5) * h.W, h.rt, h.z + (R() - .5) * h.D, { vy: 4 + R() * 4 });
       const fx = h.fx || 0, fz = h.fz || 1; FX.dropBeam(h.x + fx * (h.D / 2 + .3), h.top + .4, h.z + fz * (h.D / 2 + .3), fx * 2, fz * 2);
-      if (window.V3DBG && V3DBG.sfx) V3DBG.sfx("hit");
+      if (window.AUD && AUD.collapse) AUD.collapse(h); else if (window.V3DBG && V3DBG.sfx) V3DBG.sfx("hit");
     } catch (e) {} }, 350);
   }
-  window.MATS = { U, tex, mat, kit, clone, patch, update, terrain, KINDS, NB };
+  // [AUDIO] shared charred-timber material (merged batches: one program, one material for every fallen/standing burnt beam)
+  const charMat = () => mat("wood", { color: 0x2a211c, char: 1 });
+  window.MATS = { U, tex, mat, kit, clone, patch, update, terrain, KINDS, NB, charMat };
 })();
