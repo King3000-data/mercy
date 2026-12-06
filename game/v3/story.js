@@ -8,6 +8,9 @@
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t;
   const ST = window.STORY = { scripts: [], flags: {}, actors: [], card: null, hold: null, prompt: null, dim: 0, dimT: 0, black: 0, blackT: 0, box: 0, boxT: 0,
     mus: null, I: {}, cam: null, camK: 0, zoom: 1, zoomT: 1, focus: null, focusK: 0, focusKT: 0, busy: 0, t: 0 };
+  // story flags persist in the save (window.SAVE): a reload does not replay the prologue or the Act 1 beats (?fresh begins anew)
+  { const sv = window.SAVE, base = Object.assign({}, sv && sv.data && sv.data.flags);
+    ST.flags = new Proxy(base, { set(o, k, v) { o[k] = v; if (window.SAVE) SAVE.setFlag(k, v); return true; } }); }
 
   // ---------------- coroutine runner ----------------
   // a script is a generator; it yields a number (seconds to wait) or a predicate (resume when it returns true)
@@ -80,7 +83,8 @@
     if (ST.focus && ST.focusK > .001) { const d = ST.focus.clone().sub(look).multiplyScalar(ST.focusK * .7); look.add(d); want.x += d.x; want.z += d.z; want.y += d.y * .5; }
     if (Math.abs(ST.zoom - 1) > .002) { want.sub(look).multiplyScalar(ST.zoom).add(look); }
   };
-  ST.intercept = function () { if (ST.flags.prologueDone || /[?&]noprologue/.test(location.search) || !window.CHURCH || !W3.BR.church) return false; CHURCH.begin(); return true; };
+  ST.intercept = function () { if (ST.flags.prologueDone) { setTimeout(() => G() && G().toast && G().toast("The vigil is behind you. (Add ?fresh to the address to begin anew.)", 5), 1500); return false; }
+    if (/[?&]noprologue/.test(location.search) || !window.CHURCH || !W3.BR.church) return false; CHURCH.begin(); return true; };
 
   // ---------------- HUD overlay (called from drawHUD before the dialogue box) ----------------
   ST.hud = function (g, W, H) {
@@ -110,8 +114,16 @@
 
   // ---------------- Act 1 beats ----------------
   // apparitions: a cast member drawn as light (the angel) or as a warm, translucent memory
-  function ghost(a, col, op) { a.m.inst.root.traverse((o) => { if (!o.isMesh) return; const ms = Array.isArray(o.material) ? o.material : [o.material];
-    for (const m of ms) { m.transparent = true; m.opacity = op; m.depthWrite = false; if (/_outline$/.test(o.name)) { m.opacity = op * .5; continue; } if (m.emissive) m.emissive.set(col).multiplyScalar(.5); if (m.color) m.color.lerp(new T.Color(col), .45); } o.castShadow = false; }); }
+  // luminous apparitions: translucent, self-lit, a fresnel rim of light; motes of light rise from them (glowMotes)
+  function ghost(a, col, op) { const rim = new T.Color(col); a.glowCol = rim; a.m.inst.root.traverse((o) => { if (!o.isMesh) return; const one = !Array.isArray(o.material);
+    const ms = (one ? [o.material] : o.material).map((m0) => { const m = m0.clone(); m.transparent = true; m.opacity = op; m.depthWrite = false; if (/_outline$/.test(o.name)) { m.visible = false; return m; }
+      if (m.color) m.color.lerp(rim, .55); if (m.emissive) m.emissive.copy(rim).multiplyScalar(.35);
+      if (m.isMeshStandardMaterial || m.isMeshPhongMaterial || m.isMeshLambertMaterial) { m.onBeforeCompile = (sh) => { sh.uniforms.rimC = { value: rim }; sh.fragmentShader = "uniform vec3 rimC;\n" + sh.fragmentShader.replace("#include <emissivemap_fragment>",
+        "#include <emissivemap_fragment>\n float frR = pow(1.0 - abs(dot(normalize(vNormal), normalize(vViewPosition))), 2.2); totalEmissiveRadiance += rimC * (0.25 + frR * 2.6);"); }; m.customProgramCacheKey = () => "ghostRim"; }
+      m.needsUpdate = true; return m; });
+    o.material = one ? ms[0] : ms; o.castShadow = false; o.renderOrder = 8; }); }
+  function glowMotes(a, op) { if (!a || a.vis === 0 || Math.random() > .3 * op) return; const w = G().wpos(a), c = a.glowCol || new T.Color(1, .9, .7);
+    FX.dot.add({ x: w.x + (Math.random() - .5) * .6, y: w.y + Math.random() * (a.hh || 1.7), z: w.z + (Math.random() - .5) * .4, vx: 0, vy: .25 + Math.random() * .3, vz: 0, life: 2, max: 2, s0: .05, s1: .01, c0: [c.r, c.g, c.b], a: .8 * op, r: 0, wob: 1, ph: Math.random() * 9, fin: .3, fo: 1 }); }
   function setOp(a, op) { a.m.inst.root.traverse((o) => { if (!o.isMesh) return; for (const m of (Array.isArray(o.material) ? o.material : [o.material])) m.opacity = op * (/_outline$/.test(o.name) ? .5 : 1); }); }
   function wings(a) { // two feathered fans of light behind the angel's shoulders
     const sh = new T.Shape(); sh.moveTo(0, 0); for (let i = 0; i <= 6; i++) { const t = i / 6, ang = .25 + t * 1.25; sh.quadraticCurveTo(Math.cos(ang) * 1.5 + .2, Math.sin(ang) * 1.5 + .35, Math.cos(ang + .12) * 1.25, Math.sin(ang + .12) * 1.25); } sh.lineTo(0, 0);
@@ -125,7 +137,8 @@
     const g = G(), E = g.E; ST.busy = 1; ST.lockE(); E.f = 1; ST.mus = "angel"; ST.boxT = 1; ST.zoomT = .82;
     const A = ST.actor("young", 1.95, E.br, E.s - 1.7, -.5, 1); A.m.anim.play("Idle_Loop"); ghost(A, 0xfff2d0, 0); wings(A); A.toward = .6; let op = 0;
     const lt = new T.PointLight(0xffe8b0, 0, 9, 1.3); g.scene.add(lt);
-    for (let i = 0; i < 60; i++) { op = i / 60; setOp(A, op * .8); A.wingMat.opacity = op * .5; const w = g.wpos(A); lt.position.set(w.x, w.y + 1.6, w.z); lt.intensity = op * 4; if (i % 6 === 0) g.FX.holy(w.x, w.y + 1.4, w.z, 3, 1.2); yield 1 / 60; }
+    for (let i = 0; i < 60; i++) { op = i / 60; setOp(A, op * .7); A.wingMat.opacity = op * .5; const w = g.wpos(A); lt.position.set(w.x, w.y + 1.6, w.z); lt.intensity = op * 4; if (i % 6 === 0) g.FX.holy(w.x, w.y + 1.4, w.z, 3, 1.2); glowMotes(A, op); yield 1 / 60; }
+    ST.run((function* () { for (let k = 0; k < 3600 && A.vis !== 0 && lt.intensity > .05; k++) { glowMotes(A, .8); yield 1 / 60; } })(), "motesA");
     yield* ST.say([["", "A light, behind you. Somehow you are not afraid of it."], ["YOUR GUARDIAN ANGEL", "Elias. From the day you were born, I have stood beside you."]]);
     E.f = -1; yield .4;
     yield* ST.say([["ELIAS", "Then where were you tonight? Where were you when they took her?"],
@@ -157,13 +170,15 @@
     const g = G(), E = g.E; ST.busy = 1; ST.lockE(); ST.kneelE(); ST.mus = "memory"; ST.boxT = 1; reliq.taken = 1; g.scene.remove(reliq.g); g.sfx("pick");
     yield* ST.say([["", "A little reliquary of St Lucy, dropped on the chapel steps. It is warm in your hand. And all at once you are nine years old again, in the workshop that smelled of walnut and lamp oil…"]]);
     const s0 = E.s + 2.6, Tm = ST.actor("tomas", 1.8, E.br, s0 + 1.3, -.4, -1), Y = ST.actor("young", 1.3, E.br, s0, -.4, 1); ghost(Tm, 0xffc880, 0); ghost(Y, 0xffc880, 0); Tm.toward = Y.toward = .5;
-    for (let i = 0; i < 50; i++) { setOp(Tm, i / 50 * .75); setOp(Y, i / 50 * .75); yield 1 / 60; }
+    for (let i = 0; i < 50; i++) { setOp(Tm, i / 50 * .6); setOp(Y, i / 50 * .6); yield 1 / 60; }
+    const memL = new T.PointLight(0xffc880, 2.5, 7, 1.4); { const w = g.wpos(Tm); memL.position.set(w.x - .6, w.y + 1.4, w.z + .8); } g.scene.add(memL); let memOn = 1;
+    ST.run((function* () { while (memOn) { glowMotes(Tm, .7); glowMotes(Y, .7); yield 1 / 60; } g.scene.remove(memL); })(), "motesM");
     Tm.m.anim.play("Idle_Talking_Loop"); Y.m.anim.play("Sword_Idle");
     yield* ST.say([["TOMAS", "No, no. Not with your arm. Plant your feet, Elias."], ["TOMAS", "The strength comes up from the ground, through the whole of you. Like prayer: it is not only the lips that pray. It is the whole man."],
       ["YOUNG ELIAS", "Like this, Papa?"], ["TOMAS", "Like that. Now hold it… hold it… and let it come down."]]);
     Y.m.anim.play("Sword_Attack", { once: 1, restart: 1 }); yield .45; g.sfx("hit", .6); g.shake = .3; yield .6;
     yield* ST.say([["TOMAS", "There. You see? Not anger. Resolve."]]);
-    for (let i = 0; i < 60; i++) { setOp(Tm, (1 - i / 60) * .75); setOp(Y, (1 - i / 60) * .75); yield 1 / 60; }
+    for (let i = 0; i < 60; i++) { setOp(Tm, (1 - i / 60) * .6); setOp(Y, (1 - i / 60) * .6); memL.intensity = 2.5 * (1 - i / 60); yield 1 / 60; } memOn = 0;
     for (const a of [Tm, Y]) { g.scene.remove(a.m.g); } ST.actors = ST.actors.filter((x) => x !== Tm && x !== Y);
     yield* ST.say([["ELIAS", "I'll hold it, Papa. I'll hold on."]]);
     E.fervor = 100; g.goldFlash = .8; g.sfx("pulse", .7); g.toast("Not anger. Resolve. Your fervor is full.", 3.5);
@@ -185,7 +200,7 @@
       ["", "Rome lies far to the south. The Count's riders are already on the road."], ["", "Somewhere on that road, Mira is still praying. For you. And for the man who took her."]]);
     ST.boxT = 0; yield 1;
     const D = window.V3DBG; document.getElementById("endc").hidden = false; const es = document.getElementById("endstats");
-    if (es) es.textContent = `Foes laid low: ${E.kills} · Aves gathered: ${x.RS.aves} · Beads strung: ${x.RS.eq.map((b) => D.BEADS[b].name).join(", ") || "none"}${ST.flags.mercy ? " · You gave the widow water" : ""}. Next: Act II, The Little Poor Man (Assisi).`;
+    if (es) es.textContent = `Foes laid low: ${E.kills} · Aves gathered: ${x.RS.aves} · Beads strung: ${x.RS.eq.map((b) => D.BEADS[b].name).join(", ") || "none"}${ST.flags.mercy ? " · You gave the mother and her boy your holy water" : ST.flags.mercyMet ? " · You passed by the mother and her boy" : ""}. Next: Act II, The Little Poor Man (Assisi).`;
     ST.busy = 0;
   }
   let a1init = 0;

@@ -22,6 +22,8 @@
   function init() {
     G = window.V3API; T = G.T; FX = G.FX; inited = 1;
     G.KIND.corrado = mkCorrado; G.KIND.houndBoss = mkHoundBoss;
+    // persisted across sessions: a beaten boss stays beaten, a seen intro plays short
+    if (window.SAVE) for (const k in ENC) { if (SAVE.flag("boss." + k + ".done")) B.done[k] = 1; if (SAVE.flag("boss." + k + ".seen")) B.seen[k] = 1; }
     // clear the ordinary foes that were placed where the arenas now stand (populate() predates the bosses)
     for (const k in ENC) for (const ar of ENC[k].arenas) {
       for (const e of G.foes) if (!e.boss && e.br === ar.br && e.spawnS > ar.a - 4 && e.spawnS < ar.b + 4) G.destroyFoe(e);
@@ -64,34 +66,56 @@
   // ======================================================================
   // SERGEANT CORRADO — shield wall and flanged mace; a man, so he is beaten and spared, never slain
   // ======================================================================
-  function maceMesh() { const g = new T.Group(), iron = new T.MeshToonMaterial({ color: 0x4e5058, emissive: 0x0c0c10 }), ash = new T.MeshToonMaterial({ color: 0x5a3a20 }), brass = new T.MeshToonMaterial({ color: 0xb08a40 });
-    const haft = new T.Mesh(new T.CylinderGeometry(.028, .032, .82, 6), ash); haft.position.y = .3; g.add(haft);
-    const core = new T.Mesh(new T.CylinderGeometry(.06, .06, .22, 8), iron); core.position.y = .72; g.add(core);
-    for (let i = 0; i < 6; i++) { const f = new T.Mesh(new T.BoxGeometry(.025, .2, .1), iron); const a = i / 6 * Math.PI * 2; f.position.set(Math.cos(a) * .09, .72, Math.sin(a) * .09); f.rotation.y = -a; g.add(f); }
-    const cap = new T.Mesh(new T.ConeGeometry(.05, .08, 8), iron); cap.position.y = .86; g.add(cap); const pom = new T.Mesh(new T.SphereGeometry(.04, 8, 6), brass); pom.position.y = -.12; g.add(pom);
+  // realistic props (PBR, CC0 scans via VCHAR.propMat): a flanged mace of c.1300, a painted heater shield, a kettle hat over a mail coif
+  function maceMesh() { const V = window.VCHAR, g = new T.Group(), iron = V.propMat("steel", 0x8a8c92, { r: .46, m: .72 }), ash = V.propMat("wood", 0x6a4a2c), grip = V.propMat("leather", 0x3a2618, { rep: [.5, 1.5] });
+    const haft = new T.Mesh(new T.CylinderGeometry(.024, .03, .82, 10), ash); haft.position.y = .3; g.add(haft);
+    const wrap = new T.Mesh(new T.CylinderGeometry(.031, .031, .2, 10), grip); wrap.position.y = 0; g.add(wrap);
+    const core = new T.Mesh(new T.CylinderGeometry(.045, .05, .24, 12), iron); core.position.y = .72; g.add(core);
+    const fl = new T.Shape(); fl.moveTo(0, -.11); fl.lineTo(.05, -.07); fl.quadraticCurveTo(.075, 0, .05, .07); fl.lineTo(0, .11); fl.lineTo(0, -.11);
+    const flg = new T.ExtrudeGeometry(fl, { depth: .012, bevelEnabled: true, bevelThickness: .004, bevelSize: .004, bevelSegments: 1 }); flg.translate(0, 0, -.006);
+    for (let i = 0; i < 7; i++) { const f = new T.Mesh(flg, iron); const a = i / 7 * Math.PI * 2; f.position.set(Math.cos(a) * .04, .72, Math.sin(a) * .04); f.rotation.y = -a; g.add(f); }
+    const cap = new T.Mesh(new T.ConeGeometry(.045, .07, 12), iron); cap.position.y = .87; g.add(cap); const pom = new T.Mesh(new T.CylinderGeometry(.036, .03, .04, 10), iron); pom.position.y = -.12; g.add(pom);
     g.traverse((o) => { if (o.isMesh) o.castShadow = true; }); G.scene.add(g); return g; }
-  function shieldMesh() { const g = new T.Group(); const sh = new T.Shape(); sh.moveTo(-.33, .42); sh.lineTo(.33, .42); sh.quadraticCurveTo(.36, -.12, 0, -.5); sh.quadraticCurveTo(-.36, -.12, -.33, .42);
-    const red = new T.MeshToonMaterial({ color: 0x701424, emissive: 0x0a0204 }), gold = new T.MeshToonMaterial({ color: 0xc8a040, emissive: 0x100800 }), wood = new T.MeshToonMaterial({ color: 0x3a2414 });
-    const body = new T.Mesh(new T.ExtrudeGeometry(sh, { depth: .05, bevelEnabled: true, bevelSize: .02, bevelThickness: .02, bevelSegments: 1 }), red); body.position.z = -.03; g.add(body);
-    const back = new T.Mesh(new T.ExtrudeGeometry(sh, { depth: .01, bevelEnabled: false }), wood); back.position.z = -.045; g.add(back);
-    const v = new T.Mesh(new T.BoxGeometry(.07, .78, .03), gold); v.position.set(0, -.03, .045); const h = new T.Mesh(new T.BoxGeometry(.5, .07, .03), gold); h.position.set(0, .16, .045); const boss = new T.Mesh(new T.SphereGeometry(.07, 10, 6), gold); boss.position.set(0, .16, .06); boss.scale.z = .6; g.add(v, h, boss);
+  function shieldMesh() { const V = window.VCHAR, g = new T.Group(); const sh = new T.Shape(); sh.moveTo(-.33, .42); sh.lineTo(.33, .42); sh.quadraticCurveTo(.36, -.12, 0, -.5); sh.quadraticCurveTo(-.36, -.12, -.33, .42);
+    // painted linen over limewood, gesso-cracked: red field with an ochre cross; iron rim; leather back with enarmes
+    const red = new T.MeshStandardMaterial({ color: 0x74161e, roughness: .72, normalMap: V.tex("leather_n", false, [1.5, 1.5]), normalScale: new T.Vector2(.35, .35) }),
+      gold = new T.MeshStandardMaterial({ color: 0xb08a34, roughness: .6, normalMap: V.tex("leather_n", false, [1.5, 1.5]), normalScale: new T.Vector2(.3, .3) }),
+      wood = V.propMat("leather", 0x3a2616, { unique: 1 }), iron = V.propMat("steel", 0x55575c, { r: .5 });
+    for (const m of [red, gold]) { m.envMap = V.envMap(); m.envMapIntensity = .35; }
+    const bend = (geo, k) => { const p = geo.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i); p.setZ(i, p.getZ(i) - x * x * k); } geo.computeVertexNormals(); return geo; };
+    const fuv = (geo) => { const p = geo.attributes.position, uv = geo.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, p.getX(i) + .5, p.getY(i) + .5); return geo; };
+    const body = new T.Mesh(bend(fuv(new T.ExtrudeGeometry(sh, { depth: .03, bevelEnabled: true, bevelSize: .012, bevelThickness: .01, bevelSegments: 2, curveSegments: 10 })), .55), red); body.position.z = -.02; g.add(body);
+    const back = new T.Mesh(bend(new T.ExtrudeGeometry(sh, { depth: .006, bevelEnabled: false, curveSegments: 10 }), .55), wood); back.position.z = -.03; g.add(back);
+    const rimPts = sh.getSpacedPoints(48).map((p) => new T.Vector3(p.x * 1.0, p.y, -p.x * p.x * .55 + .022));
+    const rim = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(rimPts, true), 64, .011, 5, true), iron); g.add(rim);
+    const cv = new T.Mesh(bend(new T.BoxGeometry(.075, .74, .012, 1, 4, 1), .55), gold); cv.position.set(0, -.04, .028); const ch = new T.Mesh(bend(new T.BoxGeometry(.5, .075, .012, 8, 1, 1), .55), gold); ch.position.set(0, .16, .028); g.add(cv, ch);
     g.traverse((o) => { if (o.isMesh) o.castShadow = true; }); g.userData.mats = [red, gold]; G.scene.add(g); return g; }
-  function helmMesh() { const g = new T.Group(), steel = new T.MeshToonMaterial({ color: 0x6a6e78, emissive: 0x101014 });
-    const dome = new T.Mesh(new T.SphereGeometry(.15, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), steel); const brim = new T.Mesh(new T.CylinderGeometry(.25, .27, .025, 18), steel); brim.position.y = .01;
-    const ridge = new T.Mesh(new T.BoxGeometry(.02, .05, .3), steel); ridge.position.y = .13; g.add(dome, brim, ridge); g.traverse((o) => { if (o.isMesh) o.castShadow = true; }); G.scene.add(g); return g; }
+  function helmMesh() { const V = window.VCHAR, g = new T.Group(), steel = V.propMat("steel", 0x9a9ea6, { r: .42, m: .7 }), strap = V.propMat("leather", 0x2a1c12);
+    // chapel de fer: a raised crown riveted to a broad downturned brim (lathe profile in metres, y up from the brim)
+    const prof = [[0, .19], [.05, .185], [.1, .165], [.13, .12], [.14, .06], [.145, .03], [.17, .015], [.24, -.02], [.27, -.045], [.268, -.05], [.235, -.028], [.165, .004], [.135, .018], [.128, .06], [.118, .12], [.09, .16], [.045, .176], [0, .18]].map((p) => new T.Vector2(p[0], p[1]));
+    const hat = new T.Mesh(new T.LatheGeometry(prof, 28), steel); hat.position.y = .02;
+    const band = new T.Mesh(new T.TorusGeometry(.142, .008, 4, 28), steel); band.rotation.x = Math.PI / 2; band.position.y = .05;
+    const ridge = new T.Mesh(new T.BoxGeometry(.016, .02, .27), steel); ridge.position.y = .2; ridge.rotation.x = 0;
+    // mail coif under the hat (the face stays open): tiny riveted rings via the CC0 chainmail scan
+    const mail = new T.MeshStandardMaterial({ color: 0xb4b2aa, metalness: .9, roughness: .42, map: V.tex("mail_c", true, [6, 3]), normalMap: V.tex("mail_n", false, [6, 3]), roughnessMap: V.tex("mail_r", false, [6, 3]) }); mail.envMap = V.envMap(); mail.envMapIntensity = 1;
+    const coif = new T.Mesh(new T.SphereGeometry(.128, 20, 12, Math.PI * .78, Math.PI * 1.44, 0, Math.PI * .66), mail); coif.position.set(0, -.07, -.008); coif.scale.set(1, 1.18, 1.08);
+    const chin = new T.Mesh(new T.TorusGeometry(.105, .006, 4, 16, Math.PI), strap); chin.position.set(0, -.08, .01); chin.rotation.set(0, Math.PI / 2, Math.PI);
+    g.add(hat, band, ridge, coif, chin); g.traverse((o) => { if (o.isMesh) o.castShadow = true; }); G.scene.add(g); return g; }
+  // props ride bones: placed once in world space in the guard pose, then attached so every animation carries them
+  function propW(o, out) { return o.getWorldPosition(out || new T.Vector3()); }
 
   function mkCorrado(br, s) {
-    const e = G.baseFoe("corrado", br, s, { hp: 28, max: 28, hh: 2.1, rad: .6, heavy: 1, boss: 1, human: 1, f: -1, st: "intro", poise: 6, poiseMax: 6, name: "Corrado, Sergeant of the Rocca", ph: 1, turnT: 0, blocks: 0, guardK: 1 });
+    const e = G.baseFoe("corrado", br, s, { hp: 52, max: 52, hh: 2.1, rad: .6, heavy: 1, boss: 1, human: 1, f: -1, st: "intro", poise: 9, poiseMax: 9, name: "Corrado, Sergeant of the Rocca", ph: 1, turnT: 0, blocks: 0, guardK: 1 });
     e.m = G.mkHuman("sergeant", 1.78 * 1.15); e.mace = maceMesh(); e.shield = shieldMesh(); e.helm = helmMesh();
     e.m.anim.play("Idle_Shield_Loop", { fb: "Idle_Loop" });
     const guarding = () => ["walk", "chase", "intro", "idle", "back"].includes(e.st);
     e.guard = () => { if (!e.alive || !guarding()) return false; if (Math.sign(G.dS(e, G.E) || 1) !== e.f) return false; // shield faces one way only
-      const P = G.E; if (P.st === "atk" && P.M && (P.M.heavy || P.M.plunge)) { guardBreak(e); return false; }
+      const P = G.E; if (P.st === "atk" && P.M && (P.M.heavy || P.M.plunge) && !(e.brkT > 0)) { guardBreak(e); return false; } // a veteran: the same trick will not work twice in a row
       e.blocks++; e.blockFx = .2; if (e.blocks === 2) G.toast("His shield turns the blade — break it with the heavy third strike, or get behind him.", 3.5);
       if (e.blocks % 4 === 0 && e.st !== "intro") { e.st = "back"; e.t = 0; } // a shove after a flurry
       return true; };
-    e.onHit = (dmg) => { if (!e.alive) return; e.poise -= dmg; G.shake = Math.max(G.shake, .2);
-      if (e.poise <= 0 && e.st !== "stagger") { e.st = "stagger"; e.t = 0; e.vs = 0; e.poise = e.poiseMax; e.m.anim.play("Hit_Knockback", { once: 1, restart: 1, fb: "Hit_Chest" }); G.floatText(e, "Staggered!", "#ffe090", 1.2); G.hitstop = Math.max(G.hitstop, .12); G.sfx("hit", 1.3); }
+    e.onHit = (dmg) => { if (!e.alive) return; const open = e.st === "stagger" || e.st === "broken"; if (!open) e.poise -= dmg; G.shake = Math.max(G.shake, .2); // no stagger-lock: poise only breaks from guard
+      if (e.poise <= 0 && !open) { e.st = "stagger"; e.t = 0; e.vs = 0; e.poise = e.poiseMax; e.m.anim.play("Hit_Knockback", { once: 1, restart: 1, fb: "Hit_Chest" }); G.floatText(e, "Staggered!", "#ffe090", 1.2); G.hitstop = Math.max(G.hitstop, .12); G.sfx("hit", 1.3); }
       if (e.ph === 1 && e.hp <= e.max * .5) { e.ph = 2; e.cd = .3; G.say([["CORRADO", "Stubborn as your father. Very well — no more lessons."]]); G.shake = .8; G.sfx("growl", .8); } };
     e.update = (dt, d) => corradoAI(e, dt, d);
     e.onDefeat = () => corradoYield(e);
@@ -99,11 +123,11 @@
     e.cleanup = () => { for (const m of [e.mace, e.shield, e.helm]) m && m.parent && m.parent.remove(m); };
     return e;
   }
-  function guardBreak(e) { e.st = "broken"; e.t = 0; e.vs = -e.f * 2.5; e.poise = Math.max(0, e.poise - 2);
+  function guardBreak(e) { e.st = "broken"; e.t = 0; e.brkT = 5 + rnd() * 2; e.vs = -e.f * 2.5; e.poise = Math.max(0, e.poise - 2);
     e.m.anim.play("Idle_Shield_Break", { once: 1, restart: 1, fb: "Hit_Chest" }); G.sfx("block", 1.6); G.sfx("hit", 1); G.hitstop = Math.max(G.hitstop, .16); G.shake = Math.max(G.shake, .7);
-    const p = e.shield.position; FX.spark(p.x, p.y, p.z, 40, [1, .85, .45], 9); FX.flash(p.x, p.y, p.z, 0xffd890, 60, .3, 12); FX.ring(p.x, p.y - 1, p.z, 2.2, 0xffe0a0, .35); G.floatText(e, "Guard broken!", "#ffe090", 1.3, 17); }
+    const p = propW(e.shield); FX.spark(p.x, p.y, p.z, 40, [1, .85, .45], 9); FX.flash(p.x, p.y, p.z, 0xffd890, 60, .3, 12); FX.ring(p.x, p.y - 1, p.z, 2.2, 0xffe0a0, .35); G.floatText(e, "Guard broken!", "#ffe090", 1.3, 17); }
   function corradoAI(e, dt, d) {
-    const ad = Math.abs(d), P = G.E, sp = e.ph === 2 ? 1.25 : 1, lock = BOSSES.lock(); const an = e.m.anim;
+    const ad = Math.abs(d), P = G.E, sp = e.ph === 2 ? 1.25 : 1, lock = BOSSES.lock(); const an = e.m.anim; e.brkT = (e.brkT || 0) - dt;
     if (e.st === "chase" || e.st === "idle") e.st = "walk";
     if (e.st === "intro") { e.vs = 0; an.play("Idle_Shield_Loop", { fb: "Idle_Loop" }); return; }
     if (e.st === "walk") { // keep the shield toward Elias, slow to turn: jumping over him opens his back
@@ -114,7 +138,7 @@
         if (ad < 3.4 && r < .45) { e.st = "comboT"; G.sfx("swing", .5); }
         else if (r < .78 || ad < 2.5) { e.st = "slamT"; G.sfx("growl", .6); }
         else { e.st = "chargeT"; G.sfx("growl", .8); e.cs = e.s; } } return; }
-    if (e.st === "back") { e.vs = -e.f * 3.2 * (e.t < .25 ? 1 : 0); an.play("Shield_OneShot", { once: 1, fb: "Idle_Shield_Loop" }); if (!e.hd && e.t > .12) { e.hd = 1; if (ad < 1.8 && P.y < 1) { P.vs = e.f * 7; G.sfx("block", 1.2); const p = e.shield.position; FX.spark(p.x, p.y, p.z, 12, [1, .9, .6], 5); } } if (e.t > .7) { e.hd = 0; e.st = "walk"; e.cd = .6; } return; }
+    if (e.st === "back") { e.vs = -e.f * 3.2 * (e.t < .25 ? 1 : 0); an.play("Shield_OneShot", { once: 1, fb: "Idle_Shield_Loop" }); if (!e.hd && e.t > .12) { e.hd = 1; if (ad < 1.8 && P.y < 1) { P.vs = e.f * 7; G.sfx("block", 1.2); const p = propW(e.shield); FX.spark(p.x, p.y, p.z, 12, [1, .9, .6], 5); } } if (e.t > .7) { e.hd = 0; e.st = "walk"; e.cd = .6; } return; }
     // --- two/three-blow mace combo: each swing announced by a glint on the flanges
     if (e.st === "comboT") { e.vs = 0; an.play("Sword_Idle", { fb: "Idle_Loop" }); e.tell = 1; if (e.t > .5 / sp) { e.st = "combo"; e.t = 0; e.hd = 0; an.play(["Sword_Regular_A", "Sword_Regular_B", "Sword_Regular_C"][e.n % 3], { once: 1, restart: 1, fb: "Sword_Attack", speed: 1.15 * sp }); G.sfx("swing", 1.1); } return; }
     if (e.st === "combo") { e.vs = e.f * (e.t < .18 ? 3.2 : 0); if (!e.hd && e.t > .2 / sp) { e.hd = 1; if (Math.sign(d) === e.f && ad < 2.7 && P.y < 1.4) G.hurtPlayer(1, -d); }
@@ -139,7 +163,7 @@
         an.play("Hit_Knockback", { once: 1, restart: 1, fb: "Hit_Chest" }); G.toast("He struck the fire wall — his guard is down!", 1.8); }
       else if (e.t > 2.2) { e.st = "tired"; e.t = 0; } return; }
     if (e.st === "stun") { e.vs *= Math.exp(-dt * 4); if (e.t > 1.1) an.play("Idle_Loop", { fade: .3 }); if (e.t > 2) { e.st = "walk"; e.cd = .8; } return; }
-    if (e.st === "broken" || e.st === "stagger") { e.vs *= Math.exp(-dt * 5); if (e.t > (e.st === "broken" ? 1.5 : 1.8)) { e.st = "walk"; e.cd = .5 + rnd() * .5; e.f = Math.sign(d) || e.f; } return; }
+    if (e.st === "broken" || e.st === "stagger") { e.vs *= Math.exp(-dt * 5); if (e.t > (e.st === "broken" ? 1.15 : 1.4)) { const was = e.st; e.st = was === "stagger" && Math.abs(d) < 1.8 ? "back" : "walk"; e.t = 0; e.hd = 0; e.cd = .9 + rnd() * .6; e.f = Math.sign(d) || e.f; } return; }
     if (e.st === "tired") { e.vs *= Math.exp(-dt * 6); an.play("Idle_Loop", { fade: .25 }); if (e.t > .9 / sp) { e.st = "walk"; e.cd = .8 + rnd() * .8; } return; }
     e.st = "walk";
   }
@@ -147,14 +171,15 @@
   function corradoFx(e, dt) {
     const m = e.m, g = m.g, ry = g.rotation.y, fx = Math.sin(ry), fz = Math.cos(ry);
     if (e.st === "yield" || e.st === "spared" || e.st === "leave") { if (e.kneel) window.VCHAR.prayHands(m.inst, m.k); }
-    // helmet on the head
-    const hd = G.boneW(m, "Head", _v()); e.helm.position.set(hd.x + fx * .02, hd.y + .13, hd.z + fz * .02); e.helm.rotation.set(0, ry, 0);
+    // helmet and shield: posed once in world space (guard pose), then parented to the head / left hand so they never drift or clip
+    if (!e.rigged && e.t > .05) { e.rigged = 1; const hb = m.bone("Head"), hl = m.bone("hand_l"); g.updateMatrixWorld(true);
+      const hd = G.boneW(m, "Head", _v()); e.helm.position.set(hd.x - fx * .005, hd.y + .085, hd.z - fz * .005); e.helm.rotation.set(0, ry, 0); e.helm.scale.setScalar(1.08); if (hb) hb.attach(e.helm);
+      if (hl) { const p = G.boneW(m, "hand_l", _v()), sc = G.boneW(m, "spine_03", _v()); const ox = p.x - sc.x, oz = p.z - sc.z, ol = Math.hypot(ox, oz) || 1; // outward from the chest, through the fist
+        e.shield.position.set(p.x + fx * .15 + ox / ol * .05, p.y + .04, p.z + fz * .15 + oz / ol * .05); e.shield.rotation.set(0, ry, 0); e.shield.scale.setScalar(1.12); hl.attach(e.shield); e.shieldOn = 1; } }
     // mace in the right fist (dropped on the ground once he yields)
     if (!e.maceDown) { const hb = m.bone("hand_r"); if (hb) { hb.updateWorldMatrix(true, false); hb.getWorldPosition(e.mace.position); hb.getWorldQuaternion(e.mace.quaternion); e.mace.translateY(-.02); } }
     // shield: carried before the chest while guarding, swung out on the arm when he strikes
-    if (!e.shieldDown) { const gk = ["walk", "intro", "idle", "chase", "back", "chargeT", "charge"].includes(e.st) ? 1 : 0; e.guardK = lerp(e.guardK, gk, 1 - Math.exp(-dt * 10));
-      const hl = G.boneW(m, "hand_l", _v()), ch = G.boneW(m, "spine_03", _v()); const gp = new T.Vector3(ch.x + fx * .42, ch.y - .1, ch.z + fz * .42), ap = new T.Vector3(hl.x + fx * .1, hl.y, hl.z + fz * .1);
-      e.shield.position.lerpVectors(ap, gp, e.guardK); e.shield.rotation.set(e.st === "broken" ? -.5 : 0, ry + (1 - e.guardK) * -.6 * e.f, 0); e.shield.scale.setScalar(1.15);
+    if (!e.shieldDown) {
       if (e.blockFx > 0) { e.blockFx -= dt; for (const mm of e.shield.userData.mats) mm.emissive.setRGB(.6 * e.blockFx * 4, .45 * e.blockFx * 4, .2 * e.blockFx * 4); } else for (const mm of e.shield.userData.mats) mm.emissive.setRGB(.03, .01, .01); }
     // tells: the mace head flashes before every blow
     if (e.tell) { e.tell = 0; const p = new T.Vector3(0, .75, 0).applyQuaternion(e.mace.quaternion).add(e.mace.position); glint(p, .9 + .3 * Math.sin(G.time * 30), [1, .9, .6]); }
@@ -173,13 +198,13 @@
     if (S.step === 0 && S.t > .9) { S.step = 1; e.kneel = 1; e.m.anim.play("Fixing_Kneeling", { speed: 0, at: .18, restart: 1, fade: .35 }); G.sfx("step", 2);
       // he lays the mace down before him, and lets the shield fall
       e.maceDown = 1; e.shieldDown = 1; const w = G.wpos({ br: e.br, s: e.s - e.f * -.95, lat: .25 }); e.mace.position.set(w.x, w.gy + .05, w.z); e.mace.rotation.set(0, Math.atan2(w.tx, w.tz), Math.PI / 2); e.mace.rotation.order = "YXZ"; e.mace.rotation.set(Math.PI / 2, Math.atan2(w.tx, w.tz) + Math.PI / 2, 0);
-      const ws = G.wpos({ br: e.br, s: e.s - e.f * .4, lat: -.7 }); e.shield.position.set(ws.x, ws.gy + .06, ws.z); e.shield.rotation.set(-Math.PI / 2, 0, .4);
+      const ws = G.wpos({ br: e.br, s: e.s - e.f * .4, lat: -.7 }); G.scene.attach(e.shield); e.shield.position.set(ws.x, ws.gy + .06, ws.z); e.shield.rotation.set(-Math.PI / 2, 0, .4);
       FX.dust(w.x, w.gy, w.z, 6, 1); G.sfx("block", .6); }
     if (S.step === 1 && S.t > 1.8) { S.step = 2; G.ctrl = 0; P.vs = 0; if (P.st !== "dead") P.st = "free";
       const d = G.dS(P, e); if (Math.abs(d) < 2.2) P.s = e.s - Math.sign(d || 1) * 2.4; P.f = Math.sign(G.dS(P, e) || 1);
       G.say([["CORRADO", "Enough… enough. Finish it, boy. That is what he would do."], ["ELIAS", "My father told me not to learn to hate. Get up."], ["CORRADO", "I have a son your age, in the castle. The Count holds him so that I obey."],
         ["CORRADO", "Your sister rode south with the Count, toward Assisi. She was alive. She was praying for him. For him!"], ["ELIAS", "Then go home to your son. And pray for us both."]], () => { S.step = 3; S.t = 0; }); }
-    if (S.step === 3) { S.step = 4; G.ctrl = 1; B.done.corrado = 1; B.phase = "off"; B.ar = null; B.foe = null; B.camMode = null; G.toast("Corrado lays down his mace.", 2.6); G.sfx("bell", .6);
+    if (S.step === 3) { S.step = 4; G.ctrl = 1; B.done.corrado = 1; saveFlag("corrado", "done"); B.phase = "off"; B.ar = null; B.foe = null; B.camMode = null; G.toast("Corrado lays down his mace.", 2.6); G.sfx("bell", .6);
       G.checkpoint = { br: e.br, s: clamp(e.s - 3, 1, 150), name: "the place Corrado knelt" }; e.kneel = 0; e.st = "leave"; e.t = 0; e.m.anim.play("Idle_Loop", { fade: .5 }); }
     if (S.step === 4) { // he rises and walks home, back down the road toward the castle and his son
       if (e.t > 1.2) { e.m.anim.play("Walk_Loop", { fade: .3 }); e.f = -1; e.s -= dt * 1.5; e.lat = Math.max(-2.6, (e.lat || 0) - dt * .4); }
@@ -191,9 +216,9 @@
   // ======================================================================
   const HS = 3.6; // scale over an ordinary wolf
   function mkHoundBoss(br, s) {
-    const e = G.baseFoe("houndBoss", br, s, { hp: 54, max: 54, hh: 3.1, rad: 2.3, heavy: 1, boss: 1, f: -1, st: "intro", poise: 12, poiseMax: 12, name: "The Hound of Valcorvo", ph: 1, eye: 1, cd: 1.2 });
-    e.m = G.mkBeast(G.A.wolf, 1.15 * HS, G.A.wolfClips, 0x2c2422, 0);
-    for (const m of e.m.mats) { if (m.color) m.color.setHex(0x3a2e2a); if (m.emissive) { m.emissive.setHex(0x1a0602); m.userData.em = m.emissive.clone(); } } // charred, soot-dark hide
+    const e = G.baseFoe("houndBoss", br, s, { hp: 100, max: 100, hh: 3.1, rad: 2.3, heavy: 1, boss: 1, f: -1, st: "intro", poise: 16, poiseMax: 16, name: "The Hound of Valcorvo", ph: 1, eye: 1, cd: 1.2 });
+    e.m = G.mkBeast(G.A.wolf, 1.15 * HS, G.A.wolfClips, 0x2c2422, 0, { ember: 1, r: .92, ns: 1.4 }); // charred fur with ember cracks breathing under it
+    for (const m of e.m.mats) { if (m.color) m.color.setHex(0x241e1c); if (m.emissive) { m.emissive.setHex(0x120402); m.userData.em = m.emissive.clone(); } } // charred, soot-dark hide
     e.m.anim.play("Idle_2_HeadLow", { fb: "Idle" });
     e.onHit = (dmg, kind) => { if (!e.alive) return; if (e.st === "down") { e.hp -= dmg * .5; } else e.poise -= dmg;
       if (e.poise <= 0 && e.st !== "down" && e.st !== "howl") houndDown(e, "The Hound is down — strike!");
@@ -231,12 +256,12 @@
     if (e.st === "pounce") { e.vy -= 30 * dt; e.y += e.vy * dt; B.mark.set(e.br, e.tgt, 2.8, .9);
       if (e.y <= 0 && e.t > .2) { e.y = 0; e.vs = 0; e.st = "land"; e.t = 0; e.hd = 0; const w = G.wpos(e); G.shake = Math.max(G.shake, 1.1); G.hitstop = Math.max(G.hitstop, .06); G.sfx("boom", .9);
         FX.ring(w.x, w.gy, w.z, 5, 0xff7a30, .5); FX.dust(w.x, w.gy, w.z, 30, 6); for (let i = 0; i < 24; i++) FX.ember(w.x + (rnd() - .5) * 3, w.gy + .3, w.z + (rnd() - .5) * 3, { vy: 3 }); FX.flash(w.x, w.gy + 1, w.z, 0xff6020, 70, .4, 18);
-        if (ad < e.rad + .9 && P.y < 1.4) G.hurtPlayer(2, -d, 1);
+        if (ad < e.rad + .9 && P.y < 1.4) G.hurtPlayer(e.ph >= 3 ? 2 : 1, -d, 1);
         if (e.ph >= 2) for (const dir of [-1, 1]) G.hazards.push({ br: e.br, s: e.s + dir * 2.2, dir, sp: 10, life: 1, max: 1, kind: "wave", r: .7, fire: 1 }); }
       return; }
     if (e.st === "land") { e.vs = 0; an.play("Idle", { fade: .2 }); if (e.t > (p3 ? .7 : 1.05)) { e.st = "prowl"; e.cd = (.9 + rnd() * .9) / sp; } return; }
     // --- bite combo: head drops and the eyes burn, then two or three lunging snaps
-    if (e.st === "biteT") { e.vs = 0; e.eye = 2.4; e.f = Math.sign(d) || e.f; e.tellHead = 1; an.play("Idle_2_HeadLow", { fb: "Idle" }); if (e.t > (e.n ? .32 : .55) / sp) { e.st = "bite"; e.t = 0; e.hd = 0; an.play("Attack", { once: 1, restart: 1, speed: 1.3 * sp }); G.sfx("growl", 1.3); G.sfx("swing", .8); } return; }
+    if (e.st === "biteT") { e.vs = 0; e.eye = 2.4; e.f = Math.sign(d) || e.f; e.tellHead = 1; an.play("Idle_2_HeadLow", { fb: "Idle" }); if (e.t > (e.n ? .42 : .72) / sp) { e.st = "bite"; e.t = 0; e.hd = 0; an.play("Attack", { once: 1, restart: 1, speed: 1.3 * sp }); G.sfx("growl", 1.3); G.sfx("swing", .8); } return; }
     if (e.st === "bite") { e.vs = e.f * (e.t < .22 ? 7.5 * sp : 0); if (!e.hd && e.t > .18) { e.hd = 1; const fr = d * e.f; if (fr > -1 && fr < e.rad + 1.6 && P.y < 2.2) G.hurtPlayer(1, -d);
         const [hx, hz] = fwdOf(e), h = G.boneW(e.m, "Head", _v()); FX.spark(h.x + hx, h.y, h.z + hz, 8, [1, .5, .2], 4); }
       if (e.t > .42) { e.n++; if (e.n < (e.ph === 1 ? 2 : 3)) { e.st = "biteT"; e.t = 0; } else { e.st = "land"; e.t = 0; } } return; }
@@ -319,7 +344,7 @@
       if (dz >= 1 && !e.gone) { e.gone = 1; G.destroyFoe(e); houndWon(e, w); } }
   }
   function houndWon(e, w) {
-    B.phase = "won"; B.camMode = null; B.done.hound = 1; G.goldFlash = 1; G.whiteFlash = .3; G.shake = .8; G.sfx("bell", 1); G.sfx("pulse", .8);
+    B.phase = "won"; B.camMode = null; B.done.hound = 1; saveFlag("hound", "done"); G.goldFlash = 1; G.whiteFlash = .3; G.shake = .8; G.sfx("bell", 1); G.sfx("pulse", .8);
     FX.ring(w.x, w.gy, w.z, 9, 0xffe0a0, .9); FX.ring(w.x, w.gy + .5, w.z, 6, 0xfff4d0, .7); FX.flash(w.x, w.gy + 2, w.z, 0xffe8b0, 160, 1.2, 30);
     for (let i = 0; i < 80; i++) FX.holy(w.x + (rnd() - .5) * 4, w.gy + rnd() * 5, w.z + (rnd() - .5) * 3, 1, 2.5);
     G.toast("The thing that rode the Hound is cast out. Only ash — and a wolf, trembling.", 4.5);
@@ -335,8 +360,9 @@
     if (F.t > 7) { m.g.parent && m.g.parent.remove(m.g); B.freed = null; } }
 
   // ---------------- encounter flow ----------------
+  function saveFlag(id, what) { try { window.SAVE && SAVE.setFlag("boss." + id + "." + what); } catch (_) {} }
   function start(enc, ar) {
-    B.cur = enc; B.ar = ar; B.phase = "intro"; B.t = 0; const quick = !!B.seen[enc.id]; B.quick = quick; B.seen[enc.id] = 1;
+    B.cur = enc; B.ar = ar; B.phase = "intro"; B.t = 0; const quick = !!B.seen[enc.id]; B.quick = quick; B.seen[enc.id] = 1; saveFlag(enc.id, "seen");
     for (const e of G.foes) if (e.alive && !e.boss && e.br === ar.br && e.s > ar.a - 2 && e.s < ar.b + 2) { const w = G.wpos(e); FX.puff(w.x, w.y + 1, w.z, { s: 2, life: 2 }); e.alive = 0; e.gone = 1; G.destroyFoe(e); }
     const f = G.spawn(enc.kind, ar.br, ar.at); f.active = 1; f.f = Math.sign(G.dS(f, G.E) || -1); B.foe = f; B.chip[enc.id] = f.max;
     G.ctrl = 0; G.E.vs = 0; B.camMode = quick ? "wide" : "close"; G.sfx("fire", 1.2); G.sfx("boom", .7); G.shake = .5;
@@ -344,7 +370,7 @@
   function updateIntro(dt) {
     const enc = B.cur, f = B.foe, t = B.t, q = B.quick;
     if (!q && t > .9 && !B.roared) { B.roared = 1; if (enc.id === "hound") { roar(1.2); f.m.anim.play("Idle_2", { fb: "Idle", restart: 1 }); f.eye = 3; const w = G.wpos(f); FX.ring(w.x, w.gy, w.z, 7, 0xff4010, .7); for (let i = 0; i < 30; i++) FX.ember(w.x, w.gy + 2, w.z, { vy: 4 }); FX.flash(w.x, w.gy + 3, w.z, 0xff4010, 100, .6, 22); }
-      else { G.sfx("block", 1.4); G.sfx("growl", .7); f.m.anim.play("Shield_OneShot", { once: 1, restart: 1, fb: "Idle_Shield_Loop" }); const p = f.shield.position; FX.spark(p.x, p.y, p.z, 20, [1, .9, .6], 6); G.shake = .5; } }
+      else { G.sfx("block", 1.4); G.sfx("growl", .7); f.m.anim.play("Shield_OneShot", { once: 1, restart: 1, fb: "Idle_Shield_Loop" }); const p = propW(f.shield); FX.spark(p.x, p.y, p.z, 20, [1, .9, .6], 6); G.shake = .5; } }
     if (enc.id === "hound" && !q && t > .9 && t < 2.4) { f.eye = 3; }
     if (t > (q ? .1 : 1.5) && B.camMode === "close") B.camMode = "wide";
     if (t > (q ? .2 : 1.7) && !B.card) { B.card = { title: enc.title, sub: enc.sub, t: 0, dur: q ? 2.2 : 3.6 }; if (window.V3S) V3S.areaT = 0; } // the name card replaces the area title
@@ -357,7 +383,7 @@
     const E = G.E; if (!E) return;
     B.t += dt; if (B.card) { B.card.t += dt; if (B.card.t > B.card.dur || (B.phase === "fight" && B.card.t < B.card.dur - .5 && B.cur)) B.card.t = Math.max(B.card.t, B.card.dur - .5); if (B.card.t > B.card.dur) B.card = null; }
     // Malacoda gets the same entrance as the new bosses
-    if (G.bossOn && G.boss && !B.mal && !B.malSeen) { B.malSeen = 1; B.mal = { t: 0 }; B.card = { title: "MALACODA", sub: "Chief of the Malebranche · Inferno XXI", t: 0, dur: 3.6 }; if (window.V3S) V3S.areaT = 0; roar(1.2); G.shake = 1; }
+    if (G.bossOn && G.boss && !B.mal && !B.malSeen) { B.malSeen = 1; saveFlag("malacoda", "seen"); B.mal = { t: 0 }; B.card = { title: "MALACODA", sub: "Chief of the Malebranche · Inferno XXI", t: 0, dur: 3.6 }; if (window.V3S) V3S.areaT = 0; roar(1.2); G.shake = 1; }
     if (B.mal) { B.mal.t += dt; if (B.mal.t > 3 || !G.bossOn) B.mal = null; }
     if (B.phase === "off" && !B.scene) for (const k in ENC) { if (B.done[k]) continue; for (const ar of ENC[k].arenas) if (E.br === ar.br && E.s > ar.trig && E.s < ar.b && !E.dead) { start(ENC[k], ar); break; } if (B.phase !== "off") break; }
     if (B.phase === "intro") updateIntro(dt);

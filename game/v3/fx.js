@@ -80,12 +80,16 @@
   // iPos = xyz + seed, iSize = width, height, intensity, lean (how much the wind bends it)
   const FLAME_VS = `attribute vec4 iPos; attribute vec4 iSize; uniform float t; uniform vec3 wind; uniform float gust;
     varying vec2 vUv; varying float vSeed; varying float vInt; varying float vFog;
-    void main(){ vUv=uv; vSeed=iPos.w; vInt=iSize.z;
+    uniform float layers;
+    void main(){ vUv=uv; float ly=position.z; vSeed=fract(iPos.w+ly*.371); vInt=iSize.z*(layers>1.?(ly<.5?.62:.42):1.);
       vec3 camR=normalize(vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0]));
+      // volumetric look: crossed layers (rotated about Y, pushed fore/aft) with their own noise seeds -> parallax + depth as the camera moves
+      vec3 camF=normalize(vec3(viewMatrix[0][2],0.,viewMatrix[2][2])); float an=ly<.5?0.:(ly<1.5?.85:-.85);
+      camR=normalize(camR*cos(an)+cross(vec3(0.,1.,0.),camR)*sin(an)); float lw=ly<.5?1.:.82;
       float hy=position.y, ph=iPos.w*6.283;
       float sw=(sin(t*2.3+ph+hy*3.)*.09+sin(t*5.7+ph*1.7+hy*7.)*.045)*hy*hy;
       float lk=iSize.w*(.55+.75*gust)*(1.+.25*sin(t*1.7+ph));
-      vec3 wp=iPos.xyz+camR*((position.x+sw)*iSize.x)+vec3(0.,hy*iSize.y*(1.-.18*lk*hy),0.)+wind*lk*pow(hy,1.7)*min(iSize.y,iSize.x*2.2);
+      vec3 wp=iPos.xyz+camF*(ly<.5?0.:(ly<1.5?.18:-.18))*iSize.x+camR*((position.x+sw)*iSize.x*lw)+vec3(0.,hy*iSize.y*(ly<.5?1.:.9)*(1.-.18*lk*hy),0.)+wind*lk*pow(hy,1.7)*min(iSize.y,iSize.x*2.2);
       vec4 mv=viewMatrix*vec4(wp,1.); vFog=-mv.z; gl_Position=projectionMatrix*mv; }`;
   const FLAME_FS = `uniform float t; uniform vec3 fogColor; uniform float fogNear; uniform float fogFar; varying vec2 vUv; varying float vSeed; varying float vInt; varying float vFog;
     float h(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
@@ -111,12 +115,16 @@
       gl_FragColor=vec4(c*f*vInt*.85*(1.-fogK*.85),1.);
       if(f<.01) discard; }`;
   function makeFlames(n) {
-    const base = new T.PlaneGeometry(1, 1, 1, 6); base.translate(0, .5, 0);
+    const L = window.QUAL && QUAL.P.tri ? 3 : 2; // flame layers (crossed sheets); low/med presets use 2
+    const one = new T.PlaneGeometry(1, 1, 1, 6); one.translate(0, .5, 0);
+    const pos = [], uvs = [], idx = []; const nv = one.attributes.position.count;
+    for (let l = 0; l < L; l++) { for (let i = 0; i < nv; i++) { pos.push(one.attributes.position.getX(i), one.attributes.position.getY(i), l); uvs.push(one.attributes.uv.getX(i), one.attributes.uv.getY(i)); } for (let i = 0; i < one.index.count; i++) idx.push(one.index.getX(i) + l * nv); }
+    const base = new T.BufferGeometry(); base.setAttribute("position", new T.Float32BufferAttribute(pos, 3)); base.setAttribute("uv", new T.Float32BufferAttribute(uvs, 2)); base.setIndex(idx);
     const g = new T.InstancedBufferGeometry(); g.index = base.index; g.setAttribute("position", base.attributes.position); g.setAttribute("uv", base.attributes.uv);
     const P = new Float32Array(n * 4), S = new Float32Array(n * 4);
     g.setAttribute("iPos", new T.InstancedBufferAttribute(P, 4).setUsage(T.DynamicDrawUsage)); g.setAttribute("iSize", new T.InstancedBufferAttribute(S, 4).setUsage(T.DynamicDrawUsage));
     g.instanceCount = 0;
-    const m = new T.ShaderMaterial({ uniforms: { t: { value: 0 }, wind: { value: new T.Vector3(.35, 0, -.15) }, gust: { value: .5 }, fogColor: { value: new T.Color(0x1c1630) }, fogNear: { value: 28 }, fogFar: { value: 150 } }, vertexShader: FLAME_VS, fragmentShader: FLAME_FS,
+    const m = new T.ShaderMaterial({ uniforms: { layers: { value: L }, t: { value: 0 }, wind: { value: new T.Vector3(.35, 0, -.15) }, gust: { value: .5 }, fogColor: { value: new T.Color(0x1c1630) }, fogNear: { value: 28 }, fogFar: { value: 150 } }, vertexShader: FLAME_VS, fragmentShader: FLAME_FS,
       transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide });
     const mesh = new T.Mesh(g, m); mesh.frustumCulled = false; mesh.renderOrder = 4;
     return { mesh, g, P, S, n, stat: [], dyn: 0, m };
@@ -214,13 +222,16 @@
     FX.add.add({ x: x + (R() - .5) * .4 * s, y, z: z + (R() - .5) * .4 * s, vx: (R() - .5) * .5, vy: (1.4 + R() * 1.6) * Math.sqrt(s), vz: (R() - .5) * .5, life: .45 + R() * .5, max: .95,
       s0: (.38 + R() * .3) * s, s1: .06 * s, c0: o.c0 || [1, .72, .3], c1: o.c1 || [.7, .12, .02], a: o.a || .55, r: R() * 6, vr: (R() - .5) * 2, drag: .98, wind: .8, fin: .08, fo: 1.2 });
   };
+  FX.Q = 1; // particle density from the quality governor (quality.js)
   FX.ember = function (x, y, z, o = {}) {
+    if (FX.Q < 1 && R() > FX.Q) return;
     const l = 1.2 + R() * 1.8;
     FX.dot.add({ x, y, z, vx: (R() - .5) * 1.6 + (o.vx || 0), vy: 1.2 + R() * 2.4 + (o.vy || 0), vz: (R() - .5) * 1.6, life: l, max: l, s0: .09 + R() * .06, s1: .02,
       c0: o.c || [1, .7, .25], c1: [1, .25, .05], a: 1, r: 0, g: -.3, drag: .985, wind: 1.6, wob: 3, ph: R() * 9, fin: .02, fo: 2 });
   };
   FX.puff = function (x, y, z, o = {}) { // smoke
-    const l = (o.life || 3.5) * (.7 + R() * .6), s = o.s || 1;
+    if (FX.Q < 1 && R() > FX.Q) return;
+    const l = (o.life || 3.5) * (.7 + R() * .6), s = (o.s || 1) * (FX.Q < 1 ? 1 + (1 - FX.Q) * .5 : 1);
     FX.smoke.add({ x: x + (R() - .5) * .3 * s, y, z: z + (R() - .5) * .3 * s, vx: (R() - .5) * .4 + (o.vx || 0), vy: (o.vy != null ? o.vy : .9) * (.6 + R() * .8), vz: (R() - .5) * .4 + (o.vz || 0),
       life: l, max: l, s0: (o.s0 || .6) * s, s1: (o.s1 || 3.2) * s, c0: o.c0 || [.13, .11, .11], c1: o.c1 || [.32, .29, .3], a: o.a || .5, r: R() * 6, vr: (R() - .5) * .6,
       drag: o.drag || .992, wind: o.wind != null ? o.wind : 1, fin: .12, fo: 1.4 });

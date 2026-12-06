@@ -102,7 +102,7 @@
     }
     W3.TH = { H, D, nx, nz };
     const g = new T.PlaneGeometry(TB.x1 - TB.x0, TB.z1 - TB.z0, nx - 1, nz - 1); g.rotateX(-Math.PI / 2);
-    const pos = g.attributes.position, col = new Float32Array(pos.count * 3);
+    const pos = g.attributes.position, col = new Float32Array(pos.count * 3), aW = new Float32Array(pos.count * 3), aT = new Float32Array(pos.count * 3);
     for (let i = 0; i < pos.count; i++) { const ix = i % nx, iz = Math.floor(i / nx); pos.setX(i, TB.x0 + ix * TB.res); pos.setZ(i, TB.z0 + iz * TB.res); pos.setY(i, H[i]); }
     g.computeVertexNormals(); const nrm = g.attributes.normal;
     for (let i = 0; i < pos.count; i++) {
@@ -114,16 +114,20 @@
       const dirt = 1 - sstep(1.8, 3.6, d + n2 * 1.2);                                               // path edges
       r += (.27 - r) * dirt; gg += (.21 - gg) * dirt; b += (.15 - b) * dirt;
       const rock = sstep(.86, .7, ny); r += (.26 - r) * rock; gg += (.25 - gg) * rock; b += (.27 - b) * rock;
-      for (const f of W3.scorch) { const q = Math.hypot(x - f[0], z - f[1]); if (q < f[2]) { const k = (1 - q / f[2]) * .8; r += (.07 - r) * k; gg += (.06 - gg) * k; b += (.055 - b) * k; } }
+      let sc = 0; for (const f of W3.scorch) { const q = Math.hypot(x - f[0], z - f[1]); if (q < f[2]) { const k = (1 - q / f[2]) * .8; sc = Math.max(sc, k); r += (.07 - r) * k; gg += (.06 - gg) * k; b += (.055 - b) * k; } }
       col[i * 3] = r; col[i * 3 + 1] = gg; col[i * 3 + 2] = b;
+      aW[i * 3] = dirt; aW[i * 3 + 1] = rock; aW[i * 3 + 2] = sc; aT[i * 3] = dry; aT[i * 3 + 1] = hea; aT[i * 3 + 2] = n1;
     }
-    g.setAttribute("color", new T.BufferAttribute(col, 3));
-    const m = new T.MeshLambertMaterial({ vertexColors: true, map: grassTex() });
+    g.setAttribute("color", new T.BufferAttribute(col, 3)); g.setAttribute("aW", new T.BufferAttribute(aW, 3)); g.setAttribute("aT", new T.BufferAttribute(aT, 3));
+    let m;
+    if (window.MATS) m = MATS.terrain(); // photo-textured splat (pbr.js)
+    else { m = new T.MeshLambertMaterial({ vertexColors: true, map: grassTex() });
     // break texture tiling: blend the map with itself at a second, rotated world scale and add soft macro shading
     m.onBeforeCompile = (sh) => { sh.vertexShader = "varying vec3 vWp;\n" + sh.vertexShader.replace("#include <worldpos_vertex>", "#include <worldpos_vertex>\n vWp=(modelMatrix*vec4(transformed,1.)).xyz;");
       sh.fragmentShader = "varying vec3 vWp;\n" + sh.fragmentShader.replace("#include <map_fragment>", `vec4 tA=texture2D(map,vMapUv); vec2 q=mat2(.8,-.6,.6,.8)*vWp.xz*.29; vec4 tB=texture2D(map,q);
         float mk=.5+.5*sin(vWp.x*.09+sin(vWp.z*.07)*2.)*sin(vWp.z*.11+1.3); diffuseColor*=mix(tA,tB,mk);`); };
-    m.customProgramCacheKey = () => "terrain2";
+    m.customProgramCacheKey = () => "terrain2"; }
+
     const mesh = new T.Mesh(g, m); mesh.receiveShadow = true; scene.add(mesh); W3.terrain = mesh;
   }
   function groundH(x, z) {
@@ -153,16 +157,17 @@
       for (let i = 0; i < 12; i++) { g.strokeStyle = "rgba(50,40,30,.35)"; g.lineWidth = 3; g.beginPath(); const y = Math.random() * 256; g.moveTo(0, y); g.bezierCurveTo(80, y + 20, 160, y - 20, 256, y); g.stroke(); } });
   }
   function buildPathStrips(scene) {
-    const mats = { 1: new T.MeshLambertMaterial({ map: cobbleTex(), color: 0x9a8f86, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }),
+    const mats = window.MATS ? { 1: MATS.mat("cobble", { color: 0xb0a89c, po: 1, edge: 1 }), 0: MATS.mat("dirt", { color: 0xd8ccbc, po: 1, edge: 1 }) } // photo cobbles / packed earth, ragged edges
+      : { 1: new T.MeshLambertMaterial({ map: cobbleTex(), color: 0x9a8f86, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }),
       0: new T.MeshLambertMaterial({ map: dirtTex(), color: 0x8a7c6a, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }) };
     for (const b of W3.list) {
-      const wdt = b.paved ? 1.9 : 1.6, P = [], N = [], UV = [], I = []; let k = 0;
+      const wdt = (b.paved ? 1.9 : 1.6) * (window.MATS ? 1.25 : 1), P = [], N = [], UV = [], I = [], AE = []; let k = 0;
       for (let s = 0; s <= b.len + .001; s += .5) {
         const p = at(b, s, [0, 0, 0]), t = tan(b, s), nx = -t[1], nz = t[0];
-        for (const sd of [-1, 1]) { const x = p[0] + nx * wdt * sd, z = p[2] + nz * wdt * sd; P.push(x, Math.max(p[1], groundH(x, z)) + .045, z); N.push(0, 1, 0); UV.push(sd * .5 + .5, s / 3); }
+        for (const sd of [-1, 1]) { const x = p[0] + nx * wdt * sd, z = p[2] + nz * wdt * sd; P.push(x, Math.max(p[1], groundH(x, z)) + .045, z); N.push(0, 1, 0); UV.push(sd * .5 + .5, s / 3); AE.push(sd * .5 + .5); }
         if (k) { const a = (k - 1) * 2; I.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } k++;
       }
-      const g = new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute(P, 3)); g.setAttribute("normal", new T.Float32BufferAttribute(N, 3)); g.setAttribute("uv", new T.Float32BufferAttribute(UV, 2)); g.setIndex(I);
+      const g = new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute(P, 3)); g.setAttribute("normal", new T.Float32BufferAttribute(N, 3)); g.setAttribute("uv", new T.Float32BufferAttribute(UV, 2)); g.setAttribute("aEdge", new T.Float32BufferAttribute(AE, 1)); g.setIndex(I);
       const m = new T.Mesh(g, mats[b.paved ? 1 : 0]); m.receiveShadow = true; scene.add(m);
     }
   }
@@ -256,7 +261,18 @@
     town(Math.PI * .5 + .3, 265, 1, { cathedral: -.35 });
     town(Math.PI * .25, 250, .8, { towers: 2 });
     const g = new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute(P, 3)); g.setAttribute("color", new T.Float32BufferAttribute(C, 3));
-    const sil = new T.Mesh(g, new T.MeshBasicMaterial({ vertexColors: true, fog: false, side: T.DoubleSide })); sil.renderOrder = -8; scene.add(sil); W3.mtn.push(sil);
+    const silM = new T.MeshBasicMaterial({ vertexColors: true, fog: false, side: T.DoubleSide });
+    if (window.MATS) { // painterly-real distant towns: photo stone / tile texture in world space, moonlit faces vs shadowed faces, haze toward the horizon
+      g.computeVertexNormals(); const stT = MATS.tex("stone_c", true), rfT = MATS.tex("roof_c", true);
+      silM.onBeforeCompile = (sh) => { sh.uniforms.tS = { value: stT }; sh.uniforms.tR = { value: rfT };
+        sh.vertexShader = "varying vec3 vTP; varying vec3 vTN;\n" + sh.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n vTP=(modelMatrix*vec4(transformed,1.)).xyz; vTN=normalize(mat3(modelMatrix)*normal);");
+        sh.fragmentShader = "uniform sampler2D tS; uniform sampler2D tR; varying vec3 vTP; varying vec3 vTN;\n" + sh.fragmentShader.replace("#include <color_fragment>", `#include <color_fragment>
+          { vec3 n=normalize(vTN); float lum=dot(diffuseColor.rgb,vec3(.33));
+            if(lum<.22){ vec2 uv=abs(n.x)>abs(n.z)?vTP.zy:vTP.xy; vec3 st=abs(n.y)>.55?texture2D(tR,vTP.xz/9.).rgb:texture2D(tS,uv/7.).rgb;
+              float lit=max(0.,dot(n,normalize(vec3(-.45,.55,.7))))*.9+.35; float haze=smoothstep(-10.,60.,vTP.y);
+              vec3 c=diffuseColor.rgb*(.55+1.1*st/max(.2,dot(st,vec3(.33))*1.6))*lit; diffuseColor.rgb=mix(c,diffuseColor.rgb*1.15,haze*.55); } }`); };
+      silM.customProgramCacheKey = () => "towns_pbr"; }
+    const sil = new T.Mesh(g, silM); sil.renderOrder = -8; scene.add(sil); W3.mtn.push(sil);
     // glows: windows (solid warm) and burning-town halos (radial texture, flagged by negative colour)
     const gt = canvasTex((c) => { const gr = c.createRadialGradient(128, 160, 0, 128, 160, 128); gr.addColorStop(0, "rgba(255,150,60,1)"); gr.addColorStop(.35, "rgba(200,60,15,.55)"); gr.addColorStop(1, "rgba(0,0,0,0)"); c.fillStyle = gr; c.fillRect(0, 0, 256, 256); });
     const gg = new T.BufferGeometry(); gg.setAttribute("position", new T.Float32BufferAttribute(GP, 3)); gg.setAttribute("color", new T.Float32BufferAttribute(GC, 3)); gg.setAttribute("uv", new T.Float32BufferAttribute(GU, 2));
@@ -272,39 +288,72 @@
 
   // ---------- static batching ----------
   // chunks of CH metres per material: bigger chunks = fewer draw calls (frustum culling still drops chunks off screen)
-  const CH = 56, CHH = CH / 2;
+  const CH = window.QUAL && QUAL.P.chunk || 56, CHH = CH / 2; // bigger merged chunks on low preset = fewer draw calls
   const batches = new Map(); const darkCache = new Map(); W3.chunks = [];
-  W3.cull = function (px, pz, cx, cz) { for (const c of W3.chunks) { const d = Math.hypot(c.x - px, c.z - pz), dc = Math.hypot(c.x - cx, c.z - cz); c.mesh.visible = d < (c.sh ? 120 : c.far ? 160 : 78) || dc < 46; c.mesh.castShadow = c.sh && d < 52; } };
+  W3.drawK = 1; W3.propK = 1; // set by quality.js (governor)
+  W3.cull = function (px, pz, cx, cz) { const k = W3.drawK || 1, pk = W3.propK || 1; for (const c of W3.chunks) { const d = Math.hypot(c.x - px, c.z - pz), dc = Math.hypot(c.x - cx, c.z - cz);
+    c.mesh.visible = c.small ? d < 62 * pk || dc < 30 * pk : d < (c.sh ? 120 : c.far ? 160 : 78) * k || dc < 46; c.mesh.castShadow = c.sh && !c.small && d < 52 * Math.min(1, k); } };
+  // LOD: vertex-cluster simplification of heavy kit pieces whose material is world-projected (bark, beams, iron, stone, tiles).
+  // UV-mapped foliage cards are left alone. Cuts the twisted/dead trees, doors and props from 4-10k to ~1-3k triangles.
+  function clusterPart(p, cell) {
+    const g = p.g, pa = g.attributes.position, na = g.attributes.normal, ua = g.attributes.uv, ca = g.attributes.color, ix = g.index;
+    const map = new Map(), P = [], N = [], U = [], C = [], I = [], remap = new Int32Array(pa.count).fill(-1);
+    const id = (v) => { if (remap[v] >= 0) return remap[v];
+      const nx = na ? na.getX(v) : 0, ny = na ? na.getY(v) : 1, nz = na ? na.getZ(v) : 0;
+      const key = Math.round(pa.getX(v) / cell) + "," + Math.round(pa.getY(v) / cell) + "," + Math.round(pa.getZ(v) / cell) + "," + (nx > .3 ? 1 : nx < -.3 ? -1 : 0) + (ny > .3 ? 1 : ny < -.3 ? -1 : 0) + (nz > .3 ? 1 : nz < -.3 ? -1 : 0);
+      let k = map.get(key);
+      if (k == null) { k = P.length / 3; map.set(key, k); P.push(0, 0, 0); N.push(0, 0, 0); U.push(ua ? ua.getX(v) : 0, ua ? ua.getY(v) : 0); if (ca) C.push(ca.getX(v), ca.getY(v), ca.getZ(v)); P.cnt = P.cnt || []; P.cnt[k] = 0; }
+      P[k * 3] += pa.getX(v); P[k * 3 + 1] += pa.getY(v); P[k * 3 + 2] += pa.getZ(v); N[k * 3] += nx; N[k * 3 + 1] += ny; N[k * 3 + 2] += nz; P.cnt[k]++;
+      return (remap[v] = k); };
+    for (let t = p.start; t < p.start + p.count; t += 3) { const a = id(ix ? ix.getX(t) : t), b = id(ix ? ix.getX(t + 1) : t + 1), c = id(ix ? ix.getX(t + 2) : t + 2); if (a !== b && b !== c && a !== c) I.push(a, b, c); }
+    const nv = P.length / 3; for (let k = 0; k < nv; k++) { const n = P.cnt[k]; P[k * 3] /= n; P[k * 3 + 1] /= n; P[k * 3 + 2] /= n; const l = Math.hypot(N[k * 3], N[k * 3 + 1], N[k * 3 + 2]) || 1; N[k * 3] /= l; N[k * 3 + 1] /= l; N[k * 3 + 2] /= l; }
+    const ng = new T.BufferGeometry(); ng.setAttribute("position", new T.Float32BufferAttribute(P, 3)); ng.setAttribute("normal", new T.Float32BufferAttribute(N, 3)); ng.setAttribute("uv", new T.Float32BufferAttribute(U, 2));
+    if (ca) ng.setAttribute("color", new T.Float32BufferAttribute(C, 3)); ng.setIndex(I);
+    return { g: ng, mat: p.mat, kn: p.kn, m: p.m, start: 0, count: I.length };
+  }
+  function lodTemplate(parts) {
+    let tris = 0; const box = new T.Box3(), b = new T.Box3();
+    for (const p of parts) { tris += p.count / 3; p.g.computeBoundingBox(); b.copy(p.g.boundingBox).applyMatrix4(p.m); box.union(b); }
+    if (tris < 1800 || !window.MATS) return parts;
+    const cell = box.getSize(new T.Vector3()).length() / (tris > 4000 ? 38 : 60);
+    return parts.map((p) => (p.mat.userData.pbr || p.mat.metalness > .3) && p.count > 300 ? clusterPart(p, cell / (p.m.getMaxScaleOnAxis() || 1)) : p);
+  }
   function prepTemplates(gltf) {
     for (const root of gltf.scene.children) {
       root.updateMatrixWorld(true); const inv = root.matrixWorld.clone().invert(), parts = [];
       root.traverse((o) => { if (!o.isMesh) return; const m = inv.clone().multiply(o.matrixWorld), g = o.geometry, mats = Array.isArray(o.material) ? o.material : [o.material];
         for (const mt of mats) { mt.metalness = 0; mt.roughness = Math.max(.75, mt.roughness ?? 1); if (mt.map) mt.map.anisotropy = 4; }
-        if (g.groups && g.groups.length && Array.isArray(o.material)) for (const gr of g.groups) parts.push({ g, mat: mats[gr.materialIndex], m, start: gr.start, count: gr.count });
-        else parts.push({ g, mat: mats[0], m, start: 0, count: g.index ? g.index.count : g.attributes.position.count }); });
-      W3.TPL[root.name] = parts;
+        const pm = (mt) => (window.MATS ? MATS.kit(mt) : mt); // realistic PBR replacement (pbr.js); kn keeps the kit name for tints
+        if (g.groups && g.groups.length && Array.isArray(o.material)) for (const gr of g.groups) parts.push({ g, mat: pm(mats[gr.materialIndex]), kn: mats[gr.materialIndex].name, m, start: gr.start, count: gr.count });
+        else parts.push({ g, mat: pm(mats[0]), kn: mats[0].name, m, start: 0, count: g.index ? g.index.count : g.attributes.position.count }); });
+      W3.TPL[root.name] = lodTemplate(parts);
     }
   }
-  function dark(mat, k) { const key = mat.uuid + k; let d = darkCache.get(key); if (!d) { d = mat.clone(); d.color = (mat.color ? mat.color.clone() : new T.Color(1, 1, 1)).multiplyScalar(k); darkCache.set(key, d); } return d; }
+  function dark(mat, k) { const key = mat.uuid + k; let d = darkCache.get(key); if (!d) { d = window.MATS ? MATS.clone(mat) : mat.clone(); d.color = (mat.color ? mat.color.clone() : new T.Color(1, 1, 1)).multiplyScalar(k); darkCache.set(key, d); } return d; }
   // tinted copy of a kit material (plaster colour washes, weathered roof tiles); cached so houses sharing a tint batch together
-  function tinted(mat, hex) { const key = mat.uuid + "t" + hex; let d = darkCache.get(key); if (!d) { d = mat.clone(); d.color = new T.Color(hex); darkCache.set(key, d); } return d; }
+  function tinted(mat, hex) { const key = mat.uuid + "t" + hex; let d = darkCache.get(key); if (!d) { d = window.MATS ? MATS.clone(mat) : mat.clone(); d.color = new T.Color(hex); darkCache.set(key, d); } return d; }
   // wind sway: vertices move by (height above the prop's base)^2, phase from world position, swells with gusts (W3.animU.g)
-  function swayed(mat) { const key = mat.uuid + "sw"; let d = darkCache.get(key); if (d) return d; d = mat.clone();
-    d.onBeforeCompile = (sh) => { sh.uniforms.uT = W3.animU.t; sh.uniforms.uG = W3.animU.g;
-      sh.vertexShader = "attribute float aSw; uniform float uT; uniform float uG;\n" + sh.vertexShader.replace("#include <begin_vertex>", `#include <begin_vertex>
-        { float ph=uT*1.5+position.x*.21+position.z*.17; float a=aSw*aSw*.0055*(.55+uG);
+  function swayed(mat) { const key = mat.uuid + "sw"; let d = darkCache.get(key); if (d) return d; d = window.MATS ? MATS.clone(mat) : mat.clone();
+    const prev = d.onBeforeCompile, prevKey = d.customProgramCacheKey ? d.customProgramCacheKey() : ""; // keep the PBR / foliage shader (pbr.js) underneath the wind sway
+    d.onBeforeCompile = (sh, r) => { if (prev) prev.call(d, sh, r); sh.uniforms.uSwT = W3.animU.t; sh.uniforms.uG = W3.animU.g;
+      sh.vertexShader = "attribute float aSw; uniform float uSwT; uniform float uG;\n" + sh.vertexShader.replace("#include <begin_vertex>", `#include <begin_vertex>
+        { float ph=uSwT*1.5+position.x*.21+position.z*.17; float a=aSw*aSw*.0055*(.55+uG);
           transformed.x+=(sin(ph)+.45*sin(ph*2.7+1.3))*a; transformed.z+=(cos(ph*.83)*.6+.3*sin(ph*3.1))*a; }`); };
-    d.customProgramCacheKey = () => "sway1"; darkCache.set(key, d); return d; }
+    d.customProgramCacheKey = () => "sway2" + prevKey; darkCache.set(key, d); return d; }
   const _q = new T.Quaternion(), _v = new T.Vector3(), _s = new T.Vector3();
+  const SMALL = /Grass|Flowers|Mushrooms|Clover|Plant|PathRocks|Leaves$/; // small scatter: culled sooner, thinned by the quality governor
   function put(name, x, y, z, ry = 0, s = 1, o = {}) {
     const tp = W3.TPL[name]; if (!tp) { console.warn("no tpl", name); return; }
     if (y == null) y = groundH(x, z);
     const M = new T.Matrix4().compose(_v.set(x, y, z), _q.setFromAxisAngle(UP, ry), _s.set(s * (o.sx || 1), s * (o.sy || 1), s * (o.sz || 1)));
     if (o.rx || o.rz) M.multiply(new T.Matrix4().makeRotationFromEuler(new T.Euler(o.rx || 0, 0, o.rz || 0)));
     const ck = Math.floor(x / CH) + "," + Math.floor(z / CH);
-    for (const p of tp) { let mat = o.tints && o.tints[p.mat.name] ? tinted(p.mat, o.tints[p.mat.name]) : p.mat; if (o.dark) mat = dark(mat, o.dark); if (o.sway) mat = swayed(mat);
+    for (const p of tp) { const kn = p.kn || p.mat.name, tn = o.tints && o.tints[kn]; let mat = p.mat, col = null;
+      if (mat.vertexColors) { if (tn != null || o.dark || o.col) { col = new T.Color(tn != null ? tn : 0xffffff); if (o.col) col.multiply(o.col); if (o.dark) col.multiplyScalar(o.dark); } }
+      else { if (tn != null) mat = tinted(mat, tn); if (o.dark) mat = dark(mat, o.dark); }
+      if (o.sway) mat = swayed(mat);
       const key = mat.uuid + "|" + ck + (o.ns ? "n" : "");
-      let b = batches.get(key); if (!b) batches.set(key, b = { mat, list: [], shadow: !o.ns, ck, sway: !!o.sway }); b.list.push([p, M.clone().multiply(p.m), o.sway || 0]); }
+      let b = batches.get(key); if (!b) batches.set(key, b = { mat, list: [], shadow: !o.ns, ck, sway: !!o.sway, small: SMALL.test(kn) }); b.list.push([p, M.clone().multiply(p.m), o.sway || 0, col]); }
   }
   function putMesh(geo, mat, M, o = {}) { if (o.sway) mat = swayed(mat); const ck = Math.floor(M.elements[12] / CH) + "," + Math.floor(M.elements[14] / CH); const key = mat.uuid + "|" + ck + (o.ns ? "n" : "") + (o.far ? "f" : ""); let b = batches.get(key); if (!b) batches.set(key, b = { mat, list: [], shadow: !o.ns, ck, far: o.far, sway: !!o.sway }); b.list.push([{ g: geo, start: 0, count: geo.index ? geo.index.count : geo.attributes.position.count }, M, o.sway || 0]); }
   // cheap distant trees (about 60-90 triangles each) for the far forest
@@ -325,22 +374,24 @@
     const nm = new T.Matrix3();
     for (const b of batches.values()) {
       let nv = 0, ni = 0; for (const [p] of b.list) { nv += p.g.attributes.position.count; ni += p.count; }
-      const P = new Float32Array(nv * 3), N = new Float32Array(nv * 3), U = new Float32Array(nv * 2), I = nv > 65000 ? new Uint32Array(ni) : new Uint16Array(ni), SW = b.sway ? new Float32Array(nv) : null;
+      const P = new Float32Array(nv * 3), N = new Float32Array(nv * 3), U = new Float32Array(nv * 2), I = nv > 65000 ? new Uint32Array(ni) : new Uint16Array(ni), SW = b.sway ? new Float32Array(nv) : null, CO = b.mat.vertexColors ? new Uint8Array(nv * 3) : null;
       let vo = 0, io = 0; const v = new T.Vector3();
-      for (const [p, M, swk] of b.list) {
+      for (const [p, M, swk, col] of b.list) {
         const g = p.g, pa = g.attributes.position, na = g.attributes.normal, ua = g.attributes.uv, c = pa.count; nm.getNormalMatrix(M);
         for (let i = 0; i < c; i++) { v.set(pa.getX(i), pa.getY(i), pa.getZ(i)).applyMatrix4(M); P[(vo + i) * 3] = v.x; P[(vo + i) * 3 + 1] = v.y; P[(vo + i) * 3 + 2] = v.z;
           if (na) { v.set(na.getX(i), na.getY(i), na.getZ(i)).applyMatrix3(nm).normalize(); N[(vo + i) * 3] = v.x; N[(vo + i) * 3 + 1] = v.y; N[(vo + i) * 3 + 2] = v.z; } else N[(vo + i) * 3 + 1] = 1;
           if (SW) SW[vo + i] = Math.max(0, P[(vo + i) * 3 + 1] - M.elements[13]) * swk;
-          if (ua) { U[(vo + i) * 2] = ua.getX(i); U[(vo + i) * 2 + 1] = ua.getY(i); } }
+          if (ua) { U[(vo + i) * 2] = ua.getX(i); U[(vo + i) * 2 + 1] = ua.getY(i); }
+          if (CO) { const ca = g.attributes.color; let r = col ? col.r : 1, gg = col ? col.g : 1, bb = col ? col.b : 1; if (ca) { r *= ca.getX(i); gg *= ca.getY(i); bb *= ca.getZ(i); }
+            CO[(vo + i) * 3] = Math.min(255, r * 255 + .5); CO[(vo + i) * 3 + 1] = Math.min(255, gg * 255 + .5); CO[(vo + i) * 3 + 2] = Math.min(255, bb * 255 + .5); } }
         if (g.index) { const ix = g.index; for (let k = 0; k < p.count; k++) I[io + k] = ix.getX(p.start + k) + vo; }
         else for (let k = 0; k < p.count; k++) I[io + k] = p.start + k + vo;
         vo += c; io += p.count;
       }
-      const geo = new T.BufferGeometry(); geo.setAttribute("position", new T.BufferAttribute(P, 3)); geo.setAttribute("normal", new T.BufferAttribute(N, 3)); geo.setAttribute("uv", new T.BufferAttribute(U, 2)); geo.setIndex(new T.BufferAttribute(I, 1)); if (SW) geo.setAttribute("aSw", new T.BufferAttribute(SW, 1));
+      const geo = new T.BufferGeometry(); geo.setAttribute("position", new T.BufferAttribute(P, 3)); geo.setAttribute("normal", new T.BufferAttribute(N, 3)); geo.setAttribute("uv", new T.BufferAttribute(U, 2)); geo.setIndex(new T.BufferAttribute(I, 1)); if (SW) geo.setAttribute("aSw", new T.BufferAttribute(SW, 1)); if (CO) geo.setAttribute("color", new T.BufferAttribute(CO, 3, true));
       geo.computeBoundingSphere(); geo.computeBoundingBox();
       const mesh = new T.Mesh(geo, b.mat); mesh.castShadow = b.shadow; mesh.receiveShadow = true; mesh.matrixAutoUpdate = false; scene.add(mesh);
-      if (b.ck) { const [cx, cz] = b.ck.split(",").map(Number); W3.chunks.push({ mesh, x: cx * CH + CHH, z: cz * CH + CHH, sh: b.shadow, far: !!b.far }); }
+      if (b.ck) { const [cx, cz] = b.ck.split(",").map(Number); W3.chunks.push({ mesh, x: cx * CH + CHH, z: cz * CH + CHH, sh: b.shadow, far: !!b.far, small: !!b.small }); }
     }
     batches.clear();
   }
@@ -376,7 +427,8 @@
   const plane = new T.PlaneGeometry(1.5, 1.6);
   W3.windows = []; W3.burnHouses = [];
   // furnished ground floor + ceiling, so a look through a window or door shows a lived-in room, not grass
-  const woodFloorMat = new T.MeshLambertMaterial({ color: 0x4a3222 }), ceilMat = new T.MeshLambertMaterial({ color: 0x2a1c14, side: T.DoubleSide }), charMat = new T.MeshLambertMaterial({ color: 0x17110e });
+  const woodFloorMat = window.MATS ? MATS.mat("wood", { color: 0x8a6a52 }) : new T.MeshLambertMaterial({ color: 0x4a3222 }), ceilMat = window.MATS ? MATS.mat("wood", { color: 0x5a4434, side: T.DoubleSide }) : new T.MeshLambertMaterial({ color: 0x2a1c14, side: T.DoubleSide }),
+    charMat = window.MATS ? MATS.mat("wood", { color: 0x231a15 }) : new T.MeshLambertMaterial({ color: 0x17110e });
   const boxG = new T.BoxGeometry(1, 1, 1);
   function interior(x, z, ry, W, D, y0, floors, L2W, o) {
     const q = new T.Quaternion().setFromAxisAngle(UP, ry);
@@ -430,10 +482,13 @@
             W3.windows.push({ x: gx, y: yy + 1.8, z: gz, ox, oz, oy: yy + 1.15, burn: !!o.burn, f });
             if (!o.burn && f > 0 && /Wide/.test(piece) && rnd() < .45) put("WindowShutters_Wide_Round_Open", wx, yy, wz, ry + sr, 1, op);
           }
-          if (/Door/.test(piece)) { put(rnd() < .5 ? "Door_1_Round" : "Door_2_Round", wx, yy, wz, ry + sr, 1, op); if (!o.burn) { const [lx2, lz2] = L2W(lx + 1.05, lz + .25); put("Lantern_Wall", lx2, yy + 1.6, lz2, ry + sr, 1, op); W3.fires.push({ x: lx2, y: yy + 2.2, z: lz2, s: .12, kind: "lamp" }); } }
+          if (/Door/.test(piece)) { put(rnd() < .5 || window.MATS ? "Door_1_Round" : "Door_2_Round", wx, yy, wz, ry + sr, 1, op); if (!o.burn) { const [lx2, lz2] = L2W(lx + 1.05, lz + .25); put("Lantern_Wall", lx2, yy + 1.6, lz2, ry + sr, 1, op); W3.fires.push({ x: lx2, y: yy + 2.2, z: lz2, s: .12, kind: "lamp" }); } }
         }
       });
-      for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { const [cx, cz] = L2W(a * W / 2, b * D / 2); put(f === 0 || brick ? "Corner_Exterior_Brick" : "Corner_Exterior_Wood", cx, yy, cz, ry + Math.atan2(a, b) - Math.PI / 4, 1, op); }
+      // dressed-stone quoins at the corners (12 triangles each instead of the kit's 3,100-triangle toon brick corner)
+      for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { const [cx, cz] = L2W(a * W / 2, b * D / 2);
+        if (window.MATS) putMesh(boxG, MATS.mat("stone", { vc: true }), new T.Matrix4().compose(new T.Vector3(cx, yy + WALLH / 2, cz), new T.Quaternion().setFromAxisAngle(UP, ry), new T.Vector3(.5, WALLH + .02, .5)));
+        else put(f === 0 || brick ? "Corner_Exterior_Brick" : "Corner_Exterior_Wood", cx, yy, cz, ry + Math.atan2(a, b) - Math.PI / 4, 1, op); }
     }
     const top = y0 + floors * WALLH;
     const rn = o.roof || (W * D > 70 ? "Roof_RoundTiles_8x8" : W * D > 40 ? "Roof_RoundTiles_6x8" : W * D > 30 ? "Roof_RoundTiles_6x6" : "Roof_RoundTiles_4x4");

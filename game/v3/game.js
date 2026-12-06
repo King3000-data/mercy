@@ -17,6 +17,7 @@
   const ambL = new T.AmbientLight(0x3a2c40, .5); scene.add(ambL);
   const moon = new T.DirectionalLight(0xb0c0ff, 1.9); moon.castShadow = true; moon.shadow.mapSize.set(MOBILE ? 1024 : 2048, MOBILE ? 1024 : 2048);
   Object.assign(moon.shadow.camera, { left: -24, right: 24, top: 20, bottom: -20, near: 1, far: 140 }); moon.shadow.bias = -.0006; moon.shadow.normalBias = .04;
+  if (window.QUAL) QUAL.init(R, moon); // [world agent] quality preset + 60 fps governor (pixel ratio -> shadows -> particles/props)
   scene.add(moon, moon.target);
   const MOONDIR = new T.Vector3(-.55, .62, -.72).normalize();
   const PL = []; for (let i = 0; i < (MOBILE ? 4 : 7); i++) { const l = new T.PointLight(0xff7a2a, 0, 26, 1.4); scene.add(l); PL.push(l); }
@@ -84,12 +85,18 @@
   const load = (u) => new Promise((res, rej) => loader.load(u, res, undefined, rej));
   let A = {};
   function stripClip(c) { const k = c.clone(); k.tracks = k.tracks.filter((t) => /quaternion$/.test(t.name) && !/^root\./.test(t.name)); return k; }
-  function toonify(obj, tint, outline = true) {
+  // average normals across vertices sharing a position (UV seams split them); once per shared geometry, at load
+  function smoothNormals(geo) {
+    if (!geo || geo.userData.smooth || !geo.attributes.normal) return; geo.userData.smooth = 1;
+    const p = geo.attributes.position, n = geo.attributes.normal, map = new Map(), key = (i) => Math.round(p.getX(i) * 1e4) + "," + Math.round(p.getY(i) * 1e4) + "," + Math.round(p.getZ(i) * 1e4);
+    const acc = []; for (let i = 0; i < p.count; i++) { const k = key(i); let a = map.get(k); if (!a) { a = [0, 0, 0]; map.set(k, a); } a[0] += n.getX(i); a[1] += n.getY(i); a[2] += n.getZ(i); acc[i] = a; }
+    for (let i = 0; i < p.count; i++) { const a = acc[i], l = Math.hypot(a[0], a[1], a[2]) || 1; n.setXYZ(i, a[0] / l, a[1] / l, a[2] / l); } n.needsUpdate = true;
+  }
+  function toonify(obj, tint, outline = true, pbr) {
     const mats = [], skins = [];
     obj.traverse((o) => { if (!o.isMesh) return; const ms = Array.isArray(o.material) ? o.material : [o.material];
-      const nm = ms.map((m) => { const t = V.toonMat(m, { color: tint != null ? tint : 0xffffff }); mats.push(t); return t; }); o.material = nm.length === 1 ? nm[0] : nm;
-      o.castShadow = true; o.frustumCulled = false; if (o.isSkinnedMesh) skins.push(o); });
-    if (outline) for (const o of skins) { const ol = new T.SkinnedMesh(o.geometry, V.outlineMat()); ol.bind(o.skeleton, o.bindMatrix); ol.frustumCulled = false; ol.renderOrder = -1; o.parent.add(ol); }
+      const nm = ms.map((m) => { const t = V.pbrMat(m, { color: tint != null ? tint : 0xffffff, pbr }, V.kindOf(o.name, m.name)); mats.push(t); return t; }); o.material = nm.length === 1 ? nm[0] : nm;
+      o.castShadow = true; o.frustumCulled = false; if (o.isSkinnedMesh) skins.push(o); }); // realistic PBR, no ink outlines
     return mats;
   }
   function mkHuman(key, h = 1.78, tint) {
@@ -102,10 +109,13 @@
     scene.add(g);
     return { g, inst, k, mats, anim: new Anim(inst.mixers, A.hclips), bone: (n) => inst.bones[n] && inst.bones[n][0] };
   }
-  function mkBeast(src, h, clips, tint, yaw = 0) {
+  function mkBeast(src, h, clips, tint, yaw = 0, pbr) {
     const sc = T.SkeletonUtils.clone(src.scene), g = new T.Group(), holder = new T.Group(); holder.add(sc); g.add(holder);
     sc.updateMatrixWorld(true); const box = new T.Box3().setFromObject(sc, true); const k = h / ((box.max.y - box.min.y) || 1); holder.scale.setScalar(k); holder.position.y = -box.min.y * k; holder.rotation.y = yaw;
-    const mats = toonify(sc, tint); scene.add(g);
+    let gsz = 0; sc.traverse((o) => { if (o.isMesh) { o.geometry.computeBoundingBox(); const b = o.geometry.boundingBox; gsz = Math.max(gsz, b.max.x - b.min.x, b.max.y - b.min.y, b.max.z - b.min.z); } });
+    // triplanar detail runs in bind-space units: rescale so fur/char detail lands at a real-world size whatever the GLB's units
+    const mats = toonify(sc, tint, false, Object.assign({ scK: gsz > 0 ? h * 1.6 / gsz : 1 }, pbr)); scene.add(g);
+    sc.traverse((o) => { if (o.isMesh) smoothNormals(o.geometry); }); // low-poly GLBs ship faceted normals: weld them so fur/skin read as rounded flesh
     const bones = {}; sc.traverse((o) => { if (o.isBone) bones[o.name] = o; });
     return { g, k, mats, anim: new Anim([new T.AnimationMixer(sc)], clips), bone: (n) => bones[n], box, holder };
   }
@@ -152,10 +162,19 @@
   function makePlayer() {
     const P = mkHuman("elias", 1.8);
     // sword (falchion) held in the right hand
-    const sw = new T.Group(); const steel = new T.MeshToonMaterial({ color: 0xd8dce6, emissive: 0x222630 }), wood = new T.MeshToonMaterial({ color: 0x4a2c18 }), brass = new T.MeshToonMaterial({ color: 0xc89a4a });
-    const blade = new T.Mesh(new T.BoxGeometry(.05, .9, .018), steel); blade.position.y = .55; const guard = new T.Mesh(new T.BoxGeometry(.24, .04, .05), brass); guard.position.y = .1;
-    const grip = new T.Mesh(new T.CylinderGeometry(.022, .022, .2, 6), wood); const pom = new T.Mesh(new T.SphereGeometry(.035, 8, 6), brass); pom.position.y = -.11;
-    sw.add(blade, guard, grip, pom); sw.traverse((o) => { if (o.isMesh) o.castShadow = true; }); scene.add(sw);
+    // a period falchion (c.1300, cf. the Conyers/Thorpe falchions): single edge, widening toward a clipped point, straight iron cross, wheel pommel
+    const sw = new T.Group(); const steel = V.propMat("steel", 0xc9ccd2, { r: .26, m: .82 }), wood = V.propMat("leather", 0x5a3a24, { rep: [.6, 1.5] }), brass = V.propMat("steel", 0x8a8c90, { r: .45, m: .75 });
+    const bs = new T.Shape(); bs.moveTo(-.022, .12); bs.lineTo(.02, .12); bs.lineTo(.034, .86); bs.quadraticCurveTo(.036, .97, .0, 1.03); bs.lineTo(-.014, .96); bs.quadraticCurveTo(-.026, .6, -.022, .12);
+    const bg = new T.ExtrudeGeometry(bs, { depth: .002, bevelEnabled: true, bevelThickness: .0045, bevelSize: .006, bevelSegments: 1, curveSegments: 6 }); bg.translate(0, 0, -.001);
+    { const uv = bg.attributes.uv, ps = bg.attributes.position; for (let i = 0; i < uv.count; i++) uv.setXY(i, ps.getX(i) * 4 + .5, ps.getY(i) * 1.2); } bg.computeVertexNormals();
+    const blade = new T.Mesh(bg, steel); const guard = new T.Mesh(new T.BoxGeometry(.2, .022, .03), brass); guard.position.y = .1;
+    const grip = new T.Mesh(new T.CylinderGeometry(.017, .02, .18, 8), wood); const pom = new T.Mesh(new T.CylinderGeometry(.034, .034, .02, 12), brass); pom.rotation.z = Math.PI / 2; pom.position.y = -.1;
+    sw.add(blade, guard, grip, pom);
+    // scabbard (leather over wood, iron chape) on a hip belt, hung from the left thigh so it swings with the walk
+    const scab = new T.Group(); const sb = new T.Mesh(new T.BoxGeometry(.07, .78, .028), V.propMat("leather", 0x2e1e14, { rep: [.5, 2] })); sb.position.y = -.39;
+    const chape = new T.Mesh(new T.BoxGeometry(.074, .07, .032), brass); chape.position.y = -.76; const locket = new T.Mesh(new T.BoxGeometry(.076, .05, .032), brass); locket.position.y = -.03;
+    scab.add(sb, chape, locket); scab.traverse((o) => { if (o.isMesh) o.castShadow = false; }); const hip = P.bone("pelvis");
+    if (hip) { hip.add(scab); hip.updateWorldMatrix(true, false); const ik = 1 / (hip.getWorldScale(new T.Vector3()).x || 1); scab.scale.setScalar(ik); scab.position.set(.17 * ik, .02 * ik, -.04 * ik); scab.rotation.set(0, 0, -.35); } sw.traverse((o) => { if (o.isMesh) o.castShadow = true; }); scene.add(sw);
     // trail ribbon
     const TN = 28, tg = new T.BufferGeometry(); tg.setAttribute("position", new T.BufferAttribute(new Float32Array(TN * 2 * 3), 3)); tg.setAttribute("color", new T.BufferAttribute(new Float32Array(TN * 2 * 3), 3));
     const ti = []; for (let i = 0; i < TN - 1; i++) { const a = i * 2; ti.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } tg.setIndex(ti);
@@ -290,7 +309,8 @@
     const hb = P.bone("hand_r"); if (hb) { hb.updateWorldMatrix(true, false); hb.getWorldPosition(P.sw.position); hb.getWorldQuaternion(P.sw.quaternion); P.sw.quaternion.multiply(SWQ); P.sw.translateY(.02); }
     P.sw.visible = P.g.visible && P.anim.cur !== "Fixing_Kneeling";
     // trail: sampled from the analytic arc itself (sub-frame), so the swoosh is a smooth crescent instead of a jagged strip
-    const tip = new T.Vector3(0, 1.0, 0).applyQuaternion(P.sw.quaternion).add(P.sw.position), base = new T.Vector3(0, .25, 0).applyQuaternion(P.sw.quaternion).add(P.sw.position);
+    const TP = P.trailPool || (P.trailPool = Array.from({ length: 29 }, () => [new T.Vector3(), new T.Vector3()]));
+    const tip = _tTip.set(0, 1.0, 0).applyQuaternion(P.sw.quaternion).add(P.sw.position), base = _tBase.set(0, .25, 0).applyQuaternion(P.sw.quaternion).add(P.sw.position);
     const TNn = 28, on = P.st === "atk" && (P.M.plunge || (P.t / P.M.dur > P.M.w * .9 && P.t / P.M.dur < P.M.e + .12)); P.trailA = lerp(P.trailA || 0, on ? 1 : 0, on ? .6 : .2);
     const pa = P.trail.geometry.attributes.position, ca = P.trail.geometry.attributes.color;
     if (P.st === "atk" && !P.M.plunge) {
@@ -300,9 +320,11 @@
       P.trailPts.length = 0;
       for (let i = 0; i < TNn; i++) { P.t = Math.max(tMin, t0 - i * .0075); const sp = swordPose(P), g = bladeSeg(sp); const ib = .6; // inner edge sits part-way up the blade
         const bx = lerp(g[0], g[2], ib), by = lerp(g[1], g[3], ib);
-        P.trailPts.push([new T.Vector3(w.x + fx * bx + obx, w.y + by + oby, w.z + fz * bx + obz), new T.Vector3(w.x + fx * g[2] + ox, w.y + g[3] + oy, w.z + fz * g[2] + oz)]); }
+        const pr = TP[i]; pr[0].set(w.x + fx * bx + obx, w.y + by + oby, w.z + fz * bx + obz); pr[1].set(w.x + fx * g[2] + ox, w.y + g[3] + oy, w.z + fz * g[2] + oz); P.trailPts.push(pr); }
       P.t = t0;
-    } else { P.trailPts.unshift([base, tip]); if (P.trailPts.length > TNn) P.trailPts.pop(); }
+    } else { // recycle the oldest pair: trailPts always holds TP[0..len-1] in some order, so TP[len] is free
+      const pr = P.trailPts.length >= TNn ? P.trailPts.pop() : TP[P.trailPts.length];
+      pr[0].copy(base); pr[1].copy(tip); P.trailPts.unshift(pr); if (P.trailPts.length > TNn) P.trailPts.pop(); }
     for (let i = 0; i < TNn; i++) { const q = P.trailPts[Math.min(i, P.trailPts.length - 1)]; pa.setXYZ(i * 2, q[0].x, q[0].y, q[0].z); pa.setXYZ(i * 2 + 1, q[1].x, q[1].y, q[1].z);
       const u = i / (TNn - 1), a = Math.pow(1 - u, 1.6) * P.trailA; ca.setXYZ(i * 2, a * .05, a * .04, a * .03); const hot = u < .15 ? 1 : .7; ca.setXYZ(i * 2 + 1, a * .8 * hot, a * (.7 - u * .25) * hot, a * (.48 - u * .3) * hot); }
     pa.needsUpdate = ca.needsUpdate = true;
@@ -311,7 +333,7 @@
       if (rnd() < dt * 30) { const a = rnd() * 6.28; FX.holy(w.x + Math.cos(a) * 1.2, w.y + .3 + rnd() * 1.5, w.z + Math.sin(a) * 1.2, 1, .6); } }
     P.glow.position.set(w.x, w.y + 1.6, w.z); P.glow.intensity = (eq("crystal") ? 2.2 : 0) + (P.wardT > 0 ? 4 : 0);
   }
-  const SWQ = new T.Quaternion().setFromEuler(new T.Euler(0, 0, 0));
+  const SWQ = new T.Quaternion().setFromEuler(new T.Euler(0, 0, 0)), _tTip = new T.Vector3(), _tBase = new T.Vector3();
   // ---------------- swordsmanship ----------------
   // Every cut is a real arc of the blade in the vertical plane of the path: a = angle of the arm/blade from "forward" (deg, + = up),
   // r = hand distance from the shoulder. The right arm is posed by IK to follow the arc, and hits are tested along the swept blade,
@@ -476,7 +498,7 @@
     if (rnd() < .3) pickups.push(mkPickup(e.br, e.s, "ave")); else if (rnd() < .12) pickups.push(mkPickup(e.br, e.s, rnd() < .5 ? "flask" : "bread"));
     if (eq("bone") && rnd() < .2 && E.hp < E.maxhp) { E.hp++; toast("Memento mori. +1 heart", 1.2); FX.holy(w.x, w.y + 1, w.z, 14, 2, [1, .95, .85]); }
   }
-  function torchMesh() { const g = new T.Group(); const st = new T.Mesh(new T.CylinderGeometry(.03, .035, .7, 6), new T.MeshToonMaterial({ color: 0x3a2412 })); st.position.y = .2; const head = new T.Mesh(new T.CylinderGeometry(.06, .045, .14, 6), new T.MeshToonMaterial({ color: 0x241408, emissive: 0x401000 })); head.position.y = .56; g.add(st, head); scene.add(g); return g; }
+  function torchMesh() { const g = new T.Group(); const st = new T.Mesh(new T.CylinderGeometry(.03, .035, .7, 6), V.propMat("wood", 0x3a2412)); st.position.y = .2; const head = new T.Mesh(new T.CylinderGeometry(.06, .045, .14, 6), new T.MeshStandardMaterial({ color: 0x241408, roughness: .95, emissive: 0x401000 })); head.position.y = .56; g.add(st, head); scene.add(g); return g; }
   const _v = new T.Vector3(), _q = new T.Quaternion();
   function boneW(m, n, out = new T.Vector3()) { const b = m.bone(n); if (!b) return out.copy(m.g.position).setY(m.g.position.y + 1); b.updateWorldMatrix(true, false); return b.getWorldPosition(out); }
   function baseFoe(type, br, s, o) { return Object.assign({ type, br, s, lat: 0, y: 0, vy: 0, f: -1, alive: 1, st: "idle", t: 0, stun: 0, inv: 0, kb: 0, flashT: 0, active: 0, rad: .5, hh: 1.8, cd: 1 + rnd(), home: s }, o); }
@@ -523,7 +545,7 @@
     for (let i = 0; i < 18; i++) FX.puff(w.x + (rnd() - .5) * 2, w.y, w.z + (rnd() - .5) * 2, { s: 1.8, life: 5, c0: [.06, .05, .05], c1: [.25, .22, .22], a: .75, vy: 1.6 });
     for (let i = 0; i < 25; i++) FX.ember(w.x, w.y, w.z, { vy: 4 }); FX.spark(w.x, w.y, w.z, 30, [1, .7, .3], 9); FX.ring(w.x, w.gy, w.z, rad + 1.5, 0xff8a30, .5); FX.flash(w.x, w.y, w.z, 0xff7020, 140, .6, 18);
     if (E.br === br && Math.abs(dS(E, { br, s })) < rad && E.y < 2) hurtPlayer(dmg, dS(E, { br, s })); hazards.push({ br, s, r: 1.6, life: 3.5, max: 3.5, kind: "fire" }); }
-  KIND.hound = (br, s) => { const e = baseFoe("hound", br, s, { hp: 3, max: 3, hh: 1.1, rad: .8 }); e.m = mkBeast(A.wolf, 1.15, A.wolfClips, 0x9a8a80, WOLF_YAW); e.deathClip = "Death";
+  KIND.hound = (br, s) => { const e = baseFoe("hound", br, s, { hp: 3, max: 3, hh: 1.1, rad: .8 }); e.m = mkBeast(A.wolf, 1.15, A.wolfClips, 0x3b302a, WOLF_YAW, { ember: 1 }); e.deathClip = "Death";
     e.m.anim.play("Idle", { at: rnd() });
     e.update = (dt, d) => { const ad = Math.abs(d);
       if (e.st === "idle") { e.m.anim.play("Idle_2_HeadLow", { fb: "Idle" }); if (ad < 16) { e.st = "prowl"; sfx("growl", .6); } }
@@ -576,7 +598,7 @@
     return e; };
   // --- boss: Malacoda of the Malebranche (Inferno XXI — Dante's journey is set in Holy Week 1300)
   let boss = null;
-  KIND.boss = (br, s) => { const e = baseFoe("boss", br, s, { hp: 70, max: 70, hh: 4.2, rad: 1.4, heavy: 1, boss: 1, y: 0 }); e.m = mkBeast(A.imp, 4.3, A.bclips, 0xd8b0a0); e.m.anim.play("Idle_Loop");
+  KIND.boss = (br, s) => { const e = baseFoe("boss", br, s, { hp: 100, max: 100, hh: 4.2, rad: 1.4, heavy: 1, boss: 1, y: 0 }); e.m = mkBeast(A.imp, 4.3, A.bclips, 0xd8b0a0); e.m.anim.play("Idle_Loop");
     e.phase = 1; e.summoned = 0; e.cd = 2;
     e.update = (dt, d) => { const ad = Math.abs(d); e.f = Math.sign(d) || e.f; if (e.hp < e.max * .5 && e.phase === 1) { e.phase = 2; toast("Malacoda: “Scarmiglione! Libicocco! To me!”", 2.5); summon(); }
       const spd = e.phase === 2 ? 1.25 : 1;
@@ -692,7 +714,7 @@
   const beadGeo = new T.SphereGeometry(.12, 16, 12);
   function mkPickup(br, s, kind, o = {}) {
     const col = kind === "ave" ? 0xf4ecdc : kind === "flask" ? 0x9fd0ff : kind === "bread" ? 0xd8a060 : kind === "pater" ? 0xe8c060 : new T.Color(BEADS[o.id].col).getHex();
-    const m = new T.Mesh(kind === "flask" ? new T.CylinderGeometry(.07, .1, .28, 10) : kind === "bread" ? new T.SphereGeometry(.18, 10, 6) : beadGeo, new T.MeshToonMaterial({ color: col, emissive: new T.Color(col).multiplyScalar(kind === "ave" ? .35 : .5) }));
+    const m = new T.Mesh(kind === "flask" ? new T.CylinderGeometry(.07, .1, .28, 10) : kind === "bread" ? new T.SphereGeometry(.18, 10, 6) : beadGeo, new T.MeshStandardMaterial({ roughness: .35, color: col, emissive: new T.Color(col).multiplyScalar(kind === "ave" ? .35 : .5) }));
     if (kind === "pater" || kind === "bead") m.scale.setScalar(1.6); if (kind === "bread") m.scale.set(1.4, .7, 1); scene.add(m);
     return Object.assign({ br, s, lat: o.lat || 0, y: o.y || .8, kind, id: o.id, m, t: rnd() * 6, col: new T.Color(col) }, o);
   }
@@ -736,7 +758,7 @@
     if (!bossOn && !bossDoneF && E.br === "ring") { bossOn = 1; W3.BR.ring.lock = 1; boss = spawn("boss", "ring", E.s + 45); boss.active = 1; say([["MALACODA", "Holy Thursday, and you come to my fire with prayer beads?"], ["MALACODA", "I am Malacoda, chief of the Malebranche. Your village is kindling. So are you."]], 1); }
   }
   function resetBoss() { if (!boss) return; boss.hp = boss.max; boss.phase = 1; boss.st = "walk"; boss.s = E.s + 45; wrapS(boss); boss.y = 0; for (const e of foes) if (e.type === "imp" && e.br === "ring") { e.alive = 0; e.gone = 1; e.m.g.visible = false; } }
-  function bossDone() { bossOn = 0; bossDoneF = 1; W3.BR.ring.lock = 0; toast("Malacoda is cast down. The pyre gutters. East, the sky pales…", 4); sfx("bell"); dawnT = 1; checkpoint = { br: "ring", s: E.s }; }
+  function bossDone() { bossOn = 0; bossDoneF = 1; if (window.SAVE) SAVE.setFlag("boss.malacoda.done"); W3.BR.ring.lock = 0; toast("Malacoda is cast down. The pyre gutters. East, the sky pales…", 4); sfx("bell"); dawnT = 1; checkpoint = { br: "ring", s: E.s }; }
   let dawnT = 0, dawn = 0;
 
   // ---------------- dialogue / toast ----------------
@@ -804,7 +826,7 @@
     const ra = routePt({ br: sh.br, lat: 0 }, sh.s - .8, [0, 0, 0]), rb = routePt({ br: sh.br, lat: 0 }, sh.s + .8, [0, 0, 0]), cnx = -(rb[2] - ra[2]), cnz = rb[0] - ra[0]; // camera-side normal (as in updateCam)
     const w1 = wpos({ br: sh.br, s: sh.s, lat: 1 }), w0 = wpos({ br: sh.br, s: sh.s, lat: 0 }), camSide = (w1.x - w0.x) * cnx + (w1.z - w0.z) * cnz > 0 ? 1 : -1;
     const w = wpos({ br: sh.br, s: sh.s, lat: -2.3 * camSide }), g = new T.Group();
-    const wood = new T.MeshToonMaterial({ color: 0x4a2e1a }), stone = new T.MeshToonMaterial({ color: 0x8a8378 }), iron = new T.MeshToonMaterial({ color: 0x1e1a18 });
+    const wood = V.propMat("wood", 0x4a2e1a), stone = new T.MeshStandardMaterial({ color: 0x8a8378, roughness: .92 }), iron = V.propMat("steel", 0x2a2624, { r: .6 });
     const b1 = new T.Mesh(new T.BoxGeometry(1.1, .22, 1.1), stone); b1.position.y = .11;
     const b2 = new T.Mesh(new T.BoxGeometry(.75, .22, .75), stone); b2.position.y = .33;
     const post = new T.Mesh(new T.BoxGeometry(.15, 3.0, .15), wood); post.position.y = 1.9;
@@ -812,14 +834,14 @@
     const roofL = new T.Mesh(new T.BoxGeometry(.5, .04, .34), wood); roofL.position.set(-.2, 3.42, 0); roofL.rotation.z = .55;
     const roofR = roofL.clone(); roofR.position.x = .2; roofR.rotation.z = -.55;
     // small carved corpus
-    const skin = new T.MeshToonMaterial({ color: 0xc9b089 });
+    const skin = new T.MeshStandardMaterial({ color: 0xc9b089, roughness: .7 });
     const torso = new T.Mesh(new T.BoxGeometry(.13, .42, .07), skin); torso.position.set(0, 2.5, .1);
     const arms = new T.Mesh(new T.BoxGeometry(.8, .05, .05), skin); arms.position.set(0, 2.72, .1);
     const head = new T.Mesh(new T.SphereGeometry(.06, 8, 6), skin); head.position.set(0, 2.8, .12);
     // lantern on an iron bracket, glass glows when the shrine is lit
     const brk = new T.Mesh(new T.BoxGeometry(.04, .04, .32), iron); brk.position.set(0, 1.55, .22);
     const cage = new T.Mesh(new T.CylinderGeometry(.09, .11, .24, 6), iron); cage.position.set(0, 1.4, .36);
-    const lamp = new T.Mesh(new T.CylinderGeometry(.07, .08, .18, 6), new T.MeshToonMaterial({ color: 0x3a2a14, emissive: 0x000000 })); lamp.position.set(0, 1.4, .36);
+    const lamp = new T.Mesh(new T.CylinderGeometry(.07, .08, .18, 6), new T.MeshStandardMaterial({ color: 0x3a2a14, roughness: .8, emissive: 0x000000 })); lamp.position.set(0, 1.4, .36);
     const cap = new T.Mesh(new T.ConeGeometry(.12, .12, 6), iron); cap.position.set(0, 1.58, .36);
     g.add(b1, b2, post, arm, roofL, roofR, torso, arms, head, brk, cage, lamp, cap);
     g.traverse((o) => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = true; } });
@@ -952,6 +974,7 @@
   function frame(now) {
     requestAnimationFrame(frame);
     if (manual) return;
+    if (window.QUAL) QUAL.frame(now - last);
     const dt = Math.min(.05, (now - last) / 1000); last = now; tick(dt);
   }
   let manual = 0;
@@ -982,7 +1005,8 @@
     renderFrame(dt); drawHUD();
   }
   let skipR = 0;
-  function renderFrame(dt) { if (!E) return; FX.update(dt); updateCam(dt); FX.flamesUpdate(dt, cam.position.x, cam.position.z, E.g.position.x, E.g.position.z); if (!skipR) R.render(scene, cam); }
+  function renderFrame(dt) { if (!E) return; FX.update(dt); updateCam(dt); FX.flamesUpdate(dt, cam.position.x, cam.position.z, E.g.position.x, E.g.position.z); if (window.MATS) MATS.update(dt, E.g.position.x, E.g.position.z);
+    if (!skipR) { if (window.QUAL) QUAL.preRender(cam, foes); R.render(scene, cam); if (window.QUAL) { QUAL.postRender(); QUAL.afterRender(); } } }
   function finale() { if (window.STORY && STORY.finale) { fin = 1; ctrl = 0; E.vs = 0; STORY.finale(); return; } // [story hook]
     fin = 1; ctrl = 0; E.vs = 0; E.st = "free"; E.f = 1; MUS.cue("dawn"); setTimeout(() => { E.anim.play("Fixing_Kneeling", { speed: 0, at: .18 }); }, 800);
     say([["ELIAS", "The fire is out. The bells of St Lucy are silent until the Gloria of the Easter Vigil, as they always are."], ["ELIAS", "Christ was laid in the tomb, and on the third day He rose. Let the valley rise with Him."]]);

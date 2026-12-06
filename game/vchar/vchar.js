@@ -1,4 +1,4 @@
-// VIGIL — 3D character renderer (Belmont's Curse-style cel shading, ink outline, rim light).
+// MERCY — 3D character renderer (physically based: MeshStandard + CC0 scanned detail normals, faint rim light).
 // Models: Quaternius Universal Base Characters + Modular Fantasy Outfits + Universal Animation Library (all CC0).
 // Requires THREE (three_rt.js) loaded first. Characters are rendered on demand into one shared WebGL canvas,
 // then composited into the game's 2D canvas by drawChar(), so the existing scene lighting still applies.
@@ -12,7 +12,7 @@
   const SKIN_LIGHT = 0xffe2cc, SKIN_MID = 0xf0c8a8, SKIN_OLD = 0xf3d4c0;
   const BROWN = [8, 55], GREEN = [60, 170];
   const CAST = {
-    elias: { body: "male", parts: ["male_peasant", "hair_parted", "brows_m"], yaw: 0.42,
+    elias: { body: "male", parts: ["male_peasant", "hair_parted", "brows_m"], yaw: 0.42, mantle: { color: 0x4a3b2c, len: 0.98 },
       mats: { MI_Peasant: { filt: "contrast(1.12)", rules: [{ smax: 0.22, lmin: 0.45, l: 0.86, s: 0.6 }, { h: BROWN, to: 24, s: 0.95, l: 0.78 }] },
               MI_Hair: { color: 0x3a2414 }, MI_Superhero_Male: { color: SKIN_MID }, MI_Regular_Male: { color: SKIN_MID } } },
     young: { body: "male", parts: ["male_peasant", "hair_parted", "brows_m"], yaw: 0.42, child: 1,
@@ -34,6 +34,7 @@
     soldier: { body: "male", parts: ["male_ranger", "hair_buzzed", "brows_m"], yaw: 0.42, hide: /Head_Hood/,
       mats: { MI_Ranger: { filt: "contrast(1.1)", rules: [{ h: GREEN, to: 355, s: 1.2, l: 0.6 }, { h: BROWN, smin: 0.2, to: 220, sa: 0.06, l: 0.75 }] }, MI_Hair: { color: 0x2a2018 }, MI_Superhero_Male: { color: 0xe0b498 }, MI_Regular_Male: { color: 0xe0b498 } } },
     sergeant: { body: "male", parts: ["male_ranger", "hair_buzzed", "hair_beard", "brows_m"], yaw: 0.42, hide: /Head_Hood/,
+      robe: { color: 0x6e1c20, len: 0.62, top: 0.19, bot: 0.3, up: 0.1, kind: "cloth" }, coif: {},
       mats: { MI_Ranger: { filt: "contrast(1.15)", rules: [{ h: GREEN, to: 350, s: 1.3, l: 0.5 }, { h: BROWN, smin: 0.2, to: 36, s: 0.75, l: 0.72 }] }, MI_Hair: { color: 0x1e1814 }, MI_Superhero_Male: { color: 0xd4a088 }, MI_Regular_Male: { color: 0xd4a088 } } },
     archer: { body: "male", parts: ["male_ranger", "hair_parted", "brows_m"], yaw: 0.42,
       mats: { MI_Ranger: { rules: [{ h: GREEN, to: 75, s: 0.6, l: 0.75 }] }, MI_Hair: { color: 0x3a2a1c }, MI_Superhero_Male: { color: 0xe0b498 }, MI_Regular_Male: { color: 0xe0b498 } } },
@@ -75,38 +76,126 @@
   }
   const clamp01 = (v) => (v == null ? 0 : v < 0 ? 0 : v > 1 ? 1 : v);
 
-  // ---------- shading ----------
-  const INK = new T.Color(0x0c0810);
-  const grad = (() => { const d = new Uint8Array([46, 118, 190, 255]); const t = new T.DataTexture(d, 4, 1, T.RedFormat); t.minFilter = t.magFilter = T.NearestFilter; t.needsUpdate = true; return t; })();
-  const U = { rimColor: { value: new T.Color(1.0, 0.72, 0.42) }, rimStr: { value: 0.85 }, outlinePx: { value: 1.25 }, res: { value: new T.Vector2(256, 256) } };
-  function toonMat(src, spec) {
-    const m = new T.MeshToonMaterial({ map: src.map || null, color: new T.Color(spec && spec.color != null ? spec.color : 0xffffff), gradientMap: grad,
-      transparent: !!src.transparent, alphaTest: src.alphaTest || (src.transparent ? 0.4 : 0), side: src.side });
+  // ---------- shading: physically based ----------
+  // MeshStandardMaterial everywhere (consistent with the PBR world). Small detail comes from real CC0 scans
+  // (ambientCG Fabric031, Leather037, Chainmail001, Metal038, Lava004 in v3/tex), applied TRIPLANAR in bind space:
+  // the Quaternius outfits use tiny palette-atlas UV islands, so UV-tiled detail would be noise. Bind-space
+  // coordinates ride with the skin, the tangent frame comes from screen derivatives (no tangents needed).
+  const MOBILE = matchMedia("(pointer: coarse)").matches || /Android|iPhone|iPad/i.test(navigator.userAgent) || /[?&]mobile/.test(location.search);
+  const TEXC = {}, TL = new T.TextureLoader();
+  function tex(n, srgb, rep) { const id = n + (rep || ""); if (TEXC[id]) return TEXC[id];
+    const t = TEXC[n] ? TEXC[n].clone() : TL.load((S.base || "vchar/") + "../v3/tex/" + n + ".jpg"); if (!TEXC[n]) TEXC[n] = t;
+    t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = MOBILE ? 2 : 4; t.colorSpace = srgb ? T.SRGBColorSpace : T.NoColorSpace; if (rep) t.repeat.set(rep[0], rep[1]); t.needsUpdate = true; return (TEXC[id] = t); }
+  // a tiny procedural environment (night sky above, firelight on the horizon, dark earth below) so metal and wet
+  // highlights have something to reflect; three PMREM-filters it automatically. Only set on character materials.
+  let ENV = null;
+  function envMap() { if (ENV) return ENV; const faces = [];
+    for (let i = 0; i < 6; i++) { const c = document.createElement("canvas"); c.width = c.height = 32; const g = c.getContext("2d");
+      if (i === 2) { g.fillStyle = "#2e3a5c"; g.fillRect(0, 0, 32, 32); } else if (i === 3) { g.fillStyle = "#140e0a"; g.fillRect(0, 0, 32, 32); }
+      else { const gr = g.createLinearGradient(0, 0, 0, 32); gr.addColorStop(0, "#26304e"); gr.addColorStop(.5, "#4a3a3a"); gr.addColorStop(.6, i === 0 || i === 4 ? "#c0703c" : "#80503a"); gr.addColorStop(.7, "#2a1c14"); gr.addColorStop(1, "#140e0a"); g.fillStyle = gr; g.fillRect(0, 0, 32, 32); }
+      faces.push(c); }
+    ENV = new T.CubeTexture(faces); ENV.colorSpace = T.SRGBColorSpace; ENV.needsUpdate = true; return ENV; }
+  // shared uniforms: a very faint warm rim for readability at night (no ink outlines any more), ember pulse clock
+  const U = { rimColor: { value: new T.Color(1.0, 0.72, 0.45) }, rimStr: { value: 0.1 }, time: { get value() { return performance.now() / 1000; } }, outlinePx: { value: 0 }, res: { value: new T.Vector2(256, 256) } };
+  // physical presets: r roughness, m metalness, n detail normal (triplanar), ns strength, sc repeats per metre, a diffuse mask tex
+  const PRESET = {
+    cloth: { r: .9, m: 0, n: "fabric_n", ns: .7, sc: 7, sheen: .06 },
+    wool: { r: .95, m: 0, n: "fabric_n", ns: .9, sc: 5, sheen: .08 },
+    leather: { r: .55, m: 0, n: "leather_n", ns: .6, sc: 5 },
+    mail: { r: .38, m: .9, n: "mail_n", ns: 1.1, sc: 16, a: "mail_c", env: 1.1 },
+    metal: { r: .32, m: 1, n: "metal_n", ns: .5, sc: 3, env: 1 },
+    skin: { r: .5, m: 0, sss: .22 },
+    hair: { r: .42, m: 0, n: "fabric_n", ns: .25, sc: 22 },
+    eye: { r: .08, m: 0 },
+    fur: { r: .85, m: 0, n: "fabric_n", ns: 1.2, sc: 9, fur: .5 },
+    demon: { r: .62, m: 0, n: "lava_n", ns: .8, sc: 3, ember: 1, sss: .1 },
+  };
+  function kindOf(meshName, matName) {
+    const n = meshName || "", m = matName || "";
+    if (/^Eyes/i.test(n) || /MI_Eyes/.test(m)) return "eye";
+    if (/Eyebrow|Brows|Hair/i.test(n) || /MI_Hair/.test(m)) return "hair";
+    if (/Superhero|Regular_(Male|Female)/i.test(m)) return "skin";
+    if (/Belt|Boots|Bracer|Pauldron|Feet/i.test(n)) return "leather";
+    if (/MI_Imp|MI_Puglin/.test(m)) return "demon";
+    if (/^(Main|Main_Light|Nose)$/.test(m)) return "fur";
+    return "cloth";
+  }
+  // the shader patch: triplanar detail normal, optional diffuse mask, fake subsurface for skin, fur fuzz, ember cracks, faint rim
+  function patch(m, o) {
+    m.onBeforeCompile = (sh) => {
+      sh.uniforms.rimColor = U.rimColor; sh.uniforms.rimStr = U.rimStr; sh.uniforms.uTime = U.time;
+      sh.uniforms.triN = { value: o.n ? tex(o.n) : null }; sh.uniforms.triA = { value: o.a ? tex(o.a, true) : null };
+      sh.uniforms.triEm = { value: o.ember ? tex("lava_e", true) : null };
+      sh.uniforms.triS = { value: (o.sc || 6) * (o.scK || 1) }; sh.uniforms.triStr = { value: o.ns || 0 }; sh.uniforms.sss = { value: o.sss || 0 }; sh.uniforms.fur = { value: o.fur || 0 }; sh.uniforms.sheen = { value: o.sheen || 0 };
+      sh.uniforms.ember = m.userData.emberU || (m.userData.emberU = { value: o.ember ? 1 : 0 });
+      const defs = (o.n ? "#define TRI_N\n" : "") + (o.a ? "#define TRI_A\n" : "") + (o.ember ? "#define TRI_EM\n" : "") + (MOBILE ? "#define TRI_ONE\n" : "");
+      sh.vertexShader = "varying vec3 vTriP; varying vec3 vTriN;\n" + sh.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n vTriP = position; vTriN = normal;");
+      sh.fragmentShader = defs + `uniform vec3 rimColor; uniform float rimStr, uTime, triS, triStr, sss, fur, sheen, ember; uniform sampler2D triN, triA, triEm;
+varying vec3 vTriP; varying vec3 vTriN;
+vec3 triW() { vec3 w = pow(abs(normalize(vTriN)), vec3(4.0)); w /= (w.x + w.y + w.z);
+#ifdef TRI_ONE
+  w = step(max(w.yzx, w.zxy), w); w /= max(1.0, w.x + w.y + w.z);
+#endif
+  return w; }
+vec3 triFrame(vec3 eye, vec3 N, vec3 mN, vec2 uv) { vec3 q0 = dFdx(eye), q1 = dFdy(eye); vec2 s0 = dFdx(uv), s1 = dFdy(uv);
+  vec3 q1p = cross(q1, N), q0p = cross(N, q0); vec3 Tt = q1p * s0.x + q0p * s1.x, Bt = q1p * s0.y + q0p * s1.y;
+  float det = max(dot(Tt, Tt), dot(Bt, Bt)); float k = det == 0.0 ? 0.0 : inversesqrt(det); return normalize(Tt * (mN.x * k) + Bt * (mN.y * k) + N * mN.z); }
+` + sh.fragmentShader;
+      sh.fragmentShader = sh.fragmentShader.replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>
+{ vec3 tw = triW(); vec3 P = vTriP * triS;
+#ifdef TRI_N
+  vec3 nA = texture2D(triN, P.zy).xyz * 2.0 - 1.0, nB = texture2D(triN, P.xz).xyz * 2.0 - 1.0, nC = texture2D(triN, P.xy).xyz * 2.0 - 1.0;
+  nA.xy *= triStr; nB.xy *= triStr; nC.xy *= triStr; vec3 e = -vViewPosition;
+  vec3 dn = vec3(0.0); if (tw.x > 0.0) dn += tw.x * triFrame(e, normal, nA, P.zy); if (tw.y > 0.0) dn += tw.y * triFrame(e, normal, nB, P.xz); if (tw.z > 0.0) dn += tw.z * triFrame(e, normal, nC, P.xy);
+  normal = normalize(dn);
+  float cav = tw.x * nA.z + tw.y * nB.z + tw.z * nC.z; roughnessFactor = clamp(roughnessFactor * (0.92 + 0.12 * (1.0 - cav)), 0.04, 1.0);
+#endif
+#ifdef TRI_A
+  float am = dot(tw.x * texture2D(triA, P.zy).rgb + tw.y * texture2D(triA, P.xz).rgb + tw.z * texture2D(triA, P.xy).rgb, vec3(0.333));
+  diffuseColor.rgb *= mix(0.25, 1.15, smoothstep(0.05, 0.6, am)); roughnessFactor = mix(0.85, roughnessFactor, smoothstep(0.1, 0.5, am));
+#endif
+}`);
+      sh.fragmentShader = sh.fragmentShader.replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
+#ifdef TRI_EM
+{ vec3 tw = triW(); vec3 P = vTriP * triS * 0.6; vec3 ec = tw.x * texture2D(triEm, P.zy).rgb + tw.y * texture2D(triEm, P.xz).rgb + tw.z * texture2D(triEm, P.xy).rgb;
+  float lum = dot(ec, vec3(0.3, 0.55, 0.15)); float crack = smoothstep(0.55, 0.95, lum); float pulse = 0.65 + 0.35 * sin(uTime * 2.6 + vTriP.y * 9.0 + vTriP.x * 5.0);
+  totalEmissiveRadiance += vec3(1.0, 0.32, 0.06) * crack * pulse * ember * 1.6; diffuseColor.rgb *= 1.0 - crack * 0.6 * ember; }
+#endif`);
+      sh.fragmentShader = sh.fragmentShader.replace("#include <opaque_fragment>", `{ vec3 vN = normalize(normal); float fr = 1.0 - clamp(abs(vN.z), 0.0, 1.0);
+  float rim = pow(fr, 2.8); float side = smoothstep(-0.2, 0.6, vN.x);
+  outgoingLight += rimColor * rim * side * rimStr;
+  outgoingLight += diffuseColor.rgb * vec3(1.0, 0.45, 0.32) * pow(fr, 1.6) * sss * (0.25 + 0.75 * max(0.0, dot(outgoingLight, vec3(0.33))));
+  outgoingLight += diffuseColor.rgb * pow(fr, 1.2) * (fur + sheen) * (0.3 + dot(outgoingLight, vec3(0.6))); }
+#include <opaque_fragment>`);
+    };
+    m.customProgramCacheKey = () => "vpbr" + (o.n || "") + (o.a || "") + (o.ember ? "e" : "") + (m.userData.clip || "") + (m.side || 0);
+  }
+  // PBR material from a GLB source material; spec = {color, kind, ...overrides}. Name kept (toonMat) for older callers.
+  function pbrMat(src, spec, kind) {
+    const o = Object.assign({}, PRESET[(spec && spec.kind) || kind || "cloth"] || PRESET.cloth, spec && spec.pbr);
+    const m = new T.MeshStandardMaterial({ map: src.map || null, color: new T.Color(spec && spec.color != null ? spec.color : 0xffffff), roughness: o.r, metalness: o.m || 0,
+      transparent: !!src.transparent, alphaTest: src.alphaTest || (src.transparent ? 0.4 : 0), side: src.side != null ? src.side : T.FrontSide });
     if (m.map) m.map.colorSpace = T.SRGBColorSpace;
-    m.onBeforeCompile = (sh) => {
-      sh.uniforms.rimColor = U.rimColor; sh.uniforms.rimStr = U.rimStr;
-      sh.fragmentShader = "uniform vec3 rimColor; uniform float rimStr;\n" + sh.fragmentShader.replace("#include <opaque_fragment>",
-        `{ vec3 vN = normalize(normal); float rim = pow(1.0 - clamp(abs(vN.z),0.0,1.0), 2.6);
-           float side = smoothstep(-0.2, 0.6, vN.x); // lit from screen-left in camera space
-           outgoingLight = outgoingLight * 1.06 + rimColor * rim * side * rimStr; }
-         #include <opaque_fragment>`);
-    };
+    if (o.m || o.env) { m.envMap = envMap(); m.envMapIntensity = o.env || .6; } else { m.envMap = envMap(); m.envMapIntensity = .25; }
+    m.userData.kind = (spec && spec.kind) || kind || "cloth"; m.userData.pbr = o;
+    patch(m, o);
     return m;
   }
-  function outlineMat() {
-    const m = new T.MeshBasicMaterial({ color: INK, side: T.BackSide });
-    m.onBeforeCompile = (sh) => {
-      sh.uniforms.outlinePx = U.outlinePx; sh.uniforms.res = U.res;
-      sh.vertexShader = "uniform float outlinePx; uniform vec2 res;\n" + sh.vertexShader.replace("#include <project_vertex>",
-        `#include <project_vertex>
-         { vec3 vn = normalize(normalMatrix * objectNormal); vec2 d = normalize(vn.xy + 1e-5);
-           gl_Position.xy += d * outlinePx * 2.0 / res * gl_Position.w; }`);
-      // MeshBasic only computes objectNormal under these defines
-      if (!/beginnormal_vertex/.test(sh.vertexShader)) sh.vertexShader = sh.vertexShader.replace("#include <begin_vertex>", "#include <beginnormal_vertex>\n#include <skinbase_vertex>\n#include <skinnormal_vertex>\n#include <begin_vertex>");
-    };
-    m.defines = { USE_ENVMAP_OFF: 1 };
-    return m;
-  }
+  const toonMat = (src, spec) => pbrMat(src, spec, spec && spec.kind);
+  // ink outlines are gone with the move to realistic shading; kept as an invisible stub for old callers
+  const OUTL = new T.MeshBasicMaterial({ visible: false });
+  function outlineMat() { return OUTL; }
+  // rigid props (sword, helm, shield, mace): UV-mapped scans, shared per kind
+  const PROPC = {};
+  function propMat(kind, color, o = {}) { const id = kind + "|" + color + "|" + JSON.stringify(o); if (PROPC[id]) return PROPC[id]; let m;
+    if (kind === "steel") m = new T.MeshStandardMaterial({ color, metalness: o.m != null ? o.m : 1, roughness: o.r != null ? o.r : .28, map: tex("metal_c", true, o.rep), normalMap: tex("metal_n", false, o.rep), roughnessMap: tex("metal_r", false, o.rep) });
+    else if (kind === "leather") m = new T.MeshStandardMaterial({ color, roughness: .62, map: tex("leather_c", true, o.rep), normalMap: tex("leather_n", false, o.rep), roughnessMap: tex("leather_r", false, o.rep) });
+    else if (kind === "wood") m = new T.MeshStandardMaterial({ color, roughness: .78, normalMap: tex("leather_n", false, o.rep || [1, 3]), normalScale: new T.Vector2(.3, .3) });
+    else if (kind === "brass") m = new T.MeshStandardMaterial({ color, metalness: 1, roughness: .38, normalMap: tex("metal_n", false, o.rep), normalScale: new T.Vector2(.4, .4) });
+    else if (kind === "cloth") m = new T.MeshStandardMaterial({ color, roughness: .92, normalMap: tex("fabric_n", false, o.rep || [2, 2]), normalScale: new T.Vector2(.6, .6) });
+    else m = new T.MeshStandardMaterial({ color, roughness: o.r != null ? o.r : .6, metalness: o.m || 0 });
+    m.envMap = envMap(); m.envMapIntensity = /steel|brass/.test(kind) ? 1.1 : .3; if (o.em) m.emissive = new T.Color(o.em);
+    if (o.unique) return m; return (PROPC[id] = m); }
 
   // ---------- loading ----------
   const S = { base: "", loaded: 0, err: null, glb: {}, clips: {}, inst: {}, renderer: null, cam: null, scene: null, maxW: 0, maxH: 0 };
@@ -157,23 +246,20 @@
         if (!o.isMesh) return;
         // the full base body sits under the clothes; keep only the head (and hands for outfits without bare arms)
         const ms = Array.isArray(o.material) ? o.material : [o.material];
-        o.material = ms.map((m) => { const sp = matSpec(spec, m.name); const tm = toonMat(m, sp); if (sp && (sp.filt || sp.rules)) tm.map = filtered(m.map, sp); return tm; });
+        o.material = ms.map((m) => { const sp = matSpec(spec, m.name); const tm = pbrMat(m, sp, (sp && sp.kind) || kindOf(o.name, m.name)); if (sp && (sp.filt || sp.rules)) tm.map = filtered(m.map, sp); return tm; });
         if (o.material.length === 1) o.material = o.material[0];
         if (/SuperHero_/i.test(o.name)) { o.userData.bodyClip = 1; clipBody(o.material, spec.body); }
         if (/^Eyes$/i.test(o.name) && spec.shadowFace) o.visible = false;
         o.frustumCulled = false;
-        if (o.isSkinnedMesh && !/Eyes|Eyebrows|Brow/i.test(o.name)) outl.push(o);
+        o.castShadow = !/Eyes|Eyebrows|Brow/i.test(o.name); // no ink outline meshes any more (realistic shading)
       });
-      for (const o of outl) {
-        const ol = new T.SkinnedMesh(o.geometry, outlineMat()); ol.bind(o.skeleton, o.bindMatrix); ol.frustumCulled = false; ol.renderOrder = -1; ol.name = o.name + "_outline";
-        if (o.userData.bodyClip) clipBody(ol.material, spec.body);
-        o.parent.add(ol);
-      }
       model.add(sc);
       mixers.push(new T.AnimationMixer(sc));
     }
     let host = null; model.traverse((o) => { if (!host && o.isSkinnedMesh && /SuperHero_/i.test(o.name)) host = o; });
     if (spec.robe) addRobe(model, bones, spec.robe, host);
+    if (spec.mantle) addMantle(host, spec.mantle);
+    if (spec.coif) addCowl(host, Object.assign({ bag: 0, kind: "mail", color: 0x9a9890, r0: .095, r1: .13, h: .2, y0: .09 }, spec.coif));
     if (spec.hide) model.traverse((o) => { if (o.isMesh && spec.hide.test(o.name)) o.visible = false; });
     // measure in bind pose
     root.updateMatrixWorld(true);
@@ -215,9 +301,54 @@
     geo.setAttribute("skinIndex", new T.Uint16BufferAttribute(si, 4));
     geo.setAttribute("skinWeight", new T.Float32BufferAttribute(sw, 4));
     geo.setIndex(ix); geo.computeVertexNormals();
-    const mat = toonMat({ map: null }, { color: rb.color }); mat.side = T.DoubleSide;
-    const m = new T.SkinnedMesh(geo, mat), ol = new T.SkinnedMesh(geo, outlineMat());
-    for (const x of [m, ol]) { x.bind(sk, host.bindMatrix); x.frustumCulled = false; host.parent.add(x); }
+    const mat = pbrMat({ map: null, side: T.DoubleSide }, { color: rb.color }, rb.kind || "wool");
+    const m = new T.SkinnedMesh(geo, mat); m.name = "Robe"; m.castShadow = true;
+    m.bind(sk, host.bindMatrix); m.frustumCulled = false; host.parent.add(m);
+  }
+  // a wool mantle (semicircular cloak) hung from the shoulders, open at the front, plus an optional hood lying
+  // folded on the back (or a mail coif collar for soldiers). Skinned to the spine/clavicles/pelvis like the robe.
+  function bindOf(sk, n) { const i = sk.bones.findIndex((b) => b.name === n); return i < 0 ? null : { i, p: new T.Vector3().setFromMatrixPosition(sk.boneInverses[i].clone().invert()) }; }
+  function skinnedSheet(host, pos, si, sw, ix, kind, color, name) {
+    const geo = new T.BufferGeometry();
+    geo.setAttribute("position", new T.Float32BufferAttribute(pos, 3));
+    geo.setAttribute("skinIndex", new T.Uint16BufferAttribute(si, 4));
+    geo.setAttribute("skinWeight", new T.Float32BufferAttribute(sw, 4));
+    geo.setIndex(ix); geo.computeVertexNormals();
+    const mat = pbrMat({ map: null, side: T.DoubleSide }, { color }, kind);
+    const m = new T.SkinnedMesh(geo, mat); m.name = name; m.castShadow = true; m.bind(host.skeleton, host.bindMatrix); m.frustumCulled = false; host.parent.add(m); return m;
+  }
+  function addMantle(host, mt) {
+    if (!host || !host.skeleton) return; const sk = host.skeleton;
+    const S3 = bindOf(sk, "spine_03"), S1 = bindOf(sk, "spine_01") || bindOf(sk, "spine_02"), P = bindOf(sk, "pelvis"), N = bindOf(sk, "neck_01"),
+      CL = bindOf(sk, "clavicle_l"), CR = bindOf(sk, "clavicle_r"), TL = bindOf(sk, "thigh_l"), TR = bindOf(sk, "thigh_r"), BL = bindOf(sk, "ball_l"), FL = bindOf(sk, "foot_l");
+    if (!S3 || !S1 || !P || !N || !CL || !CR) return;
+    const fwd = BL && FL ? Math.sign(BL.p.z - FL.p.z) || 1 : 1, lS = Math.sign(CL.p.x - CR.p.x) || 1;
+    const cx = N.p.x, cz = S3.p.z, topY = N.p.y - .03, len = mt.len || 1.0, A = mt.arc || 1.85, rs = 18, hs = 14;
+    const pos = [], si = [], sw = [], ix = [];
+    for (let j = 0; j <= hs; j++) { const v = j / hs, y = topY - (v < .1 ? v * .9 : .09 + (v - .1) * (len - .09) / .9) * 1;
+      const rx = v < .1 ? .12 + (.255 - .12) * v / .1 : .255 + .12 * (v - .1), rz = v < .1 ? .09 + (.16 - .09) * v / .1 : .16 + .14 * (v - .1);
+      for (let i = 0; i <= rs; i++) { const a = -A + 2 * A * i / rs, fold = 1 + Math.sin(a * 7 + 1.3) * .045 * Math.min(1, v * 2.5);
+        const x = cx + Math.sin(a) * rx * fold, z = cz - fwd * Math.cos(a) * rz * fold + fwd * .01; pos.push(x, y, z);
+        const side = (x - cx) * lS > 0 ? 1 : 0, cl = side ? CL.i : CR.i, th = side ? (TL ? TL.i : P.i) : (TR ? TR.i : P.i);
+        if (v < .16) { const wc = .55 * Math.abs(Math.sin(a)) * (1 - v / .16), ws = 1 - wc; si.push(S3.i, cl, S1.i, P.i); sw.push(ws, wc, 0, 0); }
+        else { const t = (v - .16) / .84; const w3 = Math.max(0, 1 - t * 2.2), w1 = Math.max(0, 1 - Math.abs(t - .42) * 2.6), wt = Math.max(0, t - .55) * .55, wp = Math.max(0, Math.min(1, (t - .25) * 1.6)) - wt;
+          const s = w3 + w1 + Math.max(0, wp) + wt || 1; si.push(S3.i, S1.i, P.i, th); sw.push(w3 / s, w1 / s, Math.max(0, wp) / s, wt / s); } } }
+    for (let j = 0; j < hs; j++) for (let i = 0; i < rs; i++) { const a = j * (rs + 1) + i, b = a + rs + 1; ix.push(a, b, a + 1, b, b + 1, a + 1); }
+    skinnedSheet(host, pos, si, sw, ix, mt.kind || "wool", mt.color, "Mantle");
+    if (mt.hood !== 0) addCowl(host, { kind: mt.hoodKind || mt.kind || "wool", color: mt.hoodColor != null ? mt.hoodColor : mt.color, bag: 1 });
+  }
+  // collar round the neck: a hood lying down (bag on the back) or a mail coif's aventail (bag 0)
+  function addCowl(host, cw) {
+    if (!host || !host.skeleton) return; const sk = host.skeleton;
+    const S3 = bindOf(sk, "spine_03"), N = bindOf(sk, "neck_01"), BL = bindOf(sk, "ball_l"), FL = bindOf(sk, "foot_l"); if (!S3 || !N) return;
+    const fwd = BL && FL ? Math.sign(BL.p.z - FL.p.z) || 1 : 1, rs = 20, hs = 5, cx = N.p.x, cz = N.p.z - fwd * .015, y0 = N.p.y + (cw.y0 || .05), h = cw.h || .17;
+    const pos = [], si = [], sw = [], ix = [];
+    for (let j = 0; j <= hs; j++) { const v = j / hs, y = y0 - v * h, r = (cw.r0 || .085) + v * v * (cw.r1 || .12);
+      for (let i = 0; i <= rs; i++) { const a = i / rs * Math.PI * 2, back = Math.max(0, -Math.cos(a)), bag = cw.bag ? 1 + back * back * .7 * Math.sin(v * Math.PI) : 1;
+        const rr = r * bag * (1 + Math.sin(a * 6) * .03 * v); pos.push(cx + Math.sin(a) * rr, y - (cw.bag ? back * back * .05 * v : 0), cz + fwd * Math.cos(a) * rr * .92);
+        si.push(N.i, S3.i, 0, 0); const wn = Math.max(0, 1 - v * 1.4); sw.push(wn, 1 - wn, 0, 0); } }
+    for (let j = 0; j < hs; j++) for (let i = 0; i < rs; i++) { const a = j * (rs + 1) + i, b = a + rs + 1; ix.push(a, b, a + 1, b, b + 1, a + 1); }
+    skinnedSheet(host, pos, si, sw, ix, cw.kind, cw.color, cw.bag ? "Hood" : "Coif");
   }
   // hide the base body below the neck (the outfit covers it). Bind-pose model Y is used so it holds in every pose.
   function clipBody(mat, body) {
@@ -229,7 +360,7 @@
         sh.vertexShader = "varying float vBindY; varying float vBindX;\n" + sh.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n vBindY = position.y; vBindX = position.x;");
         sh.fragmentShader = "varying float vBindY; varying float vBindX;\n" + sh.fragmentShader.replace("void main() {", "void main() {\n if (vBindY < " + (body === "female" ? "1.40" : "1.47") + " || abs(vBindX) > 0.115) discard;");
       };
-      m.customProgramCacheKey = () => "clipbody" + body + (m.side || 0);
+      const pk = m.customProgramCacheKey; m.customProgramCacheKey = () => "clipbody" + body + (pk ? pk.call(m) : (m.side || 0));
     }
   }
 
@@ -339,7 +470,7 @@
     return Promise.all(all).then(() => { S.loaded = 1; }).catch((e) => { S.err = e; console.warn("VCHAR load failed", e); });
   }
   window.VCHAR = {
-    init, render, keyOf, CAST, S, build, pose, clipFor, toonMat, outlineMat, prayHands, U,
+    init, render, keyOf, CAST, S, build, pose, clipFor, toonMat, outlineMat, prayHands, U, pbrMat, propMat, kindOf, tex, envMap, MOBILE,
     ready: () => S.loaded === 1 && !S.err && !window.VCHAR_OFF,
     has: (o) => S.loaded === 1 && !S.err && !window.VCHAR_OFF && !!keyOf(o),
   };
