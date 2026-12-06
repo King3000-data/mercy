@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#07050b">
+<title>MERCY — Holy Week, 1300</title>
+<meta name="application-name" content="Mercy"><meta name="apple-mobile-web-app-title" content="Mercy">
+<style>
+html,body{touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;margin:0;height:100%;background:#07050b;overflow:hidden;font-family:Georgia,"Times New Roman",serif;color:#efe2c4}
+[hidden]{display:none!important}
+canvas{position:fixed;inset:0;display:block}
+#hud{pointer-events:none}
+.ov{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+#loading{background:#07050b}
+#title{background:radial-gradient(ellipse at 50% 60%,rgba(40,10,10,.15),rgba(5,2,8,.75))}
+#title h1{font-size:min(14vw,120px);letter-spacing:.35em;margin:0 0 0 .35em;font-weight:400;color:#f2e2bc;text-shadow:0 0 30px rgba(255,120,40,.45)}
+#title p{margin:.4em;color:#c9b48c;font-style:italic}
+#title .k{margin-top:2.2em;animation:p 2s infinite;color:#e8d6a8}
+@keyframes p{50%{opacity:.35}}
+#rosary{background:rgba(8,5,10,.88);flex-direction:row;gap:28px}
+#rcv{width:min(52vw,560px);height:min(80vh,600px)}
+#rlist{width:min(38vw,420px);max-height:80vh;overflow:auto;text-align:left}
+.rh{color:#c8a060;margin:14px 0 6px;font-size:15px;letter-spacing:.06em}
+.rb{padding:8px 10px;border:1px solid #3a2c26;margin:4px 0;border-radius:4px;cursor:pointer;font-size:15px;line-height:1.35}
+.rb.sel{border-color:#e8c060;background:rgba(232,192,96,.09)} .rb.on b{color:#ffe1a0} .rb.dim{opacity:.5;cursor:default}
+.rb small{color:#bfae94} .rb i{color:#e8c060;font-size:12px}
+kbd{font-family:inherit;font-size:11px;border:1px solid #6a5a44;border-radius:3px;padding:0 4px;color:#d8c8a0}
+.dotb{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:8px;vertical-align:-1px;box-shadow:inset -2px -2px 3px rgba(0,0,0,.4)}
+#endc{background:rgba(250,236,210,.0);animation:fade 4s forwards}
+@keyframes fade{to{background:rgba(250,236,210,.92)}}
+#endc h2{font-size:56px;font-weight:400;color:#3a2410;letter-spacing:.2em;margin:0}
+#endc p{color:#5a4024;font-style:italic;max-width:640px}
+</style></head><body>
+<canvas id="gl"></canvas><canvas id="hud"></canvas>
+<div id="loading" class="ov"><p id="loadmsg">Loading…</p></div>
+<div id="title" class="ov" hidden><h1>MERCY</h1><p>Tuscany · Holy Thursday · in the year of Our Lord 1300</p><p class="k">press any key · tap to begin</p></div>
+<div id="rosary" class="ov" hidden><canvas id="rcv" width="560" height="600"></canvas><div id="rlist"></div></div>
+<div id="endc" class="ov" hidden><h2>DEO GRATIAS</h2><p>The valley is saved. Holy Saturday dawns over Calvary hill.</p><p id="endstats"></p></div>
+<script src="vchar/three.min.js"></script>
+<script src="vchar/vchar.js"></script>
+<script src="v3/fx.js"></script>
+<script src="v3/world.js"></script>
+<script src="v3/game.js"></script>
+
+<script src="v3/touch.js"></script>
+</body></html>

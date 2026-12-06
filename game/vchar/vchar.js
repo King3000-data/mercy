@@ -339,7 +339,7 @@
     return Promise.all(all).then(() => { S.loaded = 1; }).catch((e) => { S.err = e; console.warn("VCHAR load failed", e); });
   }
   window.VCHAR = {
-    init, render, keyOf, CAST, S,
+    init, render, keyOf, CAST, S, build, pose, clipFor, toonMat, outlineMat, prayHands, U,
     ready: () => S.loaded === 1 && !S.err && !window.VCHAR_OFF,
     has: (o) => S.loaded === 1 && !S.err && !window.VCHAR_OFF && !!keyOf(o),
   };
