@@ -32,7 +32,7 @@
   const key = {}, prev = {}; let anyKey = 0;
   addEventListener("keydown", (e) => { const k = KM[e.code]; if (k) { key[k] = 1; e.preventDefault(); } anyKey = 1; audioInit(); });
   addEventListener("keyup", (e) => { const k = KM[e.code]; if (k) key[k] = 0; });
-  addEventListener("pointerdown", () => { anyKey = 1; audioInit(); });
+  addEventListener("pointerdown", () => { anyKey = 1; audioInit(); }); addEventListener("pointerup", () => { audioInit(); }); addEventListener("touchend", () => { audioInit(); }, { passive: true }); // phones only grant audio/fullscreen on touch END
   // touch controls (phones): a virtual stick + buttons write into the same key table
   const touchKey = {}; window.V3TOUCH = touchKey;
   function readInput() {

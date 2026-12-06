@@ -24,12 +24,14 @@
   const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
   const tc = document.createElement("div"); tc.id = "tc"; tc.className = "off";
   tc.innerHTML = `<div class="base"><div class="knob"></div></div><div class="icons"></div>
-    <div class="help">Left: drag to move · tap or flick up to jump · double-tap to roll<br>Right: tap to strike · swipe to cut or thrust · hold to guard · two fingers: holy water</div>`;
+    <div class="help">Left: drag to move · tap or flick up to jump · double-tap to roll<br>Right: tap to strike or use · swipe to cut or thrust · hold to guard · two fingers: holy water · when asked to pray, hold anywhere</div>`;
   document.body.appendChild(tc);
   const K = () => window.V3TOUCH || {};
   const pulse = (act, ms = 70) => { K()[act] = 1; setTimeout(() => { K()[act] = 0; }, ms); };
   const buzz = (n = 8) => { if (navigator.vibrate) navigator.vibrate(n); };
   const icons = tc.querySelector(".icons");
+  { const fb = document.createElement("div"); fb.className = "ic"; fb.innerHTML = "&#x26F6;"; fb.style.fontSize = "18px"; icons.appendChild(fb);
+    fb.addEventListener("pointerup", (e) => { e.stopPropagation(); goFull(); }); fb.addEventListener("pointerdown", (e) => { e.preventDefault(); e.stopPropagation(); }); }
   for (const [lab, act] of [["Pray", "pry"], ["Pulse", "pulse"], ["Ward", "ward"], ["St<br>Mich.", "mic"], ["Rosary", "menu"]]) {
     const b = document.createElement("div"); b.className = "ic"; b.innerHTML = lab; icons.appendChild(b);
     const on = (e) => { e.preventDefault(); e.stopPropagation(); K()[act] = 1; b.classList.add("on"); buzz(); };
@@ -48,6 +50,8 @@
     if (e.target.closest(".ic")) return;
     e.preventDefault(); try { tc.setPointerCapture(e.pointerId); } catch (_) {}
     const left = e.clientX < innerWidth * .45, now = performance.now();
+    const SH = window.STORY;
+    if (SH && SH.hold) { ptr.set(e.pointerId, { pray: 1, left: 0 }); K().pry = 1; buzz(10); return; } // hold anywhere to pray
     const p = { x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, t0: now, left, guard: 0, done: 0 }; ptr.set(e.pointerId, p);
     if (left) { if (stickId === null) { stickId = e.pointerId; base.style.display = "block"; base.style.left = e.clientX + "px"; base.style.top = e.clientY + "px"; knob.style.left = "55px"; knob.style.top = "55px"; } return; }
     const rights = [...ptr.values()].filter((q) => !q.left && !q.done);
@@ -63,6 +67,7 @@
   });
   const end = (e) => {
     const p = ptr.get(e.pointerId); if (!p) return; ptr.delete(e.pointerId); clearTimeout(p.timer);
+    if (p.pray) { if (![...ptr.values()].some((q) => q.pray)) K().pry = 0; return; }
     const dx = p.x - p.x0, dy = p.y - p.y0, d = Math.hypot(dx, dy), dt = performance.now() - p.t0;
     if (e.pointerId === stickId) { stickId = null; base.style.display = "none"; setDir(0, 0);
       if (d < 14 && dt < 220 && !p.flick) { const now = performance.now(); if (now - lastLeftTap < 300) { pulse("dge"); lastLeftTap = 0; } else { pulse("jmp"); lastLeftTap = now; } }
@@ -70,7 +75,9 @@
     if (p.left) return;
     if (p.guard) { K().blk = 0; return; }
     if (p.done) return;
-    if (d < 22 && dt < 300) { pulse("atk"); buzz(6); return; }
+    if (d < 22 && dt < 300) { const SH = window.STORY, G = window.V3API; // near something you can use (candle, father, relic…): tap = use it
+      if (SH && SH.prompt && G && G.E && G.E.br === SH.prompt.br && Math.abs(G.E.s - SH.prompt.s) < SH.prompt.r) { pulse("pry", 120); buzz(10); return; }
+      pulse("atk"); buzz(6); return; }
     if (d >= 30 && dt < 450) {
       const a = Math.atan2(-dy, dx) * 180 / Math.PI, side = dx >= 0 ? 1 : -1; let sw;
       if (a > 65 && a < 115) sw = "up";
@@ -82,7 +89,10 @@
   };
   tc.addEventListener("pointerup", end); tc.addEventListener("pointercancel", end);
   tc.addEventListener("contextmenu", (e) => e.preventDefault());
-  addEventListener("pointerdown", () => { const d = document.documentElement; if (!document.fullscreenElement && d.requestFullscreen) d.requestFullscreen({ navigationUI: "hide" }).then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock("landscape").catch(() => {})).catch(() => {}); }, { once: true });
+  function goFull() { const d = document.documentElement, rq = d.requestFullscreen || d.webkitRequestFullscreen; if (document.fullscreenElement || document.webkitFullscreenElement || !rq) return;
+    try { const pr = rq.call(d, { navigationUI: "hide" }); if (pr && pr.then) pr.then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock("landscape").catch(() => {})).catch(() => {}); } catch (_) {} }
+  window.V3FULL = goFull;
+  addEventListener("pointerup", goFull); addEventListener("touchend", goFull, { passive: true });
   let shownAt = 0;
   setInterval(() => { const title = document.getElementById("title"), load = document.getElementById("loading");
     const play = title && title.hidden && load && load.hidden;
