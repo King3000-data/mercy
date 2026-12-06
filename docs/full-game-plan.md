@@ -1,4 +1,4 @@
-# VIGIL — Full Game Plan
+# MERCY — Full Game Plan
 
 A 2D action-adventure about one family's tragedy and a pilgrim's war against Satan, set on the road to Rome during the first Jubilee, Holy Week of 1300. The target is **about 30 hours even when rushed**, and 45 to 50 hours for a player who finds everything. It has real combat, real danger and fully orthodox, traditional Catholic theology. All characters are original, so no licensing is needed.
 
@@ -117,7 +117,7 @@ These are hard rules. Every script and mechanic is checked against them.
 
 There are also **side activities**: Gregorian chant rhythm sequences that open sealed doors, stone-carving puzzles with Tomas's chisel, illuminated-manuscript puzzles with Giulia, and helping pilgrims as optional works of mercy quests.
 
-**Time estimate:** the main path takes about 30 hours even when rushed, at 2 to 2.5 hours per act. Each act has three or four combat zones, a dungeon, a hub town and two or three bosses or mini-bosses. Collectibles and side quests add 15 to 20 hours. A harder "Vigil" mode and New Game+ add replay value.
+**Time estimate:** the main path takes about 30 hours even when rushed, at 2 to 2.5 hours per act. Each act has three or four combat zones, a dungeon, a hub town and two or three bosses or mini-bosses. Collectibles and side quests add 15 to 20 hours. A harder "Mercy" mode and New Game+ add replay value.
 
 ### Fair, readable combat (demo v2)
 
@@ -183,14 +183,14 @@ Optional superbosses hide behind secrets, for about 8 more fights in total.
 
 ## 7. Art and sound
 
-- **Look:** painted, high-resolution 2D for modern screens up to 4K, not pixel art. The quality bar is the hand-painted gothic look of the best modern 2D action games, in VIGIL's own designs. Layered parallax backgrounds (sky, far mountains, mid ruins, near foreground) move at different speeds. Cloth, cloaks and banners use real physics, and debris and embers fall with gravity. Romanesque and early Gothic architecture, with colours taken from Giotto's frescoes: lapis blue, gold, earth red. Light is the main visual language: candles, the Paschal fire, demons as absences of light.
+- **Look:** painted, high-resolution 2D for modern screens up to 4K, not pixel art. The quality bar is the hand-painted gothic look of the best modern 2D action games, in MERCY's own designs. Layered parallax backgrounds (sky, far mountains, mid ruins, near foreground) move at different speeds. Cloth, cloaks and banners use real physics, and debris and embers fall with gravity. Romanesque and early Gothic architecture, with colours taken from Giotto's frescoes: lapis blue, gold, earth red. Light is the main visual language: candles, the Paschal fire, demons as absences of light.
 - **Demons** are frightening but not gory: silhouettes, wrong angles, red eyes, swarms. There is **no blood or gore**. Damage shows as light breaking, not wounds.
 - **Music:** entirely Catholic sacred music, chosen for each scene. Kneeling before the crucifix: a quiet chant-style *Adoramus te, Christe*. Exploring: modal chant themes with organ. Grief and memory: a *Requiem* motif. Angels: high choir and bells. Bosses: the real *Dies irae* chant over deep nakers (medieval kettledrums). Death: *Kyrie eleison*. Dawn and victory: *Victimae paschali laudes* and the *Exsultet*. The demo uses newly written chant-style melodies in the church modes (plus the authentic *Dies irae*); the full game records a real schola and organ. The music gets louder and fuller in combat.
 - **Rating target:** ESRB T or PEGI 12, because of the demons and real danger. A Gentle mode keeps it accessible to younger kids with an adult nearby.
 
 ### Style bible: the Belmont's Curse target
 
-Jared's target is the overall look of *Castlevania: Belmont's Curse* (Evil Empire and Konami, October 2026). We match its craft, never its content: every character, creature, place, logo and asset in VIGIL stays original. What the reviews and previews say defines that look:
+Jared's target is the overall look of *Castlevania: Belmont's Curse* (Evil Empire and Konami, October 2026). We match its craft, never its content: every character, creature, place, logo and asset in MERCY stays original. What the reviews and previews say defines that look:
 
 - **It reads like 2D animation, not pixel art.** Painterly Gothic backgrounds mix with hand-drawn and 3D environment pieces, and the characters are smoothly animated models. One reviewer: "There is never a moment when it doesn't look like a painting."
 - **Colour is everywhere.** Dark Gothic stone is broken by saturated bursts of gold, green, red and purple. It is the opposite of a grey, empty palette. Its Paris burns, with cathedral silhouettes against flame.
@@ -198,7 +198,7 @@ Jared's target is the overall look of *Castlevania: Belmont's Curse* (Evil Empir
 - **Dialogue uses large 2D portrait illustrations**, and collectible card art is "exquisite" and fills in as you progress.
 - **Bosses are spectacles** where background, animation and effects combine. One reviewer's caution: effects can hide attacks in busy fights, so keep tells readable.
 
-**VIGIL's rules, taken from that target**
+**MERCY's rules, taken from that target**
 
 1. **Characters:** about 7 to 7.5 heads tall, long-limbed, with strong silhouettes. Shading is two-tone, like animation cels: a lit side, a hard shadow shape, and a warm rim light from the nearest flame. Each hero has one signature flowing element that animates on every move, such as Elias's cloak and hair, Mira's red ribbon, or the Count's mantle.
 2. **Every speaking character gets a painted bust portrait** in the dialogue box, with expressions for calm, grief, anger and fear.
@@ -226,7 +226,7 @@ Jared chose the Belmont's Curse method: characters are 3D models that render to 
 - One 3D character artist (modelling and texture painting), one rigger and animator, one background painter, and one technical artist for the shaders and the Godot setup. The concept art comes first: one turnaround sheet per character.
 - Tools: Blender (free) for models, rigs and animation; Krita or Photoshop for textures and backgrounds; Godot 4 for the game.
 - First milestone: Elias fully modelled, rigged and animated (idle, run, jump, roll, three strikes, kneel, pray) in one painted church scene. This proves the look before the rest of the cast is built.
-- Started 5 Dec 2026: a Godot 4.7.2 starter project (toon and ink shaders, side-view controller, camera, the painted church, a grey-box Elias) is in the project files under vigil-godot, and the [character turnaround briefs](https://claude.ai/artifact/U24UmapfuhV4RaxaBRxW5Y) are ready for a 3D artist.
+- Started 5 Dec 2026: a Godot 4.7.2 starter project (toon and ink shaders, side-view controller, camera, the painted church, a grey-box Elias) is in the project files under mercy-godot, and the [character turnaround briefs](https://claude.ai/artifact/U24UmapfuhV4RaxaBRxW5Y) are ready for a 3D artist.
 
 **What changes in the roadmap:** the browser demo becomes the design reference for story, combat and level layout. Pre-production now includes the character turnarounds and the Elias look-test in Godot.
 

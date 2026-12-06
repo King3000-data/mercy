@@ -1,4 +1,4 @@
-# VIGIL — Music Credits
+# MERCY — Music Credits
 
 All cues come from Wikimedia Commons. Every composition is anonymous medieval plainchant or 13th-century monophony (public domain), and every performance is licensed Public Domain, CC0, CC BY 3.0 or CC BY-SA 3.0. Licences were checked against each file page's Commons `extmetadata` on 2026-12-05.
 

@@ -1,5 +1,5 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>Vigil: The Burning Valley</title>
+<title>Mercy: The Burning Valley</title>
 <script src="vchar/three.min.js"></script>
 <script src="vchar/vchar.js"></script>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -89,11 +89,11 @@ button:focus-visible,summary:focus-visible,.focus{outline:2px solid var(--gold2)
 
 <div id="app">
   <div id="stage">
-    <canvas id="c" width="1152" height="648" aria-label="Vigil game screen"></canvas>
+    <canvas id="c" width="1152" height="648" aria-label="Mercy game screen"></canvas>
     <div id="topb" hidden><button id="pauseB" aria-label="Pause and codex">❚❚</button><button id="muteB" aria-label="Sound">♪</button></div>
     <div id="toast" hidden></div>
     <div id="title" class="ov">
-      <h1 class="cz">VIGIL</h1>
+      <h1 class="cz">MERCY</h1>
       <p class="sub">Valcorvo, in the mountains of Umbria. Holy Week, in the year of Our Lord 1300.</p>
       <div class="diff" id="diff">
         <button data-d="pilgrim">Pilgrim<small>gentle: half damage</small></button>
@@ -210,7 +210,7 @@ function refreshLabels(){const t=lastDev==="touch";$("keys").innerHTML=t?"Left s
 
 // ================= AUDIO: chant, organ, bells, cathedral reverb =================
 let AC=null,master,musG,musBus,sfxG,ambG,nb,rev,revG,muted=false;
-try{muted=localStorage.getItem("vigil-mute")==="1"}catch(e){}
+try{muted=localStorage.getItem("mercy-mute")==="1"}catch(e){}
 function mkIR(sec,decay){const n=AC.sampleRate*sec|0,b=AC.createBuffer(2,n,AC.sampleRate);for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<n;i++){const t=i/n;d[i]=(Math.random()*2-1)*Math.pow(1-t,decay)*(i<AC.sampleRate*.012?i/(AC.sampleRate*.012):1)}}return b}
 function initAudio(){if(AC){if(AC.state==="suspended")AC.resume();return}
   try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){return}
@@ -390,7 +390,7 @@ function musicTick(){if(mus.want!==undefined){const w=mus.want;mus.want=undefine
       else if(p.i==="T")timpAt(t,e.f,gg)}
     mus.step++;mus.next+=sd}}
 $("muteB").textContent=muted?"✕":"♪";
-$("muteB").addEventListener("click",()=>{muted=!muted;if(rec.cur)recFade(rec.cur,muted?0:rec.cur._v,300);$("muteB").textContent=muted?"✕":"♪";try{localStorage.setItem("vigil-mute",muted?"1":"0")}catch(e){}if(master)master.gain.value=muted?0:.85});
+$("muteB").addEventListener("click",()=>{muted=!muted;if(rec.cur)recFade(rec.cur,muted?0:rec.cur._v,300);$("muteB").textContent=muted?"✕":"♪";try{localStorage.setItem("mercy-mute",muted?"1":"0")}catch(e){}if(master)master.gain.value=muted?0:.85});
 // ================= RENDER: illustrated rig =================
 const INK="#0b0810";
 let FILLO=null,ZM=1; // flash override colour
@@ -1176,7 +1176,7 @@ let enemies=[],projs=[],parts=[],fires=[],acts=[],pickups=[],bubbles=[],decor=[]
 let check={x:40,y:180};
 const got=new Set();
 const DIFFS={pilgrim:{dmg:.5,tell:1.35,hp:6,ehp:.8},knight:{dmg:1,tell:1.15,hp:5,ehp:1},martyr:{dmg:1,tell:.95,hp:4,ehp:1.2}};
-let diffK="knight";try{diffK=localStorage.getItem("vigil-diff")||"knight"}catch(e){}if(!DIFFS[diffK])diffK="knight";
+let diffK="knight";try{diffK=localStorage.getItem("mercy-diff")||"knight"}catch(e){}if(!DIFFS[diffK])diffK="knight";
 const DF=()=>DIFFS[diffK];
 const V={fortitude:0,temperance:0,justice:0,prudence:0};
 const E={x:540,y:180,vx:0,vy:0,w:8,h:28,face:1,onG:0,coy:0,jbuf:0,hp:5,maxhp:5,inv:0,st:"free",stT:0,atk:null,atkK:"",atkBuf:0,comboT:0,nextK:null,hitSet:null,
@@ -1647,7 +1647,7 @@ async function prologue(){
   loadChurch();E.x=540;E.y=180;E.face=1;E.st="script";E.pose="kneel";E.hasStaff=0;Object.keys(V).forEach(k=>V[k]=0);recalc();E.hp=E.maxhp;combat=false;ctrl=false;got.clear();
   E.hasMichael=0;E.hasWings=0;E.hasCharge=0;E.flasks=0;E.fervor=0;E.lumen=0;E.cl.pts=null;
   playMusic("adoramus");setAmb(.1);cam.x=clamp(E.x-W/2+40,0,768-W);S.focus={x:606,y:112};S.zoom=1.14;
-  card("VIGIL","Valcorvo. The eve of Palm Sunday, in the year of Our Lord 1300.");await wait(3.4);uncard();await fadeTo(0,1.8);
+  card("MERCY","Valcorvo. The eve of Palm Sunday, in the year of Our Lord 1300.");await wait(3.4);uncard();await fadeTo(0,1.8);
   await holdSeq("pray",[[0,"","Adoramus te, Christe, et benedicimus tibi,",1],[2.2,"","quia per sanctam crucem tuam redemisti mundum.",1],[4.4,"","We adore You, O Christ, and we bless You,",1],[6.6,"","because by Your holy Cross You have redeemed the world.",1]],8.8,{onP:p=>S.rays=p});
   unlock("adoramus");await wait(1);S.rays=0;S.focus=null;S.zoom=0;
   E.pose=null;E.st="free";ctrl=true;toast("Move with "+lb("move"),3);
@@ -2123,7 +2123,7 @@ addEventListener("resize",fit);fit();
 LS=clamp(Math.round(K*3)/2,2,(matchMedia("(pointer:coarse)").matches?3:4));
 for(const k in OUT)if(!OUT[k]._sc){OUT[k].s*=OUT_S;OUT[k]._sc=1}
 CHURCH=buildChurch();VALLEY=buildValley();loadChurch();E.pose="kneel";E.st="script";cam.x=E.x-W/2+40;fade=0;fadeT=0;S.dark=.45;S.rays=.35;
-document.querySelectorAll("#diff button").forEach(b=>{b.classList.toggle("sel",b.dataset.d===diffK);b.addEventListener("click",()=>{diffK=b.dataset.d;try{localStorage.setItem("vigil-diff",diffK)}catch(e){}document.querySelectorAll("#diff button").forEach(x=>x.classList.toggle("sel",x===b))})});
+document.querySelectorAll("#diff button").forEach(b=>{b.classList.toggle("sel",b.dataset.d===diffK);b.addEventListener("click",()=>{diffK=b.dataset.d;try{localStorage.setItem("mercy-diff",diffK)}catch(e){}document.querySelectorAll("#diff button").forEach(x=>x.classList.toggle("sel",x===b))})});
 $("start").addEventListener("click",()=>{initAudio();$("title").hidden=true;$("topb").hidden=false;mode="church";fade=1;fadeT=1;prologue()});
 $("again").addEventListener("click",()=>{$("endc").hidden=true;fade=1;fadeT=1;E.dead=0;timeScale=1;S.dawnT=0;prologue()});
 $("endCodex").addEventListener("click",()=>{renderCodex();$("menu").hidden=false;paused=true});

@@ -1,10 +1,10 @@
-# VIGIL character turnaround briefs
+# MERCY character turnaround briefs
 
 Dec 5, 2026 · @Jared
 
 ## How to use these briefs
 
-These briefs are for the 3D character artist on VIGIL, a side-view Catholic action-adventure set on the road to Rome in the Jubilee year 1300. Characters are modelled and animated in 3D, then rendered in Godot 4 with a toon shader so they read as hand-painted 2D against painted backgrounds. The visual target is the look of *Castlevania: Belmont's Curse*. Match the method and the level of finish, but every design here is original. Do not borrow costume details, faces or weapons from that game.
+These briefs are for the 3D character artist on MERCY, a side-view Catholic action-adventure set on the road to Rome in the Jubilee year 1300. Characters are modelled and animated in 3D, then rendered in Godot 4 with a toon shader so they read as hand-painted 2D against painted backgrounds. The visual target is the look of *Castlevania: Belmont's Curse*. Match the method and the level of finish, but every design here is original. Do not borrow costume details, faces or weapons from that game.
 
 **Deliverables for each character**
 
@@ -80,7 +80,7 @@ The [Elias model viewer](https://claude.ai/artifact/RhztSfUd27hsAXxeJfh4d6) has 
 
 **Rig rules (how Belmont's Curse characters are set up)**
 
-A modding guide for that game confirms the same method we use: one humanoid armature per character, GLB export, Blender facing -Y with Z up, at most 4 bone influences per vertex with normalised weights, every mesh with normals facing outward and one UV set, and textures embedded as PNG. Its characters use separate material slots for body, hair and cape, because each gets its own shading template. So for VIGIL:
+A modding guide for that game confirms the same method we use: one humanoid armature per character, GLB export, Blender facing -Y with Z up, at most 4 bone influences per vertex with normalised weights, every mesh with normals facing outward and one UV set, and textures embedded as PNG. Its characters use separate material slots for body, hair and cape, because each gets its own shading template. So for MERCY:
 
 - Name material slots `body`, `skin`, `hair`, `cloak` (or `cape`) and `props`; Godot gives hair and cloth their own toon settings.
 - Use one shared humanoid bone naming for the whole cast (`Hips, Spine, Chest, Neck, Head, UpperArm_L, LowerArm_L, Hand_L, UpperLeg_L, LowerLeg_L, Foot_L` and the `_R` side), so animations can be shared and retargeted.
