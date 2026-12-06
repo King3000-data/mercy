@@ -12,17 +12,19 @@
   LEVELS.act1 = {
     id: "act1", title: "I. The Burning Valley", dresser: "act1", seed: 7,
     start: { br: "road", s: 3, name: "the road" },
+    // the parish church of Valcorvo: the prologue ends at its west door, so the outdoor level opens on its facade (world.js placeChurch)
+    church: { br: "road", s: -1.2, nave: 20, width: 8 },
 
     // ---- path graph: [x, z, y] control points; corners are rounded with radius r (default 6) ----
     // meta.name = area title card, meta.music = music zone cue, meta.paved = cobbles (village) instead of packed earth
     branches: [
-      { id: "road", pts: [[0, 0, 0], [30, 0, .3], [62, 0, 0], [96, 0, 0], [96, -26, 0], [60, -26, 0]], meta: { name: "The Burning Road", music: "valley", paved: 1 } },
-      { id: "lane", pts: [[60, -26, 0], [14, -26, 0], [14, -104, 0]], meta: { name: "Lane of the Smiths", music: "valley", paved: 1 } },
-      { id: "orchard", pts: [[60, -26, 0], [50, -36, .2], [48, -50, .6], [48, -84, .3], [24, -98, 0], [14, -104, 0]], meta: { name: "The Orchard Walk", music: "village" } },
-      { id: "chapel", pts: [[14, -104, 0], [14, -160, 0], [-24, -160, 0], [-24, -178, 0]], meta: { name: "Square of St Lucy", music: "kyrie", paved: 1 } },
-      { id: "ridge", pts: [[-24, -178, 0], [-24, -194, 2.2], [-26, -214, 6], [-26, -236, 7], [-24, -252, 3.5], [-24, -266, 0]], r: 8, meta: { name: "The Gallows Ridge", music: "adoramus" } },
-      { id: "hollow", pts: [[-24, -178, 0], [-12, -188, -1], [-6, -200, -3.5], [-6, -240, -4], [-14, -256, -1.5], [-24, -266, 0]], r: 7, meta: { name: "The Hollow of Tenebrae", music: "dread" } },
-      { id: "gate", pts: [[-24, -266, 0], [-24, -300, 0]], meta: { name: "The Pyre Gate", music: "requiem" } },
+      { id: "road", pts: [[0, 0, 0], [30, 0, .3], [62, 0, 0], [96, 0, 0], [96, -26, 0], [60, -26, 0]], meta: { name: "The Burning Road", music: "road", paved: 1 } },
+      { id: "lane", pts: [[60, -26, 0], [14, -26, 0], [14, -104, 0]], meta: { name: "Lane of the Smiths", music: "lane", paved: 1 } },
+      { id: "orchard", pts: [[60, -26, 0], [50, -36, .2], [48, -50, .6], [48, -84, .3], [24, -98, 0], [14, -104, 0]], meta: { name: "The Orchard Walk", music: "orchard" } },
+      { id: "chapel", pts: [[14, -104, 0], [14, -160, 0], [-24, -160, 0], [-24, -178, 0]], meta: { name: "Square of St Lucy", music: "chapel", paved: 1 } },
+      { id: "ridge", pts: [[-24, -178, 0], [-24, -194, 2.2], [-26, -214, 6], [-26, -236, 7], [-24, -252, 3.5], [-24, -266, 0]], r: 8, meta: { name: "The Gallows Ridge", music: "ridge" } },
+      { id: "hollow", pts: [[-24, -178, 0], [-12, -188, -1], [-6, -200, -3.5], [-6, -240, -4], [-14, -256, -1.5], [-24, -266, 0]], r: 7, meta: { name: "The Hollow of Tenebrae", music: "hollow" } },
+      { id: "gate", pts: [[-24, -266, 0], [-24, -300, 0]], meta: { name: "The Pyre Gate", music: "gate" } },
       { id: "ring", pts: ring, raw: 1, loop: 1, meta: { name: "The Pyre of Malacoda", music: "tension" } },
       { id: "calvary", pts: [[-24, -300, 0], [-24, -330, 1.5], [-20, -350, 4.2], [-10, -366, 6.5], [-6, -372, 6.8]], r: 8, meta: { name: "Calvary at Dawn", music: "dawn" } },
     ],

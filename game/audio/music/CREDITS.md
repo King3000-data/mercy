@@ -1,53 +1,132 @@
 # MERCY — Music Credits
 
-**Story and exploration cues** come from Wikimedia Commons (table 1). Every one of those compositions is anonymous medieval plainchant or 13th-century monophony (public domain), and every performance is licensed Public Domain, CC0, CC BY 3.0 or CC BY-SA 3.0. Licences were checked against each file page's Commons `extmetadata` on 2026-12-05.
+## Cue map (round 4, 2026-12-06)
 
-**Edits applied to every file:** leading and trailing silence trimmed (ffmpeg `silenceremove`, -50 dB), loudness-normalised to about -18 LUFS integrated (`loudnorm=I=-18:TP=-2:LRA=11`; measured -17.3 to -18.5 LUFS), resampled to 48 kHz stereo, and transcoded to Opus 96 kbps in .ogg. Any additional cuts are listed in the table. The original downloads are kept outside the repo.
+The score follows Castlevania's model:
+- **Exploration:** each zone has its own stage theme, with a strong melody and drive.
+- **Fights and bosses:** cinematic themes, with a different theme for each boss.
+- **Holy places:** luminous, reverent choir.
 
-**CC BY-SA note:** files derived from CC BY-SA sources (`ave`, `requiem`, `memory`, `kyrie`) are themselves CC BY-SA 3.0. That licence covers the audio files only, not the game code.
+**Gregorian chant is reserved for three sacred moments only:**
+- `adoramus`: the altar prayer that opens the prologue, and Father Anselm's blessing.
+- `requiem`: Tomas's death.
 
-| Cue | Piece | Origin / date (pre-1300) | Performer | Source | Licence | Attribution | Extra edits |
-|---|---|---|---|---|---|---|---|
-| adoramus | *Vexilla Regis prodeunt* (Passiontide hymn) | Venantius Fortunatus, 569; Gregorian hymn melody | Cistercian monks of Vyšší Brod Monastery (Czech Republic) | https://commons.wikimedia.org/wiki/File:Vexilla_Regis.ogg | CC BY 3.0 | "Vexilla Regis" — Cistercians from Vyšší Brod Monastery, CC BY 3.0, via Wikimedia Commons | none (full 3:33) |
-| ave | *Salve Regina* (Marian antiphon, solemn tone) | Attributed to Hermannus Contractus, 11th c. | Les Petits Chanteurs de Passy (boys' choir) | https://commons.wikimedia.org/wiki/File:Petits_Chanteurs_de_Passy_-_Salve_Regina_de_Hermann_Contract.ogg | CC BY-SA 3.0 | "Salve Regina de Hermann Contract" — Les Petits Chanteurs de Passy, CC BY-SA 3.0, via Wikimedia Commons | none (full 3:03) |
-| dread | Lamentation III for Holy Saturday (Tenebrae; Lamentations 5:1-11, *tonus peregrinus*) | Office of Tenebrae, Gregorian recitation tone, before 1000 | "Membeth" (Commons user) | https://commons.wikimedia.org/wiki/File:Lamentation.III.Karsamstag.ogg | CC0 | (not required) "Lamentation III, Karsamstag" — Membeth, CC0, via Wikimedia Commons | Cut 0:00–3:35 of 6:09 with a 5 s fade-out |
-| valley | *Pange lingua gloriosi proelium certaminis* with the refrain *Crux fidelis, inter omnes* (Good Friday hymn at the Adoration of the Cross) | Venantius Fortunatus, 569; Gregorian hymn melody, Roman Good Friday liturgy | Cistercian monks of Vyšší Brod Monastery (Czech Republic) | https://commons.wikimedia.org/wiki/File:Crux-Fidelis-Inter-Omnes.ogg | CC BY 3.0 | "Crux Fidelis Inter Omnes" — Cistercians from Vyšší Brod Monastery, CC BY 3.0, via Wikimedia Commons | Cut 0:00–4:08 of 13:01 (at a breath between strophes), with a 5 s fade-out |
-| requiem | *De profundis* (Tract of the Requiem Mass) | Gregorian Mass for the Dead, before 1000 | Rick Dechance (Commons user Peirigill) | https://commons.wikimedia.org/wiki/File:De_profundis.ogg | CC BY-SA 3.0 | "De profundis" — sung by Rick Dechance, CC BY-SA 3.0, via Wikimedia Commons | none (full 3:29) |
-| memory | *Alma Redemptoris Mater* (Marian antiphon) | Attributed to Hermannus Contractus, 11th c. | Rick Dechance | https://commons.wikimedia.org/wiki/File:Alma_Redemptoris_Mater.ogg | CC BY-SA 3.0 | "Alma Redemptoris Mater" — sung by Rick Dechance, CC BY-SA 3.0, via Wikimedia Commons | none (full 1:18) |
-| angel | *Veni Sancte Spiritus* (Pentecost sequence, "Golden Sequence") | Stephen Langton, c. 1200 | "Membeth" (Commons user) | https://commons.wikimedia.org/wiki/File:Veni.sancte.spiritus.ogg | Public domain | (not required) "Veni sancte spiritus" — Membeth, public domain, via Wikimedia Commons | none (full 2:32) |
-| dawn | *Resurrexi et adhuc tecum sum* (Easter Sunday Introit with psalm verse and Gloria Patri) | Gregorian Proper of Easter, before 900 | The Tudor Consort (Wellington, NZ) | https://commons.wikimedia.org/wiki/File:The_Tudor_Consort_-_02_-_Introit_-_Resurrexi_et_Adhuc_Tecum_Sum.ogg | CC BY 3.0 | "Introit – Resurrexi et Adhuc Tecum Sum" — The Tudor Consort, CC BY 3.0, via Wikimedia Commons | none (full 5:00) |
-| kyrie | *Kyrie eleison*, Kyrie 55 (Vatican ad lib. VI), from Cambrai, Bibl. Mun. 61, fo. 155v, transcribed by David Hiley | Medieval Kyrie melody from a Cambrai manuscript | Rick Dechance (Commons user Peirigill), solo voice | https://commons.wikimedia.org/wiki/File:Kyrie_55,_Vatican_ad_lib._VI,_Cambrai.ogg | CC BY-SA 3.0 (also GFDL) | "Kyrie 55, Vatican ad lib. VI, Cambrai" — sung by Rick Dechance, CC BY-SA 3.0, via Wikimedia Commons | Cut 0:00–0:33 of 1:50 (the first three "Kyrie" invocations, ending before "Christe"), with a 2 s fade-out. One-shot sting. |
-| village | *Improperia* (the Reproaches, *Popule meus*, with the *Trisagion*), Good Friday Adoration of the Cross | Roman Good Friday liturgy; Gregorian, c. 9th–11th c. | "Membeth" (Commons user) | https://commons.wikimedia.org/wiki/File:Improperia.ogg | Public domain (released by author) | (not required) "Improperia" — Membeth, public domain, via Wikimedia Commons | Cut 0:00–3:58 of 16:37 (at a breath between phrases), with a 5 s fade-out |
+**Church, wayside crosses, angel and Calvary** (`church`, `shrine`, `angel`, `dawn`) use serene, radiant choir with strings, harp and flutes. They are never dark.
 
+**Code wiring:**
+- Zone cues come from `meta.music` in `levels/act1.js`, with `world.js` as the fallback.
+- The church interior uses `W3.BR.church.music` in `church.js`.
+- Praying at a wayside cross or shrine (a checkpoint) cues `shrine`. It plays for at least 10 s and holds while the player stays within 6 m (`shrineMusT` in `game.js`).
 
-## Combat, boss and cinematic cues (Kevin MacLeod, CC BY 4.0)
+`MUS.ALIAS` redirects the old cue names that other modules still request:
 
-These were added in round 3 (2026-12-06) to replace the slow plainchant and folk-shawm fight cues. They are orchestral and choral cinematic pieces built on choir, pipe organ, strings, brass and percussion. Pieces whose catalogue entries list synths, guitar or drum kit were rejected; `Burnt Spirit` was auditioned and dropped because its notes say it uses synths. Each boss has its own theme.
+| Old name | Now plays |
+|---|---|
+| `ave` | `church` |
+| `kyrie` | `resolve` |
+| `valley` | `road` |
+| `village` | `orchard` |
+| `rosary` | `shrine` |
+| `battle` | `legion` |
+| `boss` / `boss2` | `boss_malacoda` |
 
-All are from incompetech.com, licensed under Creative Commons Attribution 4.0 (https://creativecommons.org/licenses/by/4.0/). Required attribution, one per piece: "<Title>" Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0 License, http://creativecommons.org/licenses/by/4.0/
+**Cache busting:** every music and sfx URL carries `?v=<MUS.V>`, so browsers and the GitHub Pages CDN fetch new files after an update. **Bump `MUS.V` in `game.js` (and the `?v=` in `audio.js`) whenever a file changes.**
 
-**Edits:** trimmed as listed, gain adjusted to about -16 LUFS (fight cues) or -18 to -20 LUFS (quiet cues) with a -1 dB limiter, 48 kHz stereo, Opus 80 kbps .ogg.
+**Safari fallback:** every `.ogg` has an AAC `.m4a` twin. Browsers that cannot play Ogg Opus, such as older iOS Safari, use the twin.
 
-| Cue | Piece | Instruments (catalogue) | Source | ISRC | Used for | Edits |
+**Processing applied to every file:**
+- Silence trimmed at both ends.
+- Two-pass EBU R128 normalisation to **-16 LUFS integrated**, true peak at or below -1 dBFS (`loudnorm=I=-16:TP=-1.5:LRA=11`, linear). Measured results: -15.6 to -16.5 LUFS for every cue.
+- 3 s fade-out; 2 s fade-in on excerpts.
+- Output: 48 kHz stereo, Opus 96 kbps `.ogg` plus AAC 128 kbps `.m4a`.
+- The original downloads are kept outside the repo.
+
+## Licences
+
+**Kevin MacLeod pieces** come from incompetech.com (`https://incompetech.com/music/royalty-free/mp3-royaltyfree/<Title>.mp3`). They are **CC BY 4.0** (https://incompetech.com/music/royalty-free/licenses/).
+- Each ISRC and instrument list was checked against incompetech's catalogue (`pieces.json`).
+- Pieces whose catalogue entry lists synths, guitar or drum kit were rejected.
+- Required attribution for each piece: "<Title>" Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0 License, http://creativecommons.org/licenses/by/4.0/
+
+**Chant recordings:** licences were read from each Wikimedia Commons file page (wikitext) on 2026-12-06.
+
+## Cue table
+
+### Exploration stage themes
+
+| Cue | Piece | Composer / performer | Instruments (catalogue) | Licence | Where it plays | Edit |
 |---|---|---|---|---|---|---|
-| combat | *Obliteration* | Organ, strings, French horns, percussion | https://incompetech.com/music/royalty-free/mp3-royaltyfree/Obliteration.mp3 | USUAN1700042 | Ordinary fights (`E.battleT > 0`). The exploration cue keeps playing underneath at 20 % and swells back when the fight ends. | Full piece (2:29), written to loop. |
-| ambush | *Interloper* | Strings, percussion, choir, clarinet, flute | https://incompetech.com/music/royalty-free/mp3-royaltyfree/Interloper.mp3 | — | Ambush fights (`amb.on`). | Cut 0:30–4:00, 0.3 s fade-in, 3 s fade-out. +5 dB (the source is quiet, -21 LUFS). |
-| boss_corrado | *Clash Defiant* | Basses, cellos, war horn, brass, percussion, choir | https://incompetech.com/music/royalty-free/mp3-royaltyfree/Clash%20Defiant.mp3 | USUAN1600003 | Boss: Corrado, the mace-bearing captain (`BOSSES.music` → `"boss_" + B.cur.id`). | Cut 0:00–3:30, 4 s fade-out. |
-| boss_hound | *Grim Idol* | Strings, flutes, clarinets, oboes, organs, percussion, cimbasso, trombones | https://incompetech.com/music/royalty-free/mp3-royaltyfree/Grim%20Idol.mp3 | USUAN1700043 | Boss: The Hound. | Cut 0:00–3:42, 2 s fade-out. |
-| boss_malacoda | *Unholy Knight* | Organ, choir, full orchestra | https://incompetech.com/music/royalty-free/mp3-royaltyfree/Unholy%20Knight.mp3 | USUAN1700052 | Final boss: Malacoda on the pyre ring (`bossOn`). Also replaces the legacy cue names `boss`/`boss2`. | Cut 0:00–2:01 (before the woodwind coda), 2.5 s fade-out. |
-| legion | *Final Count* | Percussion, piano, choir, orchestra, pipe organ | https://incompetech.com/music/royalty-free/mp3-royaltyfree/Final%20Count.mp3 | USUAN1100657 | Church prologue fight against the Legion. church.js still requests `"battle"`; MUS.ALIAS maps it to `legion`. | Cut 0:00–3:22, 3 s fade-out. |
-| tension | *Halls of the Undead* | Pipe organ, percussion, choir, oboe, tubas, trombones, chimes, French horns | https://incompetech.com/music/royalty-free/mp3-royaltyfree/Halls%20of%20the%20Undead.mp3 | USUAN1100355 | Exploration on The Pyre of Malacoda (ring branch) before the boss rises. | Cut 0:10–3:10, 2 s fade-in, 4 s fade-out, +1.5 dB. |
-| title | *Agnus Dei X* | Choir, pipe organ (Latin Mass text) | https://incompetech.com/music/royalty-free/mp3-royaltyfree/Agnus%20Dei%20X.mp3 | USUAN1100679 | Title screen. | Full piece (1:31), 2 s fade-out, -2.5 dB. |
-| victory | *Long Road Ahead* | Choir, strings, brass, percussion | https://incompetech.com/music/royalty-free/mp3-royaltyfree/Long%20Road%20Ahead.mp3 | USUAN1100588 | After Malacoda falls, until Calvary (`bossDoneF`). | The triumphant final section, 1:28–2:26, 1.5 s fade-in, 3 s fade-out. |
+| `road` | *The Pyre* (ISRC USUAN1100846) | Kevin MacLeod | Cellos, violins, mandolin, percussion | CC BY 4.0 | The Burning Road (zone); also the legacy `valley` cue | Full piece, 3:49 |
+| `lane` | *Darkling* (USUAN1700050) | Kevin MacLeod | Strings, flutes, clarinets, percussion; 140 bpm, "Driving" | CC BY 4.0 | Lane of the Smiths | Full piece, 2:46 |
+| `orchard` | *Lord of the Land* (USUAN1400022) | Kevin MacLeod | Lute, flute, percussion | CC BY 4.0 | The Orchard Walk; also the legacy `village` cue | Full piece, 3:05 |
+| `chapel` | *Wretched Destroyer* (USUAN1700041) | Kevin MacLeod | Pipe organ, strings, bassoons, English horn, percussion; 140 bpm | CC BY 4.0 | Square of St Lucy (the burning village square) | Full piece, 3:15 |
+| `ridge` | *Moonlight Hall* (USUAN1200095) | Kevin MacLeod | Choir, strings, woodwinds, celesta, timpani; 136 bpm | CC BY 4.0 | The Gallows Ridge | Full piece, 3:14 |
+| `hollow` | *Malicious* (USUAN1700045) | Kevin MacLeod | Strings, flutes, clarinets, percussion; 140 bpm | CC BY 4.0 | The Hollow of Tenebrae | Full piece, 3:41 |
+| `gate` | *Serpentine Trek* (USUAN1100428) | Kevin MacLeod | Flutes, clarinets, violin, percussion | CC BY 4.0 | The Pyre Gate | Full piece, 1:44 |
+| `tension` | *Halls of the Undead* (USUAN1100355) | Kevin MacLeod | Pipe organ, choir, brass, chimes, percussion | CC BY 4.0 | The Pyre of Malacoda (ring branch), before the boss rises | Cut 0:10–3:10 (round 3), renormalised to -16 LUFS |
 
-**Removed in round 3:** `battle` and `boss` (the plainchant *Dies irae* by Membeth), `boss2` (the dulzaina *Cantiga de Alfonso X*), the old `combat` (dulzaina *Cantigas de Santa María*), the old `ambush` (Emilio Villalba hurdy-gurdy) and `rosary` (unused). These files are no longer in the repo; game.js `MUS.ALIAS` redirects `battle`→`legion`, `boss`/`boss2`→`boss_malacoda`, and `rosary`→`kyrie`.
+### Holy places and angelic cues
 
-## Notes / caveats
-- `adoramus` and `valley` were uploaded to Commons from the Vyšší Brod Cistercians' own YouTube channel, which published them under CC BY. Commons licence review confirms this (`valley`: MGA73, 2023-02-02). These are not third-party rips. The two cues use different Fortunatus hymns (*Vexilla Regis* and *Pange lingua*).
-- `valley` previously used the Cantiga *Rosas das Rosas* (Emilio Villalba & Cantica, CC BY 3.0). It was replaced because it was too light for the burning-valley scene. The old file is kept outside the repo.
-- `kyrie` previously used the Ołtarzew Schola Gregoriana *Kyrie eleison* from the St Vincent Pallotti Vespers, a 19th/20th-century office whose melodic source was unverified. It has been replaced by Kyrie 55 from the Cambrai manuscript, whose source is documented on the Commons file page.
-- (removed) `rosary` came from that same Ołtarzew Pallotti Vespers recording. The Commons page says only "Ave Maria from Gregorian Vespers". The length (about 55 s of singing) and the mode-I final suggest the short medieval antiphon *Ave Maria, gratia plena … in mulieribus*, not the post-1568 full Hail Mary with *Sancta Maria*. **This has not been confirmed by listening.** It is the only free Gregorian *Ave Maria* recording on Commons. No usable *Ave maris stella* was found (the only audio is Baroque). The only *Regina caeli* is a short amateur rendering of the post-medieval simple tone. If strict proof is required, swap in one of Emilio Villalba's solo-instrument *Cantiga de Santa María* videos on Commons (CC BY 3.0, 13th-c. Marian repertory).
-- `village`: no free, non-MIDI recording of *Media vita in morte sumus*, *Parce Domine*, *Attende Domine* or the plainchant *Libera me* exists on Commons. The search found only MIDI, Luther's chorale *Mitten wir im Leben sind*, or later polyphonic settings. The Good Friday *Improperia* was used instead.
-- (historical) `battle` and `boss` used two sections of the same plainchant *Dies irae*. No free, non-MIDI Pérotin organum or percussive Cantiga recording was available, so `battle` is not "driving" music.
-- (historical, replaced in round 3) **Combat cues (`combat`, `boss2`, `ambush`)** were added because the slow *Dies irae* in `battle`/`boss` does not suit combat. `battle.ogg` and `boss.ogg` are unchanged. The new cues are louder than the ambient cues (-16 LUFS, true peak -1.5 dBTP). `combat` and `boss2` are derived from CC BY-SA sources, so they are CC BY-SA 3.0. They are 13th-century Marian *Cantigas* played in a loud traditional Castilian style on shawms with drums. This is a folk-band arrangement, not a historically informed ensemble, but the melodies are Alfonso X's. The Fundación Joaquín Díaz pages do not give the cantiga numbers, and they were not identified by listening. `boss2` (-9.4 LUFS before normalisation, with constant drumming) is the denser and more aggressive of the two. Rejected: Commons *Christus vincit* (Pracchia-78) and *Alfonso X di Castiglia – Santa Maria, strela do dia*, both synthesised (soundfont); the Pérotin *Sederunt*/*Quid tu vides* files by Tetraktys (MIDI/electronic); Pérotin *Sederunt* by Andiport (25 s excerpt); Makemi's *Santa Maria* (CSM 100) and *Breves dies hominis* (quiet solo performances); and archive.org uploads of Clemencic Consort and Farya Faraji (third-party rips with unverifiable "PD"/CC claims). No free recording of Notre-Dame organum, *Dum pater familias* or *Congaudeant catholici* was found.
-- The "Membeth" recordings (`dread`, `battle`, `boss`, `angel`, `village`) were made by a German Commons contributor. The ensemble size and singer details are not stated, so their quality could not be verified without listening. A pitch-track check showed that `village` and `valley` begin directly with sung chant, with no speech intro.
+| Cue | Piece | Composer / performer | Instruments (catalogue) | Licence | Where it plays | Edit |
+|---|---|---|---|---|---|---|
+| `church` | *For Originz* (USUAN1100700; "Bright, Calming, Mystical, Relaxed") | Kevin MacLeod | Strings, choir, soft percussion | CC BY 4.0 | Inside the church of St Lucy. Also the prologue from Mira's entrance (legacy `ave` cue), and the lull after the ambush in the chapel square (`AMB.music = "ave"`). | Full piece, 3:37 |
+| `shrine` | *Ever Mindful* (USUAN1700033; "Relaxed, Bright, Calming") | Kevin MacLeod | Strings, choir, flutes, clarinets | CC BY 4.0 | Praying at a wayside cross or shrine (checkpoint); also the legacy `rosary` cue | Excerpt 0:00–3:37 of 26:39 |
+| `angel` | *Frozen Star* (USUAN1100356; "Calming, Mystical, Relaxed, Uplifting") | Kevin MacLeod | Harp, choir, flutes, helicons | CC BY 4.0 | The angel's appearance (`story.js`) | Full piece, 3:38 |
+| `dawn` | *Ever Mindful* (USUAN1700033), a later section | Kevin MacLeod | Strings, choir, flutes, clarinets | CC BY 4.0 | Calvary at dawn (zone), the cross at the finale, and the dawn scene in `story.js` | Excerpt 6:20–10:20 |
+
+### Sacred chant moments
+
+| Cue | Piece | Performer | Source | Licence | Where it plays | Edit |
+|---|---|---|---|---|---|---|
+| `adoramus` | *Vexilla Regis prodeunt*, Passiontide hymn (Venantius Fortunatus, 569; Gregorian melody) | Cistercian monks of Vyšší Brod Monastery | https://commons.wikimedia.org/wiki/File:Vexilla_Regis.ogg | CC BY 3.0 (`{{Youtube CC-BY}}`, from the monks' own channel; licence review by MGA73, 2023-02-02) | The prologue altar prayer, and Father Anselm's blessing (`church.js`) | Full piece, 3:33, renormalised to -16 LUFS |
+| `requiem` | *De profundis*, Tract of the Requiem Mass (Gregorian) | Rick Dechance (Commons user Peirigill) | https://commons.wikimedia.org/wiki/File:De_profundis.ogg | CC BY-SA 3.0 (also GFDL and CC BY-SA 2.5/2.0/1.0, `{{self}}`). The derived file is CC BY-SA 3.0. | Tomas's death (`church.js`) | Full piece, 3:29, renormalised to -16 LUFS |
+
+### Story moments
+
+| Cue | Piece | Composer / performer | Instruments (catalogue) | Licence | Where it plays | Edit |
+|---|---|---|---|---|---|---|
+| `dread` | *Night Vigil* (USUAN1900047; "Mystical, Somber") | Kevin MacLeod | Choir, flute, cellos, basses | CC BY 4.0 | The phantom bell and the Legion's arrival in the church | Full piece, 4:39 |
+| `memory` | *Lamentation* (USUAN1100607) | Kevin MacLeod | Solo harp | CC BY 4.0 | Mercy and memory scenes (flask, reliquary), boss-death scenes, and the player's death | Full piece, 3:11 |
+| `resolve` | *Long Road Ahead B* (USUAN1100589) | Kevin MacLeod | Choir, strings, brass, percussion | CC BY 4.0 | Mira takes up Tomas's sword and heads for the door (legacy `kyrie` cue) | Full piece, 1:40 |
+| `title` | *Agnus Dei X* (USUAN1100679) | Kevin MacLeod | Choir, pipe organ | CC BY 4.0 | Title screen | Round 3 file |
+
+### Combat and boss cues
+
+These cues are from round 3. Round 4 only added `?v=` cache busting and the `.m4a` twins.
+
+| Cue | Piece | Composer | Licence | Where it plays | Edit (round 3) |
+|---|---|---|---|---|---|
+| `combat` | *Obliteration* (USUAN1700042) | Kevin MacLeod | CC BY 4.0 | Ordinary fights. The zone theme keeps playing underneath at 20 % and swells back afterwards. | Full piece, 2:29 |
+| `ambush` | *Interloper* (USUAN1100401) | Kevin MacLeod | CC BY 4.0 | Ambush fights | Cut 0:30–4:00 |
+| `legion` | *Final Count* (USUAN1100657) | Kevin MacLeod | CC BY 4.0 | The Legion fight in the church prologue (legacy `battle` cue) | Cut 0:00–3:22 |
+| `boss_corrado` | *Clash Defiant* (USUAN1600003) | Kevin MacLeod | CC BY 4.0 | Boss: Corrado | Cut 0:00–3:30 |
+| `boss_hound` | *Grim Idol* (USUAN1700043) | Kevin MacLeod | CC BY 4.0 | Boss: the Hound | Cut 0:00–3:42 |
+| `boss_malacoda` | *Unholy Knight* (USUAN1700052) | Kevin MacLeod | CC BY 4.0 | Final boss: Malacoda (legacy `boss` and `boss2` cues) | Cut 0:00–2:01 |
+| `victory` | *Long Road Ahead* (USUAN1100588) | Kevin MacLeod | CC BY 4.0 | After Malacoda falls, until Calvary | Section 1:28–2:26 |
+
+## Removed or replaced in round 4
+
+**Removed from the repo.** `MUS.ALIAS` redirects these names.
+
+| Cue | Was | Reason |
+|---|---|---|
+| `valley` | *Crux fidelis*, Vyšší Brod | Chant is now reserved for sacred moments |
+| `village` | *Improperia*, Membeth | Chant is now reserved for sacred moments |
+| `ave` | *Salve Regina*, Petits Chanteurs de Passy | Replaced by the angelic `church` cue |
+| `kyrie` | Kyrie 55, Rick Dechance, solo voice | Replaced by `resolve` |
+
+**Overwritten under the same name:**
+
+| Cue | Was | Now |
+|---|---|---|
+| `dread` | *Lamentation III*, Membeth (amateur solo voice) | *Night Vigil* |
+| `memory` | *Alma Redemptoris Mater*, Rick Dechance | *Lamentation* |
+| `angel` | *Veni Sancte Spiritus*, Membeth | *Frozen Star* |
+| `dawn` | *Resurrexi*, Tudor Consort | *Ever Mindful* |
+
+**Removed in round 3:** `battle`, `boss`, `boss2`, the old `combat`, the old `ambush` and `rosary` (see git history).
+
+## Notes
+
+- **Period fit.** The non-diegetic score is modern orchestral and choral writing, with no synths, electric instruments or drum kit. This is consistent with the brief's allowance for cinematic CC BY tracks outside sacred moments. The diegetic sacred moments use real Gregorian chant from before 1300. The soundtrack contains no Renaissance polyphony (Palestrina, Allegri or later).
+- **Loops.** Each file ends with a 3 s fade-out, and the `<audio>` element loops it. There is a short breath at each loop point; these are not sample-accurate seamless loops.

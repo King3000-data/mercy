@@ -177,7 +177,7 @@ Optional superbosses hide behind secrets, for about 8 more fights in total.
 - **Phone, landscape (recommended):** a floating thumbstick on the left. On the right, a big Attack button with Jump, Dodge and Holy Water arranged around it, and Pray at the top. Buttons are 64 to 80 points wide, translucent, and placed along the thumb's arc. There's a rotate prompt in portrait.
 - **Phone, portrait:** the screen sits on top with the full controller below it.
 - **Consoles (PS5, Switch 2, Xbox) and PC controllers:** one shared layout by button position. Bottom button jumps, right button dodges, left button strikes, top button throws holy water, right shoulder prays and left shoulder calls on St Michael. On-screen prompts show the right symbols for whichever controller is plugged in (✕ ○ □ △ on PlayStation, A B X Y on Xbox, B A Y X on Switch), and every menu works with a controller.
-- **Keyboard:** arrows or WASD to move, Space/Z jump, X/J strike, C/Shift dodge, V holy water, F pray, Q St Michael.
+- **Keyboard (round 4, one scheme, defaults in v3/input.js, remappable in Pause > Controls):** A/D or ←/→ move · W/S or ↑/↓ path at forks and aim cuts · Space jump · J or left click strike · K or middle click heavy/thrust · L or Shift roll (no direction = backdash) · I or right click guard/parry · E hold to pray/use/spare · Q holy water · R or 1 Holy Pulse · 2 Ward · 3 St Michael · Tab rosary · Esc or P pause.
 - **Feel:** input buffering, coyote time, variable jump height, attack canceling and generous hitboxes on the player's side.
 - **Accessibility:** remappable controls, a Gentle mode with more health and slower bosses, a toggle for holding versus tapping Pray, subtitles in every language, and a screen-shake toggle.
 

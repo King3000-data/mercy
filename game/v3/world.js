@@ -52,13 +52,13 @@
       for (const [a, c] of L.links || []) link(a, c);
       for (const f of L.forks || []) if (W3.BR[f.br]) W3.BR[f.br].alt = { id: f.alt, side: f.side || 1 };
     } else {
-    branch("road", [[0, 0, 0], [30, 0, .3], [62, 0, 0], [96, 0, 0], [96, -26, 0], [60, -26, 0]], { meta: { name: "The Burning Road", music: "valley", paved: 1 } });
-    branch("lane", [[60, -26, 0], [14, -26, 0], [14, -104, 0]], { meta: { name: "Lane of the Smiths", music: "valley", paved: 1 } });
-    branch("orchard", [[60, -26, 0], [50, -36, .2], [48, -50, .6], [48, -84, .3], [24, -98, 0], [14, -104, 0]], { meta: { name: "The Orchard Walk", music: "village" } });
-    branch("chapel", [[14, -104, 0], [14, -160, 0], [-24, -160, 0], [-24, -178, 0]], { meta: { name: "Square of St Lucy", music: "kyrie", paved: 1 } });
-    branch("ridge", [[-24, -178, 0], [-24, -194, 2.2], [-26, -214, 6], [-26, -236, 7], [-24, -252, 3.5], [-24, -266, 0]], { r: 8, meta: { name: "The Gallows Ridge", music: "adoramus" } });
-    branch("hollow", [[-24, -178, 0], [-12, -188, -1], [-6, -200, -3.5], [-6, -240, -4], [-14, -256, -1.5], [-24, -266, 0]], { r: 7, meta: { name: "The Hollow of Tenebrae", music: "dread" } });
-    branch("gate", [[-24, -266, 0], [-24, -300, 0]], { meta: { name: "The Pyre Gate", music: "requiem" } });
+    branch("road", [[0, 0, 0], [30, 0, .3], [62, 0, 0], [96, 0, 0], [96, -26, 0], [60, -26, 0]], { meta: { name: "The Burning Road", music: "road", paved: 1 } });
+    branch("lane", [[60, -26, 0], [14, -26, 0], [14, -104, 0]], { meta: { name: "Lane of the Smiths", music: "lane", paved: 1 } });
+    branch("orchard", [[60, -26, 0], [50, -36, .2], [48, -50, .6], [48, -84, .3], [24, -98, 0], [14, -104, 0]], { meta: { name: "The Orchard Walk", music: "orchard" } });
+    branch("chapel", [[14, -104, 0], [14, -160, 0], [-24, -160, 0], [-24, -178, 0]], { meta: { name: "Square of St Lucy", music: "chapel", paved: 1 } });
+    branch("ridge", [[-24, -178, 0], [-24, -194, 2.2], [-26, -214, 6], [-26, -236, 7], [-24, -252, 3.5], [-24, -266, 0]], { r: 8, meta: { name: "The Gallows Ridge", music: "ridge" } });
+    branch("hollow", [[-24, -178, 0], [-12, -188, -1], [-6, -200, -3.5], [-6, -240, -4], [-14, -256, -1.5], [-24, -266, 0]], { r: 7, meta: { name: "The Hollow of Tenebrae", music: "hollow" } });
+    branch("gate", [[-24, -266, 0], [-24, -300, 0]], { meta: { name: "The Pyre Gate", music: "gate" } });
     const ring = []; for (let i = 0; i <= 240; i++) { const th = -i / 240 * Math.PI * 2; ring.push([-42 + 18 * Math.cos(th), -300 + 18 * Math.sin(th), 0]); }
     branch("ring", ring, { raw: 1, loop: 1, meta: { name: "The Pyre of Malacoda", music: "tension" } });
     branch("calvary", [[-24, -300, 0], [-24, -330, 1.5], [-20, -350, 4.2], [-10, -366, 6.5], [-6, -372, 6.8]], { r: 8, meta: { name: "Calvary at Dawn", music: "dawn" } });
@@ -68,9 +68,24 @@
     link("ridge", "gate"); link("hollow", "gate");
     link("gate", "ring"); link("ring", "calvary"); link("ring", "ring"); W3.BR.ring.alt = { id: "ring", side: -1 };
     }
+    buildJoins(L && L.joins);
     // downsampled samples (1 m) for spatial queries
     const S = []; for (const b of W3.list) { for (let s = 0; s <= b.len; s += 1) { const p = at(b, s, [0, 0, 0]), t = tan(b, s); S.push({ b, s, x: p[0], y: p[1], z: p[2], tx: t[0], tz: t[1], nx: -t[1], nz: t[0] }); } }
     W3.samples = S;
+  }
+  // REJOINS work as forks in reverse: where two ways end at the start of one branch, walking back along that branch past the
+  // junction takes the way you came by default, or the camera-side way if you hold ↓ / the far way if you hold ↑ (game.js
+  // pickPrev). b.join = { alt, main, side }: side = +1 when `alt` lies toward the camera (+lat). Computed from the geometry so
+  // the input always matches what is on screen; LEVEL.joins [{br, alt, side}] may override.
+  function buildJoins(over) {
+    for (const b of W3.list) {
+      if (b.loop) continue; const pv = [...new Set(b.prev.filter((p) => p !== b.id))]; if (pv.length < 2) continue;
+      const t = tan(b, .8), nx = -t[1], nz = t[0], s0 = at(b, 0, [0, 0, 0]);
+      const sd = pv.map((id) => { const p = W3.BR[id], q = at(p, Math.max(0, p.len - 7), [0, 0, 0]), dx = q[0] - s0[0], dz = q[2] - s0[2]; return { id, sd: dx * nx + dz * nz, al: -(dx * t[0] + dz * t[1]) }; });
+      sd.sort((a, c) => Math.abs(c.sd) - Math.abs(a.sd)); // the way that comes in most from the side is the "side way"; the straightest is the main way
+      const a = sd[0], m = sd[1]; b.join = { alt: a.id, main: m.id, side: a.sd - m.sd >= 0 ? 1 : -1 };
+    }
+    for (const j of over || []) if (W3.BR[j.br] && W3.BR[j.br].join) { const J = W3.BR[j.br].join; if (j.alt && j.alt !== J.alt) { J.main = J.alt; J.alt = j.alt; } if (j.side) J.side = j.side; }
   }
   // camera-corridor aware placement test
   W3.foot = []; // building footprints: nothing may be scattered inside a house
@@ -234,6 +249,7 @@
     const win = (x, y, z, ry, s, col) => { quad(GP, GU, x, y, z, s * .8, s * 1.2, ry); for (let k = 0; k < 6; k++) GC.push(col[0], col[1], col[2]); };
     const box = (x, y, z, w, h, d, ry, fire) => { const g = new T.BoxGeometry(w, h, d); g.translate(0, h / 2, 0); add(g, new T.Matrix4().compose(new T.Vector3(x, y, z), new T.Quaternion().setFromAxisAngle(UP, ry), new T.Vector3(1, 1, 1)), fire); };
     const pyr = (x, y, z, w, h, ry, fire) => { const g = new T.ConeGeometry(w * .72, h, 4); g.rotateY(Math.PI / 4); g.translate(0, h / 2, 0); add(g, new T.Matrix4().compose(new T.Vector3(x, y, z), new T.Quaternion().setFromAxisAngle(UP, ry), new T.Vector3(1, 1, 1)), fire); };
+    const cyp = (x, y, z, h) => { const g = new T.ConeGeometry(h * .13, h, 6); g.scale(1, 1, 1); const p2 = g.attributes.position; for (let i = 0; i < p2.count; i++) { const yy = p2.getY(i) / h + .5, k = Math.sin(Math.min(1, yy * 1.25) * Math.PI) * .9 + .1; p2.setX(i, p2.getX(i) * k * 1.4); p2.setZ(i, p2.getZ(i) * k * 1.4); } g.translate(0, h / 2, 0); add(g, new T.Matrix4().makeTranslation(x, y, z)); }; // flame-shaped Tuscan cypress
     const gable = (x, y, z, w, h, d, ry, fire) => { const sh = new T.Shape(); sh.moveTo(-w / 2, 0); sh.lineTo(w / 2, 0); sh.lineTo(0, h); sh.lineTo(-w / 2, 0); const g = new T.ExtrudeGeometry(sh, { depth: d, bevelEnabled: false }); g.translate(0, 0, -d / 2); add(g, new T.Matrix4().compose(new T.Vector3(x, y, z), new T.Quaternion().setFromAxisAngle(UP, ry), new T.Vector3(1, 1, 1)), fire); };
     function town(ang, r, size, o = {}) {
       const cx = -10 + Math.cos(ang) * r, cz = -180 + Math.sin(ang) * r, tx = -Math.sin(ang), tz = Math.cos(ang), ry = Math.atan2(-Math.cos(ang), -Math.sin(ang)), fire = !!o.fire;
@@ -246,6 +262,8 @@
       for (let i = 0; i < nh; i++) { const u = (rnd() * 2 - 1) * .55, back = (rnd() - .3) * 14 * size, x = cx + tx * u * L - Math.cos(ang) * back * 0 + Math.cos(ang) * back, z = cz + tz * u * L + Math.sin(ang) * back, y = hill(u) + 2;
         const hw = (4 + rnd() * 5) * size, hh = (5 + rnd() * 8) * size * (1 - Math.abs(u) * .5); box(x, y, z, hw, hh, 7 * size, ry, fire); gable(x, y + hh, z, hw, 2.6 * size, 7 * size, ry, fire);
         if (rnd() < .45) win(x + Math.cos(ry) * (rnd() - .5) * hw * .5 - Math.sin(ry) * 0, y + hh * (.35 + rnd() * .4), z - Math.sin(ry) * (rnd() - .5) * hw * .5, ry, 1.1 * size, fire && rnd() < .5 ? [1, .35, .05] : [.95, .55, .16]); }
+      // [world] Tuscan cypress silhouettes lining the slopes below the walls
+      for (let i = 0; i < Math.round(9 * size); i++) { const u = (rnd() < .5 ? -1 : 1) * (.62 + rnd() * .5), back = (rnd() - .5) * 10 * size, x = cx + tx * u * L + Math.cos(ang) * back, z = cz + tz * u * L + Math.sin(ang) * back; cyp(x, hill(u) - 1, z, (9 + rnd() * 6) * size); }
       // San Gimignano-style tower houses
       const nt = o.towers == null ? 3 : o.towers; for (let i = 0; i < nt; i++) { const u = (rnd() * 2 - 1) * .4, x = cx + tx * u * L, z = cz + tz * u * L, y = hill(u); const th = (24 + rnd() * 18) * size; box(x, y, z, 4.5 * size, th, 4.5 * size, ry, fire); if (rnd() < .5) pyr(x, y + th, z, 5 * size, 3 * size, ry, fire); else for (const k of [-1, 1]) box(x + Math.cos(ry) * k * 1.6 * size, y + th, z - Math.sin(ry) * k * 1.6 * size, 1.2 * size, 1.6 * size, 4.5 * size, ry, fire); if (rnd() < .6) win(x, y + th * .8, z, ry, 1.2 * size, [.95, .6, .2]); }
       if (o.cathedral) { const u = o.cathedral, x0 = cx + tx * u * L, z0 = cz + tz * u * L, y = hill(u) + 1, s = size;
@@ -270,6 +288,18 @@
     town(-Math.PI * .22, 258, .9, { towers: 3, fire: 1 });
     town(Math.PI * .5 + .3, 265, 1, { cathedral: -.35 });
     town(Math.PI * .25, 250, .8, { towers: 2 });
+    // [world] the goal on the horizon: the Rocca of Count Ruggero on its crag, beyond Calvary — keep, curtain wall, towers, a few lit slits
+    { const ang = -Math.PI / 2 + .3, r = 292, cx = -10 + Math.cos(ang) * r, cz = -180 + Math.sin(ang) * r, ry = Math.atan2(-Math.cos(ang), -Math.sin(ang)), top = 74;
+      const crag = new T.ConeGeometry(62, top + 26, 11, 5); crag.translate(0, (top + 26) / 2 - 26, 0); const cp = crag.attributes.position;
+      for (let i = 0; i < cp.count; i++) { const y = cp.getY(i); if (y > top - 27) { cp.setY(i, Math.min(y, top - 2)); cp.setX(i, cp.getX(i) * 1.15 + 14); cp.setZ(i, cp.getZ(i) * 1.15); continue; } const k = 1 + (fbm(cp.getX(i) * .08, y * .09 + 3) - .5) * .7; cp.setX(i, cp.getX(i) * k); cp.setZ(i, cp.getZ(i) * k); }
+      add(crag, new T.Matrix4().makeTranslation(cx, 0, cz));
+      const R = (lx, lz) => [cx + Math.cos(ry) * lx + Math.sin(ry) * lz + 14 * 0, cz - Math.sin(ry) * lx + Math.cos(ry) * lz];
+      for (let k = -5; k <= 5; k++) { const [x, z] = R(k * 4.2, 6); box(x, top - 3, z, 4.4, 9, 2.4, ry); if (k % 2 === 0) box(x, top + 6, z, 1.6, 1.4, 2.4, ry); } // curtain wall + merlons
+      for (const k of [-1, 1]) { const [x, z] = R(k * 23, 4); box(x, top - 4, z, 6, 17, 6, ry); for (const j of [-1, 1]) { const [mx, mz] = R(k * 23 + j * 2, 4); box(mx, top + 13, mz, 1.5, 1.6, 6, ry); } }
+      { const [x, z] = R(-6, -4); box(x, top - 2, z, 11, 38, 11, ry); for (const j of [-1, 0, 1]) { const [mx, mz] = R(-6 + j * 4, -4); box(mx, top + 36, mz, 1.8, 2, 11, ry); } win(x, top + 26, z - 0, ry, 1.6, [1, .5, .12]); win(x, top + 18, z, ry, 1.3, [.95, .45, .1]); }
+      { const [x, z] = R(10, -2); box(x, top - 2, z, 7, 24, 7, ry); pyr(x, top + 22, z, 8, 7, ry); win(x, top + 14, z, ry, 1.2, [1, .55, .15]); }
+      for (let i = 0; i < 7; i++) { const u = i / 6, [x, z] = R(-40 + u * 30, 30 - u * 18); cyp(x, -6 + u * 30, z, 10 + rnd() * 4); } // cypress-lined road climbing the crag
+    }
     const g = new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute(P, 3)); g.setAttribute("color", new T.Float32BufferAttribute(C, 3));
     const silM = new T.MeshBasicMaterial({ vertexColors: true, fog: false, side: T.DoubleSide });
     if (window.MATS) { // painterly-real distant towns: photo stone / tile texture in world space, moonlit faces vs shadowed faces, haze toward the horizon
@@ -352,8 +382,17 @@
     d.customProgramCacheKey = () => "sway2" + prevKey; darkCache.set(key, d); return d; }
   const _q = new T.Quaternion(), _v = new T.Vector3(), _s = new T.Vector3();
   const SMALL = /Grass|Flowers|Mushrooms|Clover|Plant|PathRocks|Leaves$/; // small scatter: culled sooner, thinned by the quality governor
+  // [world] real-world sizes (metres, min..max height) for the nature kit, whatever scale a dresser asks for: grass ankle-to-knee,
+  // small flowers, shrubs .5-1.4 m, sensible boulders, trees of believable height. In front of the path (between it and the
+  // camera) anything natural is also capped so it can never hide Elias's feet: the camera->feet line is ~.22 m high per metre.
+  const SZ = [[/^Grass_Common_Short/, .2, .45], [/^Grass_Common_Tall/, .35, .7], [/^Grass_Wispy/, .3, .65], [/^Clover/, .12, .25], [/^Flower/, .2, .45], [/^Plant_1$/, .3, .6], [/^Plant_7/, .1, .3],
+    [/^Bush_Common/, .5, 1.4], [/^Fern/, .35, .8], [/^Mushroom/, .06, .14], [/^Rock_Medium/, .3, 1.5], [/^CommonTree/, 4.5, 7.5], [/^Pine_/, 6, 12], [/^DeadTree/, 4, 10], [/^TwistedTree/, 6, 10]];
+  function camCap(x, z) { let cap = 1e9; for (const p of W3.samples) { const dx = x - p.x, dz = z - p.z; if (dx * dx + dz * dz > 400) continue; const al = dx * p.tx + dz * p.tz, sd = dx * p.nx + dz * p.nz; if (Math.abs(al) < 1.4 && sd > .6 && sd < 16) cap = Math.min(cap, .22 * sd); } return cap; }
+  function realSize(name, x, z, s) { const r = SZ.find((q) => q[0].test(name)), bb = r && W3.MAN && W3.MAN[name]; if (!bb) return s; const H = Math.max(.05, bb[4] - Math.max(0, bb[1]));
+    const h = Math.min(Math.max(H * s, r[1]), r[2], camCap(x, z)); return h < .1 ? 0 : h / H; }
   function put(name, x, y, z, ry = 0, s = 1, o = {}) {
     const tp = W3.TPL[name]; if (!tp) { console.warn("no tpl", name); return; }
+    if (!o.raw) { s = realSize(name, x, z, s); if (!s) return; }
     if (y == null) y = groundH(x, z);
     const M = new T.Matrix4().compose(_v.set(x, y, z), _q.setFromAxisAngle(UP, ry), _s.set(s * (o.sx || 1), s * (o.sy || 1), s * (o.sz || 1)));
     if (o.rx || o.rz) M.multiply(new T.Matrix4().makeRotationFromEuler(new T.Euler(o.rx || 0, 0, o.rz || 0)));
@@ -362,10 +401,10 @@
       if (mat.vertexColors) { if (tn != null || o.dark || o.col) { col = new T.Color(tn != null ? tn : 0xffffff); if (o.col) col.multiply(o.col); if (o.dark) col.multiplyScalar(o.dark); } }
       else { if (tn != null) mat = tinted(mat, tn); if (o.dark) mat = dark(mat, o.dark); }
       if (o.sway) mat = swayed(mat);
-      const key = mat.uuid + "|" + ck + (o.ns ? "n" : "");
-      let b = batches.get(key); if (!b) batches.set(key, b = { mat, list: [], shadow: !o.ns, ck, sway: !!o.sway, small: SMALL.test(kn) }); b.list.push([p, M.clone().multiply(p.m), o.sway || 0, col]); }
+      const key = mat.uuid + "|" + ck + (o.ns ? "n" : "") + (W3.tag ? "#" + W3.tag : "");
+      let b = batches.get(key); if (!b) batches.set(key, b = { mat, list: [], shadow: !o.ns, ck, sway: !!o.sway, small: SMALL.test(kn), tag: W3.tag }); b.list.push([p, M.clone().multiply(p.m), o.sway || 0, col]); }
   }
-  function putMesh(geo, mat, M, o = {}) { if (o.sway) mat = swayed(mat); const ck = Math.floor(M.elements[12] / CH) + "," + Math.floor(M.elements[14] / CH); const key = mat.uuid + "|" + ck + (o.ns ? "n" : "") + (o.far ? "f" : ""); let b = batches.get(key); if (!b) batches.set(key, b = { mat, list: [], shadow: !o.ns, ck, far: o.far, sway: !!o.sway }); b.list.push([{ g: geo, start: 0, count: geo.index ? geo.index.count : geo.attributes.position.count }, M, o.sway || 0]); }
+  function putMesh(geo, mat, M, o = {}) { if (o.sway) mat = swayed(mat); const ck = Math.floor(M.elements[12] / CH) + "," + Math.floor(M.elements[14] / CH); const key = mat.uuid + "|" + ck + (o.ns ? "n" : "") + (o.far ? "f" : "") + (W3.tag ? "#" + W3.tag : ""); let b = batches.get(key); if (!b) batches.set(key, b = { mat, list: [], shadow: !o.ns, ck, far: o.far, sway: !!o.sway, tag: W3.tag }); b.list.push([{ g: geo, start: 0, count: geo.index ? geo.index.count : geo.attributes.position.count }, M, o.sway || 0]); }
   // cheap distant trees (about 60-90 triangles each) for the far forest
   let farG = null, farM = null;
   function farTree(x, z, s, dead) {
@@ -379,7 +418,7 @@
     const M = new T.Matrix4().compose(new T.Vector3(x, groundH(x, z) - .1, z), new T.Quaternion().setFromAxisAngle(UP, rnd() * 6), new T.Vector3(s, s * (.9 + rnd() * .4), s));
     gs.forEach((g, i) => putMesh(g, ms[Math.min(i, ms.length - 1)], M, { ns: 1, far: 1 }));
   }
-  W3.put = put; W3.putMesh = putMesh;
+  W3.put = put; W3.putMesh = putMesh; W3.tag = null; W3.tagged = {};
   function flush(scene) {
     const nm = new T.Matrix3();
     for (const b of batches.values()) {
@@ -401,6 +440,7 @@
       const geo = new T.BufferGeometry(); geo.setAttribute("position", new T.BufferAttribute(P, 3)); geo.setAttribute("normal", new T.BufferAttribute(N, 3)); geo.setAttribute("uv", new T.BufferAttribute(U, 2)); geo.setIndex(new T.BufferAttribute(I, 1)); if (SW) geo.setAttribute("aSw", new T.BufferAttribute(SW, 1)); if (CO) geo.setAttribute("color", new T.BufferAttribute(CO, 3, true));
       geo.computeBoundingSphere(); geo.computeBoundingBox();
       const mesh = new T.Mesh(geo, b.mat); mesh.castShadow = b.shadow; mesh.receiveShadow = true; mesh.matrixAutoUpdate = false; scene.add(mesh);
+      if (b.tag) (W3.tagged[b.tag] = W3.tagged[b.tag] || []).push(mesh); // [world] tagged set pieces (e.g. the church exterior) can be hidden as a whole
       if (b.ck) { const [cx, cz] = b.ck.split(",").map(Number); W3.chunks.push({ mesh, x: cx * CH + CHH, z: cz * CH + CHH, sh: b.shadow, far: !!b.far, small: !!b.small }); }
     }
     batches.clear();
@@ -673,8 +713,8 @@
     put("Cauldron", 9.5, null, -73.5); W3.fires.push({ x: 9.5, y: groundH(9.5, -73.5) + .7, z: -73.5, s: .5, kind: "fire", smoke: .3 });
     // foreground (camera side of the road): no fence strip; sparse low clutter that frames the shot without hiding the player
     for (let x = 6; x < 92; x += 7 + rnd() * 6) { const z = 4.2 + rnd() * 3; if (!free(x, z, .6, 1, 2.6)) continue; const k = rnd();
-      if (k < .3) put("Rock_Medium_" + (1 + Math.floor(rnd() * 3)), x, groundH(x, z) - .25, z, rnd() * 6, .35 + rnd() * .2, { dark: .7 });
-      else if (k < .55) W3.hay(x, z, rnd() * 6, 1); else put(rnd() < .5 ? "Bush_Common" : "Grass_Wispy_Tall", x, null, z, rnd() * 6, .55 + rnd() * .2, { ns: 1, dark: .75, sway: 3 }); }
+      if (k < .3) put(rnd() < .5 ? "Pebble_Round_1" : "Clover_1", x, null, z, rnd() * 6, 1, { ns: 1, dark: .7 }); // [world] no boulders in the camera corridor
+      else if (k < .55) put(rnd() < .5 ? "Plant_1" : "Grass_Common_Short", x, null, z, rnd() * 6, 1, { ns: 1, dark: .75, sway: 3 }); /* [world] no hay bales between the camera and Elias */ else put(rnd() < .5 ? "Bush_Common" : "Grass_Wispy_Tall", x, null, z, rnd() * 6, .55 + rnd() * .2, { ns: 1, dark: .75, sway: 3 }); }
     put("Prop_Wagon", 26, null, -4.2, Math.PI / 2 + .2, 1, { dark: .5 }); W3.fires.push({ x: 26, y: 1.3, z: -4.2, s: .9, kind: "fire", smoke: .8, light: 1 });
     put("Prop_Wagon", 78, null, -21.4, 1.4, 1); // beside the road, not on it (Elias walks a line: anything on the strip is walked through)
     for (let i = 0; i < 14; i++) { const x = 6 + rnd() * 84; put(["Barrel", "Crate_Wooden", "Bucket_Wooden_1", "Bag", "Pot_1", "Vase_2"][i % 6], x, null, -4 - rnd() * 1.5, rnd() * 6); }
@@ -730,11 +770,33 @@
   // level prop density (LEVEL.props.trees / .scatter, 1 = as authored) and per-level dressers (hand-placed set pieces)
   const PROPK = (k) => { const L = window.LEVEL; const v = L && L.props && L.props[k]; return v == null ? 1 : Math.max(0, v); };
   W3.dressers = { act1: () => dress() };
+  // [world] the church Elias walks out of: LEVEL.church = { br, s, nave, width } puts its west door at branch s (s < 0 = before the
+  // branch start), facing along the branch, nave behind. church.js CHURCH.buildExterior(opts) builds it when it exists; until then a
+  // Romanesque parish church from the house kit stands in. Its meshes are tagged "church" so the door portal can hide them (W3.churchExt).
+  function placeChurch(scene) {
+    const L = window.LEVEL, C = L && L.church, b = C && W3.BR[C.br]; if (!b) return;
+    const s0 = Math.max(0, C.s || 0), off = Math.min(0, C.s || 0), q = at(b, s0, [0, 0, 0]), t = tan(b, s0);
+    const dx = q[0] + t[0] * off, dz = q[2] + t[1] * off, y = q[1], ry = Math.atan2(t[0], t[1]), nave = C.nave || 20, wid = C.width || 8;
+    const cx = dx - t[0] * nave / 2, cz = dz - t[1] * nave / 2;
+    W3.churchDoor = { x: dx, y, z: dz, ry, br: C.br, s: C.s || 0 };
+    W3.churchExt = { vis(v) { for (const m of W3.tagged.church || []) m.visible = v; if (W3.churchExt.g) W3.churchExt.g.visible = v; } };
+    if (window.CHURCH && CHURCH.buildExterior) {
+      const g = CHURCH.buildExterior({ x: dx, y, z: dz, ry, nave, width: wid, scene, put, putMesh, groundH });
+      if (g && g.isObject3D) { if (!g.parent) scene.add(g); W3.churchExt.g = g; }
+      W3.foot.push({ x: cx, z: cz, c: Math.cos(ry), s: Math.sin(ry), hw: wid / 2 + .6, hd: nave / 2 + .6 }); return;
+    }
+    W3.tag = "church";
+    house(cx, cz, t[0], t[1], Math.round(wid / 2), Math.round(nave / 2), 2, { style: "brick", tag: "parish", roof: "Roof_RoundTiles_8x8", chimney: false, deco: false, lit: true, force: true });
+    const nx = -t[1], nz = t[0], tx = cx - nx * (wid / 2 + 2.4) - t[0] * nave * .22, tz = cz - nz * (wid / 2 + 2.4) - t[1] * nave * .22; // campanile on the far side, toward the apse
+    house(tx, tz, t[0], t[1], 2, 2, 5, { style: "brick", tag: "parish-tower", roof: "Roof_Tower_RoundTiles", chimney: false, deco: false, noDoor: true, force: true });
+    W3.tag = null;
+  }
   W3.build = function (scene, gltf, manifest) {
     W3.MAN = manifest; W3.scorch = [];
     buildPaths(); prepTemplates(gltf);
     // dressing needs heights; build a provisional terrain first (scorch colours are applied after dressing)
     buildTerrainHeights();
+    placeChurch(scene); // [world] before the dresser, so nothing is scattered inside it
     { const L = window.LEVEL, dz = W3.dressers[(L && (L.dresser || L.id)) || "act1"]; if (dz) dz(); else { W3.woodMat = new T.MeshLambertMaterial({ color: 0x4a3626 }); W3.signMat = new T.MeshLambertMaterial({ color: 0x7a5a38 }); for (const b of W3.list) if (b.alt && b.alt.id !== b.id) signpost(b.id); } }
     buildTerrain(scene); buildPathStrips(scene); buildSky(scene); flush(scene);
   };

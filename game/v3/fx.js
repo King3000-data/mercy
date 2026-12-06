@@ -252,8 +252,10 @@
     for (let i = 0; i < n; i++) { const a = R() * 6.283; const l = .7 + R() * .6;
       FX.smoke.add({ x, y: y + .1, z, vx: Math.cos(a) * sp * (.4 + R()), vy: .3 + R() * .8, vz: Math.sin(a) * sp * (.4 + R()), life: l, max: l, s0: .4, s1: 1.6, c0: c, c1: c, a: .55, r: R() * 6, vr: 1, drag: .94, wind: .3, fin: .05, fo: 1.5 }); }
   };
+  FX.ringPool = []; // [anim] freeze fix: ring materials are pooled; disposing the last one released its shader program, so every next ring recompiled it (~30-50 ms hitch)
   FX.ring = function (x, y, z, r, col, dur = .45, o = {}) {
-    const m = new T.MeshBasicMaterial({ color: col, transparent: true, opacity: o.op || .9, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide });
+    const m = FX.ringPool.pop() || new T.MeshBasicMaterial({ transparent: true, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide });
+    m.color.set(col); m.opacity = o.op || .9;
     const mesh = new T.Mesh(FX.ringGeo, m); mesh.position.set(x, y + .06, z); FX.scene.add(mesh);
     FX.rings.push({ mesh, r, t: 0, dur, r0: o.r0 || .2 });
   };
@@ -265,7 +267,7 @@
     const gk = .45 + 1.25 * FX.gust; FX.wind.set(FX.wind0.x * gk, 0, FX.wind0.z * gk);
     FX.add.update(dt, FX.wind); FX.dot.update(dt, FX.wind); FX.smoke.update(dt, FX.wind);
     for (let i = FX.rings.length - 1; i >= 0; i--) { const r = FX.rings[i]; r.t += dt; const k = r.t / r.dur;
-      if (k >= 1) { FX.scene.remove(r.mesh); r.mesh.material.dispose(); FX.rings.splice(i, 1); continue; }
+      if (k >= 1) { FX.scene.remove(r.mesh); FX.ringPool.push(r.mesh.material); FX.rings.splice(i, 1); continue; }
       const rad = r.r0 + (r.r - r.r0) * (1 - Math.pow(1 - k, 3)); r.mesh.scale.set(rad, 1, rad); r.mesh.material.opacity = (1 - k) * .9; }
     for (let i = FX.lights.length - 1; i >= 0; i--) { const l = FX.lights[i]; l.t += dt; if (l.t > l.dur) FX.lights.splice(i, 1); }
   };

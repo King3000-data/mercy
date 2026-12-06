@@ -123,6 +123,7 @@
     e.cleanup = () => { for (const m of [e.mace, e.shield, e.helm]) m && m.parent && m.parent.remove(m); };
     return e;
   }
+  const CCK = { Sword_Regular_A: [.15, .25], Sword_Regular_B: [.12, .22] }; // [ENEMIES] [cocked pose, contact] clip seconds (hand_r speed peak)
   function guardBreak(e) { e.st = "broken"; e.t = 0; e.brkT = 5 + rnd() * 2; e.vs = -e.f * 2.5; e.poise = Math.max(0, e.poise - 2);
     e.m.anim.play("Idle_Shield_Break", { once: 1, restart: 1, fb: "Hit_Chest" }); G.sfx("block", 1.6); G.sfx("hit", 1); G.hitstop = Math.max(G.hitstop, .16); G.shake = Math.max(G.shake, .7);
     const p = propW(e.shield); FX.spark(p.x, p.y, p.z, 40, [1, .85, .45], 9); FX.flash(p.x, p.y, p.z, 0xffd890, 60, .3, 12); FX.ring(p.x, p.y - 1, p.z, 2.2, 0xffe0a0, .35); G.floatText(e, "Guard broken!", "#ffe090", 1.3, 17); }
@@ -140,8 +141,8 @@
         else { e.st = "chargeT"; G.sfx("growl", .8); e.cs = e.s; } } return; }
     if (e.st === "back") { e.vs = -e.f * 3.2 * (e.t < .25 ? 1 : 0); an.play("Shield_OneShot", { once: 1, fb: "Idle_Shield_Loop" }); if (!e.hd && e.t > .12) { e.hd = 1; if (ad < 1.8 && P.y < 1) { P.vs = e.f * 7; G.sfx("block", 1.2); const p = propW(e.shield); FX.spark(p.x, p.y, p.z, 12, [1, .9, .6], 5); } } if (e.t > .7) { e.hd = 0; e.st = "walk"; e.cd = .6; } return; }
     // --- two/three-blow mace combo: each swing announced by a glint on the flanges
-    if (e.st === "comboT") { e.vs = 0; an.play("Sword_Idle", { fb: "Idle_Loop" }); e.tell = 1; if (e.t > .5 / sp) { e.st = "combo"; e.t = 0; e.hd = 0; an.play(["Sword_Regular_A", "Sword_Regular_B", "Sword_Regular_C"][e.n % 3], { once: 1, restart: 1, fb: "Sword_Attack", speed: 1.15 * sp }); G.sfx("swing", 1.1); } return; }
-    if (e.st === "combo") { e.vs = e.f * (e.t < .18 ? 3.2 : 0); if (!e.hd && e.t > .2 / sp) { e.hd = 1; if (Math.sign(d) === e.f && ad < 2.7 && P.y < 1.4) G.hurtPlayer(1, -d); }
+    if (e.st === "comboT") { e.vs = 0; e.tell = 1; const cn = ["Sword_Regular_A", "Sword_Regular_B", "Sword_Regular_C"][e.n % 3], ck = CCK[cn], tw = .5 / sp; /* [ENEMIES] wind-up = the combo clip scrubbed to its cocked pose (no pop into the swing) */ if (ck && an.has(cn)) { const k = Math.min(1, Math.max(0, e.t / (tw * .75))); if (an.cur !== cn) an.play(cn, { once: 1, restart: 1, speed: 0, fade: .14 }); for (const mx of an.m) { const a = an.act(mx, cn); if (a) { a.timeScale = 0; a.time = ck[0] * (1 - (1 - k) * (1 - k) * (1 - k)); a.paused = false; } } } else an.play("Sword_Idle", { fb: "Idle_Loop" }); if (e.t > tw) { e.st = "combo"; e.t = 0; e.hd = 0; e.hitAt = ck ? (ck[1] - ck[0]) / (1.15 * sp) : .2 / sp; if (ck && an.cur === cn) { for (const mx of an.m) { const a = an.act(mx, cn); if (a) { a.time = ck[0]; a.timeScale = 1.15 * sp; } } } else an.play(cn, { once: 1, restart: 1, fb: "Sword_Attack", speed: 1.15 * sp }); G.sfx("swing", 1.1); } return; }
+    if (e.st === "combo") { e.vs = e.f * (e.t < .18 ? 3.2 : 0); if (!e.hd && e.t > (e.hitAt || .2 / sp)) { e.hd = 1; if (Math.sign(d) === e.f && ad < 2.7 && P.y < 1.4) G.hurtPlayer(1, -d); }
       if (e.t > .45 / sp) { e.n++; if (e.n < (e.ph === 2 ? 3 : 2)) { e.st = "comboT"; e.t = .5 / sp - .28; } else { e.st = "tired"; e.t = 0; an.play("Idle_Loop", { fade: .3 }); } } return; }
     // --- overhead slam: long wind-up, mace high and glinting, a red line shows where the shock runs
     if (e.st === "slamT") { e.vs = 0; e.tell = 1; an.play("Sword_Attack", { restart: e.t < dt * 1.5, speed: .12, fb: "Sword_Idle" }); const L = 3.2;

@@ -17,3 +17,23 @@ All samples come from OpenGameArt.org. Licences were read from each page on 2026
 | `crickets.ogg` | Crickets | dklon | https://opengameart.org/content/crickets | CC BY 3.0 | Night insects in the open countryside (orchard, ridge, hollow, gate). +20 dB, limited. Attribution: "Crickets" by dklon, CC BY 3.0. |
 
 The church reverb is not a sample. It is an impulse response generated at runtime: 2.6 s of darkening noise decay plus four early reflections, played through a ConvolverNode.
+
+**Round 4 audit (2026-12-06):**
+
+- Each OpenGameArt page above was fetched again and its licence field was re-read. All entries match the table:
+
+  | Asset | Uploader | Licence |
+  |---|---|---|
+  | fireplace-sound-loop | pagdev | CC0 |
+  | fire-loop | qubodup | CC BY 3.0 |
+  | fire-crackling | antumdeluge | CC0 |
+  | 100-cc0-metal-and-wood-sfx | rubberduck | CC0 |
+  | tree-creaking | antumdeluge | CC0 |
+  | 35-wooden-crackshitsdestructions | qubodup | CC0 |
+  | wind-whoosh-loop | sketchman3 | CC0 |
+  | crows-singing | ignasd | CC0 |
+  | church-bell | qubodup | CC BY-SA 3.0 |
+  | crickets | dklon | CC BY 3.0 |
+
+- Every `.ogg` now has an AAC `.m4a` twin (96 kbps) for browsers without Ogg Opus, such as older iOS Safari.
+- Sample URLs carry `?v=` cache busting (`audio.js`).

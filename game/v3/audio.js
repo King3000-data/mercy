@@ -49,8 +49,8 @@
       const sIn = AC.createGain(); sIn.connect(master); sIn.connect(revSend); AUD.sfxIn = sIn;
       amb.connect(revSend); // crackle/creaks also ring in the nave when heard from inside
     } catch (e) { return; }
-    AUD.on = 1;
-    NAMES.forEach((n) => fetch("audio/sfx/" + n + ".ogg").then((r) => r.arrayBuffer()).then((a) => new Promise((res, rej) => AC.decodeAudioData(a, res, rej))).then((b) => {
+    AUD.on = 1; const ext = (() => { try { return new Audio().canPlayType('audio/ogg; codecs="opus"') ? ".ogg" : ".m4a"; } catch (e) { return ".ogg"; } })(); // [AUDIO r4] AAC twins for older iOS Safari; ?v= busts stale caches
+    NAMES.forEach((n) => fetch("audio/sfx/" + n + ext + "?v=r4a").then((r) => r.arrayBuffer()).then((a) => new Promise((res, rej) => AC.decodeAudioData(a, res, rej))).then((b) => {
       buf[n] = b; if (n === "fire_loop" || n === "fire_roar" || n === "wind" || n === "crickets") loop(n, 0); }).catch(() => {}));
   };
   // big fires (houses, wagons, pyres): filtered once, refreshed when the fire list grows (church candles join later)

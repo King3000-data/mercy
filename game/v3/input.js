@@ -5,8 +5,8 @@
 //   INPUT.key             action table fed by the keyboard (game.js readInput reads it; V3DBG.run writes it)
 //   INPUT.touch           action table fed by touch.js (also exported as window.V3TOUCH by game.js)
 //   INPUT.poll()          gamepad + mouse action table for this frame
-//   INPUT.glyph(action)   short label for the active device: "F", "RT", "R2", "ZR", "✋ Pray"…
-//   INPUT.hint(text)      replaces {tokens} with [glyphs]:  INPUT.hint("Hold {pray} to pray") -> "Hold [F] to pray"
+//   INPUT.glyph(action)   short label for the active device: "E", "RT", "R2", "ZR", "✋ Pray"…
+//   INPUT.hint(text)      replaces {tokens} with [glyphs]:  INPUT.hint("Hold {pray} to pray") -> "Hold [E] to pray"
 //                         tokens: move path jump attack heavy cut guard roll pray use spare water pulse ward michael rosary pause ok back
 //   INPUT.context()       what the use/pray action would do right now ("Pray", "Spare", a story prompt label…) or null
 //   INPUT.addContext(fn)  register a context provider: fn(E, G) -> label | null (checked before the built-in ones)
@@ -20,15 +20,20 @@
   const hasQ = (k) => new RegExp("[?&]" + k + "(=|&|$)").test(location.search);
 
   // ---------------- keyboard bindings (remappable, saved) ----------------
+  // [combat r4] ONE clean PC scheme: left hand WASD + Space/Shift/Q/E/R/1-3/Tab, right hand J K L I (or the mouse). No hidden aliases.
+  //   A/D ←/→ move · W/S ↑/↓ path & aim · Space jump · J / left click strike · K / middle click heavy · L / Shift roll · I / right click guard
+  //   E (hold) pray · use · spare · Q holy water · R Holy Pulse (also 1) · 2 Ward · 3 St Michael · Tab rosary · Esc / P pause
   const DEF = { l: ["KeyA", "ArrowLeft"], r: ["KeyD", "ArrowRight"], u: ["KeyW", "ArrowUp"], d: ["KeyS", "ArrowDown"],
-    jmp: ["Space", "KeyZ"], atk: ["KeyJ", "KeyX"], hvy: ["KeyI", "KeyU"], blk: ["KeyK", "KeyC"], dge: ["ShiftLeft", "KeyL", "ShiftRight"],
-    thr: ["KeyQ", "KeyE", "KeyV"], pry: ["KeyF"], pulse: ["KeyR"], ward: ["KeyG"], mic: ["KeyT"], menu: ["Tab", "KeyB"], pause: ["Escape", "KeyP"],
+    jmp: ["Space"], atk: ["KeyJ"], hvy: ["KeyK"], blk: ["KeyI"], dge: ["KeyL", "ShiftLeft", "ShiftRight"],
+    thr: ["KeyQ"], pry: ["KeyE"], pulse: ["KeyR", "Digit1"], ward: ["Digit2"], mic: ["Digit3"], menu: ["Tab"], pause: ["Escape", "KeyP"],
     ok: ["Enter", "NumpadEnter"], esc: ["Escape", "Backspace"] };
   const REMAP = ["l", "r", "u", "d", "jmp", "atk", "hvy", "blk", "dge", "thr", "pry", "pulse", "ward", "mic", "menu", "pause"];
+  const BINDV = 4; // bump whenever DEF changes: older saved custom bindings are dropped (they held keys that no longer exist, e.g. Q/E/V all on holy water)
   let binds = {}, CODE = {};
-  function loadBinds() { const s = SV() && SV().get("input.keys", null); binds = {}; for (const a in DEF) binds[a] = (s && Array.isArray(s[a]) && s[a].length ? s[a] : DEF[a]).slice(); rebuild(); }
+  function loadBinds() { let s = SV() && SV().get("input.keys", null); if (s && SV().get("input.keysV", 0) !== BINDV) { s = null; SV().set("input.keys", null); }
+    binds = {}; for (const a in DEF) binds[a] = (s && Array.isArray(s[a]) && s[a].length ? s[a] : DEF[a]).slice(); rebuild(); }
   function rebuild() { CODE = {}; for (const a in binds) for (const c of binds[a]) (CODE[c] || (CODE[c] = [])).push(a); IN.ver++; HC.clear(); }
-  function saveBinds() { if (SV()) SV().set("input.keys", binds); rebuild(); }
+  function saveBinds() { if (SV()) { SV().set("input.keys", binds); SV().set("input.keysV", BINDV); } rebuild(); }
   IN.bind = function (act, code) { for (const a of REMAP) if (a !== act) binds[a] = binds[a].filter((c) => c !== code); const cur = binds[act].filter((c) => c !== code); binds[act] = [code, ...cur.slice(1)]; saveBinds(); };
   IN.resetBinds = function () { if (SV()) SV().set("input.keys", null); loadBinds(); };
   IN.binds = () => binds;
@@ -141,8 +146,8 @@
     t.textContent = IN.device === "touch" ? "tap to begin" : IN.device === "pad" ? `press ${glyphFor("pad", "ok")} to begin` : "press any key to begin"; }
 
   // ---------------- control help (per device) ----------------
-  const ROWS = [["Move", "move"], ["Choose a path at a fork", "path"], ["Jump", "jmp"], ["Strike (3-hit combo)", "atk"], ["Directional cuts", "cut"],
-    ["Heavy blow / thrust (also: execute a yielding foe)", "hvy"], ["Guard (just before a hit = parry)", "blk"], ["Roll", "dge"],
+  const ROWS = [["Move", "move"], ["Choose a path at a fork · aim a cut up/down", "path"], ["Jump (↓ + strike in the air = plunge)", "jmp"], ["Strike (3-hit combo, also in the air)", "atk"], ["Directional cuts", "cut"],
+    ["Heavy blow / thrust (also: execute a yielding foe)", "hvy"], ["Guard (just before a hit = parry)", "blk"], ["Roll with a direction · backdash without (strike out of either)", "dge"],
     ["Pray · use · show mercy (hold)", "pry"], ["Holy water", "thr"], ["Holy Pulse", "pulse"], ["Ward", "ward"], ["St Michael", "mic"], ["Rosary", "menu"], ["Pause", "pause"]];
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   function kbList(a) { if (a === "move") return [k1("l") + " / " + k1("r"), kname(binds.l[1] || "") + " / " + kname(binds.r[1] || "")].filter((x) => x.trim() !== "/").join(" · ");
@@ -244,7 +249,7 @@
     if (IN.device === "touch") return IN.touchCfg.mode === "gestures"
       ? `Left thumb: move (push ↑/↓ at forks) · right side: tap strike, swipe cut, hold guard · ${g("jmp")} · ${g("dge")} · hold <b>✋</b> to pray or spare`
       : `Left thumb: move (push ↑/↓ at forks) · <b>Attack</b>: tap strike, swipe cut, hold heavy · <b>Jump</b> · <b>Roll</b> · <b>Guard</b> · hold <b>✋</b> to pray or spare`;
-    return `${g("move")} move · ${g("path")} path · ${g("jmp")} jump · ${g("atk")} strike · ${g("hvy")} heavy · ${g("blk")} guard · ${g("dge")} roll · hold ${g("pry")} pray/spare · ${g("thr")} holy water · ${g("pause")} pause & controls`; }
+    return `${g("move")} move · ${g("path")} path · ${g("jmp")} jump · ${g("atk")} strike · ${g("hvy")} heavy · ${g("dge")} roll · ${g("blk")} guard · hold ${g("pry")} pray/use/spare · ${g("thr")} holy water · ${g("pulse")} pulse · ${g("pause")} pause & controls`; }
   function showCard(sec) { card.innerHTML = cardHTML(); cardT = performance.now() + sec * 1000; card.style.opacity = 1; }
   setInterval(() => { const g = G(), playing = g && g.mode === "play" && !IN.paused;
     if (playing && !played) { played = 1; showCard(10); }

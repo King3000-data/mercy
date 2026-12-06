@@ -157,13 +157,16 @@
     env = gltf; root = new T.Group(); root.name = "church"; scene.add(root);
     // poses that must override the animation mixers: applied after every update, just before the frame is drawn
     { const prev = scene.onBeforeRender; scene.onBeforeRender = function () { if (prev) prev.apply(this, arguments); if (!root.visible) return;
-      if (CH.holdHand) { const E = G().E; if (CH.holdLat != null) { const w = G().wpos({ br: "church", s: E.s, lat: CH.holdLat }); E.g.position.x = w.x; E.g.position.z = w.z; faceTo(E.g, G().wpos({ br: "church", s: CH.tomas.s - .8, lat: CH.tomas.lat }), 1); E.g.updateMatrixWorld(true); } handHold(); skel(G().E.g); if (CH.tomas) skel(CH.tomas.m.g); } if (CH.mira && CH.mira.carry && CH.mira.vis) carryPose(CH.mira, CH.mira.carry); }; }
+      // [anim] the lateral offset beside his father blends in over .8 s (he steps aside instead of snapping)
+      if (CH.holdLat != null) { const E = G().E, tn = G().time || 0; let k = Math.min(1, Math.max(0, (tn - (CH._hlT0 || 0)) / .8)); if (CH._hlT1 != null) { k = Math.min(k, 1 - (tn - CH._hlT1) / .8); if (k <= 0) { CH.holdLat = null; CH._hlT1 = null; k = 0; } }
+        const kk = k * k * (3 - 2 * k), w = G().wpos({ br: "church", s: E.s, lat: CH.holdLat == null ? 0 : CH.holdLat }); if (kk > 0) { E.g.position.x += (w.x - E.g.position.x) * kk; E.g.position.z += (w.z - E.g.position.z) * kk; } if (CH.holdHand) faceTo(E.g, G().wpos({ br: "church", s: CH.tomas.s - .8, lat: CH.tomas.lat }), 1); E.g.updateMatrixWorld(true); }
+      if (CH.holdHand) { handHold(); skel(G().E.g); if (CH.tomas) skel(CH.tomas.m.g); } if (CH.mira && CH.mira.carry && CH.mira.vis) carryPose(CH.mira, CH.mira.carry); }; }
     // the renderer may already have uploaded this frame's bone matrices: push the IK-adjusted ones again
     function skel(g) { const seen = new Set(); g.traverse((o) => { if (o.isSkinnedMesh && !seen.has(o.skeleton)) { seen.add(o.skeleton); o.skeleton.update(); } }); }
     // the path: a straight branch along the nave, outside the valley (it is never linked to the road; the door teleports)
     const n = Math.round(LEN / .25) + 1, st = LEN / (n - 1), Xa = new Float32Array(n), Ya = new Float32Array(n), Za = new Float32Array(n);
     for (let i = 0; i < n; i++) { Xa[i] = CX + i * st; Ya[i] = 0; Za[i] = CZ; }
-    W3.BR.church = { id: "church", n, st, len: LEN, X: Xa, Y: Ya, Z: Za, next: [], prev: [], loop: false, name: "The Church of St Lucy", music: "adoramus", interior: 1 };
+    W3.BR.church = { id: "church", n, st, len: LEN, X: Xa, Y: Ya, Z: Za, next: [], prev: [], loop: false, name: "The Church of St Lucy", music: "church", interior: 1 };
 
     const E_ = envMap();
     const M = CH.M = {
@@ -304,13 +307,9 @@
     CH.altarC = []; for (const z of [-1.55, .35]) { const prof = [[0, 0], [.09, 0], [.09, .03], [.03, .06], [.022, .26], [.05, .28], [.06, .31], [0, .31]].map(([r, y]) => new T.Vector2(r, y)); mesh(new T.LatheGeometry(prof, 14), M.brass, 33.75, 1.495, z); CH.altarC.push(candle(33.75, 1.8, z, "lamp", 1, .32)); }
     // great iron standing candlesticks at the chancel step
     for (const z of [-2.7, 1.7]) { const k = kit("CandleStick_Stand", 30.9, .36, z, 0, 1, M.iron); if (!k) { mesh(new T.CylinderGeometry(.03, .045, 1.3, 8), M.iron, 30.9, 1.0, z); mesh(new T.CylinderGeometry(.22, .26, .06, 10), M.iron, 30.9, .39, z); } candle(30.9, .36 + 1.32, z, "candle", 1, .36); }
-    // the altar cross: a small cross of gilt copper on a foot, standing on the mensa between the two candlesticks
-    // ("inter duo candelabra in altari crux collocatur media" — Innocent III, De sacro altaris mysterio II.21, c.1198)
-    { const cg = new T.Group(); cg.position.set(CX + 33.72, 1.495, CZ - .6); cg.rotation.y = -Math.PI / 2; root.add(cg);
-      const foot = new T.Mesh(new T.LatheGeometry([[0, 0], [.1, 0], [.1, .02], [.05, .06], [.03, .12], [.045, .14], [.02, .17], [0, .17]].map(([r, y]) => new T.Vector2(r, y)), 12), M.gilt); cg.add(foot);
-      const up = new T.Mesh(new T.BoxGeometry(.035, .44, .02), M.gilt); up.position.y = .17 + .22; cg.add(up); const ar = new T.Mesh(new T.BoxGeometry(.26, .035, .02), M.gilt); ar.position.y = .48; cg.add(ar);
-      for (const [x, y] of [[0, .62], [-.13, .48], [.13, .48], [0, .17 + .03]]) { const t = new T.Mesh(new T.BoxGeometry(.06, .06, .024), M.gilt); t.position.set(x, y, 0); cg.add(t); }
-      cg.traverse((o) => { if (o.isMesh) o.castShadow = true; }); }
+    // the altar cross: gilt copper on a foot, with its corpus, standing on the mensa between the two candlesticks (crucifix.js)
+    // Innocent III, De sacro altaris mysterio II.21 (c.1198), "De candelabro et cruce, quae super medio collocantur altaris" (PL 217, col. 811)
+    if (window.CRUCIFIX) { const cg = CRUCIFIX.altar(.62); cg.position.set(CX + 33.72, 1.495, CZ - .6); cg.rotation.y = -Math.PI / 2; root.add(cg); CH.altarCross = cg; }
     // the missal, closed, on a cushion at the Epistle (south) end of the mensa, ready for the morning Mass
     mbox(.34, .07, .44, new T.MeshStandardMaterial({ color: 0x6a1a18, roughness: .85 }), 33.5, 1.53, .05, {}, .5); { const bk = mbox(.24, .06, .32, new T.MeshStandardMaterial({ color: 0x4a2a1a, roughness: .7 }), 33.5, 1.59, .05, {}, .5); bk.rotation.z = .18; }
     // the chancel enclosure: low marble plutei either side of the opening, inlaid with green serpentine in the Tuscan
@@ -441,23 +440,73 @@
     CH.legion = L; CH.legionA = 0; CH.legionS = 17.6; }
 
   // ---------------- small IK helpers (rotate a bone so its child points at a world target) ----------------
-  const _a = new T.Vector3(), _b = new T.Vector3(), _q = new T.Quaternion(), _qw = new T.Quaternion(), _qp = new T.Quaternion();
-  function aim(bone, child, target) { bone.updateMatrixWorld(true); bone.getWorldPosition(_a); child.getWorldPosition(_b); const d0 = _b.sub(_a).normalize(), d1 = target.clone().sub(_a).normalize();
+  const _a = new T.Vector3(), _b = new T.Vector3(), _q = new T.Quaternion(), _qw = new T.Quaternion(), _qp = new T.Quaternion(), _d1 = new T.Vector3();
+  function aim(bone, child, target) { bone.updateMatrixWorld(true); bone.getWorldPosition(_a); child.getWorldPosition(_b); const d0 = _b.sub(_a).normalize(), d1 = _d1.copy(target).sub(_a).normalize();
     _q.setFromUnitVectors(d0, d1); bone.getWorldQuaternion(_qw); bone.parent.getWorldQuaternion(_qp); bone.quaternion.copy(_qp.invert().multiply(_q.multiply(_qw))); bone.updateMatrixWorld(true); }
   function syncCopies(inst, names) { for (const n of names) { const arr = inst.bones[n]; if (!arr) continue; for (let i = 1; i < arr.length; i++) arr[i].quaternion.copy(arr[0].quaternion); } }
-  const bw = (inst, n) => { const b = inst.bones[n] && inst.bones[n][0]; return b ? b.getWorldPosition(new T.Vector3()) : null; };
-  // two-bone reach: shoulder -> elbow -> hand to a world point (the elbow bends down and outward)
-  function reach(inst, sd, target, out) { const B = inst.bones, ua = B["upperarm_" + sd] && B["upperarm_" + sd][0], la = B["lowerarm_" + sd] && B["lowerarm_" + sd][0], hd = B["hand_" + sd] && B["hand_" + sd][0]; if (!ua || !la || !hd) return;
-    const sh = ua.getWorldPosition(new T.Vector3()), mid = sh.clone().lerp(target, .5); mid.y -= .14; if (out) mid.add(out);
-    aim(ua, la, mid); aim(la, hd, target); syncCopies(inst, ["upperarm_" + sd, "lowerarm_" + sd]); }
-  // hand-hold beside the dying: Elias lifts his father's hand and holds it (both hands meet just above Tomas's chest)
+  // [anim] world position of a bone into a reusable vector (pool slot), no per-frame allocation
+  const _bwP = []; for (let i = 0; i < 12; i++) _bwP.push(new T.Vector3());
+  const bw = (inst, n, slot = 11) => { const b = inst.bones[n] && inst.bones[n][0]; return b ? b.getWorldPosition(_bwP[slot]) : null; };
+  // [anim] analytic two-bone IK: shoulder -> elbow -> hand reaches a world point with the true bone lengths; the elbow bends
+  // toward `pole` (a world direction, default down and back); the hand then points along `hdir` (a world direction) if given
+  const _s = new T.Vector3(), _e = new T.Vector3(), _w = new T.Vector3(), _dir = new T.Vector3(), _pp = new T.Vector3(), _t2 = new T.Vector3(), _hd = new T.Vector3();
+  function reach(inst, sd, target, pole, hdir, wgt = 1) { const B = inst.bones, ua = B["upperarm_" + sd] && B["upperarm_" + sd][0], la = B["lowerarm_" + sd] && B["lowerarm_" + sd][0], hd = B["hand_" + sd] && B["hand_" + sd][0]; if (!ua || !la || !hd) return;
+    ua.getWorldPosition(_s); la.getWorldPosition(_e); hd.getWorldPosition(_w);
+    const a = _s.distanceTo(_e), b = _e.distanceTo(_w); _t2.copy(_w).lerp(target, wgt);
+    _dir.copy(_t2).sub(_s); let d = _dir.length(); _dir.divideScalar(d || 1); d = Math.min(Math.max(d, Math.abs(a - b) + 1e-3), (a + b) * .999);
+    const ca = (a * a + d * d - b * b) / (2 * a * d), sa = Math.sqrt(Math.max(0, 1 - ca * ca));
+    _pp.copy(pole || _a.set(0, -1, 0)); _pp.addScaledVector(_dir, -_pp.dot(_dir)); if (_pp.lengthSq() < 1e-6) _pp.set(0, -1, 0).addScaledVector(_dir, -_dir.y); _pp.normalize();
+    _e.copy(_s).addScaledVector(_dir, a * ca).addScaledVector(_pp, a * sa); _t2.copy(_s).addScaledVector(_dir, d);
+    aim(ua, la, _e); aim(la, hd, _t2);
+    if (hdir) { const mf = B["middle_01_" + sd] && B["middle_01_" + sd][0]; if (mf) { hd.getWorldPosition(_hd); _hd.add(hdir); aim(hd, mf, _hd); } }
+    syncCopies(inst, ["upperarm_" + sd, "lowerarm_" + sd, "hand_" + sd]); }
+  // [anim] hand-hold beside the dying (vigil). Tomas lies on his back on the flagstones; Elias kneels at his side (both knees,
+  // back straight, leaning in), takes his father's nearer hand in his and closes his other hand over it. Tomas's arm lifts a
+  // little toward his son, his fingers grip, his head turns to look at him and his chest rises and falls; at death
+  // (CH.tomasDead = time) the breath stops, the grip and the head go slack over ~2 s and the hand sinks into Elias's.
+  const _hv = { es: new T.Vector3(), th: new T.Vector3(), meet: new T.Vector3(), top: new T.Vector3(), pole: new T.Vector3(), hdir: new T.Vector3(), side: new T.Vector3(), fwd: new T.Vector3(), eh: new T.Vector3(), tp: new T.Vector3(), up: new T.Vector3(0, 1, 0), q: new T.Quaternion() };
   function handHold() { const E = G().E, Tm = CH.tomas; if (!E.inst || !Tm || !Tm.m.inst) return; E.g.updateMatrixWorld(true); Tm.m.g.updateMatrixWorld(true);
-    const ti = Tm.m.inst, ei = E.inst, hl = bw(ti, "hand_l"), hr = bw(ti, "hand_r"), es = bw(ei, "spine_03"); if (!hl || !hr || !es) return;
-    const tSide = hl.distanceTo(es) < hr.distanceTo(es) ? "l" : "r", th = tSide === "l" ? hl : hr; const el = bw(ei, "hand_l"), er = bw(ei, "hand_r"); const eSide = el.distanceTo(th) < er.distanceTo(th) ? "l" : "r";
-    const meet = th.clone().lerp(es, .3); meet.y = Math.min(es.y - .38, Math.max(.34, th.y + .14));
-    reach(ti, tSide, meet.clone().add(new T.Vector3(0, -.02, 0))); reach(ei, eSide, meet);
-    // his other hand closes over his father's from above
-    reach(ei, eSide === "l" ? "r" : "l", meet.clone().add(new T.Vector3(0, .07, 0)).lerp(es, .06)); }
+    const ti = Tm.m.inst, ei = E.inst, V = window.VCHAR, now = G().time || 0, H = _hv;
+    // a clamped (finished) Death01 no longer rewrites the bones each frame: restore his lying pose before re-applying the IK
+    if (CH._tbFor !== ti) { CH._tbFor = ti; CH._tb = []; for (const n in ti.bones) { const b = ti.bones[n][0]; if (b) CH._tb.push(b, b.quaternion.clone()); } }
+    else for (let i = 0; i < CH._tb.length; i += 2) CH._tb[i].quaternion.copy(CH._tb[i + 1]);
+    Tm.m.g.updateMatrixWorld(true);
+    const dead = CH.tomasDead != null ? Math.min(1, Math.max(0, (now - CH.tomasDead) / 2.2)) : 0, alive = 1 - dead;
+    // [anim] IK weight: reaches in while he settles onto his knees, lets go over .9 s when the scene ends (CH._hhOut)
+    if (CH._hhT0 == null) CH._hhT0 = now; let wI = Math.min(1, Math.max(0, (now - CH._hhT0 - .5) / 1.1));
+    if (CH._hhOut != null) { wI = Math.min(wI, 1 - (now - CH._hhOut) / .9); if (wI <= 0) { CH.holdHand = 0; CH._hhOut = null; CH._hhT0 = null; return; } }
+    const wh = wI * wI * (3 - 2 * wI);
+    // the son's body: the authored kneel, both knees, leaning toward his father, no joined hands
+    if (V && V.prayHands && E.anim.cur === "Fixing_Kneeling") V.prayHands(ei, E.k || 1, { hands: 0, bow: .2, lean: .32 });
+    const hl = bw(ti, "hand_l", 0), hr = bw(ti, "hand_r", 1), es = H.es.copy(bw(ei, "spine_03", 2) || E.g.position); if (!hl || !hr) return;
+    const tSide = hl.distanceTo(es) < hr.distanceTo(es) ? "l" : "r"; H.th.copy(tSide === "l" ? hl : hr);
+    const tSh = bw(ti, "upperarm_" + tSide, 3); const el = bw(ei, "hand_l", 4), er = bw(ei, "hand_r", 5); const eSide = el.distanceTo(H.th) < er.distanceTo(H.th) ? "l" : "r", eO = eSide === "l" ? "r" : "l";
+    const floor = Tm.m.g.position.y;
+    // the meeting point: in front of the kneeling son, over his father's chest, a forearm above the floor; it sinks when he dies
+    H.fwd.set(0, 0, 1).transformDirection(ei.model.matrixWorld).setY(0).normalize();
+    const tCh = bw(ti, "spine_02", 9); // over his father's chest/belly, between the two of them (never up by his face)
+    if (tCh) H.meet.copy(tCh).lerp(es, .42); else H.meet.copy(es).addScaledVector(H.fwd, .3).lerp(tSh, .2);
+    H.meet.y = floor + .4 * alive + .2 * dead + Math.sin(now * 1.3) * .006 * alive;
+    // Tomas: arm lifts from the shoulder toward his son, elbow resting toward the floor; palm toward Elias
+    H.pole.set(0, -1, 0); H.hdir.copy(H.meet).sub(tSh).setY(0).normalize().multiplyScalar(.1); H.hdir.y = .02;
+    reach(ti, tSide, H.tp.copy(H.meet).addScaledVector(H.up, -.025), H.pole, wh > .5 ? H.hdir : null, wh);
+    if (V && V.curlFingers) V.curlFingers(ti, tSide, (.55 * alive + .12 * dead) * wh, .35 * alive * wh);
+    // Elias: the near hand under/around his father's, palm up-ish, elbow out to the side; the other hand closes over it from above
+    H.fwd.copy(H.th).sub(es).setY(0).normalize(); H.side.crossVectors(H.up, H.fwd).normalize(); if (eSide === "r") H.side.negate();
+    H.pole.copy(H.side).multiplyScalar(-.6).add(_a.set(0, -1, 0)); H.hdir.copy(H.fwd).multiplyScalar(.1); H.hdir.y = -.02;
+    reach(ei, eSide, H.tp.copy(H.meet).addScaledVector(H.up, -.035), H.pole, wh > .5 ? H.hdir : null, wh);
+    H.top.copy(H.meet).addScaledVector(H.up, .055).addScaledVector(H.fwd, -.01);
+    H.pole.copy(H.side).multiplyScalar(.6).add(_a.set(0, -1, 0)); H.hdir.copy(H.fwd).multiplyScalar(.08).addScaledVector(H.side, -.05); H.hdir.y = -.05;
+    reach(ei, eO, H.top, H.pole, wh > .5 ? H.hdir : null, wh);
+    if (V && V.curlFingers) { V.curlFingers(ei, eSide, .6 * wh, .45 * wh); V.curlFingers(ei, eO, .45 * wh, .2 * wh); }
+    // Elias's head looks down at his father's face
+    const eh = bw(ei, "neck_01", 6), tHead = bw(ti, "Head", 7), en = ei.bones.neck_01 && ei.bones.neck_01[0], eH = ei.bones.Head && ei.bones.Head[0];
+    if (en && eH && tHead) { H.q.copy(en.quaternion); aim(en, eH, H.eh.copy(eh).add(_a.set(0, 1, 0)).lerp(tHead, .35)); en.quaternion.slerpQuaternions(H.q, en.quaternion, wh); syncCopies(ei, ["neck_01"]); }
+    // Tomas: breathing (chest) while alive, head turned toward his son; slack at death
+    const tc = ti.bones.spine_03 && ti.bones.spine_03[0], tn = ti.bones.neck_01 && ti.bones.neck_01[0], tH = ti.bones.Head && ti.bones.Head[0];
+    if (tc) { H.q.setFromAxisAngle(_a.set(1, 0, 0), Math.sin(now * 1.3) * .045 * alive); tc.quaternion.multiply(H.q); syncCopies(ti, ["spine_03"]); }
+    if (tn && tH && eh) { H.q.copy(tn.quaternion); H.eh.copy(eh).addScaledVector(H.up, .05); aim(tn, tH, H.eh); tn.quaternion.slerpQuaternions(H.q, tn.quaternion, .55 * alive + .1 * dead); syncCopies(ti, ["neck_01"]); }
+  }
   // over the shoulder: the Count carries Mira, her hips on his shoulder, head and arms hanging down his back
   const _qa = new T.Quaternion(), _qb = new T.Quaternion();
   function carryPose(a, c) { const ci = c.m.inst; c.m.g.updateMatrixWorld(true); const sh = bw(ci, "upperarm_r") || c.m.g.position.clone().add(new T.Vector3(0, 1.6, 0)); sh.y += .1;
@@ -508,7 +557,7 @@
   function portalShot() { const x = X(), g = G(), R = window.V3DBG && V3DBG.R, P0 = CH.portal; if (!R || !W3.BR.road) return; P0.t = 0; P0.done = 1;
     const br = W3.BR.road, i0 = 0, i1 = Math.min(br.n - 1, Math.round(30 / br.st)); const a = new T.Vector3(br.X[i0], br.Y[i0], br.Z[i0]), b = new T.Vector3(br.X[i1], br.Y[i1], br.Z[i1]); const d = b.clone().sub(a).normalize();
     P0.cam.position.copy(a).addScaledVector(d, -6).add(new T.Vector3(0, 3.2, 0)); P0.cam.lookAt(b.clone().add(new T.Vector3(0, 2.4, 0))); P0.cam.updateMatrixWorld();
-    const vis = root.visible, sc = g.scene; mood(false); root.visible = false; const prevT = R.getRenderTarget(); R.setRenderTarget(P0.rt); R.render(sc, P0.cam); R.setRenderTarget(prevT); root.visible = vis; mood(true);
+    const vis = root.visible, sc = g.scene; mood(false); root.visible = false; const ext = W3.churchExt; if (ext) ext.vis(false); /* [world] the door view looks out from inside the exterior shell */ const prevT = R.getRenderTarget(); R.setRenderTarget(P0.rt); R.render(sc, P0.cam); R.setRenderTarget(prevT); root.visible = vis; if (ext) ext.vis(true); mood(true);
     P0.mat.uniforms.map.value = P0.rt.texture; P0.mat.uniforms.live.value = 1; }
   function mood(inC) { const x = X(), sc = G().scene; if (!x) return;
     if (inC) { saved = saved || { hc: x.hemi.color.clone(), hg: x.hemi.groundColor.clone(), hi: x.hemi.intensity, ac: x.ambL.color.clone(), ai: x.ambL.intensity, mi: x.moon.intensity, mc: x.moon.color.clone(), fc: sc.fog.color.clone(), fn: sc.fog.near, ff: sc.fog.far };
@@ -584,7 +633,7 @@
       CH.flags.sword = 1; if ("hasSword" in g) g.hasSword = 1; g.sfx("block", .5); yield 1.0; Tm.m.anim.play("Idle_Talking_Loop", { fade: .3 });
       yield* S.say([["TOMAS", "My father's sword. He carried it home from the wars, hung it over the door, and never drew it in anger again."]]); yield .7;
       yield* S.say([["TOMAS", "Pray God you never need it. But the road to Rome is long, and a brother keeps his sister safe."]]); S.pose(Tm, "Idle_Loop"); yield 1.0;
-      An.m.anim.play("Idle_Talking_Loop", { fade: .3 }); yield* S.say([["FATHER ANSELM", "Before a journey, a blessing. Kneel, children."]]); S.pose(An, "Idle_Loop"); yield .5;
+      An.m.anim.play("Idle_Talking_Loop", { fade: .3 }); S.mus = "adoramus"; /* [AUDIO r4] the blessing gets the monks' chant */ yield* S.say([["FATHER ANSELM", "Before a journey, a blessing. Kneel, children."]]); S.pose(An, "Idle_Loop"); yield .5;
       E.f = -1; S.go(Mi, E.s + .75, 1.6); S.go(Tm, E.s - .1, 1.0); yield () => Mi.tgt == null && Tm.tgt == null; Mi.lat = -.35; Tm.lat = .6; Mi.f = -1; Tm.f = -1; yield .4; S.kneelE(); yield .5; S.pose(Mi, "kneel"); yield .4; S.pose(Tm, "kneel"); yield .9; An.f = 1; An.m.anim.play("Spell_Simple_Idle_Loop", { fade: .6 }); S.boxT = 1; yield 1.0;
       yield* S.say([["FATHER ANSELM", "Benedicat vos omnipotens Deus, Pater, et Filius, et Spiritus Sanctus."]]); yield .6; yield* S.say([["", "Amen."]]); yield 1.6;
       S.pose(An, "Idle_Loop"); yield .6; S.pose(Tm, "Idle_Loop"); S.mus = ""; S.boxT = 0; yield 1.4;
@@ -655,20 +704,22 @@
       if (from === stages.indexOf("vigil")) { place(Tm, 14.3, .1, 1); Tm.m.anim.play("Death01", { once: 1, at: .99 }); Tm.idle = "Death01"; place(An, 22.4, .3, -1); S.pose(An, "kneel"); CH.darkT = 1; CH.flags.sword = 1; }
       E.lying = 0; S.boxT = 0; S.freeE(); g.toast("Go to your father.", 3.5);
       yield* S.interact("Papa", "church", Tm.s + .6, 1.4);
-      S.lockE(); E.s = Tm.s - .85; CH.holdLat = Tm.lat - .5; E.f = 1; S.kneelE(); CH.faceT = "tomas"; CH.holdHand = 1; S.mus = "requiem"; S.boxT = 1; S.zoomT = .62; S.focus = P(Tm.s, 1.0, Tm.lat); S.focusKT = .5;
+      CH.holdLat = Tm.lat - .62; CH._hlT0 = G().time; CH._hlT1 = null; yield* S.walkE(Tm.s - .85, 1.2); // [anim] he steps to his father's side (no teleport)
+      S.lockE(); E.f = 1; S.kneelE(); CH.faceT = "tomas"; CH.holdHand = 1; CH._hhT0 = null; CH._hhOut = null; CH.tomasDead = null; CH._tbFor = null; S.mus = "requiem"; S.boxT = 1; S.zoomT = .3; S.focus = P(Tm.s - .55, .5, Tm.lat - .2); S.focusKT = 1; // [anim] close two-shot on the hands and faces
       An.f = -1; An.s = Tm.s + 1.9; An.lat = -.2; S.pose(An, "kneel"); An.toward = .4;
       yield* S.holdSeq("stay with him", [[0, "TOMAS", "Elias… is she…?"], [3.4, "ELIAS", "They took her, Papa."], [6.8, "TOMAS", "Then bring her home. Promise me."], [10.2, "ELIAS", "I promise. I promise."],
         [13.6, "FATHER ANSELM", "Per istam sanctam unctionem et suam piissimam misericordiam, indulgeat tibi Dominus quidquid deliquisti.", 1, () => { An.m.anim.play("Interact", { once: 1, restart: 1, speed: .5 }); const w = G().wpos(Tm); FX.holy(w.x, w.y + .5, w.z, 14, .8); }],
         [18.0, "", "Through this holy anointing and His most tender mercy, may the Lord forgive you whatever you have done wrong.", 1],
         [22.6, "TOMAS", "Don't let them teach you to hate, son. Hate is theirs…"], [26.4, "TOMAS", "…tell Mira… your mother… we…"]], 30,
         { heart: 1, onP: (p) => { S.dimT = p * .5; } });
+      CH.tomasDead = G().time; // [anim] his breath stops; grip and head go slack (handHold)
       yield 3.4; S.dimT = .3;
       yield* S.say([["FATHER ANSELM", "Elias. Listen. My strength is going."],
         ["FATHER ANSELM", "Take this letter to Rome, to the Cardinal Penitentiary, before Easter. Ruggero has sold himself to the Father of Lies. He goes to Rome for the Jubilee, and he means harm to all of it."],
         ["FATHER ANSELM", "Whatever the Enemy promises you, it is a lie. Christ has already won. Go with God, my son."], ["FATHER ANSELM", "In manus tuas, Domine, commendo spiritum meum."]]);
       An.m.anim.play("Death01", { once: 1, restart: 1, speed: .5 }); An.idle = "Death01"; yield 2.2; CH.light(CH.lamp, 0); yield 1.6;
       yield* S.say([["", "Father Anselm is dead. The sanctuary lamp goes out: there is no longer anything in the aumbry for it to keep watch over."]]);
-      CH.holdHand = 0; CH.holdLat = null; CH.faceT = null; S.dimT = 0; S.boxT = 0; S.zoomT = 1; S.focusKT = 0; S.freeE(); g.toast("Take your father's chisel.", 3.5);
+      CH._hhOut = G().time; CH._hlT1 = G().time; CH.faceT = null; /* [anim] the hand-hold lets go smoothly; handHold clears holdHand */ S.dimT = 0; S.boxT = 0; S.zoomT = 1; S.focusKT = 0; S.freeE(); g.toast("Take your father's chisel.", 3.5);
       yield* S.interact("Take the chisel", "church", Tm.s + .6, 1.4);
       g.sfx("pick"); g.toast("Your father's chisel. You will carry it all the way to Rome.", 4); yield 1.6;
     }

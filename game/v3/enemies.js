@@ -115,15 +115,29 @@
   // the attack token: at most MAXTOK foes wind up / strike at once; the rest circle
   function token(e) { if (EN.tok.has(e)) return true; if (EN.tok.size < EN.MAXTOK) { EN.tok.add(e); return true; } return false; }
   function free(e) { EN.tok.delete(e); }
+  // anticipation -> strike -> recovery from ONE clip, so the hit lands on the visible blow: during the wind-up the attack
+  // clip is scrubbed (ease-out) to its cocked pose just before the swing (COCK, clip seconds, measured from the hand_r
+  // speed peak of each clip) and held there trembling; the strike then releases it at atkSp from that very frame.
+  // [scrub from, scrub to (cocked pose), release at, contact] in clip seconds. TreeChopping: the raise (end of the
+  // loop) is the wind-up, and its first frame equals the raised pose, so the chop is released from 0.
+  const COCK = { Sword_Dash: [0, .19, .19, .31], Sword_Regular_A: [0, .15, .15, .25], Sword_Regular_B: [0, .12, .12, .22], Sword_Attack: [0, .26, .26, .36],
+    OverhandThrow: [0, .18, .18, .27], Punch_Cross: [0, .13, .13, .21], TreeChopping_Loop: [.42, .95, 0, .12] };
+  function scrub(an, n, time) { if (an.cur !== n) an.play(n, { once: 1, restart: 1, speed: 0, fade: .14 }); for (const mx of an.m) { const a = an.act(mx, n); if (a) { a.timeScale = 0; a.time = time; a.paused = false; } } }
+  function release(an, n, sp, at) { for (const mx of an.m) { const a = an.act(mx, n); if (a) { a.time = at; a.timeScale = sp; } } }
+  const atkName = (e, C) => (e.n ? (C.atkA2 || C.atkA) : C.atkA);
+  // seconds from the release to the visible contact, at strike speed
+  const hitAfter = (e, C) => { const ck = COCK[atkName(e, C)]; return !ck || !e.cocked ? C.hitT : Math.max(.04, (ck[3] - ck[2]) / (C.atkSp || 1)); };
   // per-frame shared work, run once per tick from whichever foe updates first
   let lastT = -1;
   EN.tick = function (dt) { const t = G.time; if (t === lastT) return; lastT = t;
     for (const s of P.swooshes) if (s.t < s.d) { s.t += dt; const k = 1 - s.t / s.d; s.m.material.uniforms.a.value = k * k; if (s.t >= s.d) s.m.visible = false; }
     for (const e of EN.tok) if (!e.alive || e.destroyed || !e.active) EN.tok.delete(e);
     for (const b of P.bolts) if (b.live) boltStep(b, dt); };
-  function boltShoot(e, y) { const b = P.bolts.find((x) => !x.live); if (!b) return; Object.assign(b, { live: 1, br: e.br, s: e.s + e.f * .7, y, vs: e.f * 17, lat: e.lat || 0, t: 0 }); b.g.visible = true; }
+  const BQ = { br: "", s: 0, y: 0, lat: 0 }, BW = {}; // bolt-trail scratch (no per-frame allocation)
+  function boltShoot(e, y) { const b = P.bolts.find((x) => !x.live); if (!b) return; Object.assign(b, { live: 1, br: e.br, s: e.s + e.f * .7, y, vs: e.f * 17, lat: e.lat || 0, t: 0 }); const w = G.wpos(b, BW); b.g.position.set(w.x, w.y, w.z); b.g.rotation.set(0, Math.atan2(-w.tz * Math.sign(b.vs), w.tx * Math.sign(b.vs)), 0); b.g.visible = true; } // placed before its first visible frame (no pop from the pool)
   function boltStep(b, dt) { const E = G.E; b.t += dt; b.s += b.vs * dt; const w = G.wpos(b); b.g.position.set(w.x, w.y, w.z); b.g.rotation.set(0, Math.atan2(-w.tz * Math.sign(b.vs), w.tx * Math.sign(b.vs)), 0);
-    if (rnd() < .5) FX.dot.add({ x: w.x, y: w.y, z: w.z, vx: 0, vy: 0, vz: 0, life: .12, max: .12, s0: .12, s1: .02, c0: [1, .9, .7], a: .6, r: 0, fin: .01 });
+    // a readable flight streak: two pale motion dots per frame along its path (behind the head)
+    for (let k = 0; k < 2; k++) { BQ.br = b.br; BQ.s = b.s - Math.sign(b.vs) * (k * .25 + .1); BQ.y = b.y; BQ.lat = b.lat; const w2 = G.wpos(BQ, BW); FX.dot.add({ x: w2.x, y: w2.y, z: w2.z, vx: 0, vy: 0, vz: 0, life: .16, max: .16, s0: .16, s1: .03, c0: [1, .92, .75], a: .75, r: 0, fin: .01 }); }
     let end = b.t > 1.6;
     if (!end && E.br === b.br && Math.abs(G.dS(b, E)) < .5 && b.y > E.y - .1 && b.y < E.y + 1.8 && !E.dead) { end = 1;
       if (E.st === "guard" && Math.sign(-b.vs) === E.f) { G.sfx("block", 1); FX.spark(w.x, w.y, w.z, 12, [1, .85, .5], 5); } else G.hurtPlayer(1, -b.vs); }
@@ -135,7 +149,7 @@
   // penitent (hesitates before he shoots; prays with joined hands when spared)
   const TYPES = EN.types = {
     soldier: { cast: "spearman", h: 1.82, hp: 6, pers: "proud", wpn: "spear", reach: 2.75, hold: 3.6, sp: 1.5, run: 3.1, walk: "Walk_Formal_Loop", idle: "Idle_Loop",
-      windA: "Sword_Idle", windT: .62, atkA: "Sword_Dash", atkSp: 1.25, hitT: .26, lunge: 4.6, thrust: 1, taunt: ["Idle_FoldArms_Loop", "Idle_Rail_Call"], blockA: "Sword_Block", hat: 1, col: [1, .9, .65],
+      windA: "Sword_Idle", windT: .62, atkA: "Punch_Cross", atkSp: 1.1, hitT: .26, lunge: 4.6, thrust: 1, taunt: ["Idle_FoldArms_Loop", "Idle_Rail_Call"], blockA: "Sword_Block", hat: 1, col: [1, .9, .65],
       lines: ["Kneel to Count Ruggero!", "A shepherd's whelp with a blade?", "Come, then. Show me."] },
     bandit: { cast: "ruffian", h: 1.74, hp: 4, pers: "coward", wpn: "club", reach: 1.75, hold: 3, sp: 1.9, run: 3.6, walk: "Walk_Loop", idle: "Idle_Loop",
       windA: "Sword_Idle", windT: .42, atkA: "Sword_Regular_A", atkA2: "Sword_Regular_B", atkSp: 1.2, hitT: .22, lunge: 2.5, combo: 2, col: [1, .8, .55],
@@ -144,7 +158,7 @@
       windA: "Sword_Idle", windT: .55, atkA: "Sword_Attack", atkSp: 1.4, hitT: .24, lunge: 2.8, throwA: "OverhandThrow", col: [1, .45, .2],
       lines: ["The fire purifies!", "Burn, and be clean!", "He comes. The Master comes."] },
     brute: { cast: "brute", h: 2.04, hp: 9, pers: "brute", wpn: "axe", heavy: 1, rad: .62, reach: 2.4, hold: 2.2, sp: 1.25, run: 3, walk: "Walk_Loop", idle: "Idle_Loop",
-      windA: "Sword_Idle", windT: .8, atkA: "Sword_Attack", atkSp: 1.05, hitT: .34, lunge: 2, charge: 1, col: [1, .7, .4],
+      windA: "Sword_Idle", windT: .8, atkA: "TreeChopping_Loop", atkSp: 1, atkEnd: .5, hitT: .34, lunge: 2, charge: 1, col: [1, .7, .4],
       lines: ["RAAAH!", "I'll split you like kindling.", "Hold still."] },
     crossbow: { cast: "xbow", h: 1.78, hp: 4, pers: "penitent", wpn: "crossbow", ranged: 1, reach: 1.5, hold: 8, sp: 1.6, run: 3, walk: "Walk_Loop", idle: "Idle_Loop", hood: 0x7a1a14,
       windA: "Spell_Simple_Enter", windT: .9, atkA: "Spell_Simple_Shoot", atkSp: 1, hitT: .2, col: [1, .3, .2],
@@ -193,15 +207,17 @@
       case "charge": { e.vs = e.f * 7.5; if (rnd() < dt * 26) { const w = G.wpos(e); FX.dust(w.x, w.gy, w.z, 1, 1.4); }
         if (!e.hd && d * e.f > -.2 && ad < 1.1 && E.y < 1.4) { e.hd = 1; G.hurtPlayer(1, -d); G.shake = Math.max(G.shake, .5); }
         if (e.t > 1.3 || (e.hd && e.t > .2) || d * e.f < -1.2) { e.st = "tired"; e.t = 0; e.vs = e.f * 2; an.play("Hit_Chest", { once: 1, restart: 1, speed: .6 }); free(e); } return; }
-      case "wind": e.vs = 0; face(e, d); e.tell = 1; if (e.t > e.windT) { e.st = "strike"; e.t = 0; e.hd = 0; an.play(e.n ? (C.atkA2 || C.atkA) : C.atkA, { once: 1, restart: 1, speed: C.atkSp, fb: "Sword_Attack" }); G.sfx(C.ranged ? "throw" : "swing", C.heavy ? 1.3 : 1); } return;
+      case "wind": { e.vs = 0; face(e, d); e.tell = 1; const n = atkName(e, C), ck = C.ranged ? null : COCK[n];
+        if (ck && an.has(n)) { const k = Math.min(1, e.t / Math.max(.08, e.windT * .7)); scrub(an, n, ck[0] + (ck[1] - ck[0]) * (1 - (1 - k) * (1 - k) * (1 - k)) - (k >= 1 ? .01 * (1 + Math.sin(e.t * 40)) : 0)); e.cocked = 1; } else e.cocked = 0;
+        if (e.t > e.windT) { e.st = "strike"; e.t = 0; e.hd = 0; if (e.cocked) release(an, n, C.atkSp || 1, ck[2]); else an.play(n, { once: 1, restart: 1, speed: C.atkSp, fb: "Sword_Attack" }); G.sfx(C.ranged ? "throw" : "swing", C.heavy ? 1.3 : 1); } return; }
       case "strike": {
         if (C.ranged) { e.vs = 0; if (!e.hd && e.t > C.hitT) { e.hd = 1; boltShoot(e, 1.35); G.sfx("block", .5); } if (e.t > .7) { e.st = "reload"; e.t = 0; free(e); an.play("PickUp_Table", { once: 1, restart: 1, speed: .7, fb: "Interact" }); } return; }
         e.vs = ad > e.rad + .5 ? e.f * (e.t < .2 ? C.lunge : 0) : 0; // never slide through Elias
-        if (!e.hd && e.t > C.hitT) { e.hd = 1; const fr = d * e.f;
+        if (!e.hd && e.t > hitAfter(e, C)) { e.hd = 1; const fr = d * e.f;
           if (C.thrust) streak(e, C.reach, 1.25, C.col); else swoosh(e, C.reach, 1.05, C.col, C.heavy ? .26 : .2, e.n % 2);
           if (fr > -.4 && fr < C.reach && Math.abs(E.y) < 1.4) { G.hurtPlayer(1, -d); if (C.heavy) { G.shake = Math.max(G.shake, .55); G.hitstop = Math.max(G.hitstop, .06); } }
           else if (C.heavy) { const w = G.wpos({ br: e.br, s: e.s + e.f * C.reach * .8 }); FX.dust(w.x, w.gy, w.z, 10, 2.5); G.sfx("boom", .4); } }
-        if (e.t > (C.heavy ? 1 : .62)) { e.n = (e.n || 0) + 1; if (C.combo && e.n < C.combo && ad < C.reach + .6) { e.st = "wind"; e.t = 0; e.windT = .18; } else { e.n = 0; e.st = "recover"; e.t = 0; free(e); an.play(C.idle, { fb: "Idle_Loop", fade: .25 }); } } return; }
+        if (e.t > (C.atkEnd || (C.heavy ? 1 : .62))) { e.n = (e.n || 0) + 1; if (C.combo && e.n < C.combo && ad < C.reach + .6) { e.st = "wind"; e.t = 0; e.windT = .18; } else { e.n = 0; e.st = "recover"; e.t = 0; free(e); an.play(C.idle, { fb: "Idle_Loop", fade: .25 }); } } return; }
       case "recover": case "tired": e.vs *= Math.exp(-dt * 6); if (e.t > (C.heavy ? 1.2 : .7)) { e.st = "chase"; e.t = 0; e.cd = .8 + rnd() * 1.2; } return;
       case "reload": e.vs = 0; if (e.t > 1.3) { e.st = "chase"; e.t = 0; e.cd = 1 + rnd(); an.play(C.idle, { fb: "Idle_Loop" }); } return;
       case "hesitate": e.vs = 0; an.play("Idle_No_Loop", { fb: "Idle_Loop" }); if (e.t > 1.6) { e.st = "chase"; e.t = 0; e.cd = .6 + rnd(); } return;

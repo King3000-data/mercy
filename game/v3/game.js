@@ -88,14 +88,19 @@
   // (1.5 s into a fight, 3 s back out, 2 s otherwise). Intensity layering: while a combat cue plays, the exploration cue keeps
   // running underneath at a low "bed" level, so when the fight ends it swells back from where it was instead of restarting.
   // ALIAS keeps older cue names used by other modules working (church prologue "battle", legacy "boss"/"boss2"/"rosary").
-  const MUS = { els: {}, target: null, bed: null, vol: .62, duck: 1, started: 0, bus: null,
-    ALIAS: { battle: "legion", boss: "boss_malacoda", boss2: "boss_malacoda", rosary: "kyrie" },
+  // [AUDIO r4] cue map (see game/audio/music/CREDITS.md): authentic chant only at its sacred moments (adoramus = altar prayer and
+  // Anselm's blessing, requiem = Tomas's death); church / shrine / angel / dawn = luminous choir; every exploration zone has its own
+  // driving gothic stage theme; fights and bosses = cinematic. URLs carry ?v= so GitHub Pages / browsers fetch the new files, and
+  // browsers without Ogg Opus (older iOS Safari) get the AAC .m4a twin.
+  const MUS = { els: {}, target: null, bed: null, vol: .85, duck: 1, started: 0, bus: null, V: "r4a",
+    EXT: (() => { try { return new Audio().canPlayType('audio/ogg; codecs="opus"') ? ".ogg" : ".m4a"; } catch (e) { return ".ogg"; } })(),
+    ALIAS: { battle: "legion", boss: "boss_malacoda", boss2: "boss_malacoda", rosary: "shrine", ave: "church", kyrie: "resolve", valley: "road", village: "orchard" },
     FIGHT: /^(combat|ambush|legion|boss_)/,
     cue(n) { n = n && (this.ALIAS[n] || n); if (this.target === n) return;
       const was = this.target; if (n && this.FIGHT.test(n) && was && !this.FIGHT.test(was)) this.bed = was; else if (!n || !this.FIGHT.test(n)) this.bed = null;
       this.rate = n && this.FIGHT.test(n) ? 1 / 1.5 : was && this.FIGHT.test(was) ? 1 / 3 : 1 / 2;
       this.target = n; if (!n) return; this.get(n); if (this.started) this.els[n].el.play().catch(() => {}); },
-    get(n) { let o = this.els[n]; if (!o) { const el = new Audio("audio/music/" + n + ".ogg"); el.loop = true; el.preload = "auto"; el.volume = 0; o = this.els[n] = { el, k: 0, g: null }; } this.wire(o); return o; },
+    get(n) { let o = this.els[n]; if (!o) { const el = new Audio("audio/music/" + n + this.EXT + "?v=" + this.V); el.loop = true; el.preload = "auto"; el.volume = 0; o = this.els[n] = { el, k: 0, g: null }; } this.wire(o); return o; },
     wire(o) { if (o.g || !AC) return; try { if (!this.bus) { this.bus = AC.createGain(); this.bus.connect(AC.destination); } const src = AC.createMediaElementSource(o.el); o.g = AC.createGain(); o.g.gain.value = 0; src.connect(o.g); o.g.connect(this.bus); o.el.volume = 1; } catch (e) { o.g = null; } },
     kick() { this.started = 1; for (const n of [this.target, this.bed]) { if (!n) continue; const o = this.get(n); o.el.play().catch(() => {}); } },
     update(dt) { const r = (this.rate || .5) * dt;
@@ -150,6 +155,14 @@
     has(n) { return !!this.clips[n]; }
     play(n, o = {}) {
       if (!this.clips[n]) n = (o.fb && this.clips[o.fb]) ? o.fb : (this.clips.Idle_Loop ? "Idle_Loop" : Object.keys(this.clips)[0]);
+      // [anim] kneeling: the frozen frame .18 of Fixing_Kneeling is the "on one knee" hold; when the call blends in (fade >= .2,
+      // i.e. a standing character kneels on screen) play the real descent 0 -> .18 instead of snapping, and hold there (update)
+      if (n === "Fixing_Kneeling" && o.speed === 0 && o.at != null && o.at > .1 && o.at < .25) {
+        if (this.cur === n && !o.restart) return; // already kneeling / going down: never freeze mid-descent
+        if (o.fade != null && o.fade >= .2) { this.kneelTo = o.at; o = Object.assign({}, o, { speed: .95, at: .015, fade: Math.max(o.fade, .35) }); } else this.kneelTo = 0;
+      } else if (n !== "Fixing_Kneeling") this.kneelTo = 0;
+      // [anim] leaving the kneel or a death pose: rise with a longer blend so the body does not pop upright
+      if ((this.cur === "Fixing_Kneeling" || this.cur === "Death01") && n !== this.cur && (o.fade == null || o.fade < .4)) o = Object.assign({}, o, { fade: .45 });
       if (this.cur === n && !o.restart) { if (o.speed != null) this.speed(o.speed); return; }
       for (const mx of this.m) { const a = this.act(mx, n); if (!a) continue; const p = this.cur && this.act(mx, this.cur);
         a.reset(); a.setLoop(o.once ? T.LoopOnce : T.LoopRepeat, Infinity); a.clampWhenFinished = !!o.once; a.timeScale = o.speed == null ? 1 : o.speed; a.setEffectiveWeight(1); a.play();
@@ -159,7 +172,10 @@
     }
     speed(s) { for (const mx of this.m) { const a = this.act(mx, this.cur); if (a) a.timeScale = s; } }
     dur() { const c = this.clips[this.cur]; return c ? c.duration : 1; }
-    update(dt) { for (const mx of this.m) mx.update(dt); }
+    update(dt) { for (const mx of this.m) mx.update(dt);
+      if (this.kneelTo && this.cur === "Fixing_Kneeling") { const d = this.dur(), stop = this.kneelTo * d; let done = 0;
+        for (const mx of this.m) { const a = this.act(mx, this.cur); if (a && a.time >= stop) { a.time = stop; a.timeScale = 0; done = 1; } }
+        if (done) { for (const mx of this.m) mx.update(0); this.kneelTo = 0; } } }
   }
 
   // ---------------- path helpers ----------------
@@ -241,7 +257,9 @@
     if (alt && o.forkMem && o.forkMem.br === b.id && Math.abs(o.lat) <= .55 && b.next.includes(o.forkMem.id)) return o.forkMem.id; // turned back at a fork: the way you came is the way you return
     return b.next.find((n) => n !== (alt && alt.id)) || b.next[0];
   }
-  function pickPrev(o, b) { if (b.lock) return b.loop ? b.id : null; if (!b.prev.length) return null; if (came[b.id] && b.prev.includes(came[b.id])) return came[b.id]; return b.prev.find((p) => p !== b.id) || b.prev[0]; }
+  function pickPrev(o, b) { if (b.lock) return b.loop ? b.id : null; if (!b.prev.length) return null;
+    const J = b.join; if (J && o === E && o.s < 16 && Math.abs(o.lat) > .55) return Math.sign(o.lat) === J.side ? J.alt : J.main; // [world] rejoin walked backward: ↓/↑ picks the way, nothing = the way you came
+    if (came[b.id] && b.prev.includes(came[b.id])) return came[b.id]; return b.prev.find((p) => p !== b.id) || b.prev[0]; }
   function moveAlong(o, ds) {
     let b = W3.BR[o.br]; o.s += ds;
     for (let g = 0; g < 4; g++) {
@@ -261,6 +279,7 @@
   }
   function enterBranch(b) { if (b.name && b.name !== areaName) { areaName = b.name; areaT = 4.5; } }
   function nearFork(o) { const b = W3.BR[o.br]; if (!b.alt || b.lock) return 0; const d = b.len - o.s; return d < 16 && d > -1 ? Math.max(d, .001) : 0; } // never 0 at the junction itself (0 = "not near a fork")
+  function nearJoin(o) { const b = W3.BR[o.br]; if (!b.join || b.lock) return 0; return o.s < 16 ? Math.max(o.s, .001) : 0; } // [world] the start of a branch where two ways rejoin
 
   function hurtPlayer(dmg = 1, fromS = null, noBlock = 0) {
     if (E.inv > 0 || E.st === "roll" || E.dead || mode !== "play") return;
@@ -301,8 +320,9 @@
     // lateral choice at forks: walking toward a way is enough (↓ = the side way, ↑ = the main way, nothing = keep the way you are on)
     const nf = nearFork(P); if (!nf || I.u || I.d) P.forkMem = nf && P.forkMem && P.forkMem.br === P.br && !(I.u || I.d) ? P.forkMem : null;
     const fm = P.forkMem && b.alt ? (P.forkMem.id === b.alt.id ? b.alt.side * 1.35 : 0) : null;
-    P.latT = nf ? (I.d ? 1.35 : I.u ? -1.35 : fm != null ? fm : (Math.abs(P.lat) > .55 ? Math.sign(P.lat) * 1.35 : 0)) : 0; // +lat = toward the camera (↓ on screen)
-    P.lat = lerp(P.lat, P.latT, 1 - Math.exp(-dt * (nf ? 3.2 : 1.4)));
+    const nj = !nf && nearJoin(P); // [world] rejoins: the same choice walking back (↓ = the camera-side way, ↑ = the far way, nothing = the way you came)
+    P.latT = nf ? (I.d ? 1.35 : I.u ? -1.35 : fm != null ? fm : (Math.abs(P.lat) > .55 ? Math.sign(P.lat) * 1.35 : 0)) : nj ? (I.d ? 1.35 : I.u ? -1.35 : (Math.abs(P.lat) > .55 ? Math.sign(P.lat) * 1.35 : 0)) : 0; // +lat = toward the camera (↓ on screen)
+    P.lat = lerp(P.lat, P.latT, 1 - Math.exp(-dt * (nf || nj ? 3.2 : 1.4)));
     if (P.st === "free") {
       const dir = (I.r ? 1 : 0) - (I.l ? 1 : 0);
       if (dir) P.f = dir;
@@ -311,9 +331,10 @@
       if (I.jmpP && P.onG) { P.vy = 7.8; P.onG = 0; P.anim.play("Jump_Start", { once: 1, restart: 1, fade: .06, speed: 1.4 }); sfx("step"); }
       if (I.atkP) { startAttack(0, I); }
       else if (I.blk && P.onG) { P.st = "guard"; P.t = 0; P.parryT = .22; P.anim.play(A.hclips.Sword_Block ? "Sword_Block" : "Sword_Idle", { fade: .06, speed: 0, at: .45 }); }
-      else if (I.dgeP && P.onG) { P.st = "roll"; P.t = 0; P.vs = P.f * 8.5; P.anim.play("Roll", { once: 1, restart: 1, speed: 1.35, fade: .05 }); sfx("swing", .6); }
-      else if (I.thrP && P.flasks > 0 && P.cdT <= 0) { P.flasks--; P.cdT = .5; P.st = "cast"; P.t = 0; P.castK = "thr"; P.anim.play(A.hclips.OverhandThrow ? "OverhandThrow" : "Spell_Simple_Shoot", { once: 1, restart: 1, speed: 1.5 }); }
-      else if (I.pulseP && RS.has) { if (P.fervor >= 25 && P.cdP <= 0) { P.fervor -= 25; P.cdP = 1.2; P.st = "cast"; P.t = 0; P.castK = "pulse"; P.anim.play("Spell_Simple_Shoot", { once: 1, restart: 1, speed: 1.3 }); } else toast(RS.has ? "Holy Pulse needs 25 fervor" : "", 1); }
+      else if (I.dgeP && P.onG) startDodge(P, dir);
+      else if (I.thrP) tryThrow(P);
+      else if (I.pulseP && !RS.has) toast("No Holy Pulse yet: the rosary grants it", 1.4);
+      else if (I.pulseP && RS.has) { if (P.fervor >= 25 && P.cdP <= 0) { P.fervor -= 25; P.cdP = 1.2; P.st = "cast"; P.t = 0; P.castK = "pulse"; P.anim.play("Spell_Simple_Shoot", { once: 1, restart: 1, speed: 1.3 }); } else toast(P.cdP > 0 ? "" : "Holy Pulse needs 25 fervor", 1); }
       else if (I.wardP) { if (!RS.ward) toast("A Pater bead is needed to raise the Ward", 1.6); else if (P.fervor >= 20 && P.cdW <= 0) { P.fervor -= 20; P.cdW = 1; P.wardT = eq("coral") ? 6 : 3; sfx("ward"); P.anim.play("Spell_Simple_Enter", { once: 1, restart: 1 }); } else toast("Ward needs 20 fervor", 1); }
       else if (I.micP) { if (P.fervor >= 100) michael(); else toast("St Michael answers at full fervor", 1.2); }
       else if (I.pry && P.onG && Math.abs(P.vs) < .5) { P.pray += dt; if (P.pray > .25 && P.anim.cur !== "Fixing_Kneeling") P.anim.play("Fixing_Kneeling", { speed: 0, at: .18, fade: .25 });
@@ -322,21 +343,33 @@
       if (!I.pry) P.pray = 0;
     } else if (P.st === "atk") {
       const M = P.M, p = P.t / M.dur;
+      { const ph = M.plunge ? 3 : p < M.w ? 0 : p < M.e ? 1 : 2; if (ph !== P.atkPh) { P.atkPh = ph; stanceFor(P, M, ph); } } // [combat r4] whole body: chamber -> lunge -> recover
       if (M.plunge) { P.vy = Math.min(P.vy, -14); if (P.onG) { P.st = "free"; const w = wpos(P); FX.dust(w.x, w.gy, w.z, 10, 2.5); shake = .3; sfx("step", 2); } }
       else { let lungeOn = p > M.w * .7 && p < M.e; if (lungeOn) for (const e of foes) { if (!e.alive || !e.active || e.br !== P.br) continue; const d = dS(P, e) * P.f; if (d > -.2 && d < e.rad + .7) { lungeOn = false; P.vs = 0; break; } } P.vs = lerp(P.vs, P.onG ? P.f * (lungeOn ? M.lunge : 0) : P.vs, 1 - Math.exp(-dt * (lungeOn ? 18 : 10))); }
       swordHits(P, dt);
-      if (I.atkP && p > .3) { P.queued = 1; P.qI = { l: I.l, r: I.r, u: I.u, d: I.d, sw: I.sw, swF: I.swF }; }
+      if (I.atkP && p > .12) { P.queued = 1; P.qI = { l: I.l, r: I.r, u: I.u, d: I.d, sw: I.sw, swF: I.swF }; } // [combat r4] mash-friendly: presses from 12% of the swing on are kept (the input buffer covers the rest)
       const chainable = ["cut", "back"].includes(P.mv) && P.combo < 2;
-      if (!M.plunge && p > M.e + .02 && P.queued) { const dirMv = pickMove(P.qI || {}, P); if (dirMv && dirMv !== "plunge") { P.combo = 0; startAttack(0, P.qI); } else if (chainable) { P.combo++; startAttack(1); } else if (p >= 1) { P.combo = 0; startAttack(0, {}); } }
+      if (!M.plunge && p > M.e + .02 && P.queued) { const dirMv = pickMove(P.qI || {}, P); if (dirMv && dirMv !== "plunge") { P.combo = 0; startAttack(0, P.qI); } else if (chainable) { P.combo++; startAttack(1, P.qI || {}); } else if (p >= 1) { P.combo = 0; startAttack(0, {}); } }
       else if (!M.plunge && p >= 1) { P.st = "free"; P.combo = 0; }
-      if (I.dgeP && p > .5 && P.onG) { P.st = "roll"; P.t = 0; P.vs = P.f * 8.5; P.anim.play("Roll", { once: 1, restart: 1, speed: 1.35 }); }
+      // [combat r4] cancels once the blade has passed (recovery is never a trap): roll / backdash, jump, guard, holy water
+      if (P.st === "atk" && !M.plunge && p > M.e) {
+        if (I.dgeP && P.onG) startDodge(P, (I.r ? 1 : 0) - (I.l ? 1 : 0));
+        else if (I.jmpP && P.onG) { P.st = "free"; P.combo = 0; P.vy = 7.8; P.onG = 0; P.anim.play("Jump_Start", { once: 1, restart: 1, fade: .06, speed: 1.4 }); sfx("step"); }
+        else if (I.thrP) { P.st = "free"; P.combo = 0; tryThrow(P); }
+        else if (I.blk && P.onG && p > M.e + .08) { P.st = "guard"; P.t = 0; P.combo = 0; P.parryT = .22; P.anim.play(A.hclips.Sword_Block ? "Sword_Block" : "Sword_Idle", { fade: .06, speed: 0, at: .45 }); } }
+      if (P.st === "atk" && (M.plunge ? P.t > 3 : P.t > M.dur + .3)) { P.st = "free"; P.combo = 0; } // watchdog: never stuck in a swing
     } else if (P.st === "guard") { P.vs *= Math.exp(-dt * 12); P.parryT -= dt; const dir = (I.r ? 1 : 0) - (I.l ? 1 : 0); if (dir) P.f = dir;
-      if (!I.blk) { P.st = "free"; } else if (I.atkP) { startAttack(0, I); }
-    } else if (P.st === "roll") { P.vs = P.f * (P.t < .38 ? 8.5 : 3); if (P.t > .5) P.st = "free"; }
-    else if (P.st === "hurt") { P.vs *= Math.exp(-dt * 4); if (P.t > .45 && P.onG) P.st = "free"; }
-    else if (P.st === "cast") { P.vs *= Math.exp(-dt * 10);
-      if (P.castK && P.t > .18) { const k = P.castK; P.castK = null; if (k === "thr") throwFlask(); if (k === "pulse") pulse(); }
-      if (P.t > .55) P.st = "free"; }
+      if (!I.blk) { P.st = "free"; } else if (I.atkP) { startAttack(0, I); } else if (I.dgeP) startDodge(P, dir); else if (I.thrP) { P.st = "free"; tryThrow(P); }
+    } else if (P.st === "roll") { const bd = P.dodgeK === "back", T0 = bd ? .2 : .38, T1 = bd ? .34 : .5; P.vs = P.dodgeV * (P.t < T0 ? 1 : bd ? .25 : .35);
+      if (I.atkP) P.rollQ = 1; // pressed mid-tumble: kept, the slash comes out once he is back on his feet
+      const cOK = bd ? P.t > T0 * .6 : P.t > T0 * .95;
+      if (P.rollQ && cOK) { P.rollQ = 0; P.st = "free"; startAttack(0, I); if (!bd) P.vs = P.dodgeV * .6; } // strike straight out of the roll (Castlevania backdash -> slash)
+      else if (I.jmpP && cOK && P.onG) { P.st = "free"; P.rollQ = 0; P.vy = 7.8; P.onG = 0; P.anim.play("Jump_Start", { once: 1, restart: 1, fade: .06, speed: 1.4 }); }
+      else if (P.t > T1) { P.st = "free"; P.rollQ = 0; } }
+    else if (P.st === "hurt") { P.vs *= Math.exp(-dt * 4); if (P.t > .45 && P.onG) P.st = "free"; if (P.t > 1.5) P.st = "free"; }
+    else if (P.st === "cast") { P.vs *= Math.exp(-dt * (P.onG ? 10 : 1));
+      if (P.castK && P.t > (P.castK === "thr" ? .1 : .18)) { const k = P.castK; P.castK = null; if (k === "thr") throwFlask(); if (k === "pulse") pulse(); }
+      if (P.t > (P.castE || .55)) { P.st = "free"; P.castE = 0; } }
     else if (P.st === "michael") { P.vs = 0; if (P.t > 1.6) P.st = "free"; }
     else if (P.st === "dead") { P.vs *= Math.exp(-dt * (P.onG ? 14 : 3)); if (Math.abs(P.vs) < .05) P.vs = 0; P.deadT = (P.deadT || 0) + dt; if (P.deadT > 3.6) respawn(); }
     // gravity / movement
@@ -346,15 +379,22 @@
     moveAlong(P, ns - P.s);
     // animation (locomotion)
     if (P.st === "free" && P.anim.cur !== "Fixing_Kneeling" || (P.st === "free" && !I.pry)) {
+      // [anim] landing: a short Jump_Land on touchdown after a real fall (feet absorb, no pop from Jump_Loop to Idle)
+      if (P.onG && !P._wasG && P._fallV < -4.5) { P.anim.play("Jump_Land", { once: 1, restart: 1, fade: .05, speed: 1.7 }); P.landT = .22; }
+      P._wasG = P.onG; P._fallV = P.onG ? 0 : Math.min(P._fallV || 0, P.vy); if (P.landT > 0) P.landT -= dt;
+      const avs = Math.abs(P.vs);
       if (!P.onG) { if (P.anim.cur !== "Jump_Start" || P.vy < 0) P.anim.play("Jump_Loop", { fade: .2 }); }
-      else if (Math.abs(P.vs) > .6) { P.anim.play("Jog_Fwd_Loop", { fade: .15 }); P.anim.speed(clamp(Math.abs(P.vs) / 4.2, .6, 1.3)); P.stepT -= dt * Math.abs(P.vs); if (P.stepT < 0) { P.stepT = 1.6; sfx("step", .7); } }
+      else if (P.landT > 0 && avs < 2.5) { /* let the landing play */ }
+      // [anim] walk below ~2.2 m/s, jog above; playback rate follows the real ground speed so the feet do not slide
+      else if (avs > .6 && avs < 2.2) { P.anim.play("Walk_Loop", { fade: .22 }); P.anim.speed(clamp(avs / 1.45, .6, 1.5)); P.stepT -= dt * avs; if (P.stepT < 0) { P.stepT = 1.3; sfx("step", .5); } }
+      else if (avs >= 2.2) { P.anim.play("Jog_Fwd_Loop", { fade: P.anim.cur === "Walk_Loop" ? .3 : .15 }); P.anim.speed(clamp(avs / 4.2, .7, 1.3)); P.stepT -= dt * avs; if (P.stepT < 0) { P.stepT = 1.6; sfx("step", .7); } }
       else P.anim.play(enemyNear(9) ? (A.hclips.Idle_Shield_Loop ? "Sword_Idle" : "Sword_Idle") : "Idle_Loop", { fade: .25 });
     }
     // pose & transform
     const w = wpos(P); P.g.position.set(w.x, w.y, w.z); face(P.g, w, P.f, .3, P.st === "roll" ? 1 : 1 - Math.exp(-dt * 14));
     P.g.visible = !(P.inv > 0 && !P.dead && Math.floor(P.t * 20) % 2 && P.st !== "hurt");
-    P.anim.update(dt);
-    if (P.anim.cur === "Fixing_Kneeling") V.prayHands(P.inst, P.k);
+    rigRestore(P); P.anim.update(dt); // [combat r4] undo last frame's lean/IK first: a paused or held clip does not rewrite the bones, so the twist used to pile up (the upper-body spin)
+    if (P.anim.cur === "Fixing_Kneeling" && !(window.CHURCH && CHURCH.holdHand)) V.prayHands(P.inst, P.k); // [anim] the hand-hold poses him itself
     P.ripT = Math.max(0, (P.ripT || 0) - dt);
     const pose = swordPose(P); bodyLean(P, pose, w, dt); if (pose && pose.k > .01) armIK(P, pose, w); P.lastPose = pose;
     // sword follows the hand
@@ -417,14 +457,27 @@
   }
   function startAttack(chain, I = {}) {
     const P = E; let mv = chain ? null : pickMove(I, P);
+    { const want = (I.r ? 1 : 0) - (I.l ? 1 : 0); if (want && !I.sw) P.f = want; } // [combat r4] turn between swings (held direction faces the next cut, as in Castlevania)
     if (!P.hasSword) mv = !P.onG ? null : "shove"; if (!P.hasSword && !mv) return; // no sword yet: only a staff shove on the ground
     if (!mv) { if (!chain) P.combo = 0; mv = ["cut", "back", "heavy"][P.combo]; }
     else P.combo = 0;
     const M = MOVES[mv]; const lp = P.lastPose; P.from = lp && lp.k > .05 ? { a: lp.a, r: lp.r } : null; P.fromK = lp ? lp.k : 0; P.st = "atk"; P.t = 0; P.queued = 0; P.mv = mv; P.M = M; P.hitSet = new Set(); P.atkDur = M.dur; P.prevA = null;
     P.execOK = !chain && !!(M.heavy || M.thrust || M.plunge) && !M.shove; // only a fresh heavy / thrust / plunge can execute a yielding man (mercy.js)
-    P.anim.play(A.hclips.Sword_Idle ? "Sword_Idle" : "Idle_Loop", { fade: .08 });
+    P.atkPh = -1; // stanceFor() picks the body pose on the first update
     if (M.plunge) { P.vy = Math.min(P.vy, -4); }
     sfx("swing", M.heavy || M.thrust ? 1.2 : 1);
+  }
+  // [combat r4] full-body stances, held frames of the authored UAL sword clips (their swings spin the hips 120-160°, unusable in a side view,
+  // but these frames keep the chest on the path plane): crossfading between them over each phase moves feet, hips and torso with the arm.
+  //   chamber: weight back on the guard stance · strike: deep forward lunge (hips drop) · recover: settle back to guard over the recovery
+  const STANCE = { guard: ["Sword_Idle", .1], lunge: ["Sword_Dash", .7], deep: ["Sword_Regular_B", .72], low: ["Sword_Block", .3] };
+  function stanceFor(P, M, ph) {
+    if (!P.onG || ph === 3) { if (P.anim.cur !== "Jump_Loop") P.anim.play("Jump_Loop", { fade: .1 }); return; } // air: legs stay tucked, the arm does the cut
+    const ok = (s) => A.hclips[STANCE[s][0]], dur = M.dur;
+    const s = ph === 0 ? (M.up ? "low" : "guard") : ph === 1 ? (M.heavy || M.thrust ? "deep" : M.lunge > .9 ? "lunge" : "guard") : "guard";
+    const k = ok(s) ? s : "guard"; const fade = ph === 0 ? Math.max(.05, M.w * dur * .8) : ph === 1 ? Math.max(.05, (M.e - M.w) * dur * .55) : Math.max(.08, (1 - M.e) * dur);
+    if (P.anim.cur === STANCE[k][0]) return; // already holding it (combo chains): never restart a held pose
+    P.anim.play(STANCE[k][0], { speed: 0, at: STANCE[k][1], fade });
   }
   const ease = (x) => x < 0 ? 0 : x > 1 ? 1 : x * x * (3 - 2 * x);
   // whip curve for the cut itself: zero speed at both ends, peak speed a third of the way in, long controlled deceleration
@@ -453,16 +506,22 @@
       else if (p < M.e) { const x = (p - M.w) / (M.e - M.w), q = whip(x); lean = lerp(-.1, L, q); twist = lerp(-.5, .45, q); }
       else { const q = ease((p - M.e) / (1 - M.e)); lean = L * (1 - q * .8); twist = .45 * (1 - q); } }
     else if (P.st === "guard") { lean = .08; twist = .25; }
+    if (P.st === "atk" && P.onG && !P.M.plunge) { lean *= .4; twist *= .55; } // [combat r4] the stance clips already bend hips and chest: only a light accent on top
     const k = 1 - Math.exp(-dt * 26); P.bLean = lerp(P.bLean || 0, lean, k); P.bTwist = lerp(P.bTwist || 0, twist, k);
     if (Math.abs(P.bLean) < .002 && Math.abs(P.bTwist) < .002) return;
     const B = P.inst.bones, fx = w.tx * P.f, fz = w.tz * P.f; _lat.set(-fz, 0, fx).normalize(); P.inst.root.updateMatrixWorld(true);
-    for (const [n, sh] of [["spine_01", .3], ["spine_02", .35], ["spine_03", .35], ["neck_01", -.45]]) { const arr = B[n]; if (!arr) continue; const bn = arr[0];
+    for (const [n, sh] of LEANB) { const arr = B[n]; if (!arr) continue; const bn = arr[0]; rigSave(P, n);
       _bq.setFromAxisAngle(_lat, -P.bLean * sh * (n === "neck_01" ? .6 : 1)); _bq2.setFromAxisAngle(_up, P.bTwist * sh); _bq.multiply(_bq2);
-      const wq = bn.getWorldQuaternion(new T.Quaternion()); setWorldQuat(bn, _bq.multiply(wq)); for (let i = 1; i < arr.length; i++) { arr[i].quaternion.copy(bn.quaternion); arr[i].updateMatrixWorld(true); } }
+      const wq = bn.getWorldQuaternion(_bq3); setWorldQuat(bn, _bq.multiply(wq)); for (let i = 1; i < arr.length; i++) { arr[i].quaternion.copy(bn.quaternion); arr[i].updateMatrixWorld(true); } }
   }
+  const LEANB = [["spine_01", .3], ["spine_02", .35], ["spine_03", .35], ["neck_01", -.45]], _bq3 = new T.Quaternion();
+  // [combat r4] every bone the lean / arm IK touches is saved (as the mixer left it) and put back before the next mixer update.
+  // three.js only rewrites a bone when its animated value CHANGES; with a held pose (guard, paused clip) the relative twist was re-applied on top of itself every frame.
+  function rigSave(P, n) { const s = P.rigS || (P.rigS = {}), m = P.rigM || (P.rigM = []); if (m.indexOf(n) >= 0) return; (s[n] || (s[n] = new T.Quaternion())).copy(P.inst.bones[n][0].quaternion); m.push(n); }
+  function rigRestore(P) { const m = P.rigM; if (!m || !m.length) return; const B = P.inst.bones; for (let i = 0; i < m.length; i++) { const arr = B[m[i]], q = P.rigS[m[i]]; for (let j = 0; j < arr.length; j++) arr[j].quaternion.copy(q); } m.length = 0; }
   // blade segment in path-local 2D (x forward, y up from the feet)
   function bladeSeg(pose) { const ca = Math.cos(pose.a * Math.PI / 180), sa = Math.sin(pose.a * Math.PI / 180), cb = Math.cos(pose.b * Math.PI / 180), sb = Math.sin(pose.b * Math.PI / 180);
-    const hx = .08 + ca * pose.r, hy = SH + sa * pose.r; return [hx + cb * BLADE0, hy + sb * BLADE0, hx + cb * BLADE1, hy + sb * BLADE1]; }
+    const hx = .08 + ca * pose.r, hy = SH + sa * pose.r; _bs[0] = hx + cb * BLADE0; _bs[1] = hy + sb * BLADE0; _bs[2] = hx + cb * BLADE1; _bs[3] = hy + sb * BLADE1; return _bs; }
   function segBox(x0, y0, x1, y1, bx0, by0, bx1, by1) { // segment vs axis-aligned box (Liang-Barsky)
     let t0 = 0, t1 = 1; const dx = x1 - x0, dy = y1 - y0;
     for (const [p, q] of [[-dx, x0 - bx0], [dx, bx1 - x0], [-dy, y0 - by0], [dy, by1 - y0]]) { if (p === 0) { if (q < 0) return false; } else { const r = q / p; if (p < 0) { if (r > t1) return false; if (r > t0) t0 = r; } else { if (r < t0) return false; if (r < t1) t1 = r; } } }
@@ -470,7 +529,8 @@
   function swordHits(P, dt) {
     const M = P.M, p = P.t / M.dur; if (!M.plunge && (p < M.w || p > M.e + .04)) { P.prevA = null; return; }
     const pose = swordPose(P); const steps = 5, prev = P.prevA || pose; let hit = 0;
-    for (let i = 1; i <= steps; i++) { const k = i / steps; const sp = { a: lerp(prev.a, pose.a, k), r: lerp(prev.r, pose.r, k), b: lerp(prev.b, pose.b, k) }; const [x0, y0, x1, y1] = bladeSeg(sp);
+    for (let i = 1; i <= steps; i++) { const k = i / steps; const sp = _sp; sp.a = lerp(prev.a, pose.a, k); sp.r = lerp(prev.r, pose.r, k); sp.b = lerp(prev.b, pose.b, k); const bs = bladeSeg(sp), x0 = bs[0], y0 = bs[1], x1 = bs[2], y1 = bs[3];
+      if (window.BRK && BRK.list.length && P === E && BRK.hit(P, x0, y0, x1, y1, segBox)) hit = 1; // [world] breakable wayside lanterns (breakables.js)
       for (const e of foes) { if (!e.alive && e.st === "yield" && window.MERCY && !P.hitSet.has(e)) { const d = dS(P, e); if (d != null && segBox(x0, y0, x1, y1, d * P.f - e.rad - .25, e.y - P.y - .1, d * P.f + e.rad + .25, e.y - P.y + e.hh * .8)) { P.hitSet.add(e); if (MERCY.strike(e, M, P)) hit = 1; } continue; } // a yielding man: only a deliberate killing blow
         if (!e.alive || !e.active || P.hitSet.has(e)) continue; const d = dS(P, e); if (d == null) continue; const fx = d * P.f, ey = e.y - P.y;
         const pad = .12; if (segBox(x0, y0, x1, y1, fx - e.rad - pad, ey - pad, fx + e.rad + pad, ey + e.hh + pad)) { P.hitSet.add(e); hit = 1;
@@ -481,27 +541,28 @@
           const w = wpos(e); const ang = Math.atan2(y1 - y0, x1 - x0); for (let j = 0; j < 8; j++) FX.spark(w.x, P.y + w.gy - wpos(P).gy + (y0 + y1) / 2 * .5 + ey * .0 + Math.min(e.hh, Math.max(.3, (y0 + y1) / 2 - ey)), w.z, 1, [1, .85, .55], 5);
           if (M.plunge) { P.vy = 8.5; P.onG = 0; P.st = "free"; P.anim.play("Jump_Loop", { fade: .1 }); } } } }
     P.prevA = pose;
-    if (hit) { hitstop = M.heavy || M.thrust ? .1 : .065; shake = Math.max(shake, M.heavy ? .45 : .25); }
+    if (hit) { hitstop = M.heavy || M.thrust || M.plunge ? .08 : .055; shake = Math.max(shake, M.heavy ? .4 : .22); IN.rumble && IN.rumble(M.heavy ? 90 : 50, M.heavy ? .7 : .4); } // [combat r4] 55 / 80 ms hit-stop
   }
+  const _sp = { a: 0, r: 0, b: 0 }, _bs = [0, 0, 0, 0];
   // two-bone CCD IK for the right arm; copies the result onto every skeleton of the multi-mesh character
-  const _ik = { a: new T.Vector3(), b: new T.Vector3(), c: new T.Vector3(), q: new T.Quaternion(), q2: new T.Quaternion(), m: new T.Matrix4() };
+  const _ik = { a: new T.Vector3(), b: new T.Vector3(), c: new T.Vector3(), d: new T.Vector3(), e: new T.Vector3(), f: new T.Vector3(), t: new T.Vector3(), x: new T.Vector3(), z: new T.Vector3(), q: new T.Quaternion(), q2: new T.Quaternion(), q3: new T.Quaternion(), m: new T.Matrix4() };
   function setWorldQuat(bone, wq) { bone.parent.getWorldQuaternion(_ik.q2); bone.quaternion.copy(_ik.q2.invert().multiply(wq)); bone.updateMatrixWorld(true); }
   function armIK(P, pose, w) {
     const B = P.inst.bones, ua = B.upperarm_r, la = B.lowerarm_r, ha = B.hand_r; if (!ua || !la || !ha) return;
-    const u = ua[0], l = la[0], h = ha[0]; const save = [u.quaternion.clone(), l.quaternion.clone(), h.quaternion.clone()];
+    const u = ua[0], l = la[0], h = ha[0]; rigSave(P, "upperarm_r"); rigSave(P, "lowerarm_r"); rigSave(P, "hand_r"); const save = P.rigS, wk = pose.k;
     const fx = w.tx * P.f, fz = w.tz * P.f; P.inst.root.updateMatrixWorld(true);
     u.getWorldPosition(_ik.a); // shoulder
     const ca = Math.cos(pose.a * Math.PI / 180), sa = Math.sin(pose.a * Math.PI / 180);
-    const tgt = new T.Vector3(_ik.a.x + fx * (ca * pose.r + .08), w.y + SH + sa * pose.r, _ik.a.z + fz * (ca * pose.r + .08));
+    const tgt = _ik.t.set(_ik.a.x + fx * (ca * pose.r + .08), w.y + SH + sa * pose.r, _ik.a.z + fz * (ca * pose.r + .08));
     // keep the shoulder->target distance reachable
     for (let it = 0; it < 6; it++) for (const bn of [l, u]) { bn.getWorldPosition(_ik.b); h.getWorldPosition(_ik.c);
-      const v1 = _ik.c.sub(_ik.b).normalize(), v2 = tgt.clone().sub(_ik.b).normalize(); if (v1.dot(v2) > .99999) continue;
-      _ik.q.setFromUnitVectors(v1, v2); const wq = bn.getWorldQuaternion(new T.Quaternion()); setWorldQuat(bn, _ik.q.multiply(wq)); }
+      const v1 = _ik.c.sub(_ik.b).normalize(), v2 = _ik.d.copy(tgt).sub(_ik.b).normalize(); if (v1.dot(v2) > .99999) continue;
+      _ik.q.setFromUnitVectors(v1, v2); const wq = bn.getWorldQuaternion(_ik.q3); setWorldQuat(bn, _ik.q.multiply(wq)); }
     // hand: blade (+Y) along the swing angle, flat of the blade facing the camera
-    const bd = new T.Vector3(fx * Math.cos(pose.b * Math.PI / 180), Math.sin(pose.b * Math.PI / 180), fz * Math.cos(pose.b * Math.PI / 180)).normalize();
-    const lat = new T.Vector3(-fz, 0, fx); const X = new T.Vector3().crossVectors(bd, lat).normalize(), Z = new T.Vector3().crossVectors(X, bd).normalize();
-    _ik.m.makeBasis(X, bd, Z); const hq = new T.Quaternion().setFromRotationMatrix(_ik.m); setWorldQuat(h, hq);
-    if (w < 1) { u.quaternion.slerpQuaternions(save[0], u.quaternion.clone(), w); l.quaternion.slerpQuaternions(save[1], l.quaternion.clone(), w); h.quaternion.slerpQuaternions(save[2], h.quaternion.clone(), w); u.updateMatrixWorld(true); }
+    const bd = _ik.e.set(fx * Math.cos(pose.b * Math.PI / 180), Math.sin(pose.b * Math.PI / 180), fz * Math.cos(pose.b * Math.PI / 180)).normalize();
+    const lat = _ik.f.set(-fz, 0, fx); const X = _ik.x.crossVectors(bd, lat).normalize(), Z = _ik.z.crossVectors(X, bd).normalize();
+    _ik.m.makeBasis(X, bd, Z); const hq = _ik.q3.setFromRotationMatrix(_ik.m); setWorldQuat(h, hq);
+    if (wk < 1) { u.quaternion.slerpQuaternions(save.upperarm_r, _ik.q.copy(u.quaternion), wk); l.quaternion.slerpQuaternions(save.lowerarm_r, _ik.q.copy(l.quaternion), wk); h.quaternion.slerpQuaternions(save.hand_r, _ik.q.copy(h.quaternion), wk); u.updateMatrixWorld(true); } // blend in/out by the pose weight (was comparing the wpos object: never blended)
     for (const [arr, src] of [[ua, u], [la, l], [ha, h]]) for (let i = 1; i < arr.length; i++) { arr[i].quaternion.copy(src.quaternion); arr[i].updateMatrixWorld(true); }
   }
   // floating words over heads (prayers of the penitent, riposte, etc.)
@@ -514,7 +575,19 @@
       if (dd > -.5 && dd < range + e.rad && Math.abs((e.y + e.hh * .5) - (E.y + .9)) < e.hh * .5 + 1) { hitFoe(e, dmg, kb * E.f, "slash"); hit = 1; } }
     if (hit) { hitstop = .07; shake = Math.max(shake, .25); }
   }
-  function throwFlask() { sfx("throw"); projs.push({ br: E.br, s: E.s + E.f * .4, y: E.y + 1.5, vs: E.f * 7.5 + E.vs * .4, vy: 5.5, g: 16, kind: "holy", friendly: 1, t: 0 }); }
+  // [combat r4] dodge: a direction held = roll that way (full i-frames, 0.5 s); no direction = Castlevania backdash (quick hop back, keeps facing, 0.34 s)
+  function startDodge(P, dir) { P.combo = 0; P.queued = 0; P.rollQ = 0; P.st = "roll"; P.t = 0; if (!dir && IN.device === "touch") dir = P.f; // touch: the Roll button always rolls the way you face
+    if (dir) { P.f = dir; P.dodgeK = "roll"; P.dodgeV = P.f * 8.5; P.anim.play("Roll", { once: 1, restart: 1, speed: 1.35, fade: .05 }); sfx("swing", .6); }
+    else { P.dodgeK = "back"; P.dodgeV = -P.f * 9; if (P.onG) { P.vy = 2.4; P.onG = 0; } P.anim.play(A.hclips.Sword_Idle ? "Sword_Idle" : "Idle_Loop", { speed: 0, at: .1, fade: .05 }); sfx("step", 1.4); const w = wpos(P); FX.dust(w.x, w.gy, w.z, 4, 1.2); } // backdash: a low hop back in guard stance
+    P.vs = P.dodgeV; }
+  // holy water: works on the ground and in the air; tells you why when it cannot
+  function tryThrow(P) {
+    if (P.flasks <= 0) { toast("No holy water: pray at a shrine to refill", 1.4); sfx("block", .5); return 0; }
+    if (P.cdT > 0) return 0;
+    P.flasks--; P.cdT = .35; P.st = "cast"; P.t = 0; P.castK = "thr"; P.castE = .32; P.combo = 0;
+    P.anim.play(A.hclips.OverhandThrow ? "OverhandThrow" : "Spell_Simple_Shoot", { once: 1, restart: 1, speed: 2, at: .12, fade: .05 }); return 1; }
+  // a short, low arc like the classic games: lands about 4 m ahead, bursts into a pool of blessed flame that burns for 1.8 s
+  function throwFlask() { sfx("throw"); projs.push({ br: E.br, s: E.s + E.f * .4, y: E.y + 1.45, vs: E.f * 6.2 + E.vs * .35, vy: 4.6, g: 17, kind: "holy", friendly: 1, t: 0 }); }
   function pulse() {
     const w = wpos(E), rad = eq("jet") ? 7.5 : 5, dmg = 2 + RS.decades + (eq("jet") ? 1 : 0); sfx("pulse"); goldFlash = .45; shake = .35;
     FX.ring(w.x, w.gy, w.z, rad, 0xffd27a, .55); FX.ring(w.x, w.gy + .9, w.z, rad * .75, 0xfff1c0, .4); FX.holy(w.x, w.y + 1, w.z, 60, 6); FX.flash(w.x, w.y + 1.5, w.z, 0xffd890, 60, .5, 16);
@@ -585,8 +658,12 @@
     e.update = (dt, d) => { const ad = Math.abs(d);
       if (e.st === "idle") { e.m.anim.play(A.hclips.Zombie_Idle_Loop ? "Zombie_Idle_Loop" : "Idle_Loop"); if (ad < 18) { e.st = "chase"; sfx("shriek", .5); } }
       else if (e.st === "chase") { e.f = Math.sign(d) || e.f; e.vs = lerp(e.vs || 0, e.f * 5.4, 1 - Math.exp(-dt * 2)); e.m.anim.play("Sprint_Loop", { fb: "Jog_Fwd_Loop" });
-        if (ad < .9 && Math.abs(E.y) < 1.2) { hurtPlayer(1, -d); e.st = "recoil"; e.t = 0; e.vs = -e.f * 3; }
-        if (Math.abs(e.s - e.trailS) > 1.6) { e.trailS = e.s; hazards.push({ br: e.br, s: e.s, r: .7, life: 2.6, max: 2.6, kind: "fire" }); } }
+        if (Math.abs(e.s - e.trailS) > 1.6) { e.trailS = e.s; hazards.push({ br: e.br, s: e.s, r: .7, life: 2.6, max: 2.6, kind: "fire" }); }
+        // [ENEMIES] anticipation -> strike: a burning grab is wound up just out of reach, then lunges
+        if (ad < 2.6 && Math.abs(E.y) < 1.2) { e.st = "grab"; e.t = 0; e.hd = 0; e.m.anim.play("Zombie_Scratch", { once: 1, restart: 1, speed: 1.1, fade: .12, fb: "Punch_Cross" }); sfx("shriek", .45); } }
+      else if (e.st === "grab") { e.f = Math.sign(d) || e.f; e.vs = e.t < .22 ? lerp(e.vs || 0, e.f * 1.2, 1 - Math.exp(-dt * 10)) : e.t < .5 ? e.f * (ad > .7 ? 6 : 0) : e.vs * Math.exp(-dt * 8);
+        if (!e.hd && e.t > .3 && e.t < .6 && ad < 1.05 && Math.abs(E.y) < 1.2) { e.hd = 1; hurtPlayer(1, -d); e.st = "recoil"; e.t = 0; e.vs = -e.f * 3; e.m.anim.play("Hit_Chest", { once: 1, restart: 1, speed: .8, fade: .1 }); }
+        else if (e.t > 1) e.st = "chase"; }
       else if (e.st === "recoil") { e.vs *= Math.exp(-dt * 3); if (e.t > .9) e.st = "chase"; }
     };
     e.onDeath = () => { e.st = "dying"; e.t = 0; e.m.anim.play("Hit_Chest", { once: 1, restart: 1, speed: .4 }); };
@@ -633,7 +710,7 @@
       else if (e.st === "climb") { e.vs = e.f * 4; e.y = lerp(e.y, 2.8, dt * 2.5); if (e.t > .9) { e.st = "hover"; e.cd = 1.5 + rnd() * 1.5; } }
     };
     e.onDeath = () => { e.st = "fall"; e.t = 0; e.m.anim.play("Hit_Chest", { once: 1, restart: 1 }); sfx("shriek", .7); };
-    e.post = (dt) => { if (e.st === "fall") { e.vy -= 18 * dt; e.y += e.vy * dt; e.m.g.rotation.z += dt * 6; if (e.y <= 0) { e.y = 0; const w = wpos(e); FX.dust(w.x, w.gy, w.z, 10, 2.5, [.2, .18, .17]); for (let i = 0; i < 10; i++) FX.puff(w.x, w.gy + .3, w.z, { s: .9, c0: [.25, .22, .15], c1: [.4, .38, .3], life: 3 }); e.m.g.visible = false; e.gone = 1; e.st = "ash"; } } };
+    e.post = (dt) => { if (e.st === "fall") { e.vy -= 18 * dt; e.y += e.vy * dt; const rz = e.m.g.rotation.z; e.m.g.rotation.z = rz + (-1.25 * e.f - rz) * (1 - Math.exp(-dt * 5)); /* [ENEMIES] a limp eased tumble onto its side, no free spinning */ if (e.y <= 0) { e.y = 0; const w = wpos(e); FX.dust(w.x, w.gy, w.z, 10, 2.5, [.2, .18, .17]); for (let i = 0; i < 10; i++) FX.puff(w.x, w.gy + .3, w.z, { s: .9, c0: [.25, .22, .15], c1: [.4, .38, .3], life: 3 }); e.m.g.visible = false; e.gone = 1; e.st = "ash"; } } };
     e.fx = (dt) => { const c = boneW(e.m, "spine_03", _v); if (rnd() < dt * 12) FX.puff(c.x, c.y, c.z, { s: .5, life: 2.2, c0: [.28, .24, .12], c1: [.36, .34, .26], a: .45, vy: .5 }); if (rnd() < dt * 8) FX.ember(c.x, c.y - .2, c.z, { c: [1, .55, .15] });
       if (e.st === "fall" && rnd() < dt * 40) FX.fire(c.x, c.y, c.z, .5);
       if (e.alive) { const h = boneW(e.m, "Head", _v); FX.dot.add({ x: h.x, y: h.y + .05, z: h.z, vx: 0, vy: 0, vz: 0, life: .05, max: .05, s0: .35, s1: .35, c0: [1, .45, .1], a: .5, r: 0, fin: .01, fo: 9 }); }
@@ -664,13 +741,14 @@
       if (e.st === "idle") { e.st = "walk"; }
       if (e.st === "walk") { e.vs = e.f * 2.4 * spd; e.m.anim.play("Walk_Loop", { speed: .7 }); e.cd -= dt; if (e.cd <= 0) { const r = rnd(); e.t = 0; e.vs = 0;
           if (ad < 4.5 || r < .3) { e.st = "wind"; e.m.anim.play("Sword_Idle", { restart: 1 }); sfx("growl", 1); } else if (r < .6) { e.st = "volley"; e.n = 0; e.m.anim.play("Spell_Simple_Shoot", { once: 1, restart: 1 }); } else if (r < .8 || e.phase === 1) { e.st = "leap"; e.vy = 11; e.m.anim.play("Jump_Loop", { restart: 1 }); sfx("shriek", 1); } else { e.st = "rain"; e.m.anim.play("Spell_Simple_Idle_Loop", { restart: 1 }); } } }
-      else if (e.st === "wind") { if (e.t > .8 / spd) { e.st = "slam"; e.t = 0; e.m.anim.play("Sword_Attack", { once: 1, restart: 1 }); } }
+      else if (e.st === "wind") { const an = e.m.anim, k = Math.min(1, e.t / (.6 / spd)); /* [ENEMIES] wind-up = the hook-slam clip scrubbed to its raised pose, released on the strike (contact .38 s) */ if (an.cur !== "Sword_Attack") an.play("Sword_Attack", { once: 1, restart: 1, speed: 0, fade: .15 }); for (const mx of an.m) { const a = an.act(mx, "Sword_Attack"); if (a) { a.timeScale = 0; a.time = .26 * (1 - (1 - k) * (1 - k) * (1 - k)) - (k >= 1 ? .008 * (1 + Math.sin(e.t * 40)) : 0); a.paused = false; } }
+        if (e.t > .8 / spd) { e.st = "slam"; e.t = .23; e.hd = 0; for (const mx of an.m) { const a = an.act(mx, "Sword_Attack"); if (a) { a.time = .26; a.timeScale = 1; } } } }
       else if (e.st === "slam") { if (!e.hd && e.t > .35) { e.hd = 1; const w = wpos(e); sfx("boom"); shake = 1; FX.ring(w.x, w.gy, w.z, 6, 0xff8a40, .6); FX.dust(w.x, w.gy, w.z, 26, 6); for (let i = 0; i < 20; i++) FX.ember(w.x, w.gy, w.z, { vy: 3 });
           for (const dir of [-1, 1]) hazards.push({ br: e.br, s: e.s + dir * 1.5, dir, sp: 10 * spd, life: 1.1, max: 1.1, kind: "wave", r: .7, fire: 1 }); if (ad < 3.5 && E.y < 1) hurtPlayer(1, -d); }
         if (e.t > 1.1) { e.hd = 0; e.st = "walk"; e.cd = 1.2 + rnd(); } }
       else if (e.st === "volley") { if (e.t > .3 + e.n * .25 && e.n < (e.phase === 2 ? 5 : 3)) { e.n++; const tt = Math.max(.7, ad / 7); projs.push({ br: e.br, s: e.s + e.f * 1.2, y: 3.4, vs: (d + (rnd() - .5) * 3) / tt, vy: 6, g: (6 * tt + 3.4 - 1) * 2 / (tt * tt), kind: "fireball", big: 1, t: 0 }); sfx("fire"); }
         if (e.t > 1.6) { e.st = "walk"; e.cd = 1 + rnd(); } }
-      else if (e.st === "leap") { e.vy -= 14 * dt; e.y += e.vy * dt; e.vs = d * 1.1; if (e.y <= 0 && e.t > .3) { e.y = 0; e.vs = 0; e.st = "slam"; e.t = .34; e.hd = 0; e.m.anim.play("Sword_Attack", { once: 1, restart: 1, at: .4 }); } }
+      else if (e.st === "leap") { e.vy -= 14 * dt; e.y += e.vy * dt; e.vs = d * 1.1; if (e.y <= 0 && e.t > .3) { e.y = 0; e.vs = 0; e.st = "slam"; e.t = .34; e.hd = 0; e.m.anim.play("Sword_Attack", { once: 1, restart: 1, at: .24 }); /* [ENEMIES] .24 x 1.53 s = .37 s: the hook's contact frame lands with the slam */ } }
       else if (e.st === "rain") { e.vs = 0; if (!e.hd && e.t > .4) { e.hd = 1; for (let i = 0; i < (e.phase === 2 ? 7 : 4); i++) hazards.push({ br: E.br, s: E.s + (i - 2) * 2.6 + (rnd() - .5), r: 1.3, life: 1.8, max: 1.8, kind: "rain", warn: 1 }); }
         if (e.t > 2.2) { e.hd = 0; e.st = "walk"; e.cd = 1.5; } }
     };
@@ -751,15 +829,21 @@
       if (hit) { p.dead = 1;
         if (p.kind === "holy") { sfx("splash"); for (let i = 0; i < 30; i++) FX.holy(w.x, w.gy + .3, w.z, 1, 3.5, [.75, .88, 1]); FX.ring(w.x, w.gy, w.z, 2.4, 0x9fd0ff, .4); for (let i = 0; i < 8; i++) FX.puff(w.x, w.gy + .2, w.z, { s: .7, c0: [.6, .65, .7], c1: [.7, .72, .75], a: .35, life: 1.5 });
           for (const e of foes) if (e.alive && e.active && e.br === p.br && Math.abs(dS(p, e)) < 2.4) { hitFoe(e, 2, Math.sign(dS(p, e) || 1) * 4, "holy"); if (e.type === "puglin") { e.st = "tired"; e.t = 0; } }
-          for (const h of hazards) if (h.kind === "fire" && h.br === p.br && Math.abs(dS(p, h)) < 2.4) h.life = Math.min(h.life, .2); }
+          for (const h of hazards) if (h.kind === "fire" && h.br === p.br && Math.abs(dS(p, h)) < 2.4) h.life = Math.min(h.life, .2);
+          hazards.push({ br: p.br, s: p.s, r: 1.5, life: 1.8, max: 1.8, kind: "holyfire", tick: .3 }); } // [combat r4] classic sub-weapon: a pool of blessed flame
         else if (p.friendly) { for (const e of foes) if (e.alive && e.active && e.br === p.br && Math.abs(dS(p, e)) < 1.5) hitFoe(e, 2, Math.sign(p.vs) * 4, "holy"); FX.spark(w.x, w.y, w.z, 14, [1, .7, .3], 5); }
         else { sfx("fire", .7); for (let i = 0; i < 12; i++) FX.fire(w.x, Math.max(w.gy, w.y), w.z, .8); FX.spark(w.x, w.y, w.z, 10, [1, .6, .2], 5); if (p.kind === "bomb" || p.big) hazards.push({ br: p.br, s: p.s, r: 1.1, life: 3, max: 3, kind: "fire" }); } } }
     projs = projs.filter((p) => !p.dead);
   }
+  const HOLYF = { c0: [.85, .95, 1], c1: [.2, .4, 1], a: .95 }, HOLYC = [.75, .88, 1];
   function updateHazards(dt) {
     for (const h of hazards) { h.life -= dt; const k = h.life / h.max; const w = wpos(h);
       if (h.kind === "fire") { if (rnd() < dt * 26 * k) FX.fire(w.x + (rnd() - .5) * h.r, w.gy + .05, w.z + (rnd() - .5) * h.r, .5 * (.4 + k)); if (rnd() < dt * 5) FX.puff(w.x, w.gy + .3, w.z, { s: .6, life: 2.5, a: .4 });
         if (E.br === h.br && Math.abs(dS(E, h)) < h.r * .7 && E.y < .4 && k > .15) hurtPlayer(1, dS(h, E) || 1, 1); }
+      else if (h.kind === "holyfire") { // pale blessed flame: burns foes (1 dmg every 0.4 s, short stagger), never the player
+        if (rnd() < dt * 55 * (.35 + k)) FX.fire(w.x + (rnd() - .5) * h.r * 1.6, w.gy + .05, w.z + (rnd() - .5) * .5, .9 * (.55 + k), HOLYF);
+        if (rnd() < dt * 10) FX.holy(w.x + (rnd() - .5) * h.r, w.gy + .2, w.z, 1, 1, HOLYC);
+        h.tick -= dt; if (h.tick <= 0) { h.tick = .4; for (const e of foes) if (e.alive && e.active && e.br === h.br && Math.abs(dS(h, e)) < h.r + e.rad * .5 && e.y < 1.2) hitFoe(e, 1, Math.sign(dS(h, e) || 1) * 1.5, "holy"); } }
       else if (h.kind === "wave") { h.s += h.dir * h.sp * dt; wpos(h, w); FX.dust(w.x, w.gy, w.z, 2, 1.5); if (h.fire && rnd() < .7) FX.fire(w.x, w.gy, w.z, .9); if (rnd() < .5) FX.spark(w.x, w.gy + .2, w.z, 1, [1, .8, .5], 3);
         if (E.br === h.br && Math.abs(dS(E, h)) < h.r && E.y < .5) hurtPlayer(1, h.dir, 1); }
       else if (h.kind === "rain") { if (h.warn) { h.warn = 0; h.ringM = new T.Mesh(FX.ringGeo, new T.MeshBasicMaterial({ color: 0xff4020, transparent: true, opacity: .7, blending: T.AdditiveBlending, depthWrite: false })); h.ringM.position.set(w.x, w.gy + .08, w.z); h.ringM.scale.setScalar(h.r); scene.add(h.ringM); }
@@ -923,12 +1007,14 @@
     g.updateMatrixWorld(true); const lp = new T.Vector3(); lamp.getWorldPosition(lp);
     sh.g = g; sh.lamp = lamp; sh.w = w; sh.fl = FX.flame(lp.x, lp.y - .05, lp.z, .07, .14, 1.1, { on: 0, cull: 60 }); sh.lit = 0;
   }
+  let shrineMusT = 0; // [AUDIO r4] praying at a wayside cross plays the angelic "shrine" cue for at least 10 s, and holds while you linger within 6 m
   function updateShrines(dt) {
+    shrineMusT = Math.max(0, shrineMusT - dt); if (shrineMusT > 0 && checkpoint && E.br === checkpoint.br && Math.abs(E.s - checkpoint.s) < 6) shrineMusT = Math.max(shrineMusT, 3);
     for (const s of shrines) { if (!s.w) continue; const w = s.w; if (!s.lit && rnd() < dt * 2) FX.holy(w.x, w.gy + 2.6, w.z, 1, .35);
       if (s.lit && rnd() < dt * 4) FX.add.add({ x: w.x, y: w.gy + .9, z: w.z, vx: 0, vy: .3, vz: 0, life: .5, max: .5, s0: .5, s1: .2, c0: [1, .85, .5], c1: [1, .6, .2], a: .5, r: 0, fin: .1 });
       if (E.br === s.br && Math.abs(E.s - s.s) < 2.2 && (!checkpoint || checkpoint.br !== s.br || checkpoint.s !== s.s)) {
         checkpoint = { br: s.br, s: s.s, name: s.name }; for (const o of shrines) if (o.fl) o.fl.on = o === s || o.lit ? 1 : 0; s.lit = 1; s.fl.on = 1; s.lamp.material.emissive.setHex(0xffa040);
-        E.flasks = E.maxFl; E.hp = Math.max(E.hp, Math.min(E.maxhp, E.hp + 1)); sfx("bell"); toast(`Checkpoint — you pray at ${s.name}. Holy water refilled.`, 2.6); FX.holy(w.x, w.gy + 1.5, w.z, 30, 2); goldFlash = .35; } }
+        E.flasks = E.maxFl; E.hp = Math.max(E.hp, Math.min(E.maxhp, E.hp + 1)); sfx("bell"); shrineMusT = 10; toast(`Checkpoint — you pray at ${s.name}. Holy water refilled.`, 2.6); FX.holy(w.x, w.gy + 1.5, w.z, 30, 2); goldFlash = .35; } }
     for (const n of npcs) { const w = wpos(n); n.m.g.position.set(w.x, w.y, w.z); face(n.m.g, w, n.f, -.6, 1); n.m.anim.update(dt); if (n.kneel) V.prayHands(n.m.inst, n.m.k); }
   }
 
@@ -1075,7 +1161,7 @@
     const zone = W3.BR[E.br].music;
     const bossMus = window.BOSSES && BOSSES.music ? BOSSES.music() : null; // [bosses.js hook]
     const storyMus = window.STORY && STORY.music ? STORY.music() : null; // [story hook] scripted scenes own the music ("" = silence)
-    MUS.cue(E.dead ? "memory" : storyMus != null ? storyMus : bossMus ? bossMus : bossOn ? "boss_malacoda" : bossDoneF ? (E.br === "calvary" ? "dawn" : "victory") : E.battleT > 0 ? (amb.on ? "ambush" : "combat") : (amb.done && AMB && AMB.music && E.br === amb.br && E.s < (AMB.musicUntil || 50)) ? AMB.music : zone);
+    MUS.cue(E.dead ? "memory" : storyMus != null ? storyMus : bossMus ? bossMus : bossOn ? "boss_malacoda" : bossDoneF ? (E.br === "calvary" ? "dawn" : "victory") : E.battleT > 0 ? (amb.on ? "ambush" : "combat") : (amb.done && AMB && AMB.music && E.br === amb.br && E.s < (AMB.musicUntil || 50)) ? AMB.music : shrineMusT > 0 ? "shrine" : zone);
     MUS.update(dt); if (window.AUD) AUD.update(dt); // [AUDIO] fire crackle / wind / crows / bell / crickets
     // dawn
     if (dawnT) { const target = E.br === "calvary" ? .4 + .6 * clamp(E.s / W3.BR.calvary.len, 0, 1) : .35; dawn = lerp(dawn, target, dt * .3); W3.skyU.dawn.value = dawn;
@@ -1113,8 +1199,10 @@
       if (window.CHURCH && CHURCH.build) CHURCH.build(scene, env); // [story hook] church of St Lucy (church.js)
       E = makePlayer(); populate(); registerFlames(); checkpoint = Object.assign({ br: "road", s: 3, name: "the road" }, window.LEVEL && LEVEL.start);
       updatePlayer(0, {}); snapCam = 1; updateCam(0);
-      // warm up shaders
-      R.compile(scene, cam);
+      // warm up shaders — [anim] freeze fix: include hidden objects (church interior, cutscene props, pooled FX, foes not yet
+      // active): R.compile skips invisible ones, so ~30 programs compiled on first sight instead (multi-frame hitches)
+      { const hid = []; scene.traverse((o) => { if (!o.visible) { hid.push(o); o.visible = true; } });
+        try { R.compile(scene, cam); } finally { for (const o of hid) o.visible = false; } }
       mode = "title"; $("loading").hidden = true; $("title").hidden = false; anyKey = 0;
       // [bosses.js hook] internal API for game/v3/bosses.js (loaded after this file)
       window.V3API = { T, scene, cam, A, KIND, FX, MUS, PRAYERS, spawn, baseFoe, mkHuman, mkBeast, foeLook, destroyFoe, wpos, dS, boneW, hurtPlayer, hitFoe, sfx, toast, floatText, explode, gainFervor, enterBranch,

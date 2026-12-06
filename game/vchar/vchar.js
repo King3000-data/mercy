@@ -12,18 +12,18 @@
   const SKIN_LIGHT = 0xffe2cc, SKIN_MID = 0xf0c8a8, SKIN_OLD = 0xf3d4c0;
   const BROWN = [8, 55], GREEN = [60, 170];
   const CAST = {
-    elias: { body: "male", parts: ["male_peasant", "hair_parted", "brows_m"], yaw: 0.42, mantle: { color: 0x6c6a66, len: 0.98 }, // grey pilgrim cloak (undyed wool) over the brown tunic
+    elias: { body: "male", parts: ["male_peasant", "hair_parted", "brows_m"], yaw: 0.42, mantle: { color: 0x6c6a66, len: 0.98, cloth: { drag: 2.6, lift: 2.2 } }, // grey pilgrim cloak (undyed wool) over the brown tunic
       mats: { MI_Peasant: { filt: "contrast(1.12)", rules: [{ smax: 0.22, lmin: 0.45, l: 0.86, s: 0.6 }, { h: BROWN, to: 24, s: 0.95, l: 0.78 }] },
               MI_Hair: { color: 0x3a2414 }, MI_Superhero_Male: { color: SKIN_MID }, MI_Regular_Male: { color: SKIN_MID } } },
     young: { body: "male", parts: ["male_peasant", "hair_parted", "brows_m"], yaw: 0.42, child: 1,
       mats: { MI_Peasant: { rules: [{ h: BROWN, to: 26, l: 0.9 }] }, MI_Hair: { color: 0x3a2414 }, MI_Superhero_Male: { color: SKIN_LIGHT }, MI_Regular_Male: { color: SKIN_LIGHT } } },
     boy: { body: "male", parts: ["male_peasant", "hair_buzzed", "brows_m"], yaw: 0.42, child: 1,
       mats: { MI_Peasant: { rules: [{ smax: 0.22, lmin: 0.45, l: 0.8, to: 40, sa: 0.2 }, { h: BROWN, to: 40, s: 0.6 }] }, MI_Hair: { color: 0x4a3020 }, MI_Superhero_Male: { color: SKIN_LIGHT }, MI_Regular_Male: { color: SKIN_LIGHT } } },
-    mira: { body: "female", parts: ["female_peasant", "hair_buns", "brows_f"], yaw: 0.42, child: 1, robe: { color: 0x2c4a8a, len: 0.66, top: 0.16, bot: 0.3, up: 0.1 },
+    mira: { body: "female", parts: ["female_peasant", "hair_buns", "brows_f"], yaw: 0.42, child: 1, robe: { color: 0x2c4a8a, len: 0.66, top: 0.16, bot: 0.3, up: 0.1 }, mantle: { color: 0x7a5a3c, len: 0.62, arc: 1.7, hoodColor: 0x7a5a3c }, // short undyed-brown wool mantle over her blue dress
       mats: { MI_Peasant: { rules: [{ smax: 0.2, lmin: 0.5 }, { h: [0, 70], smin: 0.12, to: 220, s: 1.5, l: 0.95 }, { h: [70, 360], to: 220, s: 1.3 }] }, MI_Hair: { color: 0x7a3a1a }, MI_Superhero_Female: { color: SKIN_LIGHT }, MI_Regular_Female: { color: SKIN_LIGHT } } },
     tomas: { body: "male", parts: ["male_peasant", "hair_buzzed", "hair_beard", "brows_m"], yaw: 0.42,
       mats: { MI_Peasant: { rules: [{ smax: 0.2, lmin: 0.5, l: 0.85 }, { h: BROWN, smin: 0.25, to: 72, s: 0.75, l: 0.85 }] }, MI_Hair: { color: 0x4a3a2e }, MI_Superhero_Male: { color: 0xe0b498 }, MI_Regular_Male: { color: 0xe0b498 } } },
-    anselm: { body: "male", parts: ["male_peasant", "hair_buzzed", "hair_beard", "brows_m"], yaw: 0.42, robe: { color: 0x1d1b24, len: 1.02, top: 0.18, bot: 0.33 },
+    anselm: { body: "male", parts: ["male_peasant", "hair_buzzed", "hair_beard", "brows_m"], yaw: 0.42, robe: { color: 0x1d1b24, len: 1.02, top: 0.18, bot: 0.33 }, mantle: { color: 0x141218, len: 1.0, arc: 1.9 }, // black choir cappa over the cassock (Compline of Holy Thursday)
       mats: { MI_Peasant: { rules: [{ to: 250, sa: 0.1, l: 0.38 }] }, MI_Hair: { color: 0xe6e6e6 }, MI_Superhero_Male: { color: SKIN_OLD }, MI_Regular_Male: { color: SKIN_OLD } } },
     count: { body: "male", parts: ["male_ranger", "hair_long", "hair_beard", "brows_m"], yaw: 0.42, hide: /Head_Hood/,
       mats: { MI_Ranger: { filt: "contrast(1.15)", rules: [{ h: GREEN, to: 352, s: 1.35, l: 0.72 }, { h: BROWN, smin: 0.2, to: 330, sa: 0.12, l: 0.5 }] }, MI_Hair: { color: 0xa8a8b6 }, MI_Superhero_Male: { color: 0xe8d4cc }, MI_Regular_Male: { color: 0xe8d4cc } } },
@@ -258,16 +258,19 @@ vec3 triFrame(vec3 eye, vec3 N, vec3 mN, vec2 uv) { vec3 q0 = dFdx(eye), q1 = dF
     }
     let host = null; model.traverse((o) => { if (!host && o.isSkinnedMesh && /SuperHero_/i.test(o.name)) host = o; });
     if (spec.robe) addRobe(model, bones, spec.robe, host);
-    if (spec.mantle) addMantle(host, spec.mantle);
+    const mantle = spec.mantle ? addMantle(host, spec.mantle) : null;
     if (spec.coif) addCowl(host, Object.assign({ bag: 0, kind: "mail", color: 0x9a9890, r0: .095, r1: .13, h: .2, y0: .09 }, spec.coif));
     if (spec.hide) model.traverse((o) => { if (o.isMesh && spec.hide.test(o.name)) o.visible = false; });
     // measure in bind pose
     root.updateMatrixWorld(true);
     const actions = {};
     const inst = { key, spec, root, model, mixers, bones, actions, cur: null, scale: 1 };
+    inst.restQ = {}; for (const n in bones) if (/^(index|middle|ring|pinky|thumb)_0[123]_[lr]$/.test(n) && bones[n][0]) inst.restQ[n] = bones[n][0].quaternion.clone(); // bind pose of the fingers (open hand)
     pose(inst, "Idle_Loop", { t: 0 });
     const box = new T.Box3().setFromObject(model, true); const hgt = box.max.y - box.min.y || 1.8;
     inst.baseH = hgt; inst.feet = box.min.y;
+    // the mantle hangs as real cloth (v3/cloth.js) when the 3D game runs; the skinned sheet stays as its pin target
+    if (mantle && window.CLOTH && window.W3) inst.cloth = CLOTH.add(inst, mantle, spec.mantle.cloth || {});
     return inst;
   }
   // a long skirt/robe skinned to the pelvis and both thighs, so it follows the legs when walking or kneeling
@@ -335,7 +338,9 @@ vec3 triFrame(vec3 eye, vec3 N, vec3 mN, vec2 uv) { vec3 q0 = dFdx(eye), q1 = dF
           const s = w3 + w1 + Math.max(0, wp) + wt || 1; si.push(S3.i, S1.i, P.i, th); sw.push(w3 / s, w1 / s, Math.max(0, wp) / s, wt / s); } } }
     for (let j = 0; j < hs; j++) for (let i = 0; i < rs; i++) { const a = j * (rs + 1) + i, b = a + rs + 1; ix.push(a, b, a + 1, b, b + 1, a + 1); }
     skinnedSheet(host, pos, si, sw, ix, mt.kind || "wool", mt.color, "Mantle");
+    const mm = host.parent.children[host.parent.children.length - 1];
     if (mt.hood !== 0) addCowl(host, { kind: mt.hoodKind || mt.kind || "wool", color: mt.hoodColor != null ? mt.hoodColor : mt.color, bag: 1 });
+    return mm;
   }
   // collar round the neck: a hood lying down (bag on the back) or a mail coif's aventail (bag 0)
   function addCowl(host, cw) {
@@ -390,7 +395,92 @@ vec3 triFrame(vec3 eye, vec3 N, vec3 mN, vec2 uv) { vec3 q0 = dFdx(eye), q1 = dF
     bone.updateMatrixWorld(true);
   }
   // hands joined in prayer before the chest; computed on the first skeleton, copied to the rest
-  function prayHands(inst, k) {
+  // ---------- authored kneel (applied after the mixer, on top of "Fixing_Kneeling", which keys every bone) ----------
+  // The source clip only goes down on ONE knee, hunched over a task. kneelPose() turns it into a prayer kneel:
+  //   phase 1 (clip 0 -> .18, played by the game's Anim): he steps forward and lowers onto one knee;
+  //   phase 2 (.6 s after reaching the knee): the planted leg comes down too, mirrored beside the first knee (both knees),
+  //   the back straightens, the head bows, the hands rise and join before the chest, fingers together.
+  // Everything blends by weight from the mixer's pose (slerp per bone), so it never snaps; nothing allocates per frame.
+  const _k = { p: new T.Vector3(), q: new T.Vector3(), r: new T.Vector3(), s: new T.Vector3(), fwd: new T.Vector3(), side: new T.Vector3(), up: new T.Vector3(0, 1, 0),
+    c: new T.Vector3(), nk: new T.Vector3(), hands: new T.Vector3(), out: new T.Vector3(), q0: new T.Quaternion(), qa: new T.Quaternion(), m: new T.Matrix4(), ax: new T.Vector3() };
+  const smooth = (x) => (x = x < 0 ? 0 : x > 1 ? 1 : x, x * x * (3 - 2 * x));
+  // aim with weight: slerp from the current (mixer) rotation toward the aimed one
+  function aimW(bone, child, tw, w) { if (w <= 0) return; _k.q0.copy(bone.quaternion); aim(bone, child, tw); if (w < 1) { bone.quaternion.slerpQuaternions(_k.q0, bone.quaternion, w); bone.updateMatrixWorld(true); } }
+  const syncB = (B, names) => { for (const n of names) { const arr = B[n]; if (!arr) continue; for (let i = 1; i < arr.length; i++) arr[i].quaternion.copy(arr[0].quaternion); } };
+  const NOW = () => (window.V3API ? V3API.time : performance.now() / 1000);
+  const LEGS = ["thigh_l", "calf_l", "foot_l", "thigh_r", "calf_r", "foot_r"], SPINE = ["spine_01", "spine_02", "spine_03", "neck_01", "Head"], ARMS = ["upperarm_l", "lowerarm_l", "hand_l", "upperarm_r", "lowerarm_r", "hand_r"];
+  const FING = []; for (const sd of ["l", "r"]) for (const f of ["index", "middle", "ring", "pinky", "thumb"]) for (const j of ["01", "02", "03"]) FING.push(f + "_" + j + "_" + sd);
+  // o.hands: 0 = leave the arms to the caller (hand-hold IK); o.bow: head bow 0..1
+  function prayHands(inst, k, o) {
+    const B = inst.bones, g = (n) => B[n] && B[n][0];
+    const chest = g("spine_03"), neck = g("neck_01"), pel = g("pelvis"); if (!chest || !neck || !pel) return;
+    const hands = !o || o.hands !== 0, bow = o && o.bow != null ? o.bow : 0.45;
+    // where are we in the kneel? (clip time of the descent, then a timer for the second knee)
+    let a = null; const clip = S.clips && S.clips.Fixing_Kneeling; if (clip) for (const mx of inst.mixers) { a = mx.existingAction(clip); if (a) break; }
+    const d = clip ? clip.duration : 1, ct = a ? a.time / d : 1, now = NOW();
+    const st = inst._kn || (inst._kn = { t0: now, last: now, down: 0 });
+    if (now - st.last > .5 || now < st.last) { st.t0 = now; st.down = ct > .17 ? now - 9 : 0; } // (re)entered the kneel
+    st.last = now; if (!st.down && ct > .17) st.down = now;
+    const w1 = smooth((ct - .06) / .1);                         // back straightens as he goes down
+    const w2 = st.down ? smooth((now - st.down - .15) / .7) : 0;  // second knee + hands joined
+    inst.root.updateMatrixWorld(true);
+    const fwd = _k.fwd.set(0, 0, 1).transformDirection(inst.model.matrixWorld).setY(0).normalize(), up = _k.up;
+    const side = _k.side.crossVectors(up, fwd).normalize();
+    // --- both knees: mirror the kneeling leg (the lower knee) onto the planted one, across the body's mid-plane ---
+    const cl = g("calf_l"), cr = g("calf_r");
+    if (w2 > 0 && cl && cr && g("thigh_l") && g("thigh_r") && g("foot_l") && g("foot_r")) {
+      cl.getWorldPosition(_k.p); cr.getWorldPosition(_k.q);
+      const kn = _k.p.y < _k.q.y ? "l" : "r", pl = kn === "l" ? "r" : "l";
+      pel.getWorldPosition(_k.c);
+      const mir = (v) => { const dd = _k.r.copy(v).sub(_k.c).dot(side); return v.addScaledVector(side, -2 * dd); };
+      // knee target: mirrored kneeling knee, a hand's width apart; foot target: mirrored kneeling foot (instep on the floor)
+      g("calf_" + kn).getWorldPosition(_k.s); mir(_k.s); _k.r.copy(_k.s).sub(_k.c); const sd0 = _k.r.dot(side), wantSd = Math.sign(sd0 || (pl === "l" ? 1 : -1)) * Math.max(Math.abs(sd0), .1 * k);
+      _k.s.addScaledVector(side, wantSd - sd0);
+      aimW(g("thigh_" + pl), g("calf_" + pl), _k.s, w2);
+      g("foot_" + kn).getWorldPosition(_k.s); mir(_k.s); _k.r.copy(_k.s).sub(_k.c); const fs0 = _k.r.dot(side); _k.s.addScaledVector(side, wantSd - fs0);
+      aimW(g("calf_" + pl), g("foot_" + pl), _k.s, w2);
+      // the foot copies the kneeling foot's world orientation, mirrored (toes pointing back, sole up)
+      const fk = g("foot_" + kn), fp = g("foot_" + pl), bk = g("ball_" + kn), bp = g("ball_" + pl);
+      if (bk && bp) { bk.getWorldPosition(_k.s); mir(_k.s); _k.r.copy(_k.s).sub(_k.c); const bs0 = _k.r.dot(side); _k.s.addScaledVector(side, wantSd - bs0); aimW(fp, bp, _k.s, w2); }
+      syncB(B, LEGS);
+    }
+    // --- straight back, bowed head; a slow breath in the chest ---
+    const chain = SPINE.map(g);
+    if (chain.every(Boolean)) {
+      const br = Math.sin(now * 1.6) * .012;
+      for (let i = 0; i < 3; i++) { chain[i].getWorldPosition(_k.p); _k.p.addScaledVector(up, 1).addScaledVector(fwd, .06 + br + (o && o.lean || 0)); aimW(chain[i], chain[i + 1], _k.p, w1); }
+      chain[3].getWorldPosition(_k.p); _k.p.addScaledVector(up, 1).addScaledVector(fwd, .25 + bow * w2); aimW(chain[3], chain[4], _k.p, w1);
+      syncB(B, SPINE);
+    }
+    if (!hands) return;
+    // --- hands joined before the chest, palms together, fingers up ---
+    chest.getWorldPosition(_k.c); neck.getWorldPosition(_k.nk);
+    _k.hands.copy(_k.c).lerp(_k.nk, .05).addScaledVector(fwd, .22 * k).addScaledVector(up, -.03 * k);
+    const wh = smooth(w1 * .35 + w2 * .65);
+    for (const sd of ["l", "r"]) {
+      const ua = g("upperarm_" + sd), la = g("lowerarm_" + sd), hd = g("hand_" + sd), mf = g("middle_01_" + sd); if (!ua || !la || !hd) continue;
+      ua.getWorldPosition(_k.s);
+      _k.out.copy(_k.s).sub(_k.c).setY(0); _k.out.addScaledVector(fwd, -_k.out.dot(fwd)).normalize();
+      _k.p.copy(_k.s).addScaledVector(up, -.2 * k).addScaledVector(fwd, .08 * k).addScaledVector(_k.out, .06 * k); aimW(ua, la, _k.p, wh);
+      _k.p.copy(_k.hands).addScaledVector(_k.out, .016 * k); aimW(la, hd, _k.p, wh);
+      if (mf) { _k.p.copy(_k.hands).addScaledVector(up, .12 * k).addScaledVector(fwd, .03 * k).addScaledVector(_k.out, .008 * k); aimW(hd, mf, _k.p, wh); }
+    }
+    // fingers together and straight (relax the clip's task grip toward the bind pose)
+    if (inst.restQ) for (const n of FING) { const b = g(n), rq = inst.restQ[n]; if (b && rq) b.quaternion.slerp(rq, wh * .85); }
+    syncB(B, ARMS); syncB(B, FING);
+  }
+  // relaxed or gripping fingers for IK hands: curl 0 = bind (open), 1 = closed fist; driven around each joint's own bend axis
+  function curlFingers(inst, sd, curl, thumb) {
+    const B = inst.bones, g = (n) => B[n] && B[n][0]; if (!inst.restQ) return;
+    for (const f of ["index", "middle", "ring", "pinky", "thumb"]) for (let j = 1; j <= 3; j++) {
+      const n = f + "_0" + j + "_" + sd, b = g(n), rq = inst.restQ[n]; if (!b || !rq) continue;
+      const c = f === "thumb" ? (thumb == null ? curl * .5 : thumb) : curl * (j === 1 ? .8 : 1) * (f === "pinky" ? 1.1 : f === "index" ? .9 : 1);
+      _k.qa.setFromAxisAngle(_k.ax.set(1, 0, 0), c * (f === "thumb" ? .6 : 1.25)); // the rig's finger joints bend about local +X (from the clips' grips)
+      b.quaternion.copy(rq).multiply(_k.qa);
+    }
+    syncB(B, FING);
+  }
+  function legacyPrayHands(inst, k) {
     const B = inst.bones, g = (n) => B[n] && B[n][0];
     const chest = g("spine_03"), neck = g("neck_01"); if (!chest || !neck) return;
     inst.root.updateMatrixWorld(true);
@@ -470,7 +560,7 @@ vec3 triFrame(vec3 eye, vec3 N, vec3 mN, vec2 uv) { vec3 q0 = dFdx(eye), q1 = dF
     return Promise.all(all).then(() => { S.loaded = 1; }).catch((e) => { S.err = e; console.warn("VCHAR load failed", e); });
   }
   window.VCHAR = {
-    init, render, keyOf, CAST, S, build, pose, clipFor, toonMat, outlineMat, prayHands, U, pbrMat, propMat, kindOf, tex, envMap, MOBILE,
+    init, render, keyOf, CAST, S, build, pose, clipFor, toonMat, outlineMat, prayHands, curlFingers, U, pbrMat, propMat, kindOf, tex, envMap, MOBILE,
     ready: () => S.loaded === 1 && !S.err && !window.VCHAR_OFF,
     has: (o) => S.loaded === 1 && !S.err && !window.VCHAR_OFF && !!keyOf(o),
   };
