@@ -1,56 +1,94 @@
-// MERCY — touch controls (phones/tablets). Writes into the same action table as keyboard and gamepad (window.V3TOUCH),
-// so every platform drives one input layer. Shown automatically on touch devices, or with ?touch in the URL.
+// MERCY — touch controls for phones and tablets. Full-screen gestures, nothing covering the game:
+//   left side : touch anywhere = invisible floating stick (move; hold down to take the other road);
+//               tap or flick up = jump, double-tap = roll
+//   right side: tap = strike (combo) · swipe = sword move (sideways = thrust that way, up = rising cut,
+//               up-sideways = diagonal cut, down = low cut / plunge in the air) · press and hold = guard (time it to parry)
+//               · two-finger tap = holy water
+//   top-right : faint icons for pray, pulse, ward, St Michael, rosary
+// Everything writes into the shared action table (window.V3TOUCH) that keyboard and gamepad also feed.
 (function () {
   const want = matchMedia("(pointer: coarse)").matches || "ontouchstart" in window || /[?&]touch/.test(location.search);
   if (!want) return;
   const css = `
-  #tc{position:fixed;inset:0;pointer-events:none;z-index:5;user-select:none;-webkit-user-select:none;touch-action:none}
-  #tc .zone{position:absolute;left:0;bottom:0;width:45%;height:70%;pointer-events:auto;touch-action:none}
-  #tc .base{position:absolute;width:132px;height:132px;margin:-66px 0 0 -66px;border-radius:50%;border:2px solid rgba(232,200,140,.35);background:rgba(20,10,8,.25);display:none}
-  #tc .knob{position:absolute;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;background:rgba(232,200,140,.45);border:2px solid rgba(255,230,180,.6)}
-  #tc .btn{position:absolute;pointer-events:auto;touch-action:none;border-radius:50%;display:flex;align-items:center;justify-content:center;
-    font:600 13px Georgia,serif;color:#f2e6cc;background:rgba(30,16,12,.45);border:2px solid rgba(232,200,140,.45);text-shadow:0 1px 2px #000}
-  #tc .btn.on{background:rgba(232,180,90,.55);border-color:#ffe0a0}
-  #tc .sm{width:46px;height:46px;font-size:11px}
-  #tc .md{width:64px;height:64px}
-  #tc .lg{width:86px;height:86px;font-size:15px}
-  #tc .hint{position:absolute;left:12px;bottom:8px;font:italic 11px Georgia;color:rgba(232,210,170,.55)}
-  #tc.off{display:none}`;
+  #tc{position:fixed;inset:0;z-index:5;user-select:none;-webkit-user-select:none;touch-action:none}
+  #tc.off{display:none}
+  #tc .base{position:absolute;width:110px;height:110px;margin:-55px 0 0 -55px;border-radius:50%;border:1.5px solid rgba(232,200,140,.22);display:none;pointer-events:none}
+  #tc .knob{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:rgba(232,200,140,.22)}
+  #tc .icons{position:absolute;right:10px;top:8px;display:flex;gap:8px}
+  #tc .ic{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:600 9px Georgia,serif;color:rgba(242,230,204,.85);
+    background:rgba(20,10,8,.25);border:1px solid rgba(232,200,140,.28);opacity:.55;text-align:center;line-height:1}
+  #tc .ic.on{opacity:1;background:rgba(232,180,90,.45)}
+  #tc .trail{position:absolute;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:rgba(255,220,160,.5);pointer-events:none;transition:opacity .25s}
+  #tc .help{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);font:italic 12px Georgia,serif;color:rgba(240,225,195,.9);
+    text-shadow:0 1px 3px #000;text-align:center;line-height:1.5;pointer-events:none;transition:opacity 1s;white-space:nowrap}`;
   const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
   const tc = document.createElement("div"); tc.id = "tc"; tc.className = "off";
-  tc.innerHTML = `<div class="zone"></div><div class="base"><div class="knob"></div></div>
-   <div class="hint">stick: move · up/down + Strike = rising / low cuts · run + Strike = thrust</div>`;
+  tc.innerHTML = `<div class="base"><div class="knob"></div></div><div class="icons"></div>
+    <div class="help">Left: drag to move · tap or flick up to jump · double-tap to roll<br>Right: tap to strike · swipe to cut or thrust · hold to guard · two fingers: holy water</div>`;
   document.body.appendChild(tc);
-  const T = () => window.V3TOUCH || {};
-  // buttons: [label, action, size class, right px, bottom px]
-  const B = [["Strike", "atk", "lg", 104, 34], ["Jump", "jmp", "md", 20, 116], ["Guard", "blk", "md", 200, 22], ["Roll", "dge", "md", 22, 30],
-    ["Holy<br>water", "thr", "md", 116, 138], ["Pray", "pry", "sm", 196, 104], ["Pulse", "pulse", "sm", 250, 150], ["Ward", "ward", "sm", 196, 160], ["St<br>Michael", "mic", "sm", 20, 196]];
-  const mk = (lab, act, cls, css) => { const b = document.createElement("div"); b.className = "btn " + cls; b.innerHTML = lab; Object.assign(b.style, css); tc.appendChild(b);
-    const on = (e) => { e.preventDefault(); T()[act] = 1; b.classList.add("on"); if (navigator.vibrate) navigator.vibrate(8); };
-    const off = (e) => { e.preventDefault(); T()[act] = 0; b.classList.remove("on"); };
-    b.addEventListener("pointerdown", on); b.addEventListener("pointerup", off); b.addEventListener("pointercancel", off); b.addEventListener("pointerleave", off); return b; };
-  for (const [l, a, c, r, bt] of B) mk(l, a, c, { right: r + "px", bottom: bt + "px" });
-  mk("Rosary", "menu", "sm", { right: "16px", top: "14px" });
-  // floating stick
-  const zone = tc.querySelector(".zone"), base = tc.querySelector(".base"), knob = tc.querySelector(".knob");
-  let id = null, ox = 0, oy = 0; const R = 56;
-  const setDir = (dx, dy) => { const t = T(), m = Math.hypot(dx, dy), dz = 16;
-    t.l = t.r = t.u = t.d = 0; if (m < dz) return; const a = Math.atan2(-dy, dx), oct = Math.round(a / (Math.PI / 4));
-    // 8 directions; diagonals set both keys (up+forward = diagonal cut)
+  const K = () => window.V3TOUCH || {};
+  const pulse = (act, ms = 70) => { K()[act] = 1; setTimeout(() => { K()[act] = 0; }, ms); };
+  const buzz = (n = 8) => { if (navigator.vibrate) navigator.vibrate(n); };
+  const icons = tc.querySelector(".icons");
+  for (const [lab, act] of [["Pray", "pry"], ["Pulse", "pulse"], ["Ward", "ward"], ["St<br>Mich.", "mic"], ["Rosary", "menu"]]) {
+    const b = document.createElement("div"); b.className = "ic"; b.innerHTML = lab; icons.appendChild(b);
+    const on = (e) => { e.preventDefault(); e.stopPropagation(); K()[act] = 1; b.classList.add("on"); buzz(); };
+    const off = (e) => { e.preventDefault(); e.stopPropagation(); K()[act] = 0; b.classList.remove("on"); };
+    b.addEventListener("pointerdown", on); b.addEventListener("pointerup", off); b.addEventListener("pointercancel", off); b.addEventListener("pointerleave", off);
+  }
+  const base = tc.querySelector(".base"), knob = tc.querySelector(".knob"), R = 50;
+  const ptr = new Map(); let stickId = null, lastLeftTap = 0;
+  const setDir = (dx, dy) => { const t = K(); t.l = t.r = t.u = t.d = 0; if (Math.hypot(dx, dy) < 14) return;
+    const oct = Math.round(Math.atan2(-dy, dx) / (Math.PI / 4));
     const map = { 0: ["r"], 1: ["r", "u"], 2: ["u"], 3: ["l", "u"], 4: ["l"], "-4": ["l"], "-3": ["l", "d"], "-2": ["d"], "-1": ["r", "d"] };
     for (const k of map[oct]) t[k] = 1; };
-  zone.addEventListener("pointerdown", (e) => { e.preventDefault(); if (id !== null) return; id = e.pointerId; zone.setPointerCapture(id); ox = e.clientX; oy = e.clientY;
-    base.style.display = "block"; base.style.left = ox + "px"; base.style.top = oy + "px"; knob.style.left = "66px"; knob.style.top = "66px"; });
-  zone.addEventListener("pointermove", (e) => { if (e.pointerId !== id) return; let dx = e.clientX - ox, dy = e.clientY - oy; const m = Math.hypot(dx, dy); if (m > R) { dx *= R / m; dy *= R / m; }
-    knob.style.left = 66 + dx + "px"; knob.style.top = 66 + dy + "px"; setDir(dx, dy); });
-  const end = (e) => { if (e.pointerId !== id) return; id = null; base.style.display = "none"; setDir(0, 0); };
-  zone.addEventListener("pointerup", end); zone.addEventListener("pointercancel", end);
-  // first tap: fullscreen + landscape (best effort), and show the controls once the game is running
-  addEventListener("pointerdown", () => { const d = document.documentElement; if (!document.fullscreenElement && d.requestFullscreen) d.requestFullscreen().then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock("landscape").catch(() => {})).catch(() => {}); }, { once: true });
-  setInterval(() => { const title = document.getElementById("title"), load = document.getElementById("loading"), ros = document.getElementById("rosary");
-    const show = title && title.hidden && load && load.hidden; tc.classList.toggle("off", !show);
-    tc.querySelectorAll(".btn,.zone").forEach((el) => { if (!el.textContent.includes("Rosary")) el.style.visibility = ros && !ros.hidden ? "hidden" : "visible"; }); }, 250);
-  // portrait warning
+  const trail = (x, y) => { const d = document.createElement("div"); d.className = "trail"; d.style.left = x + "px"; d.style.top = y + "px"; tc.appendChild(d);
+    requestAnimationFrame(() => { d.style.opacity = 0; }); setTimeout(() => d.remove(), 300); };
+  tc.addEventListener("pointerdown", (e) => {
+    if (e.target.closest(".ic")) return;
+    e.preventDefault(); try { tc.setPointerCapture(e.pointerId); } catch (_) {}
+    const left = e.clientX < innerWidth * .45, now = performance.now();
+    const p = { x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, t0: now, left, guard: 0, done: 0 }; ptr.set(e.pointerId, p);
+    if (left) { if (stickId === null) { stickId = e.pointerId; base.style.display = "block"; base.style.left = e.clientX + "px"; base.style.top = e.clientY + "px"; knob.style.left = "55px"; knob.style.top = "55px"; } return; }
+    const rights = [...ptr.values()].filter((q) => !q.left && !q.done);
+    if (rights.length >= 2) { for (const q of rights) { q.done = 1; clearTimeout(q.timer); } K().blk = 0; pulse("thr", 90); buzz(15); return; }
+    p.timer = setTimeout(() => { if (!p.done && Math.hypot(p.x - p.x0, p.y - p.y0) < 20) { p.guard = 1; K().blk = 1; buzz(12); } }, 260);
+  });
+  tc.addEventListener("pointermove", (e) => {
+    const p = ptr.get(e.pointerId); if (!p) return; p.x = e.clientX; p.y = e.clientY;
+    if (e.pointerId === stickId) { let dx = p.x - p.x0, dy = p.y - p.y0; const m = Math.hypot(dx, dy); if (m > R) { dx *= R / m; dy *= R / m; }
+      knob.style.left = 55 + dx + "px"; knob.style.top = 55 + dy + "px"; setDir(dx, dy);
+      if (!p.flick && dy < -R * .8 && performance.now() - p.t0 < 200) { p.flick = 1; pulse("jmp"); } return; }
+    if (!p.left && !p.done && !p.guard) trail(p.x, p.y);
+  });
+  const end = (e) => {
+    const p = ptr.get(e.pointerId); if (!p) return; ptr.delete(e.pointerId); clearTimeout(p.timer);
+    const dx = p.x - p.x0, dy = p.y - p.y0, d = Math.hypot(dx, dy), dt = performance.now() - p.t0;
+    if (e.pointerId === stickId) { stickId = null; base.style.display = "none"; setDir(0, 0);
+      if (d < 14 && dt < 220 && !p.flick) { const now = performance.now(); if (now - lastLeftTap < 300) { pulse("dge"); lastLeftTap = 0; } else { pulse("jmp"); lastLeftTap = now; } }
+      return; }
+    if (p.left) return;
+    if (p.guard) { K().blk = 0; return; }
+    if (p.done) return;
+    if (d < 22 && dt < 300) { pulse("atk"); buzz(6); return; }
+    if (d >= 30 && dt < 450) {
+      const a = Math.atan2(-dy, dx) * 180 / Math.PI, side = dx >= 0 ? 1 : -1; let sw;
+      if (a > 65 && a < 115) sw = "up";
+      else if ((a >= 20 && a <= 65) || (a >= 115 && a <= 160)) sw = "diag";
+      else if (a < -40 && a > -140) sw = "down";
+      else sw = "thrust";
+      K().sw = sw; K().swF = sw === "up" || sw === "down" ? 0 : side; pulse("atk"); buzz(10);
+    }
+  };
+  tc.addEventListener("pointerup", end); tc.addEventListener("pointercancel", end);
+  tc.addEventListener("contextmenu", (e) => e.preventDefault());
+  addEventListener("pointerdown", () => { const d = document.documentElement; if (!document.fullscreenElement && d.requestFullscreen) d.requestFullscreen({ navigationUI: "hide" }).then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock("landscape").catch(() => {})).catch(() => {}); }, { once: true });
+  let shownAt = 0;
+  setInterval(() => { const title = document.getElementById("title"), load = document.getElementById("loading");
+    const play = title && title.hidden && load && load.hidden;
+    tc.classList.toggle("off", !play);
+    if (play && !shownAt) shownAt = performance.now();
+    tc.querySelector(".help").style.opacity = play && performance.now() - shownAt < 9000 ? 1 : 0; }, 250);
   const pw = document.createElement("div"); pw.style.cssText = "position:fixed;inset:0;z-index:9;display:none;align-items:center;justify-content:center;background:#07050b;color:#efe2c4;font:italic 20px Georgia;text-align:center;padding:20px";
   pw.textContent = "Turn your device sideways to play."; document.body.appendChild(pw);
   const chk = () => { pw.style.display = innerHeight > innerWidth * 1.05 ? "flex" : "none"; }; addEventListener("resize", chk); chk();

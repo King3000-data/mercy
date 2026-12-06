@@ -41,6 +41,7 @@
       pad.l = ax < -.35 || b(14); pad.r = ax > .35 || b(15); pad.u = ay < -.5 || b(12); pad.d = ay > .5 || b(13); pad.jmp = b(0); pad.dge = b(1); pad.atk = b(2); pad.thr = b(3); pad.mic = b(10) || b(11); pad.pry = b(5); pad.pulse = b(6); pad.ward = b(7); pad.menu = b(8) || b(9); pad.ok = b(0); pad.esc = b(1); pad.blk = b(4);
       if (g.buttons.some((x) => x.pressed)) { anyKey = 1; audioInit(); } }
     for (const k of ["l", "r", "u", "d", "jmp", "atk", "dge", "blk", "thr", "pry", "mic", "pulse", "ward", "menu", "esc", "ok"]) { const v = !!(key[k] || pad[k] || touchKey[k]); I[k] = v; I[k + "P"] = v && !prev[k]; prev[k] = v; }
+    if (touchKey.sw && I.atkP) { I.sw = touchKey.sw; I.swF = touchKey.swF; touchKey.sw = null; } // touch swipe = explicit sword move
     return I;
   }
 
@@ -156,7 +157,7 @@
     const grip = new T.Mesh(new T.CylinderGeometry(.022, .022, .2, 6), wood); const pom = new T.Mesh(new T.SphereGeometry(.035, 8, 6), brass); pom.position.y = -.11;
     sw.add(blade, guard, grip, pom); sw.traverse((o) => { if (o.isMesh) o.castShadow = true; }); scene.add(sw);
     // trail ribbon
-    const TN = 14, tg = new T.BufferGeometry(); tg.setAttribute("position", new T.BufferAttribute(new Float32Array(TN * 2 * 3), 3)); tg.setAttribute("color", new T.BufferAttribute(new Float32Array(TN * 2 * 3), 3));
+    const TN = 28, tg = new T.BufferGeometry(); tg.setAttribute("position", new T.BufferAttribute(new Float32Array(TN * 2 * 3), 3)); tg.setAttribute("color", new T.BufferAttribute(new Float32Array(TN * 2 * 3), 3));
     const ti = []; for (let i = 0; i < TN - 1; i++) { const a = i * 2; ti.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } tg.setIndex(ti);
     const trail = new T.Mesh(tg, new T.MeshBasicMaterial({ vertexColors: true, transparent: true, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide })); trail.frustumCulled = false; scene.add(trail);
     // ward dome
@@ -218,6 +219,7 @@
     E.anim.play("Idle_Loop", { restart: 1 }); fadeIn = 1; came = {}; enterBranch(W3.BR[c.br]); toast(`You wake at ${c.name || "the wayside cross"}.`, 2.4);
     for (const e of foes) if (e.alive && !e.boss) { e.hp = e.max; e.s = e.spawnS; e.st = "idle"; e.stun = 0; e.vs = 0; e.y = e.fly ? 2.4 : 0; }
     if (boss && boss.alive) { resetBoss(); }
+    if (window.BOSSES && BOSSES.reset) BOSSES.reset(); // [bosses.js hook]
     if (amb.on && !amb.done) resetAmbush();
     for (const p of projs) p.dead = 1; for (const h of hazards) h.life = 0;
     snapCam = 1;
@@ -253,9 +255,9 @@
       if (M.plunge) { P.vy = Math.min(P.vy, -14); if (P.onG) { P.st = "free"; const w = wpos(P); FX.dust(w.x, w.gy, w.z, 10, 2.5); shake = .3; sfx("step", 2); } }
       else { let lungeOn = p > M.w * .7 && p < M.e; if (lungeOn) for (const e of foes) { if (!e.alive || !e.active || e.br !== P.br) continue; const d = dS(P, e) * P.f; if (d > -.2 && d < e.rad + .7) { lungeOn = false; P.vs = 0; break; } } P.vs = lerp(P.vs, P.onG ? P.f * (lungeOn ? M.lunge : 0) : P.vs, 1 - Math.exp(-dt * (lungeOn ? 18 : 10))); }
       swordHits(P, dt);
-      if (I.atkP && p > .3) { P.queued = 1; P.qI = { l: I.l, r: I.r, u: I.u, d: I.d }; }
+      if (I.atkP && p > .3) { P.queued = 1; P.qI = { l: I.l, r: I.r, u: I.u, d: I.d, sw: I.sw, swF: I.swF }; }
       const chainable = ["cut", "back"].includes(P.mv) && P.combo < 2;
-      if (!M.plunge && p > M.e + .08 && P.queued) { const dirMv = pickMove(P.qI || {}, P); if (dirMv && dirMv !== "plunge") { P.combo = 0; startAttack(0, P.qI); } else if (chainable) { P.combo++; startAttack(1); } else if (p >= 1) { P.combo = 0; startAttack(0, {}); } }
+      if (!M.plunge && p > M.e + .02 && P.queued) { const dirMv = pickMove(P.qI || {}, P); if (dirMv && dirMv !== "plunge") { P.combo = 0; startAttack(0, P.qI); } else if (chainable) { P.combo++; startAttack(1); } else if (p >= 1) { P.combo = 0; startAttack(0, {}); } }
       else if (!M.plunge && p >= 1) { P.st = "free"; P.combo = 0; }
       if (I.dgeP && p > .5 && P.onG) { P.st = "roll"; P.t = 0; P.vs = P.f * 8.5; P.anim.play("Roll", { once: 1, restart: 1, speed: 1.35 }); }
     } else if (P.st === "guard") { P.vs *= Math.exp(-dt * 12); P.parryT -= dt; const dir = (I.r ? 1 : 0) - (I.l ? 1 : 0); if (dir) P.f = dir;
@@ -283,17 +285,26 @@
     P.anim.update(dt);
     if (P.anim.cur === "Fixing_Kneeling") V.prayHands(P.inst, P.k);
     P.ripT = Math.max(0, (P.ripT || 0) - dt);
-    const pose = swordPose(P); if (pose && pose.k > .01) armIK(P, pose, w);
+    const pose = swordPose(P); bodyLean(P, pose, w, dt); if (pose && pose.k > .01) armIK(P, pose, w); P.lastPose = pose;
     // sword follows the hand
     const hb = P.bone("hand_r"); if (hb) { hb.updateWorldMatrix(true, false); hb.getWorldPosition(P.sw.position); hb.getWorldQuaternion(P.sw.quaternion); P.sw.quaternion.multiply(SWQ); P.sw.translateY(.02); }
     P.sw.visible = P.g.visible && P.anim.cur !== "Fixing_Kneeling";
-    // trail
+    // trail: sampled from the analytic arc itself (sub-frame), so the swoosh is a smooth crescent instead of a jagged strip
     const tip = new T.Vector3(0, 1.0, 0).applyQuaternion(P.sw.quaternion).add(P.sw.position), base = new T.Vector3(0, .25, 0).applyQuaternion(P.sw.quaternion).add(P.sw.position);
-    P.trailPts.unshift([base, tip]); if (P.trailPts.length > 14) P.trailPts.pop();
-    const on = P.st === "atk" && (P.M.plunge || (P.t / P.M.dur > P.M.w * .9 && P.t / P.M.dur < P.M.e + .05)); P.trailA = lerp(P.trailA || 0, on ? 1 : 0, on ? .6 : .25);
+    const TNn = 28, on = P.st === "atk" && (P.M.plunge || (P.t / P.M.dur > P.M.w * .9 && P.t / P.M.dur < P.M.e + .12)); P.trailA = lerp(P.trailA || 0, on ? 1 : 0, on ? .6 : .2);
     const pa = P.trail.geometry.attributes.position, ca = P.trail.geometry.attributes.color;
-    for (let i = 0; i < 14; i++) { const q = P.trailPts[Math.min(i, P.trailPts.length - 1)]; pa.setXYZ(i * 2, q[0].x, q[0].y, q[0].z); pa.setXYZ(i * 2 + 1, q[1].x, q[1].y, q[1].z);
-      const a = (1 - i / 13) * P.trailA; ca.setXYZ(i * 2, a * .2, a * .15, a * .1); ca.setXYZ(i * 2 + 1, a * 1, a * .9, a * .65); }
+    if (P.st === "atk" && !P.M.plunge) {
+      const fx = w.tx * P.f, fz = w.tz * P.f, t0 = P.t, tMin = P.M.w * P.M.dur * .85, cur = bladeSeg(swordPose(P));
+      const ox = tip.x - (w.x + fx * cur[2]), oy = tip.y - (w.y + cur[3]), oz = tip.z - (w.z + fz * cur[2]);
+      const obx = base.x - (w.x + fx * cur[0]), oby = base.y - (w.y + cur[1]), obz = base.z - (w.z + fz * cur[0]);
+      P.trailPts.length = 0;
+      for (let i = 0; i < TNn; i++) { P.t = Math.max(tMin, t0 - i * .0075); const sp = swordPose(P), g = bladeSeg(sp); const ib = .6; // inner edge sits part-way up the blade
+        const bx = lerp(g[0], g[2], ib), by = lerp(g[1], g[3], ib);
+        P.trailPts.push([new T.Vector3(w.x + fx * bx + obx, w.y + by + oby, w.z + fz * bx + obz), new T.Vector3(w.x + fx * g[2] + ox, w.y + g[3] + oy, w.z + fz * g[2] + oz)]); }
+      P.t = t0;
+    } else { P.trailPts.unshift([base, tip]); if (P.trailPts.length > TNn) P.trailPts.pop(); }
+    for (let i = 0; i < TNn; i++) { const q = P.trailPts[Math.min(i, P.trailPts.length - 1)]; pa.setXYZ(i * 2, q[0].x, q[0].y, q[0].z); pa.setXYZ(i * 2 + 1, q[1].x, q[1].y, q[1].z);
+      const u = i / (TNn - 1), a = Math.pow(1 - u, 1.6) * P.trailA; ca.setXYZ(i * 2, a * .05, a * .04, a * .03); const hot = u < .15 ? 1 : .7; ca.setXYZ(i * 2 + 1, a * .8 * hot, a * (.7 - u * .25) * hot, a * (.48 - u * .3) * hot); }
     pa.needsUpdate = ca.needsUpdate = true;
     // ward dome
     P.ward.visible = P.wardT > 0; if (P.ward.visible) { P.ward.position.set(w.x, w.y + .95, w.z); P.ward.material.uniforms.t.value = time; P.ward.material.uniforms.a.value = Math.min(1, P.wardT * 2) * (.8 + .2 * Math.sin(time * 20));
@@ -318,6 +329,7 @@
   const BLADE0 = .18, BLADE1 = 1.02; // blade along the hand's +Y (matches the sword mesh)
   let SH = 1.36; // shoulder height above the feet, measured from the rig at load
   function pickMove(I, P) {
+    if (I.sw) { if (I.swF) P.f = I.swF; if (I.sw === "down") return P.onG ? "low" : "plunge"; return I.sw; }
     const fwd = P.f > 0 ? I.r : I.l, up = I.u, dn = I.d;
     if (!P.onG && dn) return "plunge";
     if (up && fwd) return "diag";
@@ -330,21 +342,44 @@
     const P = E; let mv = chain ? null : pickMove(I, P);
     if (!mv) { if (!chain) P.combo = 0; mv = ["cut", "back", "heavy"][P.combo]; }
     else P.combo = 0;
-    const M = MOVES[mv]; P.st = "atk"; P.t = 0; P.queued = 0; P.mv = mv; P.M = M; P.hitSet = new Set(); P.atkDur = M.dur; P.prevA = null;
+    const M = MOVES[mv]; const lp = P.lastPose; P.from = lp && lp.k > .05 ? { a: lp.a, r: lp.r } : null; P.fromK = lp ? lp.k : 0; P.st = "atk"; P.t = 0; P.queued = 0; P.mv = mv; P.M = M; P.hitSet = new Set(); P.atkDur = M.dur; P.prevA = null;
     P.anim.play(A.hclips.Sword_Idle ? "Sword_Idle" : "Idle_Loop", { fade: .08 });
     if (M.plunge) { P.vy = Math.min(P.vy, -4); }
     sfx("swing", M.heavy || M.thrust ? 1.2 : 1);
   }
   const ease = (x) => x < 0 ? 0 : x > 1 ? 1 : x * x * (3 - 2 * x);
+  // whip curve for the cut itself: zero speed at both ends, peak speed a third of the way in, long controlled deceleration
+  const whip = (x) => x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.pow(1 - x, 3) * (1 + 3 * x);
   // the pose of the sword arm for state P at time t: returns {a, r, b (blade angle), k (IK weight)}
   function swordPose(P) {
     if (P.st === "atk") { const M = P.M, p = P.t / M.dur; if (M.plunge) return { a: -90, r: .32, b: -90, k: 1 };
-      const rest = { a: 70, r: .3 };
-      if (p < M.w) { const q = ease(p / M.w); const ar = M.thrust ? -4 : lerp(rest.a, M.a0 + (M.a0 > 60 ? 15 : M.a0 < -20 ? -10 : 0), q); return { a: ar, r: lerp(rest.r, M.thrust ? M.r0 : M.r0 * .9, q), b: M.thrust ? 0 : ar + (M.a0 > 60 ? 25 : -15) * q, k: Math.min(1, p / M.w * 2) }; }
-      if (p < M.e) { const q = ease((p - M.w) / (M.e - M.w)); const ar = lerp(M.a0, M.a1, q); return { a: ar, r: lerp(M.r0, M.r1, q), b: M.thrust ? 0 : ar, k: 1 }; }
-      const q = (p - M.e) / (1 - M.e); return { a: M.a1, r: M.r1, b: M.thrust ? 0 : M.a1, k: 1 - ease(q * 1.2) }; }
+      const rest = P.from || { a: 70, r: .3 }, k0 = P.fromK || 0;
+      if (p < M.w) { const q = ease(p / M.w); const wa = M.thrust ? -4 : M.a0 + (M.a0 > 60 ? 15 : M.a0 < -20 ? -10 : 0); // chamber slightly past the start of the cut
+        const ar = lerp(rest.a, wa, q); return { a: ar, r: lerp(rest.r, M.thrust ? M.r0 : M.r0 * .9, q), b: M.thrust ? 0 : ar + (M.a0 > 60 ? 25 : -15) * q, k: k0 > .05 ? lerp(k0, 1, q) : Math.min(1, p / M.w * 2) }; }
+      if (p < M.e) { const x = (p - M.w) / (M.e - M.w), q = M.thrust ? 1 - Math.pow(1 - x, 4) : whip(x); const ar = lerp(M.a0, M.a1, q); const lag = M.thrust ? 0 : Math.sin(x * Math.PI) * 14 * Math.sign(M.a0 - M.a1);
+        return { a: ar, r: lerp(M.r0, M.r1, q), b: M.thrust ? 0 : ar + lag, k: 1 }; } // the blade trails the hand mid-cut
+      const q = (p - M.e) / (1 - M.e), over = M.thrust ? 0 : Math.sin(Math.min(1, q * 1.6) * Math.PI) * 9 * Math.sign(M.a1 - M.a0); // follow-through, then settle
+      return { a: M.a1 + over, r: M.r1 - (M.thrust ? q * .2 : 0), b: M.thrust ? 0 : M.a1 + over * 1.6, k: 1 - ease(q * 1.1) }; }
     if (P.st === "guard") { const k = Math.min(1, P.t * 10); return { a: 35, r: .38, b: 82, k }; }
     return null;
+  }
+  // the whole body takes part in a cut: the chest coils away in the wind-up, then uncoils and leans into the blow
+  const LEAN = { cut: .26, back: .1, heavy: .4, thrust: .42, diag: .08, up: -.24, low: .48, plunge: .2 };
+  const _bq = new T.Quaternion(), _bq2 = new T.Quaternion(), _up = new T.Vector3(0, 1, 0), _lat = new T.Vector3();
+  function bodyLean(P, pose, w, dt) {
+    let lean = 0, twist = 0;
+    if (P.st === "atk") { const M = P.M, p = P.t / M.dur, L = LEAN[P.mv] || .2;
+      if (M.plunge) lean = .2;
+      else if (p < M.w) { const q = ease(p / M.w); lean = -.1 * q; twist = -.5 * q; }
+      else if (p < M.e) { const x = (p - M.w) / (M.e - M.w), q = whip(x); lean = lerp(-.1, L, q); twist = lerp(-.5, .45, q); }
+      else { const q = ease((p - M.e) / (1 - M.e)); lean = L * (1 - q * .8); twist = .45 * (1 - q); } }
+    else if (P.st === "guard") { lean = .08; twist = .25; }
+    const k = 1 - Math.exp(-dt * 26); P.bLean = lerp(P.bLean || 0, lean, k); P.bTwist = lerp(P.bTwist || 0, twist, k);
+    if (Math.abs(P.bLean) < .002 && Math.abs(P.bTwist) < .002) return;
+    const B = P.inst.bones, fx = w.tx * P.f, fz = w.tz * P.f; _lat.set(-fz, 0, fx).normalize(); P.inst.root.updateMatrixWorld(true);
+    for (const [n, sh] of [["spine_01", .3], ["spine_02", .35], ["spine_03", .35], ["neck_01", -.45]]) { const arr = B[n]; if (!arr) continue; const bn = arr[0];
+      _bq.setFromAxisAngle(_lat, -P.bLean * sh * (n === "neck_01" ? .6 : 1)); _bq2.setFromAxisAngle(_up, P.bTwist * sh); _bq.multiply(_bq2);
+      const wq = bn.getWorldQuaternion(new T.Quaternion()); setWorldQuat(bn, _bq.multiply(wq)); for (let i = 1; i < arr.length; i++) { arr[i].quaternion.copy(bn.quaternion); arr[i].updateMatrixWorld(true); } }
   }
   // blade segment in path-local 2D (x forward, y up from the feet)
   function bladeSeg(pose) { const ca = Math.cos(pose.a * Math.PI / 180), sa = Math.sin(pose.a * Math.PI / 180), cb = Math.cos(pose.b * Math.PI / 180), sb = Math.sin(pose.b * Math.PI / 180);
@@ -427,6 +462,7 @@
   }
   const PRAYERS = ["Miserere mei, Deus…", "Forgive me, Father, for I have sinned.", "Kyrie eleison… Christe eleison…", "Mea culpa, mea culpa, mea maxima culpa.", "Lord, have mercy on me, a sinner.", "Agnus Dei, qui tollis peccata mundi…"];
   function killFoe(e) {
+    if (e.onDefeat) { e.alive = 0; E.kills++; e.onDefeat(); return; } // [bosses.js hook] scripted boss defeats
     e.alive = 0; e.st = "dead"; e.t = 0; E.kills++;
     if (e.human) { // a man is not slain: he is beaten, drops his weapon, kneels and begs forgiveness
       e.st = "repent"; e.vs = 0; e.kb = 0; e.stun = 0; e.y = 0; e.f = Math.sign(dS(e, E) || 1);
@@ -681,7 +717,7 @@
 
   // ---------------- encounters ----------------
   const amb = { on: 0, done: 0, wave: 0, br: "chapel", a: 14, b: 52, t: 0 };
-  function arenaLock() { if (amb.on && !amb.done) return { br: amb.br, a: amb.a, b: amb.b }; return null; }
+  function arenaLock() { if (amb.on && !amb.done) return { br: amb.br, a: amb.a, b: amb.b }; return (window.BOSSES && BOSSES.lock) ? BOSSES.lock() : null; } // [bosses.js hook]
   function resetAmbush() { for (const e of foes) if (e.amb) { e.m.g.visible = false; if (e.torch) e.torch.visible = false; e.gone = 1; e.alive = 0; } foes = foes.filter((e) => !e.amb); amb.on = 0; amb.wave = 0; }
   const WAVES = [[["cultist", 50], ["cultist", 16]], [["firebrand", 50], ["hound", 16], ["hound", 48]], [["puglin", 50], ["imp", 18], ["cultist", 16]]];
   function updateAmbush(dt) {
@@ -763,14 +799,33 @@
     const wd = mkHuman("widow", 1.7); wd.anim.play("Fixing_Kneeling", { speed: 0, at: .18 }); npcs.push({ m: wd, br: "road", s: 6.2, lat: -2.2, f: -1, kneel: 1 });
   }
   function buildShrine(sh) {
-    const w = wpos({ br: sh.br, s: sh.s, lat: -2.4 }), g = new T.Group(); const wood = new T.MeshToonMaterial({ color: 0x5a3a22 }), stone = new T.MeshToonMaterial({ color: 0x77706a });
-    const base = new T.Mesh(new T.CylinderGeometry(.5, .6, .45, 8), stone); base.position.y = .22;
-    const post = new T.Mesh(new T.BoxGeometry(.16, 2.6, .16), wood); post.position.y = 1.7; const arm = new T.Mesh(new T.BoxGeometry(1.1, .14, .14), wood); arm.position.y = 2.4;
-    const roof = new T.Mesh(new T.ConeGeometry(.55, .4, 4), wood); roof.position.y = 3.15; roof.rotation.y = Math.PI / 4;
-    const lamp = new T.Mesh(new T.BoxGeometry(.2, .26, .2), new T.MeshToonMaterial({ color: 0x2a2018, emissive: 0x000000 })); lamp.position.set(0, .58, .2);
-    g.add(base, post, arm, roof, lamp); g.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
-    g.position.set(w.x, w.gy, w.z); g.rotation.y = Math.atan2(w.tx, w.tz) + Math.PI / 2; scene.add(g);
-    sh.g = g; sh.lamp = lamp; sh.w = w; sh.fl = FX.flame(w.x, w.gy + .62, w.z, .16, .28, 1.1, { on: 0, cull: 60 }); sh.lit = 0;
+    // wayside cross set BEHIND the road (away from camera) so nothing stands between you and the action;
+    // it casts no shadow onto the path (that dark wedge in front of the crosses is gone)
+    const ra = routePt({ br: sh.br, lat: 0 }, sh.s - .8, [0, 0, 0]), rb = routePt({ br: sh.br, lat: 0 }, sh.s + .8, [0, 0, 0]), cnx = -(rb[2] - ra[2]), cnz = rb[0] - ra[0]; // camera-side normal (as in updateCam)
+    const w1 = wpos({ br: sh.br, s: sh.s, lat: 1 }), w0 = wpos({ br: sh.br, s: sh.s, lat: 0 }), camSide = (w1.x - w0.x) * cnx + (w1.z - w0.z) * cnz > 0 ? 1 : -1;
+    const w = wpos({ br: sh.br, s: sh.s, lat: -2.3 * camSide }), g = new T.Group();
+    const wood = new T.MeshToonMaterial({ color: 0x4a2e1a }), stone = new T.MeshToonMaterial({ color: 0x8a8378 }), iron = new T.MeshToonMaterial({ color: 0x1e1a18 });
+    const b1 = new T.Mesh(new T.BoxGeometry(1.1, .22, 1.1), stone); b1.position.y = .11;
+    const b2 = new T.Mesh(new T.BoxGeometry(.75, .22, .75), stone); b2.position.y = .33;
+    const post = new T.Mesh(new T.BoxGeometry(.15, 3.0, .15), wood); post.position.y = 1.9;
+    const arm = new T.Mesh(new T.BoxGeometry(1.15, .14, .14), wood); arm.position.y = 2.75;
+    const roofL = new T.Mesh(new T.BoxGeometry(.5, .04, .34), wood); roofL.position.set(-.2, 3.42, 0); roofL.rotation.z = .55;
+    const roofR = roofL.clone(); roofR.position.x = .2; roofR.rotation.z = -.55;
+    // small carved corpus
+    const skin = new T.MeshToonMaterial({ color: 0xc9b089 });
+    const torso = new T.Mesh(new T.BoxGeometry(.13, .42, .07), skin); torso.position.set(0, 2.5, .1);
+    const arms = new T.Mesh(new T.BoxGeometry(.8, .05, .05), skin); arms.position.set(0, 2.72, .1);
+    const head = new T.Mesh(new T.SphereGeometry(.06, 8, 6), skin); head.position.set(0, 2.8, .12);
+    // lantern on an iron bracket, glass glows when the shrine is lit
+    const brk = new T.Mesh(new T.BoxGeometry(.04, .04, .32), iron); brk.position.set(0, 1.55, .22);
+    const cage = new T.Mesh(new T.CylinderGeometry(.09, .11, .24, 6), iron); cage.position.set(0, 1.4, .36);
+    const lamp = new T.Mesh(new T.CylinderGeometry(.07, .08, .18, 6), new T.MeshToonMaterial({ color: 0x3a2a14, emissive: 0x000000 })); lamp.position.set(0, 1.4, .36);
+    const cap = new T.Mesh(new T.ConeGeometry(.12, .12, 6), iron); cap.position.set(0, 1.58, .36);
+    g.add(b1, b2, post, arm, roofL, roofR, torso, arms, head, brk, cage, lamp, cap);
+    g.traverse((o) => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = true; } });
+    g.position.set(w.x, w.gy, w.z); g.rotation.y = Math.atan2(w.tx, w.tz) + Math.PI / 2 + (camSide > 0 ? Math.PI : 0); scene.add(g); // corpus and lantern face the camera
+    g.updateMatrixWorld(true); const lp = new T.Vector3(); lamp.getWorldPosition(lp);
+    sh.g = g; sh.lamp = lamp; sh.w = w; sh.fl = FX.flame(lp.x, lp.y - .05, lp.z, .07, .14, 1.1, { on: 0, cull: 60 }); sh.lit = 0;
   }
   function updateShrines(dt) {
     for (const s of shrines) { if (!s.w) continue; const w = s.w; if (!s.lit && rnd() < dt * 2) FX.holy(w.x, w.gy + 2.6, w.z, 1, .35);
@@ -791,10 +846,16 @@
       else if (f.kind === "lamp") FX.flame(f.x, f.y - .12, f.z, .1, .2, 1.2, { cull: 45 });
       else if (f.kind === "candle") FX.flame(f.x, f.y - .06, f.z, .06, .13, 1.2, { cull: 35 });
     }
-    for (const h of W3.burnHouses || []) { const top = h.rt;
-      h.ridge.forEach(([x, z], i) => { const e = i === 0 || i === h.ridge.length - 1; FX.flame(x, top - .9, z, e ? 1.8 : 2.6, e ? 2.6 : 3.8 + rnd() * 1.2, 1.15); });
-      for (let k = 0; k < 6; k++) { const a = k / 6 * 6.283 + rnd() * .5, r = Math.min(h.W, h.D) * .42; FX.flame(h.x + Math.cos(a) * r, h.top - .2, h.z + Math.sin(a) * r, 1.3, 2 + rnd(), 1); } }
-    for (const wdw of W3.windows) if (wdw.burn && wdw.ox != null) FX.flame(wdw.ox, wdw.oy, wdw.oz, .9, 1.9, 1.15, { cull: 70 });
+    // roof fires: three layered sheets per ridge point (back sheet, body, front tongues), eave licks along both long sides
+    for (const h of W3.burnHouses || []) { const top = h.rt, mob = window.V3MOBILE, fx = h.fx || 0, fz = h.fz || 1, r0 = h.ridge[0], r1 = h.ridge[h.ridge.length - 1];
+      h.ridge.forEach(([x, z], i) => { const e = i === 0 || i === h.ridge.length - 1;
+        if (!mob) FX.flame(x - fx * .5, top - 1.6, z - fz * .5, e ? 3 : 4.2, e ? 4.5 : 6.5 + rnd() * 2, .75, { lean: .6, grow: .4 });
+        FX.flame(x, top - 1.1, z, e ? 2.2 : 3, e ? 3.2 : 4.6 + rnd() * 1.6, 1.1, { lean: .5, grow: .32 });
+        if (!e || !mob) FX.flame(x + fx * .8 + (rnd() - .5) * .6, top - .8, z + fz * .8, 1.5 + rnd() * .5, 2.2 + rnd() * 1.5, 1.2, { lean: .45, grow: .45 }); });
+      let ux = r1[0] - r0[0], uz = r1[1] - r0[1]; const L = Math.hypot(ux, uz) / .85 || 1; ux /= L * .85 || 1; uz /= L * .85 || 1; const ax = h.W >= h.D, half = (ax ? h.D : h.W) / 2 + .45, n = mob ? 3 : 6;
+      for (const sd of [1, -1]) for (let k = 0; k < n; k++) { if (rnd() < .25) continue; const t = ((k + .5) / n - .5) * L * .95 + (rnd() - .5) * .5, x = h.x + ux * t - uz * sd * half, z = h.z + uz * t + ux * sd * half;
+        FX.flame(x, h.top - .2, z, 1.2 + rnd() * .6, 2.2 + rnd() * 1.8, 1, { lean: .65, grow: .5 }); } }
+    for (const wdw of W3.windows) if (wdw.burn && wdw.ox != null && rnd() < .7) FX.flame(wdw.ox, wdw.oy + .15, wdw.oz, .75 + rnd() * .3, 1.9 + rnd() * 1.2, 1.05, { cull: 70, lean: .25, grow: .4 });
   }
   function updateFires(dt) {
     const px = E.g.position.x, pz = E.g.position.z, cand = [];
@@ -808,7 +869,7 @@
     for (const l of FX.lights) cand.push([0, l, l.i * (1 - l.t / l.dur), l]);
     cand.sort((a, b) => a[0] - b[0]);
     for (let i = 0; i < PL.length; i++) { const L = PL[i], c = cand[i]; if (!c) { L.intensity = 0; continue; } const f = c[1]; L.position.set(f.x, f.y + .4, f.z);
-      const fl = c[3] ? 1 : .82 + .18 * Math.sin(time * 17 + i * 3) * Math.sin(time * 7.3 + i); L.intensity = c[2] * fl * (c[3] ? 1 : 1.0); L.color.set(c[3] ? c[3].col : (f.kind === "candle" || f.kind === "lamp") ? 0xffb060 : 0xff6a20); L.distance = c[3] ? c[3].dist : f.kind === "big" ? 34 : 18; }
+      const fl = c[3] ? 1 : FX.flick ? FX.flick(i) : .82 + .18 * Math.sin(time * 17 + i * 3) * Math.sin(time * 7.3 + i); L.intensity = c[2] * fl * (c[3] ? 1 : 1.0); L.color.set(c[3] ? c[3].col : (f.kind === "candle" || f.kind === "lamp") ? 0xffb060 : 0xff6a20); L.distance = c[3] ? c[3].dist : f.kind === "big" ? 34 : 18; }
   }
   // ambient particles per area
   function ambient(dt) {
@@ -833,6 +894,8 @@
     want.y = Math.max(want.y, W3.groundH(want.x, want.z) + 1.4);
     const look = new T.Vector3(p.x + tx * E.lead, gy + 1.25 + E.y * .4, p.z + tz * E.lead);
     if (bossOn && boss) { const bp = boss.m.g.position; look.lerp(new T.Vector3(bp.x, bp.y + 2, bp.z), .18); }
+    if (window.BOSSES && BOSSES.cam) BOSSES.cam(want, look, dt, nx, nz, tx, tz); // [bosses.js hook] boss framing / intro pull-back
+    if (window.STORY && STORY.cam) STORY.cam(want, look, dt, nx, nz, tx, tz); // [story hook] church / scene framing
     const k = snapCam ? 1 : 1 - Math.exp(-dt * 3.2); camPos.lerp(want, k); camLook.lerp(look, snapCam ? 1 : 1 - Math.exp(-dt * 6)); snapCam = 0;
     const sh = shake * shake * .35; cam.position.set(camPos.x + (rnd() - .5) * sh, camPos.y + (rnd() - .5) * sh, camPos.z + (rnd() - .5) * sh); cam.lookAt(camLook);
     moon.position.set(p.x + MOONDIR.x * 60, p.y + MOONDIR.y * 60, p.z + MOONDIR.z * 60); moon.target.position.set(p.x, p.y, p.z);
@@ -873,9 +936,10 @@
     if (areaT > 0) { const a = Math.min(1, areaT, (4.5 - areaT) * 2); g.globalAlpha = a; g.fillStyle = "#efe2c4"; g.font = "italic 30px Georgia, serif"; g.textAlign = "center"; g.fillText(areaName, W / 2, Hh * .2); g.fillStyle = "#c8a060"; g.fillRect(W / 2 - 90, Hh * .2 + 12, 180, 1); g.textAlign = "left"; g.globalAlpha = 1; }
     // toast
     if (toastT > 0) { g.globalAlpha = Math.min(1, toastT * 2); g.font = "17px Georgia, serif"; g.textAlign = "center"; const tw = g.measureText(toastS).width; g.fillStyle = "rgba(10,6,12,.7)"; g.fillRect(W / 2 - tw / 2 - 16, Hh * .76 - 22, tw + 32, 34); g.fillStyle = "#f2e6cc"; g.fillText(toastS, W / 2, Hh * .76); g.textAlign = "left"; g.globalAlpha = 1; }
-    // boss bar
+    if (window.BOSSES && BOSSES.hud && BOSSES.hud(g, W, Hh)) {} /* [bosses.js hook] draws all boss bars + name cards */ else
     if (bossOn && boss) { const bw = Math.min(600, W * .6); g.fillStyle = "rgba(0,0,0,.6)"; g.fillRect(W / 2 - bw / 2, Hh - 54, bw, 12); g.fillStyle = "#a01818"; g.fillRect(W / 2 - bw / 2, Hh - 54, bw * Math.max(0, boss.hp) / boss.max, 12); g.strokeStyle = "#c8a060"; g.strokeRect(W / 2 - bw / 2, Hh - 54, bw, 12);
       g.fillStyle = "#efe2c4"; g.font = "italic 16px Georgia"; g.textAlign = "center"; g.fillText("Malacoda, chief of the Malebranche", W / 2, Hh - 62); g.textAlign = "left"; }
+    if (window.STORY && STORY.hud) STORY.hud(g, W, Hh); // [story hook] cards, hold-prompts, dimming
     // dialogue
     if (dlg) { const L = dlg.lines[dlg.i]; const bw = Math.min(760, W - 40), x = W / 2 - bw / 2, y = Hh - 170; g.fillStyle = "rgba(12,8,14,.82)"; g.fillRect(x, y, bw, 108); g.strokeStyle = "#8a6a3a"; g.strokeRect(x + .5, y + .5, bw, 108);
       if (L[0]) { g.fillStyle = "#d8a850"; g.font = "600 14px Georgia"; g.fillText(L[0], x + 18, y + 24); } g.fillStyle = "#f2e6cc"; g.font = "18px Georgia"; wrap(g, L[1].slice(0, Math.floor(dlg.n)), x + 18, y + (L[0] ? 50 : 36), bw - 36, 24);
@@ -902,12 +966,14 @@
     if (hitstop > 0) { hitstop -= dt; dt *= .1; }
     shake = Math.max(0, shake - dt * 2); redFlash = Math.max(0, redFlash - dt * 1.5); whiteFlash = Math.max(0, whiteFlash - dt * 1.2); goldFlash = Math.max(0, goldFlash - dt * 1.2); fadeIn = Math.max(0, fadeIn - dt * .8);
     areaT = Math.max(0, areaT - dt); toastT = Math.max(0, toastT - dt);
-    updatePlayer(dt, I); updateFoes(dt); updateProjs(dt); updateHazards(dt); updatePickups(dt); updateShrines(dt); updateAmbush(dt); updateBoss(); updateFires(dt); ambient(dt);
+    updatePlayer(dt, I); updateFoes(dt); updateProjs(dt); updateHazards(dt); updatePickups(dt); updateShrines(dt); updateAmbush(dt); updateBoss(); if (window.BOSSES && BOSSES.update) BOSSES.update(dt); /* [bosses.js hook] */ if (window.STORY && STORY.update) STORY.update(dt, I); /* [story hook] */ updateFires(dt); ambient(dt);
     // music by situation
     const engaged = foes.filter((e) => e.alive && e.active && e.st !== "idle" && !e.boss && e.br === E.br && Math.abs(dS(e, E)) < 16).length;
     E.battleT = engaged >= 1 || amb.on ? 5 : Math.max(0, (E.battleT || 0) - dt);
     const zone = W3.BR[E.br].music;
-    MUS.cue(E.dead ? "memory" : bossOn ? "boss2" : bossDoneF ? "dawn" : E.battleT > 0 ? (amb.on ? "ambush" : "combat") : (amb.done && E.br === "chapel" && E.s < 50) ? "ave" : zone);
+    const bossMus = window.BOSSES && BOSSES.music ? BOSSES.music() : null; // [bosses.js hook]
+    const storyMus = window.STORY && STORY.music ? STORY.music() : null; // [story hook] scripted scenes own the music ("" = silence)
+    MUS.cue(E.dead ? "memory" : storyMus != null ? storyMus : bossMus ? bossMus : bossOn ? "boss2" : bossDoneF ? "dawn" : E.battleT > 0 ? (amb.on ? "ambush" : "combat") : (amb.done && E.br === "chapel" && E.s < 50) ? "ave" : zone);
     MUS.update(dt);
     // dawn
     if (dawnT) { const target = E.br === "calvary" ? .4 + .6 * clamp(E.s / W3.BR.calvary.len, 0, 1) : .35; dawn = lerp(dawn, target, dt * .3); W3.skyU.dawn.value = dawn;
@@ -917,11 +983,13 @@
   }
   let skipR = 0;
   function renderFrame(dt) { if (!E) return; FX.update(dt); updateCam(dt); FX.flamesUpdate(dt, cam.position.x, cam.position.z, E.g.position.x, E.g.position.z); if (!skipR) R.render(scene, cam); }
-  function finale() { fin = 1; ctrl = 0; E.vs = 0; E.st = "free"; E.f = 1; MUS.cue("dawn"); setTimeout(() => { E.anim.play("Fixing_Kneeling", { speed: 0, at: .18 }); }, 800);
+  function finale() { if (window.STORY && STORY.finale) { fin = 1; ctrl = 0; E.vs = 0; STORY.finale(); return; } // [story hook]
+    fin = 1; ctrl = 0; E.vs = 0; E.st = "free"; E.f = 1; MUS.cue("dawn"); setTimeout(() => { E.anim.play("Fixing_Kneeling", { speed: 0, at: .18 }); }, 800);
     say([["ELIAS", "The fire is out. The bells of St Lucy are silent until the Gloria of the Easter Vigil, as they always are."], ["ELIAS", "Christ was laid in the tomb, and on the third day He rose. Let the valley rise with Him."]]);
     dlg.cb = () => { $("endc").hidden = false; $("endstats").textContent = `Foes laid low: ${E.kills} · Aves gathered: ${RS.aves} · Beads strung: ${RS.eq.map((b) => BEADS[b].name).join(", ") || "none"}`; }; }
 
   function startGame() {
+    if (window.STORY && STORY.intercept && STORY.intercept()) { mode = "play"; $("title").hidden = true; MUS.kick(); return; } // [story hook] the church prologue comes first
     mode = "play"; $("title").hidden = true; ctrl = 1; fadeIn = 1; areaName = W3.BR.road.name; areaT = 4.5; MUS.cue("valley"); MUS.kick();
     setTimeout(() => { if (RS.has) return; ctrl = 1; say([["WIDOW AGNESE", "Elias! They came with torches at Compline, and the Malebranche came with them. They are burning the whole valley."], ["WIDOW AGNESE", "Take my husband's paternoster. Fifty Aves on a cord. Pray as you walk, and Our Lady will keep you."], ["", "Paternoster received. Holy Pulse [R]. Open the rosary with [Tab]. Gather Ave beads to complete decades; special beads strung on it grant graces."], ["", "Arrows/A-D move · Space jump · X strike (3-hit combo) · C roll · V holy water · hold F pray · Where the road forks, simply walk toward the way you want (↑/↓)."]]);
       dlg.cb = () => { RS.has = 1; sfx("bell"); }; }, 900);
@@ -939,11 +1007,21 @@
       A.imp = imp; A.puglin = pug; A.wolf = wolf; A.wolfClips = {}; for (const c of wolf.animations) A.wolfClips[c.name] = c;
       st("Raising houses and kindling fires…"); await new Promise((r) => setTimeout(r, 30));
       W3.build(scene, env, man); FX.init(scene); resize();
+      if (window.CHURCH && CHURCH.build) CHURCH.build(scene, env); // [story hook] church of St Lucy (church.js)
       E = makePlayer(); populate(); registerFlames(); checkpoint = { br: "road", s: 3, name: "the road" };
       updatePlayer(0, {}); snapCam = 1; updateCam(0);
       // warm up shaders
       R.compile(scene, cam);
       mode = "title"; $("loading").hidden = true; $("title").hidden = false; anyKey = 0;
+      // [bosses.js hook] internal API for game/v3/bosses.js (loaded after this file)
+      window.V3API = { T, scene, cam, A, KIND, FX, MUS, PRAYERS, spawn, baseFoe, mkHuman, mkBeast, foeLook, destroyFoe, wpos, dS, boneW, hurtPlayer, hitFoe, sfx, toast, floatText, explode, gainFervor, enterBranch,
+        say(lines, cb) { say(lines); if (dlg) dlg.cb = cb || null; }, get E() { return E; }, get foes() { return foes; }, get hazards() { return hazards; }, get projs() { return projs; }, get time() { return time; }, get mode() { return mode; },
+        get dlg() { return dlg; }, get bossOn() { return bossOn; }, get boss() { return boss; },
+        get shake() { return shake; }, set shake(v) { shake = v; }, get hitstop() { return hitstop; }, set hitstop(v) { hitstop = v; },
+        get redFlash() { return redFlash; }, set redFlash(v) { redFlash = v; }, get whiteFlash() { return whiteFlash; }, set whiteFlash(v) { whiteFlash = v; }, get goldFlash() { return goldFlash; }, set goldFlash(v) { goldFlash = v; },
+        get ctrl() { return ctrl; }, set ctrl(v) { ctrl = v; }, get checkpoint() { return checkpoint; }, set checkpoint(v) { checkpoint = v; } };
+      // [story hook] extra internals for church.js / story.js
+      window.V3S = { startGame, mkPickup, RS, amb, npcs, hemi, moon, ambL, PL, MOONDIR, face, get fadeIn() { return fadeIn; }, set fadeIn(v) { fadeIn = v; }, set snapCam(v) { snapCam = v; }, get fin() { return fin; }, set fin(v) { fin = v; }, get pickups() { return pickups; }, get came() { return came; }, set came(v) { came = v; }, get areaT() { return areaT; }, set areaT(v) { areaT = v; }, set areaName(v) { areaName = v; }, get dawnT() { return dawnT; }, get bossDoneF() { return bossDoneF; } };
       window.V3DBG = { E, get foes() { return foes; }, RS, W3, scene, cam, R, FX, BEADS, amb, MUS, SWQ, pickups,
         tp(br, s) { E.br = br; E.s = s; E.lat = 0; snapCam = 1; enterBranch(W3.BR[br]); }, god() { E.maxhp = 99; E.hp = 99; }, fervor() { E.fervor = 100; }, give(id) { RS.owned.push(id); RS.eq.push(id); },
         start() { anyKey = 1; }, key, run(sec, keys = {}, nr) { manual = 1; Object.assign(key, keys); const n = Math.max(1, Math.round(sec * 60)); skipR = 1; for (let i = 0; i < n; i++) { if (i === n - 1 && !nr) skipR = 0; tick(1 / 60); } skipR = 0; for (const k in keys) key[k] = 0; }, auto() { manual = 0; last = performance.now(); },
