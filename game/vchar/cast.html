@@ -1,0 +1,42 @@
+<!doctype html><meta charset="utf-8"><title>VIGIL — Cast</title>
+<style>
+body{margin:0;background:#0c080e;color:#e4d6b4;font:15px "EB Garamond",Georgia,serif}
+header{padding:18px 24px 6px;display:flex;gap:18px;align-items:baseline;flex-wrap:wrap}
+h1{margin:0;font-size:26px;letter-spacing:.12em;color:#e9c46a}
+.poses button{background:#1c1420;color:#e4d6b4;border:1px solid #5a4630;padding:5px 12px;margin:2px;font:inherit;cursor:pointer}
+.poses button.on{background:#5a1a22;border-color:#e9c46a}
+#c{display:block;width:100%;background:radial-gradient(ellipse at 50% 35%,#3a2430 0%,#160e16 55%,#08060a 100%)}
+footer{padding:8px 24px;color:#8a7c68;font-size:13px}
+</style>
+<header><h1>VIGIL · THE CAST</h1><div class="poses" id="poses"></div></header>
+<canvas id="c"></canvas>
+<footer>Cel-shaded 3D models: Quaternius Universal Base Characters, Modular Fantasy Outfits and Universal Animation Library (CC0). Recoloured, shaded and rigged for VIGIL.</footer>
+<script src="three.min.js"></script>
+<script>window.OUT={elias:{s:1},young:{s:.8},mira:{s:.72},boy:{s:.66},tomas:{s:1.08},anselm:{s:1},widow:{s:.95},count:{s:1.12},cultist:{s:1},soldier:{s:1.02},sergeant:{s:1.2},archer:{s:.98}};
+const NAMES={elias:"Elias",young:"Elias (young)",mira:"Mira",boy:"Village boy",tomas:"Tomas",anselm:"Fr. Anselm",widow:"Widow",count:"Count Corvo",cultist:"Cultist",soldier:"Soldier",sergeant:"Sgt. Corrado",archer:"Crossbowman"};</script>
+<script src="vchar.js"></script>
+<script>
+const cv=document.getElementById('c'),g=cv.getContext('2d');
+const POSES={Idle:"stand",Walk:"walk",Run:"run",Attack:"atk0",Pray:"kneel",Cast:"cast",Hurt:"hurt"};
+let pose="stand";const pb=document.getElementById('poses');
+for(const [lab,k] of Object.entries(POSES)){const b=document.createElement('button');b.textContent=lab;if(k===pose)b.className='on';b.onclick=()=>{pose=k;[...pb.children].forEach(x=>x.className=x===b?'on':'')};pb.appendChild(b)}
+const keys=Object.keys(OUT);
+function size(){const w=cv.clientWidth;cv.width=w*devicePixelRatio;cv.height=Math.min(820,Math.max(520,w*.52))*devicePixelRatio;cv.style.height=cv.height/devicePixelRatio+'px'}
+addEventListener('resize',size);size();
+VCHAR.init('./').then(()=>{
+  const bw=34,bh=44,pad=3;
+  function frame(ms){
+    const t=ms/1000;g.clearRect(0,0,cv.width,cv.height);
+    const cols=6,rows=2,cw=cv.width/cols,ch=cv.height/rows,R=Math.min(cw/bw,(ch-40*devicePixelRatio)/bh)*.95;
+    keys.forEach((k,i)=>{
+      const n=pose,a=n==="stand"?t:n==="walk"||n==="run"?t*(n==="run"?9:6):((t*.7)%1.2);
+      const r=VCHAR.render(k,{_n:n,_a:a},R,bw,bh,pad,OUT[k].s);
+      const x=(i%cols)*cw+(cw-r.pw)/2,y=Math.floor(i/cols)*ch;
+      g.drawImage(r.cv,r.sx,r.sy,r.pw,r.ph,x,y,r.pw,r.ph);
+      g.fillStyle='#e4d6b4';g.font=`${15*devicePixelRatio}px Georgia`;g.textAlign='center';g.fillText(NAMES[k],x+r.pw/2,y+r.ph+16*devicePixelRatio);
+    });
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+});
+</script>

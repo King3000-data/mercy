@@ -1,5 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Vigil: The Burning Valley</title>
+<script src="vchar/three.min.js"></script>
+<script src="vchar/vchar.js"></script>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=EB+Garamond:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -364,7 +366,17 @@ const TR={
   {i:"v",vow:"e",g:.13,ev:parse("D4 - E4 F4 E4 D4 - - | C4 D4 F4 E4 D4 - - - | A4 - G4 A4 F4 G4 E4 - | D4 - - - - - - -")},
   {i:"o",g:.04,reg:[1,.3,0,0,0],ev:parse("D3 - - - - - - - - - - - - - - - | A2 - - - - - - - D3 - - - - - - -")}]}};
 const mus={tr:null,step:0,next:0,name:null,int:0,intT:0,tempo:1};
+// Recorded sacred music (game/audio/music, see CREDITS.md). Falls back to the synth score if a file can't play.
+const REC_CUES=new Set(["adoramus","ave","dread","battle","boss","valley","requiem","memory","angel","dawn","kyrie"]);
+const REC_VOL={kyrie:.9,battle:1,boss:1,dread:.95,valley:.85};const rec={cur:null,name:null,failed:{}};window.VREC=rec;window.VDBG={get E(){return E},get enemies(){return enemies},get T(){return T}};["pointerdown","keydown","touchstart"].forEach(ev=>addEventListener(ev,()=>{const el=rec.blocked;if(el&&el===rec.cur){rec.blocked=null;el.play().catch(()=>{rec.blocked=el})}},true));window.VMUS=()=>mus;
+function recFade(el,to,ms,done){const from=el.volume,t0=performance.now();clearInterval(el._fi);el._fi=setInterval(()=>{const k=Math.min(1,(performance.now()-t0)/ms);el.volume=Math.max(0,Math.min(1,from+(to-from)*k));if(k>=1){clearInterval(el._fi);done&&done()}},40)}
+function recPlay(n){const old=rec.cur;rec.cur=null;rec.name=n;if(old)recFade(old,0,1400,()=>{old.pause();old.src=""});
+  if(!n||!REC_CUES.has(n)||rec.failed[n])return false;
+  const el=new Audio("audio/music/"+n+".ogg");el.loop=n!=="kyrie";el.volume=0;el.preload="auto";el._v=(REC_VOL[n]||.8)*.75;
+  el.addEventListener("error",()=>{rec.failed[n]=1;if(rec.name===n){rec.cur=null;mus.name=null;playMusic(n)}});
+  const p=el.play();if(p&&p.catch)p.catch(()=>{rec.blocked=el});recFade(el,muted?0:el._v,1800);rec.cur=el;return true}
 function playMusic(n){if(mus.name===n)return;mus.name=n;if(!AC){mus.want=n;return}
+  if(recPlay(n)){musG.gain.cancelScheduledValues(AC.currentTime);musG.gain.setTargetAtTime(.0001,AC.currentTime,.25);mus.tr=null;if(TR[n])setRoom(TR[n].room);return}
   musG.gain.cancelScheduledValues(AC.currentTime);musG.gain.setTargetAtTime(.0001,AC.currentTime,.25);
   const ng=AC.createGain();ng.gain.value=.0001;ng.connect(musBus);ng.gain.setTargetAtTime(1,AC.currentTime+.5,.35);const old=musG;setTimeout(()=>{try{old.disconnect()}catch(e){}},2500);musG=ng;
   mus.tr=n?TR[n]:null;mus.step=0;mus.next=AC.currentTime+.55;mus.tempo=1;if(mus.tr)setRoom(mus.tr.room)}
@@ -378,7 +390,7 @@ function musicTick(){if(mus.want!==undefined){const w=mus.want;mus.want=undefine
       else if(p.i==="T")timpAt(t,e.f,gg)}
     mus.step++;mus.next+=sd}}
 $("muteB").textContent=muted?"✕":"♪";
-$("muteB").addEventListener("click",()=>{muted=!muted;$("muteB").textContent=muted?"✕":"♪";try{localStorage.setItem("vigil-mute",muted?"1":"0")}catch(e){}if(master)master.gain.value=muted?0:.85});
+$("muteB").addEventListener("click",()=>{muted=!muted;if(rec.cur)recFade(rec.cur,muted?0:rec.cur._v,300);$("muteB").textContent=muted?"✕":"♪";try{localStorage.setItem("vigil-mute",muted?"1":"0")}catch(e){}if(master)master.gain.value=muted?0:.85});
 // ================= RENDER: illustrated rig =================
 const INK="#0b0810";
 let FILLO=null,ZM=1; // flash override colour
@@ -401,6 +413,7 @@ const OUT_S=1.1;const OUT={
  boy:{s:.66,child:1,skin:"#e0b494",hair:"#4a3020",tunic:"#7a6a4a",legs:"#5a4a3a",shoe:"#3a2a1a"},
  young:{s:.8,child:1,skin:"#e2b08a",hair:"#2e1c10",tunic:"#6e4a30",legs:"#3c3026",shoe:"#24160c"},
 };
+window.OUT=OUT;if(window.VCHAR&&VCHAR.init)VCHAR.init("vchar/");
 const sn=Math.sin,cs=Math.cos;
 function joints(o,p){const s=o.s,hip=[(p.hx||0)*s,(p.hy===undefined?-16.5:p.hy*1.03)*s],lean=p.lean||0,TL=o.child?10.5:12.2;
   const neck=[hip[0]+sn(lean)*TL*s,hip[1]-cs(lean)*TL*s],hl=lean+(p.head||0),hr=o.child?3.1:2.5;
@@ -532,11 +545,17 @@ function drawChar(o,p,x,y,face=1,opt={}){const J=joints(o,p);
   const tr=ctx.getTransform(),R=Math.min(6.5,Math.hypot(tr.a,tr.b)||1),bw=70,bh=66,ox=x-bw/2,oy=y-bh+10,pw=Math.ceil(bw*R),ph=Math.ceil(bh*R);
   const A=CB.a,B=CB.b;if(A.width<pw||A.height<ph){A.width=B.width=Math.max(pw,A.width);A.height=B.height=Math.max(ph,A.height)}
   const g=A.getContext("2d");g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation="source-over";g.clearRect(0,0,pw+2,ph+2);g.setTransform(R,0,0,R,-ox*R,-oy*R);
-  const rot=opt.rot||0;
+  let rot=opt.rot||0;
+  // 3D cel-shaded model (vchar.js) when loaded; the code-drawn figure stays as the fallback
+  const V3=window.VCHAR&&VCHAR.has(o)?VCHAR.render(VCHAR.keyOf(o),p,R,bw,bh,10,o.s||1):null;
+  if(V3){if(p._n==="lie")rot=0;J.neck=V3.neck;J.af[1]=V3.hand;J.head=V3.head}
   if(o.cloak&&opt.cl&&!rot){cloakSim(opt.cl,x+(J.neck[0]-1)*face,y+J.neck[1]+.5,face,(o.s||1)*3.3,1/60);drawCloak(g,opt.cl,o,J,x,y,face)}
   g.save();g.translate(x,y);if(rot){g.translate(0,-(opt.ry||8));g.rotate(rot);g.translate(0,opt.ry||8)}g.scale(face,1);
   if(o.cloak&&(!opt.cl||rot)){g.beginPath();g.moveTo(J.neck[0]+1,J.neck[1]);g.quadraticCurveTo(J.hip[0]-6,J.hip[1]-2,J.hip[0]-5-(p.swing||0),J.hip[1]+10*o.s);g.lineTo(J.hip[0]-1,J.hip[1]+8);g.closePath();shapeFill(g,o.cloak,.5)}
-  drawFig(g,o,p,J);g.restore();
+  if(V3){g.imageSmoothingEnabled=true;g.imageSmoothingQuality="high";g.drawImage(V3.cv,V3.sx,V3.sy,V3.pw,V3.ph,-bw/2,-bh+10,bw,bh);
+    if(p.staff!==undefined&&p.staff!==null)staffAt(g,V3.hand,p.staff,o.s||1,p.glow);
+    if(p.prop==="ribbon"||o.ribbon){const h=p.prop==="ribbon"?V3.hand:[V3.head[0]-1.6*(o.s||1),V3.head[1]-.6];g.fillStyle="#b81c24";g.beginPath();g.moveTo(h[0]-.4,h[1]);g.quadraticCurveTo(h[0]+1.6,h[1]+2.5,h[0]+.2,h[1]+5.5);g.lineTo(h[0]+1.1,h[1]+5.6);g.quadraticCurveTo(h[0]+2.4,h[1]+2.4,h[0]+.6,h[1]-.2);g.closePath();g.fill()}
+  }else drawFig(g,o,p,J);g.restore();
   // painterly light: occlusion toward the feet, shadow side away from the light, warm rim on the lit edge
   const ld=lightDir(x),cx0=(x-ox)*R,fy=(y-oy)*R,hy=(y-34*(o.s||1)-oy)*R;
   g.save();g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation="source-atop";
@@ -545,7 +564,7 @@ function drawChar(o,p,x,y,face=1,opt={}){const J=joints(o,p);
   const b=B.getContext("2d");b.setTransform(1,0,0,1,0,0);b.globalCompositeOperation="source-over";b.clearRect(0,0,pw+2,ph+2);b.drawImage(A,0,0,pw,ph,0,0,pw,ph);b.globalCompositeOperation="source-in";
   b.fillStyle=MAP&&MAP.name==="valley"?"rgba(255,160,90,.75)":"rgba(255,222,170,.6)";b.fillRect(0,0,pw,ph);b.globalCompositeOperation="destination-out";b.drawImage(A,0,0,pw,ph,-ld*.85*R,.35*R,pw,ph);
   g.globalCompositeOperation="source-atop";g.drawImage(B,0,0,pw,ph,0,0,pw,ph);g.restore();
-  if(opt.flash){g.save();g.translate(x,y);if(rot){g.translate(0,-(opt.ry||8));g.rotate(rot);g.translate(0,opt.ry||8)}g.scale(face,1);FILLO=opt.flashC||"#ffffff";g.globalAlpha=opt.flash;drawFig(g,o,p,J);FILLO=null;g.restore()}
+  if(opt.flash&&!V3){g.save();g.translate(x,y);if(rot){g.translate(0,-(opt.ry||8));g.rotate(rot);g.translate(0,opt.ry||8)}g.scale(face,1);FILLO=opt.flashC||"#ffffff";g.globalAlpha=opt.flash;drawFig(g,o,p,J);FILLO=null;g.restore()}
   // contact shadow + composite
   ctx.save();const a0=opt.alpha===undefined?1:opt.alpha;
   if(!rot&&MAP){const gy=groundAt(x),d=gy-y;if(d>-3&&d<26){const k=(1-Math.max(0,d)/26)*a0;const sg=ctx.createRadialGradient(x,gy,0,x,gy,10*(o.s||1));sg.addColorStop(0,`rgba(0,0,0,${.5*k})`);sg.addColorStop(1,"rgba(0,0,0,0)");ctx.fillStyle=sg;ctx.save();ctx.translate(x,gy);ctx.scale(1,.24);ctx.translate(-x,-gy);ctx.beginPath();ctx.arc(x,gy,10*(o.s||1),0,7);ctx.fill();ctx.restore()}}
@@ -586,6 +605,8 @@ const POSE={
  carve:t=>({hy:-8,lean:.25,head:.3,legs:[[1.5,.3],[1.4,.4]],arms:[[1.1+sn(t*6)*.15,.9],[.9,1.1]]}),
  lie:()=>({legs:[[.1,.05],[-.1,.05]],arms:[[.3,.4],[-.1,.3]],eyesClosed:1}),
 };
+// tag every pose with its name + argument so the 3D renderer can pick the matching animation clip
+for(const k in POSE){const f=POSE[k];POSE[k]=(...a)=>{const r=f(...a);if(r&&typeof r==="object"&&!r._n){r._n=k;r._a=a[0]}return r}}
 function animPose(st,t,vx){return Math.abs(vx)>60?POSE.run(t*12):Math.abs(vx)>6?POSE.walk(t*9):POSE.stand(t)}
 // ================= PAINTED DIALOGUE PORTRAITS =================
 // Bust illustrations in the dialogue box (style bible rule 2). Facing right, 3/4 view, cel-shaded, firelit rim.
@@ -1925,9 +1946,9 @@ const DS=2;const dk=document.createElement("canvas");dk.width=W*DS;dk.height=H*D
 const grain=document.createElement("canvas");grain.width=grain.height=160;{const g=grain.getContext("2d"),id=g.createImageData(160,160);for(let i=0;i<id.data.length;i+=4){const v=Math.random()*255|0;id.data[i]=id.data[i+1]=id.data[i+2]=v;id.data[i+3]=255}g.putImageData(id,0,0)}
 let grainPat=null,vign=null;
 function npcPose(n){const t=n.t;switch(n.pose){
-  case"kneel":return Object.assign(POSE.kneel(),{eyesClosed:0,sad:1});case"cower":return POSE.cower(t);case"bless":return n.raise?{legs:[[.1,.05],[-.1,.05]],arms:[[2.9,.1],[.3,.5]],prop:"cross",lean:-.05}:POSE.bless(t);
+  case"kneel":return Object.assign(POSE.kneel(),{eyesClosed:0,sad:1});case"cower":return POSE.cower(t);case"bless":return n.raise?{_n:"bless",legs:[[.1,.05],[-.1,.05]],arms:[[2.9,.1],[.3,.5]],prop:"cross",lean:-.05}:POSE.bless(t);
   case"sit":return POSE.sit();case"down":return Object.assign(POSE.lie(),{eyesClosed:!!n.closed});
-  case"anoint":return{hy:-9,lean:.3,head:.3,legs:[[1.5,1.52],[.05,1.62]],arms:[[1.2,.3],[.5,.6]],stole:1};
+  case"anoint":return{_n:"anoint",hy:-9,lean:.3,head:.3,legs:[[1.5,1.52],[.05,1.62]],arms:[[1.2,.3],[.5,.6]],stole:1};
   default:{const p=Math.abs(n.vx)>4?POSE.walk(t*9):POSE.stand(t);return p}}}
 function drawNPC(n){if(!n.vis)return;const p=npcPose(n);p.staff=n.staff?.15:null;
   const opt={cl:n.cl};let y=n.y;if(n.hop>0)y-=Math.sin(n.hop/.3*Math.PI)*8;
@@ -1935,7 +1956,7 @@ function drawNPC(n){if(!n.vis)return;const p=npcPose(n);p.staff=n.staff?.15:null
   return drawChar(n.o,p,n.x,y,n.face,opt)}
 function playerPose(){if(E.pose){const P=E.pose==="lift"?POSE.lift():E.pose==="reach"?POSE.reach(E.t*12):POSE[E.pose]();if(E.pose==="kneel")P.eyesClosed=!!S.hold;return P}
   switch(E.st){case"atk":{const p=POSE[E.atk.pose](E.stT/E.atk.dur);return p}case"charge":{const p=POSE.charge(E.t);p.glow=Math.min(1,E.chg/.42);return p}case"roll":return POSE.roll();case"throw":return POSE.throw(E.stT/.3);case"hurt":return POSE.hurt();
-   case"heal":return POSE.pray();case"michael":return{legs:[[.15,.05],[-.15,.05]],arms:[[3,.1],[2.8,.1]],staff:0,glow:1};}
+   case"heal":return POSE.pray();case"michael":return{_n:"michael",legs:[[.15,.05],[-.15,.05]],arms:[[3,.1],[2.8,.1]],staff:0,glow:1};}
   if(!E.onG){if(E.djT>.2)return POSE.flip(E.t);return E.vy<0?POSE.jump():POSE.fall()}return animPose(0,E.t,E.vx)}
 function drawPlayer(){const blink=E.inv>0&&E.st!=="hurt"&&Math.floor(E.inv*16)%2&&combat;
   const p=playerPose();if(!E.hasStaff)p.staff=null;if(V.justice&&p.staff!==null&&p.staff!==undefined)p.glow=Math.max(p.glow||0,.25*V.justice);
@@ -1946,15 +1967,15 @@ function drawPlayer(){const blink=E.inv>0&&E.st!=="hurt"&&Math.floor(E.inv*16)%2
   if(E.st==="charge"&&E.chg>=.42)opt.flash=.18+Math.sin(time*20)*.1,opt.flashC="#ffe6a0";
   if(blink)opt.alpha=.45;
   if(E.djT>0&&!E.onG){ctx.save();ctx.globalCompositeOperation="lighter";ctx.globalAlpha=E.djT/.45*.8;for(const s of[-1,1]){ctx.save();ctx.translate(E.x-E.face*2,E.y-22);ctx.scale(s,1);for(let i=0;i<5;i++){ctx.fillStyle="rgba(255,246,220,.5)";ctx.beginPath();ctx.ellipse(-8-i*2.6,-4+i*2.2,7-i,1.6,-.5+i*.18,0,7);ctx.fill()}ctx.restore()}ctx.restore()}
-  const SK=espReady()&&espKey(),SF=SK&&ESPR_DATA[SK];
+  const SK=!(window.VCHAR&&VCHAR.has(OUT.elias))&&espReady()&&espKey(),SF=SK&&ESPR_DATA[SK];
   if(SF){const on=!!E.hasStaff&&p.staff!==null&&p.staff!==undefined;
     if(E.st==="roll"){ctx.save();ctx.globalAlpha=.25;drawSprite(SF,E.x-E.vx*.04,E.y+1,E.face,{rot:opt.rot-E.face*.6,ry:10,flash:.8,flashC:"#a8b8ff"},on,p);ctx.restore()}
     const r=drawSprite(SF,E.x,E.y+1,E.face,opt,on,p);
-    if(E.pose==="lift"&&S.npc&&S.npc.mira.held){const M=S.npc.mira;drawChar(M.o,{hy:-16,legs:[[.2,.3],[-.1,.3]],arms:[[2.7,.2],[.4,.5]]},E.x+2,E.y-30,1)}
+    if(E.pose==="lift"&&S.npc&&S.npc.mira.held){const M=S.npc.mira;drawChar(M.o,{_n:"held",hy:-16,legs:[[.2,.3],[-.1,.3]],arms:[[2.7,.2],[.4,.5]]},E.x+2,E.y-30,1)}
     return r}
   if(E.st==="roll"){ctx.save();ctx.globalAlpha=.25;drawChar(OUT.elias,p,E.x-E.vx*.04,E.y+1,E.face,{rot:opt.rot-E.face*.6,ry:10,flash:1,flashC:"#a8b8ff"});ctx.restore()}
   const r=drawChar(OUT.elias,p,E.x,E.y+1,E.face,opt);
-  if(E.pose==="lift"&&S.npc&&S.npc.mira.held){const M=S.npc.mira;drawChar(M.o,{hy:-16,legs:[[.2,.3],[-.1,.3]],arms:[[2.7,.2],[.4,.5]]},E.x+2,E.y-30,1)}
+  if(E.pose==="lift"&&S.npc&&S.npc.mira.held){const M=S.npc.mira;drawChar(M.o,{_n:"held",hy:-16,legs:[[.2,.3],[-.1,.3]],arms:[[2.7,.2],[.4,.5]]},E.x+2,E.y-30,1)}
   return r}
 function flameOld(x,y,s,t){const g=ctx;g.save();g.globalCompositeOperation="lighter";for(let k=0;k<3;k++){const h=(10+k*-2.6)*s*(1+Math.sin(t*13+k*2+x)*.12),w=(4-k)*s;
   const gr=g.createRadialGradient(x,y-h*.25,0,x,y-h*.3,h*.8);gr.addColorStop(0,["rgba(255,240,180,.9)","rgba(255,170,60,.7)","rgba(255,90,30,.5)"][2-k]);gr.addColorStop(1,"rgba(255,60,20,0)");

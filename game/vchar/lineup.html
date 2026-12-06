@@ -1,0 +1,28 @@
+<!doctype html><meta charset="utf-8"><title>VIGIL — character lineup</title>
+<style>body{margin:0;background:#120d14;color:#d8ccb0;font:14px Georgia,serif}canvas{display:block;image-rendering:auto}#c{background:radial-gradient(ellipse at 50% 30%,#3a2630,#0c080e 75%)}</style>
+<canvas id="c" width="2400" height="560"></canvas><pre id="log"></pre>
+<script src="three.min.js"></script>
+<script>window.OUT={elias:{s:1},mira:{s:.72},tomas:{s:1.08},anselm:{s:1},count:{s:1.12},cultist:{s:1},widow:{s:.95},boy:{s:.66},young:{s:.8},soldier:{s:1.02},sergeant:{s:1.2},archer:{s:.98}};</script>
+<script src="vchar.js"></script>
+<script>
+const log=m=>document.getElementById('log').textContent+=m+"\n";
+const cv=document.getElementById('c'),g=cv.getContext('2d');
+const keys=Object.keys(OUT);
+const q=new URLSearchParams(location.search);const POSEN=q.get('pose')||'stand',ARG=+(q.get('a')||0);
+VCHAR.init('./').then(()=>{
+  if(VCHAR.S.err){log('ERR '+VCHAR.S.err);return}
+  const R=+(q.get('R')||9),bw=34,bh=44,pad=3;const only=q.get('only');const ks=only?only.split(','):keys;
+  function frame(t){
+    g.clearRect(0,0,cv.width,cv.height);
+    ks.forEach((k,i)=>{
+      const p={_n:POSEN,_a:POSEN==='stand'?t/1000:ARG};
+      const r=VCHAR.render(k,p,R,bw,bh,pad,OUT[k].s);
+      const x=10+i*(r.pw+6),y=10;
+      g.drawImage(r.cv,r.sx,r.sy,r.pw,r.ph,x,y,r.pw,r.ph);
+      g.fillStyle='#d8ccb0';g.fillText(k,x+20,y+r.ph+14);
+    });
+    if(!q.get('still'))requestAnimationFrame(frame);
+  }
+  frame(0);log('ok '+JSON.stringify(Object.keys(VCHAR.S.clips).length));
+});
+</script>
