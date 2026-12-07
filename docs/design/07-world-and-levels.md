@@ -8,7 +8,17 @@ MERCY is a **linear pilgrimage made of open hubs**. Each act centres on a hub to
 
 - Inside an act, the full metroidvania loop applies: locked paths, new abilities, a return to the hub.
 - Between acts, a **road map** (an illuminated itinerary map in the style of the *Tabula Peutingeriana* and Matthew Paris) allows travel back to any earlier hub. The game justifies the trip: rest days, restitutions, side quests.
-- **Time is narrative, not a clock.** Dates advance only at act ends, and the calendar never punishes exploration. **Authored timers** exist only inside specific scenes ("before the second bell": the cave, the Somma bridge). They are always shown on screen and never hidden.
+- **The world keeps real time (18).**
+  - In levels: 1 real minute = 6 game minutes.
+  - Between hubs: the travel map, with real distances at ~25–30 km/day on foot. The route is ~440 km, 17 walking days at par.
+  - Day and night run on the canonical hours, with computed sun and moon for 1300.
+  - Weather is seasonal: authored anchors plus seeded variation.
+  - The **Calendar of Things to Come** shows every scheduled event as "days until", with honest uncertainty.
+  - Each act's main beat waits inside a window; arriving late plays an authored late variant (18 §3.6).
+  - Being late changes the story and never ends the game.
+  - **The clock stops** in boss fights, cutscenes, dialogue and menus (18 §8).
+  - **Authored timers** still exist inside specific scenes ("before the second bell": the cave, the Somma bridge). They are always shown on screen.
+- **Slack:** a par run reaches Rome on Wed 6 Apr with 4–6 days to spare. Detours show their day cost before they are chosen (18 §3.2).
 - Restitution trips are allowed after the Rome finale, in the post-game "Eastertide" (until Pentecost, 29 May), which leads into the 15-day Jubilee epilogue (09 §6).
 
 ## 2. Regions and hubs

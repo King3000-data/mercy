@@ -25,7 +25,24 @@ Related docs: equipment in 04, sacred objects in 05, the soul and virtues in 09,
 **Round-4 feedback requirement:** every input shown in the controls screen must have a working action. Ticket for godot: an input-map test that fails when a listed action has no handler (this doc does not run it).
 
 ### 0.2 Why stamina
-Stamina is kept but generous (base 80, regen 30/s after 0.6 s). It makes a 16-year-old in wool feel mortal and makes armour weight matter (04 §3). It also gives the parry–riposte loop a rhythm. Light attacks cost 8 and heavies 18. **Guard costs nothing while held**; blocked hits cost stamina. This keeps the flow fast, Castlevania-like, and less punishing than a soulslike.
+Stamina is kept but generous (base 80, regen 30/s after 0.6 s). It makes a 16-year-old in wool feel mortal and makes armour weight matter (04 §3). It also gives the parry–riposte loop a rhythm. **Stamina is light and spent only on roll, backdash, guard and heavy** (*default, pending user confirmation*):
+
+- **Light attacks, aerials and plunges are free.**
+- Heavy attacks and thrusts cost 18.
+- The roll costs 18 and the backdash 10.
+- Holding guard is free; each blocked hit costs stamina by its weight (light 6, heavy 14, boss 20).
+- An empty bar only stops rolls, heavies and guard until it refills. Elias is never stunned or left defenceless by running out.
+
+This keeps the flow fast and Castlevania-like, and less punishing than a soulslike.
+
+**Time and the body (18 §2.1):**
+
+- **Fatigue:** after 18 h awake, stamina regen −10%; after 30 h, −25%.
+- **Cold:** wet and cold costs −15% max HP until Elias is warm.
+- **Hunger:** after 24 h without food, max stamina −10%.
+- **Heat:** in Act 7, full sun gives −10% regen.
+
+None of these can kill Elias outside combat, and sleep, a fire or a meal clears them.
 
 ### 0.3 Poise and stagger
 - Every attacker has poise. A hit deals poise damage (light 8, heavy 22, thrust 14, plunge 30). At 0 the target staggers for 40 f, and poise resets after 3 s without hits.

@@ -47,6 +47,11 @@ Assumption: **one creator plus AI helpers** (code agents, art and audio tools, w
 - `ngplus_carry.json`: difficulty ids `pilgrim, wayfarer, penitent, martyr` (it currently has `normal`; rename or alias).
 - `music.gd`: rename `rosary` → `shrine` and `boss_malacoda` → per-boss keys.
 - Demo JS → Godot port: rewrite Count lines per 14.
+- **Time, travel and weather:**
+  - **Autoloads:** `GameClock` (with a pause stack: boss, cutscene, dialogue, menu, confession, death), `Calendar`, `Weather`, `WorldEvents` (countdown and knowledge ranges) and `Schedules`.
+  - **Boss fights:** a lighting and weather snapshot is taken at the arena seal and restored on retry, and saving is locked during the fight.
+  - **Rendering:** a sun/moon-driven sky, with baked 4-state lighting on the phone tier.
+  - **Data files:** listed in 18 §10. This is the M1 vertical-slice scope for the demo (18 §9).
 
 ## Sources
 Planning estimates are design judgements, not sourced figures.

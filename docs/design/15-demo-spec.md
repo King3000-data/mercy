@@ -6,6 +6,23 @@ The demo is the proof of concept. It contains the full Prologue and the full Act
 
 - Prologue: Thursday 10 March 1300, night.
 - Act 1: Friday 11 March (dawn) to Saturday 12 March (dawn).
+- The final card is Sunday 13 March, dawn, on the road to Siena.
+
+**Time, day/night and weather in the demo (full spec in 18 §9):**
+
+- **Clock:** about 2.5 game days on the live clock at 6×, with canonical-hour bells from the abbey. Valcorvo's bell is broken, so it is silent.
+- **Sun and moon:** computed for 43.4° N. Sunrise is 06:05 and sunset 18:11 on 11 March. The moon is waning gibbous and rises late.
+- **Weather:**
+  - prologue: a clear, cold tramontana night
+  - Friday: grey, with the scirocco rising
+  - Friday night: rain all night (A10), which puts out the farm fires and floods the ford until Sext on Saturday
+  - Saturday dawn: fog in the gorge (A12–A13)
+- **Countdown page:** three events:
+  - "The Remnant leaves the Rocca Vecchia" (1–3 days, narrowing)
+  - "Tonight: the cave" (if learned)
+  - "The Vigil at the Lateran: in 29 days"
+- **Time costs:** the burial (2–3 h), sleep, the smith (4 h), and waiting at Monteriggioni's gate until Prime.
+- **Pauses:** all three bosses pause the clock and freeze the lighting. There is one travel-map leg (preview only).
 
 ## 1. Length budget
 
@@ -100,7 +117,8 @@ Codes: **[C]** combat, **[E]** exploration, **[M]** moral beat (named record), *
 5. Reputation shown by behaviour only.
 6. Liturgy and layout per 13 (veil, aumbry, Compline, no pews, bell logic).
 7. Three bosses with distinct music themes.
-8. Autosave and manual saves using the 20-slot UI (16), with the date stamp "11 March 1300".
+8. Autosave and manual saves using the 20-slot UI (16), with the date stamp "11 March 1300" and the canonical hour.
+9. A live day/night cycle with canonical-hour bells, a rain night and a fog dawn, NPCs changing schedule for rain and Lenten meals, a countdown event that fires on schedule whether or not Elias is there, and boss fights that do not advance the clock (18 §9). This must run at 60 fps on the phone tier.
 
 ## Sources
 See 01, 06, 09, 12, 13. Abbadia a Isola: Wikipedia "Abbadia a Isola" (11th-c. abbey on the Via Francigena). Monteriggioni: Wikipedia.

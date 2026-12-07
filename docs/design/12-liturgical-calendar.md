@@ -106,12 +106,20 @@ The incongruity is used on purpose: the Church sings "*Haec nox est*" in sunligh
 | Canonical hour | Approx. clock, early April | Use in game |
 |---|---|---|
 | Matins/Lauds (night) | 02:00–05:00 | In Holy Week, anticipated the evening before as **Tenebrae** (Wed/Thu/Fri evenings); the candles of the hearse are put out one by one |
-| Prime | ~06:00 | Shrines open; pilgrims set out |
-| Terce | ~09:00 | Holy Saturday Vigil begins (decision above) |
+| Prime | sunrise (~06:05 on 11 Mar; ~05:16 on 9 Apr) | Shrines open; pilgrims set out |
+| Terce | ~09:00 (computed ~08:40 on 9 Apr in Rome; 18 §4.2) | Holy Saturday Vigil begins (decision above; *default, pending user confirmation*) |
 | Sext | ~12:00 | The noonday devil (Act 7) |
 | None | ~15:00 | Hour of Christ's death; Good Friday reflection |
 | Vespers | ~17:30 | |
 | Compline | at nightfall | Prologue opens just after it |
+
+**The game clock uses these hours as temporal (unequal) hours computed from the real sun.** The sun, moon and weather tables for every day of March–April 1300 are in **18 §4–5**:
+
+- the equinox fell on about 12–13 March (Julian)
+- the moon was new on Mon 21 Mar
+- the astronomical full moon fell on Tue 5 Apr, and the ecclesiastical Paschal full moon on Thu 7 Apr (golden number 9)
+
+The Sienese year still read 1299 until 25 March (*stile dell'Incarnazione*; codex note, 18 §4.5).
 
 Cards show the date in a period style, for example "*Thursday of the second week of Lent, the tenth day of March, in the Year of Our Lord 1300*". Italian civil time ("Italian hours" counted from sunset) is **not** used on screen: its spread before the mid-14th century is uncertain.
 

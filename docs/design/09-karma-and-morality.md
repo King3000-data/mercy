@@ -329,6 +329,19 @@ Superstition moves through the same channels as rumour (06 §3).
 - **Communities page.** Each community gets a one-line impression that changes with standing: "Valcorvo: grateful, wary." The page also lists the rumours Elias has heard about himself.
 - **No popups** of the "+5 Trust" kind. In accessibility mode an optional subtle icon appears on dialogue portraits (open hand, closed hand, lowered eyes) for players who need explicit cues (08).
 
+## 11. Time and morality (with 18)
+The world clock (18) makes time a real resource. These rules keep it from becoming a moral trap:
+
+1. **Lateness is not a sin.** Arriving after a deadline changes the world (18 §3.3), never the soul by itself. The soul records only the **act that caused** the lateness, judged by what it was:
+   - Staying to bury Giacomina's husband, tending a wounded companion, or carrying a sick pilgrim to a hospice is charity. Mercy +, the Long-road grace progress is unaffected, and nothing is recorded against Elias.
+   - Leaving a dying man in order to keep the schedule is judged by that man's record (§7). If he could have been helped at small cost, it is a sin of omission (venial; charity −) [U, theological reviewer].
+   - Lingering from sloth while a known deadline passes (for example, sleeping through the letter deadline on the travel map after the warning) gives sloth +1. It is not mortal: lateness is matter, but the gravity is set by intent and harm.
+2. **Sunday and feast Mass (18 §3.4).** Missing it with cause (travel without a church, the sick, real emergency) is not recorded. Missing it from sloth when Mass is at hand is recorded. Provisionally that is venial plus sloth +1, flagged [U] for the theological reviewer; it is never shown as a game-ending sin.
+3. **Lenten fasting (18 §6.2).** One main meal after None, abstaining from meat. Elias fasts by default. Breaking the fast without cause is venial plus gluttony +1. The sick, wounded and heavy labourers are excused (the game applies the excuse automatically when Elias is wounded below 50% HP, or after a labour session).
+4. **Events that fire without Elias** (18 §7) use the same deterministic consequence scripts as everything else. A death that happens because Elias was elsewhere is **never** recorded as his sin. It is recorded as a fact ("Monna Tessa's inn closed. I was in Cortona."). It can still change **reputation**: the people who needed him may resent his absence (temperament rules, §10).
+5. **Restitution travel costs real days.** Before Easter it spends slack; after Easter it is done in Eastertide (18 §3.5). Absolution is never delayed by the clock. Only the restitution quest takes time.
+6. **Confession costs time** (20–40 min, plus a queue in Rome). It is never blocked by the deadline: a confessor is always reachable before the Vigil (Bartolo travels with Elias from Act 3; the abbey in the demo).
+
 ## Sources
 - Aquinas, *Summa Theologiae* I-II q.88 a.3 (venial disposes to mortal); I-II q.51–52 (habits); II-II q.62 (restitution); q.64 a.3, a.7 (killing; self-defence; double effect); q.110 (lying). New Advent: https://www.newadvent.org/summa/
 - Fourth Lateran Council (1215), canons 20–21: Papal Encyclicals Online / Fordham Medieval Sourcebook.

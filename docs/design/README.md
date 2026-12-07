@@ -17,6 +17,8 @@
 
 **Demo.** The Prologue and Act 1, 2–3 h, with 3 bosses and 5 in-demo consequence payoffs (15).
 
+**Time.** The world keeps real time (18): real distances on a travel map, day and night on the canonical hours, seasonal weather, scheduled events with a visible countdown, and a fixed Easter deadline with generous, visible slack. Being late changes the story and never ends the game. The clock stops in boss fights, cutscenes, dialogue and menus.
+
 ## Files
 | File | Contents |
 |---|---|
@@ -38,5 +40,17 @@
 | [15-demo-spec.md](15-demo-spec.md) | The 2–3 h demo, scene by scene |
 | [16-menus-and-saves.md](16-menus-and-saves.md) | Live 3D menu, 20 slots, options, NG+ |
 | [17-endings-and-branching.md](17-endings-and-branching.md) | Permadeath table, branch map, 10 endings as data, paths back |
+| [18-time-travel-weather.md](18-time-travel-weather.md) | Real travel times (~440 km, 17 walking days), action durations, deadline and slack, canonical-hour clock with computed sun and moon for 1300, seasonal weather, NPC behaviour by season/weather/hour, the countdown tracker, time pauses in boss fights, demo scope, Godot handoff |
+
+## Defaults in force (default, pending user confirmation)
+The user has not yet answered these. Every affected file marks them "*default, pending user confirmation*".
+
+| # | Default | Where |
+|---|---|---|
+| 1 | Antagonist **Concept A**: Bernardo "il Salato" and the Palestrina Remnant | 01, 02, 06, 17 |
+| 2 | **Easter Vigil on Holy Saturday morning** (begins at about Terce, ~08:40–09:00, Sat 9 Apr) | 12 §6–7, 13, 18 §3–4 |
+| 3 | **Light stamina:** only roll, backdash, guard (blocked hits) and heavy/thrust cost stamina; light attacks are free | 03 §0.2 |
+| 4 | **Fra Ugolino's trial is shown on screen**, with a cut-away before any sentence is carried out | 02, 18 §7.2 |
+| 5 | **Norcia region is kept, optional,** framed as a rumour just beginning (the legend is 15th-century; the lake is snowbound in March–April) | 06 §3.6, 18 §5.2 |
 
 **Supersedes** the Count Ruggero plot in `docs/full-game-plan.md`. That file keeps the route and the Vigil ending, which this GDD builds on.
