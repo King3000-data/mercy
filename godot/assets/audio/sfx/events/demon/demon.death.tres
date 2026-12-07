@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="SfxEvent" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/audio/sfx_event.gd" id="1_s"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/demon/demon_death_01.ogg" id="2_a"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/demon/demon_death_02.ogg" id="3_a"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/demon/demon_death_03.ogg" id="4_a"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/demon/demon_death_04.ogg" id="5_a"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/demon/demon_death_05.ogg" id="6_a"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/demon/demon_death_06.ogg" id="7_a"]
+
+[resource]
+script = ExtResource("1_s")
+id = &"demon.death"
+category = "creature"
+streams = Array[AudioStream]([ExtResource("2_a"), ExtResource("3_a"), ExtResource("4_a"), ExtResource("5_a"), ExtResource("6_a"), ExtResource("7_a")])
+volume_jitter_db = 1.5
+pitch_min = 0.94
+pitch_max = 1.04
+max_distance = 55.0
+unit_size = 8.0
+max_voices = 4
+priority = 8
+bus = &"Voice"

@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="SfxEvent" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/audio/sfx_event.gd" id="1_s"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/land/land_thump_critical_01.ogg" id="2_a"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/land/land_thump_critical_02.ogg" id="3_a"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/land/land_thump_critical_03.ogg" id="4_a"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/land/land_thump_critical_04.ogg" id="5_a"]
+
+[resource]
+script = ExtResource("1_s")
+id = &"land.thump.critical"
+category = "impact"
+streams = Array[AudioStream]([ExtResource("2_a"), ExtResource("3_a"), ExtResource("4_a"), ExtResource("5_a")])
+volume_jitter_db = 1.5
+pitch_min = 0.94
+pitch_max = 1.06
+max_distance = 45.0
+unit_size = 6.0
+duck_music = 0.35
+max_voices = 5
+priority = 6
+bus = &"World"

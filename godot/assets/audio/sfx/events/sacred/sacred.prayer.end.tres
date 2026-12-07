@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="SfxEvent" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/audio/sfx_event.gd" id="1_s"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sacred/sacred_prayer_end_01.ogg" id="2_a"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sacred/sacred_prayer_end_02.ogg" id="3_a"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sacred/sacred_prayer_end_03.ogg" id="4_a"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sacred/sacred_prayer_end_04.ogg" id="5_a"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sacred/sacred_prayer_end_05.ogg" id="6_a"]
+
+[resource]
+script = ExtResource("1_s")
+id = &"sacred.prayer.end"
+category = "sacred"
+streams = Array[AudioStream]([ExtResource("2_a"), ExtResource("3_a"), ExtResource("4_a"), ExtResource("5_a"), ExtResource("6_a")])
+volume_jitter_db = 0.5
+pitch_min = 0.99
+pitch_max = 1.01
+spatial = false
+occlusion = false
+max_voices = 2
+priority = 6
+bus = &"World"

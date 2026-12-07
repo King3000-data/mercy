@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="SfxEvent" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/audio/sfx_event.gd" id="1_s"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/voice/voice_yield_01.ogg" id="2_a"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/voice/voice_yield_02.ogg" id="3_a"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/voice/voice_yield_03.ogg" id="4_a"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/voice/voice_yield_04.ogg" id="5_a"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/voice/voice_yield_05.ogg" id="6_a"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/voice/voice_yield_06.ogg" id="7_a"]
+
+[resource]
+script = ExtResource("1_s")
+id = &"voice.yield"
+category = "voice"
+streams = Array[AudioStream]([ExtResource("2_a"), ExtResource("3_a"), ExtResource("4_a"), ExtResource("5_a"), ExtResource("6_a"), ExtResource("7_a")])
+volume_db = -3.0
+volume_jitter_db = 1.0
+pitch_min = 0.97
+pitch_max = 1.03
+max_distance = 45.0
+unit_size = 6.0
+cooldown = 1.0
+max_voices = 3
+priority = 7
+bus = &"Voice"
+notes = "sobbing surrender; pair with item.weapon.drop"

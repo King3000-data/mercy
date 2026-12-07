@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="SfxEvent" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/audio/sfx_event.gd" id="1_s"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/swing/swing_medium_01.ogg" id="2_a"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/swing/swing_medium_02.ogg" id="3_a"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/swing/swing_medium_03.ogg" id="4_a"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/swing/swing_medium_04.ogg" id="5_a"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/swing/swing_medium_05.ogg" id="6_a"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/swing/swing_medium_06.ogg" id="7_a"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/swing/swing_medium_07.ogg" id="8_a"]
+
+[resource]
+script = ExtResource("1_s")
+id = &"swing.staff"
+category = "swing"
+streams = Array[AudioStream]([ExtResource("2_a"), ExtResource("3_a"), ExtResource("4_a"), ExtResource("5_a"), ExtResource("6_a"), ExtResource("7_a"), ExtResource("8_a")])
+volume_jitter_db = 1.5
+pitch_min = 0.85
+pitch_max = 0.92
+max_distance = 30.0
+unit_size = 4.0
+max_voices = 4
+priority = 4
+bus = &"World"

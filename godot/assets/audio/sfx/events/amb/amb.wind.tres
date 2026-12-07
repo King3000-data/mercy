@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="SfxEvent" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/audio/sfx_event.gd" id="1_s"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/amb/amb_wind_01.ogg" id="2_a"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/amb/amb_wind_02.ogg" id="3_a"]
+
+[resource]
+script = ExtResource("1_s")
+id = &"amb.wind"
+category = "ambience"
+streams = Array[AudioStream]([ExtResource("2_a"), ExtResource("3_a")])
+volume_jitter_db = 0.0
+pitch_min = 1.0
+pitch_max = 1.0
+spatial = false
+loop = true
+occlusion = false
+max_voices = 3
+priority = 1
+steal = 1
+bus = &"Ambience"

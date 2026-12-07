@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="SfxEvent" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/audio/sfx_event.gd" id="1_s"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/hit/hit_sword_plate_01.ogg" id="2_a"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/hit/hit_sword_plate_02.ogg" id="3_a"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/hit/hit_sword_plate_03.ogg" id="4_a"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/hit/hit_sword_plate_04.ogg" id="5_a"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/hit/hit_sword_plate_05.ogg" id="6_a"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/hit/hit_sword_plate_06.ogg" id="7_a"]
+
+[resource]
+script = ExtResource("1_s")
+id = &"hit.sword.plate"
+category = "combat"
+streams = Array[AudioStream]([ExtResource("2_a"), ExtResource("3_a"), ExtResource("4_a"), ExtResource("5_a"), ExtResource("6_a"), ExtResource("7_a")])
+volume_jitter_db = 1.5
+pitch_min = 0.95
+pitch_max = 1.05
+max_distance = 50.0
+unit_size = 8.0
+max_voices = 6
+priority = 8
+bus = &"World"
+tail_layers = PackedStringArray("hit.tail.ring")
+intensity_layers = {"heavy": PackedStringArray("hit.layer.thump"), "critical": PackedStringArray("hit.layer.thump", "hit.layer.crit"), "execute": PackedStringArray("hit.layer.execute", "hit.layer.crit")}
+intensity_volume_db = {"light": -3.0, "heavy": 0.0, "critical": 1.5, "execute": 2.5}

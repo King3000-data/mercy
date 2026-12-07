@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="SfxEvent" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/audio/sfx_event.gd" id="1_s"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/move/move_cloth_01.ogg" id="2_a"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/move/move_cloth_02.ogg" id="3_a"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/move/move_cloth_03.ogg" id="4_a"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/move/move_cloth_04.ogg" id="5_a"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/move/move_cloth_05.ogg" id="6_a"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/move/move_cloth_06.ogg" id="7_a"]
+
+[resource]
+script = ExtResource("1_s")
+id = &"move.cloth"
+category = "foley"
+streams = Array[AudioStream]([ExtResource("2_a"), ExtResource("3_a"), ExtResource("4_a"), ExtResource("5_a"), ExtResource("6_a"), ExtResource("7_a")])
+volume_jitter_db = 2.0
+pitch_min = 0.93
+pitch_max = 1.07
+max_distance = 25.0
+unit_size = 3.0
+max_voices = 6
+priority = 3
+bus = &"World"
+notes = "cape / clothing flap"
