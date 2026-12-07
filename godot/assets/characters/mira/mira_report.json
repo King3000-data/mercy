@@ -1,0 +1,124 @@
+{
+ "character": "mira",
+ "height_m": 1.311,
+ "bones": [
+  "Root",
+  "pelvis",
+  "spine_01",
+  "spine_02",
+  "spine_03",
+  "clavicle_l",
+  "upperarm_l",
+  "lowerarm_l",
+  "hand_l",
+  "index_01_l",
+  "index_02_l",
+  "index_03_l",
+  "middle_01_l",
+  "middle_02_l",
+  "middle_03_l",
+  "pinky_01_l",
+  "pinky_02_l",
+  "pinky_03_l",
+  "ring_01_l",
+  "ring_02_l",
+  "ring_03_l",
+  "thumb_01_l",
+  "thumb_02_l",
+  "thumb_03_l",
+  "clavicle_r",
+  "upperarm_r",
+  "lowerarm_r",
+  "hand_r",
+  "index_01_r",
+  "index_02_r",
+  "index_03_r",
+  "middle_01_r",
+  "middle_02_r",
+  "middle_03_r",
+  "pinky_01_r",
+  "pinky_02_r",
+  "pinky_03_r",
+  "ring_01_r",
+  "ring_02_r",
+  "ring_03_r",
+  "thumb_01_r",
+  "thumb_02_r",
+  "thumb_03_r",
+  "neck_01",
+  "head",
+  "thigh_l",
+  "calf_l",
+  "foot_l",
+  "ball_l",
+  "thigh_r",
+  "calf_r",
+  "foot_r",
+  "ball_r"
+ ],
+ "meshes": {
+  "mira_body": {
+   "material": "skin_mira",
+   "tris": 10796
+  },
+  "mira_hair": {
+   "material": "hair_mira_hair",
+   "tris": 5518
+  },
+  "mira_eyebrows": {
+   "material": "hair_mira_eyebrows",
+   "tris": 192
+  },
+  "mira_eyelashes": {
+   "material": "hair_mira_eyelashes",
+   "tris": 368
+  },
+  "mira_eyes": {
+   "material": "skin_mira_eyes",
+   "tris": 2040
+  },
+  "mira_shift": {
+   "material": "cloth_mira_shift.001",
+   "tris": 64
+  },
+  "mira_dress": {
+   "material": "cloth_mira_dress.001",
+   "tris": 2292
+  },
+  "mira_dress_skirt": {
+   "material": "cloth_mira_dress_skirt.001",
+   "tris": 1296
+  },
+  "mira_hose": {
+   "material": "cloth_mira_hose.001",
+   "tris": 1496
+  },
+  "mira_shoes": {
+   "material": "leather_mira_shoes.001",
+   "tris": 792
+  },
+  "mira_hem_band": {
+   "material": "cloth_mira_hem_band.001",
+   "tris": 172
+  },
+  "mira_apron": {
+   "material": "cloth_mira_apron.001",
+   "tris": 1560
+  },
+  "mira_apron_tie": {
+   "material": "cloth_mira_apron_tie.001",
+   "tris": 384
+  },
+  "mira_keepsake": {
+   "material": "cloth_mira_keepsake.001",
+   "tris": 44
+  },
+  "mira_ribbon": {
+   "material": "cloth_mira_ribbon.001",
+   "tris": 368
+  }
+ },
+ "tris": {
+  "LOD0": 27382
+ }
+}

@@ -1,0 +1,7 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+  FAIL test_physics_contract.gd::test_actor_is_collision_body
+         - Actors must use real CharacterBody3D collision
+  FAIL test_physics_contract.gd::test_real_scale_gravity
+         - Gravity in metres per second squared expected 9.8100±0.0100 got 26.0000
+RESULT 2 tests, 2 failed, 2 asserts, 0.1 s

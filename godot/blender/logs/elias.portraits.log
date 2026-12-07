@@ -1,0 +1,26 @@
+00:25.750  blend            | Read blend: "C:\Projects\Personal\Games\mercy\godot\blender\portrait_src\elias_portrait_src.blend"
+00:38.109  render           | Saved: 'C:\Projects\Personal\Games\mercy\godot\assets\characters\elias\portraits\neutral.png'
+00:45.391  render           | Saved: 'C:\Projects\Personal\Games\mercy\godot\assets\characters\elias\portraits\grief.png'
+00:49.938  render           | Saved: 'C:\Projects\Personal\Games\mercy\godot\assets\characters\elias\portraits\anger.png'
+00:54.266  render           | Saved: 'C:\Projects\Personal\Games\mercy\godot\assets\characters\elias\portraits\fear.png'
+00:58.500  render           | Saved: 'C:\Projects\Personal\Games\mercy\godot\assets\characters\elias\portraits\resolve.png'
+01:02.969  render           | Saved: 'C:\Projects\Personal\Games\mercy\godot\assets\characters\elias\portraits\prayer.png'
+[INFO ] services.locationservice ...............: Not adding link to MakeHuman user data, since neither explicit path nor auto-discovery is set in preferences.
+[INFO ] mpfb.init ..............................: Build info 20261010
+[INFO ] mpfb.init ..............................: Online access preference is not enabled. Not checking if MakeHuman is online.
+[INFO ] mpfb.init ..............................: MPFB initialization has finished.
+WARNING: Could not register preferences class. Maybe it was registered by an earlier version of MPFB?
+[INFO ] mpfb.init ..............................: Build info 20261010
+[INFO ] mpfb.init ..............................: Online access preference is not enabled. Not checking if MakeHuman is online.
+[INFO ] mpfb.init ..............................: MPFB initialization has finished.
+UNITS C:\Users\Jared King\AppData\Roaming\Blender Foundation\Blender\5.3\extensions\user_default\mpfb\data\targets\expression\units\caucasian True
+KEYMAP 20
+PORTRAIT C:\Projects\Personal\Games\mercy\godot\assets\characters\elias\portraits\neutral.png
+PORTRAIT C:\Projects\Personal\Games\mercy\godot\assets\characters\elias\portraits\grief.png
+PORTRAIT C:\Projects\Personal\Games\mercy\godot\assets\characters\elias\portraits\anger.png
+PORTRAIT C:\Projects\Personal\Games\mercy\godot\assets\characters\elias\portraits\fear.png
+PORTRAIT C:\Projects\Personal\Games\mercy\godot\assets\characters\elias\portraits\resolve.png
+PORTRAIT C:\Projects\Personal\Games\mercy\godot\assets\characters\elias\portraits\prayer.png
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:33:43)
+
+Blender quit

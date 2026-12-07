@@ -1,0 +1,76 @@
+{
+  "act1.corrado_gate": [
+    {
+      "name": "Corrado da Cave",
+      "text": "The mason's boy. With Tomas's sword. Go home, ragazzo; the gate is ours tonight.",
+      "id": "act1.corrado_gate.001",
+      "speaker": "corrado",
+      "emotion": "anger"
+    },
+    {
+      "name": "Elias",
+      "text": "Then I'll go home through it.",
+      "id": "act1.corrado_gate.002",
+      "speaker": "elias",
+      "emotion": "resolve"
+    }
+  ],
+  "act1.tomas_sword": [
+    {
+      "name": "Tomas",
+      "text": "Elias! Thank God. Men from the Remnant were seen on the Siena road at dusk. Gualtieri has the watch at Porta Fiorentina tonight.",
+      "id": "act1.tomas_sword.001",
+      "speaker": "tomas",
+      "emotion": "fear"
+    },
+    {
+      "name": "Elias",
+      "text": "Gualtieri? He drinks with anyone who pays.",
+      "id": "act1.tomas_sword.002",
+      "speaker": "elias",
+      "emotion": "neutral"
+    },
+    {
+      "name": "Tomas",
+      "text": "That is what frightens me. Here. It was my father's sword. A mason's son should carry a chisel, not a blade.",
+      "id": "act1.tomas_sword.003",
+      "speaker": "tomas",
+      "emotion": "grief"
+    },
+    {
+      "name": "Tomas",
+      "text": "But tonight, carry both. Guard first. Strike when they open.",
+      "id": "act1.tomas_sword.004",
+      "speaker": "tomas",
+      "emotion": "resolve"
+    },
+    {
+      "name": "Elias",
+      "text": "I've only ever used the staff.",
+      "id": "act1.tomas_sword.005",
+      "speaker": "elias",
+      "emotion": "fear"
+    },
+    {
+      "name": "Tomas",
+      "text": "Then use it like the staff. And Elias: don't make them pay for it more than they must. A man on his knees is still a man.",
+      "id": "act1.tomas_sword.006",
+      "speaker": "tomas",
+      "emotion": "neutral"
+    },
+    {
+      "name": "Elias",
+      "text": "I'll remember.",
+      "id": "act1.tomas_sword.007",
+      "speaker": "elias",
+      "emotion": "resolve"
+    },
+    {
+      "name": "Tomas",
+      "text": "Go with God. I'll ring for the castellan.",
+      "id": "act1.tomas_sword.008",
+      "speaker": "tomas",
+      "emotion": "prayer"
+    }
+  ]
+}

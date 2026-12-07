@@ -1,0 +1,132 @@
+{
+ "character": "tomas",
+ "height_m": 1.796,
+ "bones": [
+  "Root",
+  "pelvis",
+  "spine_01",
+  "spine_02",
+  "spine_03",
+  "clavicle_l",
+  "upperarm_l",
+  "lowerarm_l",
+  "hand_l",
+  "index_01_l",
+  "index_02_l",
+  "index_03_l",
+  "middle_01_l",
+  "middle_02_l",
+  "middle_03_l",
+  "pinky_01_l",
+  "pinky_02_l",
+  "pinky_03_l",
+  "ring_01_l",
+  "ring_02_l",
+  "ring_03_l",
+  "thumb_01_l",
+  "thumb_02_l",
+  "thumb_03_l",
+  "clavicle_r",
+  "upperarm_r",
+  "lowerarm_r",
+  "hand_r",
+  "index_01_r",
+  "index_02_r",
+  "index_03_r",
+  "middle_01_r",
+  "middle_02_r",
+  "middle_03_r",
+  "pinky_01_r",
+  "pinky_02_r",
+  "pinky_03_r",
+  "ring_01_r",
+  "ring_02_r",
+  "ring_03_r",
+  "thumb_01_r",
+  "thumb_02_r",
+  "thumb_03_r",
+  "neck_01",
+  "head",
+  "thigh_l",
+  "calf_l",
+  "foot_l",
+  "ball_l",
+  "thigh_r",
+  "calf_r",
+  "foot_r",
+  "ball_r"
+ ],
+ "meshes": {
+  "tomas_body": {
+   "material": "skin_tomas",
+   "tris": 13592
+  },
+  "tomas_hair": {
+   "material": "hair_tomas_hair",
+   "tris": 3344
+  },
+  "tomas_eyebrows": {
+   "material": "hair_tomas_eyebrows",
+   "tris": 192
+  },
+  "tomas_eyelashes": {
+   "material": "hair_tomas_eyelashes",
+   "tris": 368
+  },
+  "tomas_eyes": {
+   "material": "skin_tomas_eyes",
+   "tris": 2040
+  },
+  "tomas_beard": {
+   "material": "hair_tomas_beard",
+   "tris": 2760
+  },
+  "tomas_shirt": {
+   "material": "cloth_tomas_shirt.001",
+   "tris": 336
+  },
+  "tomas_tunic": {
+   "material": "cloth_tomas_tunic.001",
+   "tris": 1548
+  },
+  "tomas_tunic_skirt": {
+   "material": "cloth_tomas_tunic_skirt.001",
+   "tris": 722
+  },
+  "tomas_hose": {
+   "material": "cloth_tomas_hose.001",
+   "tris": 2206
+  },
+  "tomas_shoes": {
+   "material": "leather_tomas_shoes.001",
+   "tris": 864
+  },
+  "tomas_belt": {
+   "material": "leather_tomas_belt.001",
+   "tris": 384
+  },
+  "tomas_apron": {
+   "material": "leather_tomas_apron.001",
+   "tris": 1560
+  },
+  "tomas_apron_strap_l": {
+   "material": "leather_tomas_apron_strap_l.001",
+   "tris": 220
+  },
+  "tomas_apron_strap_r": {
+   "material": "leather_tomas_apron_strap_r.001",
+   "tris": 220
+  },
+  "tomas_mallet_handle": {
+   "material": "cloth_tomas_mallet_handle.001",
+   "tris": 36
+  },
+  "tomas_mallet_head": {
+   "material": "metal_tomas_mallet_head.001",
+   "tris": 188
+  }
+ },
+ "tris": {
+  "LOD0": 30580
+ }
+}

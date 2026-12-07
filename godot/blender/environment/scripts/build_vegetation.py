@@ -187,9 +187,9 @@ def olive(name, lod=0, seed=11):
         branch(b, rng, Vector((0, 0, trunk_h)), d, 2.4, 0.13, 2, cfg, leaves)
     center = Vector((0, 0, 3.6))
     if lod == 0:
-        leaf_clusters(b, rng, leaves, 0.9, 0.9, 5, 0.5, center)
+        leaf_clusters(b, rng, leaves, 0.62, 0.62, 9, 0.55, center)
     else:
-        leaf_clusters(b, rng, leaves[::2], 1.3, 1.3, 2, 0.5, center)
+        leaf_clusters(b, rng, leaves[::2], 1.0, 1.0, 3, 0.55, center)
     return b.finish(name, "bark_olive", "olive_leaves", center)
 
 
@@ -334,9 +334,208 @@ def grass(name, lod=0, seed=17):
     return ob
 
 
+# ---------------------------------------------------------------- ENV2 species (March 1300 states)
+def downy_oak(name, lod=0, seed=18):
+    """Quercus pubescens: crooked trunk, irregular broad crown; marcescent dry russet leaves (sparser than holm oak)."""
+    rng = random.Random(seed)
+    b = Builder()
+    leaves = []
+    trunk_h = 3.2
+    b.limb(Vector((0, 0, -0.3)), Vector((0.25, -0.1, trunk_h)), 0.38, 0.28, seg=8)
+    cfg = dict(wobble=0.25, spread=0.9, children=[0, 3 if lod == 0 else 2, 3, 3], len_ratio=0.58, r_ratio=0.5, up=0.2, segs=3, taper=0.45)
+    for k in range(4):
+        a = k * 2 * math.pi / 4 + rng.uniform(-0.4, 0.4)
+        d = Vector((math.cos(a) * 0.9, math.sin(a) * 0.9, 1.0))
+        branch(b, rng, Vector((0.25, -0.1, trunk_h)), d, 4.6, 0.2, 2, cfg, leaves)
+    center = Vector((0, 0, 7.5))
+    if lod == 0:
+        leaf_clusters(b, rng, leaves, 1.4, 1.4, 4, 0.9, center)
+    else:
+        leaf_clusters(b, rng, leaves[::2], 2.2, 2.2, 2, 0.9, center)
+    return b.finish(name, "bark_oak", "downy_oak_leaves", center)
+
+
+def chestnut_coppice(name, lod=0, seed=19):
+    """Ceduo di castagno: 5-8 straight poles 6-9 m from one stool (cut every ~12-15 years), bare in March."""
+    rng = random.Random(seed)
+    b = Builder()
+    leaves = []
+    cfg = dict(wobble=0.08, spread=0.5, children=[0, 3 if lod == 0 else 1, 2], len_ratio=0.45, r_ratio=0.45, up=0.6, segs=3, taper=0.6)
+    for k in range(7 if lod == 0 else 5):
+        a = rng.uniform(0, 2 * math.pi)
+        p0 = Vector((math.cos(a) * 0.35, math.sin(a) * 0.35, -0.2))
+        top = p0 + Vector((math.cos(a) * rng.uniform(0.6, 1.4), math.sin(a) * rng.uniform(0.6, 1.4), rng.uniform(5.5, 8.5)))
+        b.limb(p0, top, 0.09, 0.03, seg=6 if lod == 0 else 4)
+        branch(b, rng, p0 + (top - p0) * 0.55, (top - p0).normalized(), 3.0, 0.04, 1, cfg, leaves)
+    b.limb(Vector((0, 0, -0.2)), Vector((0, 0, 0.35)), 0.55, 0.45, seg=8)   # the stool
+    return b.finish(name, "bark_chestnut", "chestnut_leaves", None)
+
+
+def strawberry_tree(name, lod=0, seed=20):
+    """Arbutus unedo: evergreen shrub/small tree 3-5 m, several reddish stems, dense rounded crown."""
+    rng = random.Random(seed)
+    b = Builder()
+    leaves = []
+    cfg = dict(wobble=0.2, spread=0.9, children=[0, 3 if lod == 0 else 2, 3], len_ratio=0.55, r_ratio=0.5, up=0.3, segs=3, taper=0.4)
+    for k in range(4):
+        a = k * math.pi / 2 + rng.uniform(-0.4, 0.4)
+        branch(b, rng, Vector((0, 0, -0.1)), Vector((math.cos(a) * 0.5, math.sin(a) * 0.5, 1.0)), 2.2, 0.08, 2, cfg, leaves)
+    center = Vector((0, 0, 2.4))
+    leaf_clusters(b, rng, leaves if lod == 0 else leaves[::2], 0.8 if lod == 0 else 1.2, 0.8 if lod == 0 else 1.2, 4 if lod == 0 else 2, 0.45, center)
+    return b.finish(name, "bark_olive", "strawberry_tree_leaves", center)
+
+
+def _shrub_cards(name, lod, seed, leaf_mat, n, w, h, radius, lean, atlas=2):
+    """Generic card shrub: n cards fanned from a small base (tree heath, juniper, bramble mounds)."""
+    rng = random.Random(seed)
+    b = Builder()
+    center = Vector((0, 0, h * 0.45))
+    n = n if lod == 0 else max(3, n // 2)
+    for k in range(n):
+        a = k * 2 * math.pi / n + rng.uniform(-0.3, 0.3)
+        p = Vector((math.cos(a) * radius * rng.uniform(0.2, 1.0), math.sin(a) * radius * rng.uniform(0.2, 1.0), -0.05))
+        nrm = Vector((math.cos(a + math.pi / 2), math.sin(a + math.pi / 2), 0))
+        s = rng.uniform(0.8, 1.2) * (1.0 if lod == 0 else 1.25)
+        b.card(p, nrm, Vector((math.cos(a) * lean, math.sin(a) * lean, 1)), w * s, h * s, rng.randrange(atlas * atlas), atlas=atlas)
+    return b.finish(name, "bark_olive", leaf_mat, center)
+
+
+def tree_heath(name, lod=0, seed=21):
+    return _shrub_cards(name, lod, seed, "tree_heath_sprigs", 12, 1.3, 2.6, 0.5, 0.25)
+
+
+def juniper(name, lod=0, seed=22):
+    return _shrub_cards(name, lod, seed, "juniper_sprigs", 14, 1.1, 1.9, 0.4, 0.15)
+
+
+def bramble(name, lod=0, seed=23):
+    return _shrub_cards(name, lod, seed, "bramble_canes", 10, 2.2, 1.3, 0.9, 0.9, atlas=1)
+
+
+def _bare_tree(name, lod, seed, bark, cat_mat, trunk_h, height, r0, n_limbs, spread, up, cat_per, card):
+    rng = random.Random(seed)
+    b = Builder()
+    leaves = []
+    b.limb(Vector((0, 0, -0.3)), Vector((0, 0, trunk_h)), r0, r0 * 0.75, seg=8)
+    cfg = dict(wobble=0.12, spread=spread, children=[0, 3 if lod == 0 else 2, 3, 3], len_ratio=0.55, r_ratio=0.5, up=up, segs=3, taper=0.45)
+    limb_len = (height - trunk_h) * 0.55
+    for k in range(n_limbs):
+        a = k * 2 * math.pi / n_limbs + rng.uniform(-0.4, 0.4)
+        z0 = trunk_h + (height - trunk_h) * 0.35 * rng.random()
+        branch(b, rng, Vector((0, 0, z0)), Vector((math.cos(a) * 0.5, math.sin(a) * 0.5, 1.0)), limb_len, r0 * 0.45, 2, cfg, leaves)
+    if trunk_h < height * 0.6:   # leader
+        b.limb(Vector((0, 0, trunk_h)), Vector((0, 0, height)), r0 * 0.7, 0.05, seg=6)
+    center = Vector((0, 0, height * 0.6))
+    leaf_clusters(b, rng, leaves[:: (1 if lod == 0 else 3)], card, card, cat_per, 0.3, center, outward=0.5)
+    return b.finish(name, bark, cat_mat, center)
+
+
+def poplar(name, lod=0, seed=24):
+    """Populus nigra by streams: tall (18-25 m), bare in March with red catkins."""
+    return _bare_tree(name, lod, seed, "bark_oak", "poplar_catkins", 7.0, 22.0, 0.45, 7, 0.45, 0.9, 1, 1.4)
+
+
+def alder(name, lod=0, seed=25):
+    """Alnus glutinosa: conical riparian tree 12-15 m with a leader, purple-brown catkins in March."""
+    return _bare_tree(name, lod, seed, "bark_oak", "alder_catkins", 3.0, 14.0, 0.3, 8, 0.6, 0.15, 1, 1.2)
+
+
+def willow(name, lod=0, seed=26):
+    """Salix alba pollard (capitozza) on ditches: 2.2 m trunk with a knuckled head of straight wands (osiers
+    cut for vine ties), silver catkins in March."""
+    rng = random.Random(seed)
+    b = Builder()
+    leaves = []
+    b.limb(Vector((0, 0, -0.3)), Vector((0.1, 0, 2.2)), 0.35, 0.42, seg=8)
+    head = Vector((0.1, 0, 2.3))
+    for k in range(26 if lod == 0 else 12):
+        d = rand_dir_cone(rng, Vector((0, 0, 1)), 0.7)
+        L = rng.uniform(2.0, 3.6)
+        p1 = head + d * L
+        b.limb(head + Vector((rng.gauss(0, 0.15), rng.gauss(0, 0.15), 0)), p1, 0.035, 0.008, seg=4)
+        leaves.append((head + d * L * 0.8, d))
+    leaf_clusters(b, rng, leaves[:: (1 if lod == 0 else 2)], 1.0, 1.0, 1, 0.2, head + Vector((0, 0, 1.6)), outward=0.4)
+    return b.finish(name, "bark_oak", "willow_catkins", head + Vector((0, 0, 1.6)))
+
+
+def maple_alberata(name, lod=0, seed=27):
+    """Vite maritata (alberata): field maple (Acer campestre) pollarded at ~3 m as a live support, vines
+    trained up and festooned between trees; all bare in March."""
+    rng = random.Random(seed)
+    b = Builder()
+    leaves = []
+    b.limb(Vector((0, 0, -0.3)), Vector((0, 0, 3.0)), 0.22, 0.18, seg=7)
+    cfg = dict(wobble=0.15, spread=0.7, children=[0, 2, 3], len_ratio=0.5, r_ratio=0.5, up=0.5, segs=2, taper=0.5)
+    for k in range(4):
+        a = k * math.pi / 2 + rng.uniform(-0.3, 0.3)
+        branch(b, rng, Vector((0, 0, 3.0)), Vector((math.cos(a) * 0.8, math.sin(a) * 0.8, 1.0)), 1.6, 0.09, 1 if lod else 2, cfg, leaves)
+    # the vine: gnarled stem spiralling up the trunk, canes out along the arms and festoons (bark_chestnut)
+    prev = Vector((0.25, 0, -0.1))
+    for s in range(8):
+        t = (s + 1) / 8
+        nxt = Vector((math.cos(t * 5) * 0.26, math.sin(t * 5) * 0.26, t * 3.0))
+        b.limb(prev, nxt, 0.05, 0.045, seg=5)
+        prev = nxt
+    for k in range(2):
+        a = k * math.pi + 0.4
+        end = Vector((math.cos(a) * 3.0, math.sin(a) * 3.0, 2.6))
+        mid = (prev + end) / 2 - Vector((0, 0, 0.6))
+        b.limb(prev, mid, 0.025, 0.02, seg=4)
+        b.limb(mid, end, 0.02, 0.015, seg=4)
+    return b.finish(name, "bark_chestnut", "vine_leaves", None)
+
+
+def flowers(name, lod=0, seed=28):
+    """Sparse early-spring flowers: crossed cards on a 4x1 atlas (violet, anemone, daisy, wallflower)."""
+    rng = random.Random(seed)
+    b = Builder()
+    for t in range(3 if lod == 0 else 2):
+        c = Vector((rng.uniform(-0.3, 0.3), rng.uniform(-0.3, 0.3), 0))
+        col = rng.randrange(3)
+        h = rng.uniform(0.18, 0.3)
+        for k in range(2):
+            a = k * math.pi / 2 + rng.uniform(0, 0.4)
+            n = Vector((math.cos(a), math.sin(a), 0))
+            r = Vector((0, 0, 1)).cross(n)
+            vs = [b.leaf.verts.new(c + p) for p in (-r * h * 0.5, r * h * 0.5, r * h * 0.5 + Vector((0, 0, h)), -r * h * 0.5 + Vector((0, 0, h)))]
+            f = b.leaf.faces.new(vs)
+            u0, u1 = col / 4, (col + 1) / 4
+            for lp, uv in zip(f.loops, [(u0, 0), (u1, 0), (u1, 1), (u0, 1)]):
+                lp[b.leaf_uv].uv = uv
+    return b.finish(name, "bark_olive", "spring_flowers", None)
+
+
+def ivy_patch(name, lod=0, seed=29):
+    """Hedera helix sheet on a wall face: cards lying in the wall plane (+Y = away from the wall), 2.5 x 3.5 m."""
+    rng = random.Random(seed)
+    b = Builder()
+    for k in range(40 if lod == 0 else 14):
+        x, z = rng.gauss(0, 0.7), abs(rng.gauss(0, 1.3))
+        s = rng.uniform(0.6, 1.0) * (1.0 if lod == 0 else 1.5)
+        nrm = Vector((rng.gauss(0, 0.25), 1, rng.gauss(0, 0.25)))
+        b.card(Vector((x, 0.06 + rng.uniform(0, 0.1), z)), nrm, Vector((rng.gauss(0, 0.4), 0, 1)), 0.8 * s, 0.8 * s, rng.randrange(4))
+    return b.finish(name, "bark_olive", "ivy_cards", None)
+
+
+def wall_weeds(name, lod=0, seed=30):
+    """Weeds and moss along a wall foot / in cracks: grass tufts + a wallflower + moss cushion cards, 3 m strip."""
+    rng = random.Random(seed)
+    b = Builder()
+    for k in range(10 if lod == 0 else 5):
+        x = rng.uniform(-1.5, 1.5)
+        h = rng.uniform(0.25, 0.5)
+        n = Vector((rng.gauss(0, 0.3), 1, 0))
+        b.card(Vector((x, rng.uniform(0.05, 0.4), 0)), n, Vector((0, 0, 1)), h * 1.4, h, 0, atlas=1)
+    return b.finish(name, "bark_olive", "moss_cushions", None)
+
+
 SPECIES = {
     "olive": olive, "cypress": cypress, "holm_oak": holm_oak, "chestnut": chestnut,
     "vine": vine, "broom": broom, "grass": grass,
+    "downy_oak": downy_oak, "chestnut_coppice": chestnut_coppice, "strawberry_tree": strawberry_tree,
+    "tree_heath": tree_heath, "juniper": juniper, "bramble": bramble, "poplar": poplar, "alder": alder,
+    "willow": willow, "maple_alberata": maple_alberata, "flowers": flowers, "ivy_patch": ivy_patch,
+    "wall_weeds": wall_weeds,
     "chestnut_budding": lambda n, lod: chestnut(n, lod, budding=True),
     "vine_budding": lambda n, lod: vine(n, lod, budding=True),
 }
@@ -410,7 +609,7 @@ def build(sp):
     L.export_glb([lod1], os.path.join(OUT, f"{sp}_lod1.glb"))
     stats["lod1_tris"] = L.tris(lod1)
     bpy.data.objects.remove(lod1, do_unlink=True)
-    if sp not in ("grass",):
+    if sp not in ("grass", "flowers", "ivy_patch", "wall_weeds"):
         if not NO_RENDER:
             impostor(sp, lod0)
         stats["impostor_tris"] = 4

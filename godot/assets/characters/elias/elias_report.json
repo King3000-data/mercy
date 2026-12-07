@@ -1,0 +1,346 @@
+{
+ "character": "elias",
+ "meshes": {
+  "elias_badge": {
+   "material": "metal_elias_badge",
+   "tris": 140,
+   "morphs": []
+  },
+  "elias_belt": {
+   "material": "leather_elias_belt",
+   "tris": 384,
+   "morphs": []
+  },
+  "elias_body": {
+   "material": "skin_elias",
+   "tris": 13820,
+   "morphs": [
+    "fatigue",
+    "hardness"
+   ]
+  },
+  "elias_boots": {
+   "material": "leather_elias_boots",
+   "tris": 4880,
+   "morphs": []
+  },
+  "elias_cloak": {
+   "material": "cape_elias_cloak",
+   "tris": 7976,
+   "morphs": []
+  },
+  "elias_cloak_armoured": {
+   "material": "cape_elias_cloak",
+   "tris": 7976,
+   "morphs": []
+  },
+  "elias_coif": {
+   "material": "metal_elias_coif",
+   "tris": 9404,
+   "morphs": []
+  },
+  "elias_cross": {
+   "material": "cloth_elias_cross",
+   "tris": 44,
+   "morphs": []
+  },
+  "elias_eyebrows": {
+   "material": "hair_elias_eyebrows",
+   "tris": 192,
+   "morphs": [
+    "fatigue",
+    "hardness"
+   ]
+  },
+  "elias_eyelashes": {
+   "material": "hair_elias_eyelashes",
+   "tris": 368,
+   "morphs": [
+    "fatigue",
+    "hardness"
+   ]
+  },
+  "elias_eyes": {
+   "material": "skin_elias_eyes",
+   "tris": 2040,
+   "morphs": []
+  },
+  "elias_gambeson": {
+   "material": "cloth_elias_gambeson",
+   "tris": 2436,
+   "morphs": []
+  },
+  "elias_gambeson_skirt": {
+   "material": "cloth_elias_gambeson_skirt",
+   "tris": 792,
+   "morphs": []
+  },
+  "elias_garter_l": {
+   "material": "cloth_elias_garter_l",
+   "tris": 192,
+   "morphs": []
+  },
+  "elias_garter_r": {
+   "material": "cloth_elias_garter_r",
+   "tris": 192,
+   "morphs": []
+  },
+  "elias_gloves": {
+   "material": "leather_elias_gloves",
+   "tris": 4664,
+   "morphs": []
+  },
+  "elias_hair": {
+   "material": "hair_elias_hair",
+   "tris": 23489,
+   "morphs": []
+  },
+  "elias_hair_unkempt": {
+   "material": "hair_elias_hair_unkempt",
+   "tris": 1092,
+   "morphs": []
+  },
+  "elias_hood": {
+   "material": "cape_elias_hood",
+   "tris": 2216,
+   "morphs": []
+  },
+  "elias_hose": {
+   "material": "cloth_elias_hose",
+   "tris": 2676,
+   "morphs": []
+  },
+  "elias_mail": {
+   "material": "metal_elias_mail",
+   "tris": 2188,
+   "morphs": []
+  },
+  "elias_mail_skirt": {
+   "material": "metal_elias_mail_skirt",
+   "tris": 660,
+   "morphs": []
+  },
+  "elias_paternoster": {
+   "material": "cloth_elias_paternoster",
+   "tris": 1176,
+   "morphs": []
+  },
+  "elias_penitent_cord": {
+   "material": "cloth_elias_penitent_cord",
+   "tris": 384,
+   "morphs": []
+  },
+  "elias_penitent_skirt": {
+   "material": "cloth_elias_penitent_skirt",
+   "tris": 1440,
+   "morphs": []
+  },
+  "elias_penitent_tunic": {
+   "material": "cloth_elias_penitent_tunic",
+   "tris": 2332,
+   "morphs": []
+  },
+  "elias_purse": {
+   "material": "leather_elias_purse",
+   "tris": 188,
+   "morphs": []
+  },
+  "elias_satchel": {
+   "material": "leather_elias_satchel",
+   "tris": 188,
+   "morphs": []
+  },
+  "elias_satchel_strap": {
+   "material": "leather_elias_satchel_strap",
+   "tris": 220,
+   "morphs": []
+  },
+  "elias_scabbard": {
+   "material": "leather_elias_scabbard",
+   "tris": 256,
+   "morphs": []
+  },
+  "elias_shirt": {
+   "material": "cloth_elias_shirt",
+   "tris": 96,
+   "morphs": []
+  },
+  "elias_shoes": {
+   "material": "leather_elias_shoes",
+   "tris": 820,
+   "morphs": []
+  },
+  "elias_stubble": {
+   "material": "hair_elias_stubble",
+   "tris": 792,
+   "morphs": [
+    "fatigue",
+    "hardness"
+   ]
+  },
+  "elias_surcoat": {
+   "material": "cloth_elias_surcoat",
+   "tris": 1452,
+   "morphs": []
+  },
+  "elias_surcoat_cross": {
+   "material": "cloth_elias_surcoat_cross",
+   "tris": 44,
+   "morphs": []
+  },
+  "elias_surcoat_skirt": {
+   "material": "cloth_elias_surcoat_skirt",
+   "tris": 1008,
+   "morphs": []
+  },
+  "elias_swordbelt_armour": {
+   "material": "leather_elias_swordbelt_armour",
+   "tris": 384,
+   "morphs": []
+  },
+  "elias_swordbelt_tunic": {
+   "material": "leather_elias_swordbelt_tunic",
+   "tris": 384,
+   "morphs": []
+  },
+  "elias_tunic": {
+   "material": "cloth_elias_tunic",
+   "tris": 2000,
+   "morphs": []
+  },
+  "elias_tunic_skirt": {
+   "material": "cloth_elias_tunic_skirt",
+   "tris": 936,
+   "morphs": []
+  },
+  "elias_gambeson_mailed": {
+   "material": "cloth_elias_gambeson",
+   "tris": 824,
+   "morphs": []
+  },
+  "elias_gambeson_skirt_mailed": {
+   "material": "cloth_elias_gambeson_skirt",
+   "tris": 284,
+   "morphs": []
+  },
+  "elias_gambeson_surcoated": {
+   "material": "cloth_elias_gambeson",
+   "tris": 1140,
+   "morphs": []
+  },
+  "elias_gambeson_skirt_surcoated": {
+   "material": "cloth_elias_gambeson_skirt",
+   "tris": 0,
+   "morphs": []
+  },
+  "elias_mail_surcoated": {
+   "material": "metal_elias_mail",
+   "tris": 928,
+   "morphs": []
+  },
+  "elias_mail_skirt_surcoated": {
+   "material": "metal_elias_mail_skirt",
+   "tris": 0,
+   "morphs": []
+  },
+  "elias_tunic_surcoated": {
+   "material": "cloth_elias_tunic",
+   "tris": 772,
+   "morphs": []
+  },
+  "elias_tunic_skirt_surcoated": {
+   "material": "cloth_elias_tunic_skirt",
+   "tris": 0,
+   "morphs": []
+  }
+ },
+ "sockets": {
+  "socket_hand_R": "hand_r",
+  "socket_hand_L": "hand_l",
+  "socket_back": "spine_03",
+  "socket_hip_L": "pelvis"
+ },
+ "default": [
+  "elias_body",
+  "elias_eyes",
+  "elias_eyebrows",
+  "elias_eyelashes",
+  "elias_hair",
+  "elias_shirt",
+  "elias_tunic",
+  "elias_tunic_skirt",
+  "elias_hose",
+  "elias_garter_l",
+  "elias_garter_r",
+  "elias_shoes",
+  "elias_belt",
+  "elias_satchel_strap",
+  "elias_satchel",
+  "elias_cloak",
+  "elias_hood",
+  "elias_badge",
+  "elias_cross",
+  "elias_paternoster"
+ ],
+ "tris_all": 105869,
+ "tris_default": 59165,
+ "height_m": 1.738,
+ "bones": [
+  "Root",
+  "pelvis",
+  "spine_01",
+  "spine_02",
+  "spine_03",
+  "clavicle_l",
+  "upperarm_l",
+  "lowerarm_l",
+  "hand_l",
+  "index_01_l",
+  "index_02_l",
+  "index_03_l",
+  "middle_01_l",
+  "middle_02_l",
+  "middle_03_l",
+  "pinky_01_l",
+  "pinky_02_l",
+  "pinky_03_l",
+  "ring_01_l",
+  "ring_02_l",
+  "ring_03_l",
+  "thumb_01_l",
+  "thumb_02_l",
+  "thumb_03_l",
+  "clavicle_r",
+  "upperarm_r",
+  "lowerarm_r",
+  "hand_r",
+  "index_01_r",
+  "index_02_r",
+  "index_03_r",
+  "middle_01_r",
+  "middle_02_r",
+  "middle_03_r",
+  "pinky_01_r",
+  "pinky_02_r",
+  "pinky_03_r",
+  "ring_01_r",
+  "ring_02_r",
+  "ring_03_r",
+  "thumb_01_r",
+  "thumb_02_r",
+  "thumb_03_r",
+  "neck_01",
+  "head",
+  "thigh_l",
+  "calf_l",
+  "foot_l",
+  "ball_l",
+  "thigh_r",
+  "calf_r",
+  "foot_r",
+  "ball_r"
+ ],
+ "tris": {
+  "LOD0": 59165
+ }
+}

@@ -1,0 +1,42 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.323 - Forward+ - Using Device #0: Intel - Intel(R) Iris(R) Xe Graphics
+
+ENV_STATS { "meshes": 93, "instances": 2051 } missing=[]
+AUTOTEST start u=3.0
+SHOT C:/Projects/Personal/Games/mercy/godot/docs/shots/slice_01_porta_franca.png
+TOMAS reached=true u=70.015548058822
+SHOT C:/Projects/Personal/Games/mercy/godot/docs/shots/slice_02_tomas_dialogue.png
+SHOT C:/Projects/Personal/Games/mercy/godot/docs/shots/slice_03_tomas_portrait2.png
+SHOT C:/Projects/Personal/Games/mercy/godot/docs/shots/slice_04_sword_card.png
+ENC1 started=true u=90.1112258568931
+ERROR: Failed to correctly scale body '@CharacterBody3D@2284:<CharacterBody3D#668806945309>'. A scale of (1.000000, 0.967333, 1.000000) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.989111, 0.989111, 0.989111).
+   at: _try_build_shape (modules/jolt_physics/objects/jolt_shaped_object_3d.cpp:71)
+ERROR: Failed to correctly scale body '@CharacterBody3D@2284:<CharacterBody3D#668806945309>'. A scale of (1.000000, 0.001000, 1.000000) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.667000, 0.667000, 0.667000).
+   at: _try_build_shape (modules/jolt_physics/objects/jolt_shaped_object_3d.cpp:71)
+SHOT C:/Projects/Personal/Games/mercy/godot/docs/shots/slice_05_remnant_fight.png
+ERROR: Failed to correctly scale body '@CharacterBody3D@2273:<CharacterBody3D#663136246213>'. A scale of (1.000000, 0.001000, 1.000000) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.667000, 0.667000, 0.667000).
+   at: _try_build_shape (modules/jolt_physics/objects/jolt_shaped_object_3d.cpp:71)
+FIGHT done active_enc=-1 t=11.0 hp=6.0
+ERROR: Failed to correctly scale body '@CharacterBody3D@2295:<CharacterBody3D#669863909960>'. A scale of (1.000000, 0.001000, 1.000000) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.667000, 0.667000, 0.667000).
+   at: _try_build_shape (modules/jolt_physics/objects/jolt_shaped_object_3d.cpp:71)
+SHOT C:/Projects/Personal/Games/mercy/godot/docs/shots/slice_06_shrine_save.png
+SHRINE saved checkpoint={ "level": "monteriggioni_slice", "branch": "main", "s": 134.0, "name": "Cross by the cistern" }
+ENC2 (manifestation) started=true
+SHOT C:/Projects/Personal/Games/mercy/godot/docs/shots/slice_07_demon_manifestation.png
+SHOT C:/Projects/Personal/Games/mercy/godot/docs/shots/slice_08_demon_broken.png
+FIGHT done active_enc=-1 t=5.5 hp=6.0
+SHOT C:/Projects/Personal/Games/mercy/godot/docs/shots/slice_09_expulsus.png
+ENC3 started=true
+SHOT C:/Projects/Personal/Games/mercy/godot/docs/shots/slice_10_remnant_lane.png
+FIGHT done active_enc=-1 t=10.4 hp=6.0
+WALK_BLOCKED pos=(-111.3148, -13.12316, -57.60054) u=219.988654323323
+COLLIDER /root/SliceLevel/Monteriggioni1300/monteriggioni_wall_segment_collision normal=(0.862451, 0.0, 0.506141) point=(-111.6034, -12.79841, -57.76917)
+BOSS started=false
+FIGHT done active_enc=-1 t=0.0 hp=6.0
+BOSS flags spared=false executed=false
+SHOT C:/Projects/Personal/Games/mercy/godot/docs/shots/slice_12_after_boss.png
+WALK_BLOCKED pos=(-111.3183, -13.12316, -57.60241) u=219.992660938303
+COLLIDER /root/SliceLevel/Monteriggioni1300/monteriggioni_wall_segment_collision normal=(0.862451, 0.0, 0.50614) point=(-111.6034, -12.79889, -57.76912)
+SHOT C:/Projects/Personal/Games/mercy/godot/docs/shots/slice_13_end_card.png
+PERF frames=8063 avg_ms=18.35 p50=17.30 p95=21.26 p99=25.87 max=653.03 fps_log=[10.0, 61.0, 60.0, 60.0, 60.0, 60.0, 32.0, 62.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 33.0, 61.0, 60.0, 33.0, 59.0, 61.0, 60.0, 60.0, 33.0, 62.0, 60.0, 60.0, 53.0, 60.0, 60.0, 60.0, 60.0, 60.0, 34.0, 54.0, 60.0, 60.0, 60.0, 60.0, 60.0, 59.0, 33.0, 59.0, 61.0, 60.0, 45.0, 33.0, 50.0, 60.0, 60.0, 45.0, 38.0, 32.0, 58.0, 60.0, 59.0, 61.0, 56.0, 60.0, 44.0, 46.0, 60.0, 60.0, 60.0, 60.0, 60.0, 57.0, 54.0, 54.0, 54.0, 53.0, 54.0, 53.0, 54.0, 52.0, 55.0, 55.0, 54.0, 51.0, 50.0, 52.0, 54.0, 54.0, 54.0, 55.0, 55.0, 55.0, 55.0, 55.0, 54.0, 53.0, 53.0, 54.0, 53.0, 53.0, 52.0, 52.0, 53.0, 53.0, 49.0, 50.0, 56.0, 54.0, 48.0, 55.0, 47.0, 57.0, 57.0, 41.0, 57.0, 56.0, 56.0, 56.0, 56.0, 56.0, 56.0, 57.0, 56.0, 57.0, 57.0, 57.0, 56.0, 57.0, 55.0, 52.0, 56.0, 56.0, 57.0, 56.0, 56.0, 50.0, 51.0, 54.0, 57.0, 55.0, 55.0, 48.0, 54.0, 55.0, 53.0]
+KARMA { "mercy": 0, "exec": 2 } meter=-0.19714285714286 aid=0.96942857142857

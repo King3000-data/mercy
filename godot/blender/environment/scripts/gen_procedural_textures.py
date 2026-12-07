@@ -73,10 +73,175 @@ SPECIES = {
     # top colour, underside colour, leaf length/width (px at 1024 card), shape, teeth
     # olive: opposite, narrow lanceolate, grey-green over silver; holm oak: alternate, ovate, toothed on
     # young shoots; chestnut: alternate, long oblong-lanceolate, regular bristle-tipped teeth.
-    "olive": dict(top=(0.30, 0.36, 0.24), under=(0.62, 0.66, 0.58), L=120, W=20, shape="lance", teeth=0, under_p=0.35, opp=True, scale=1.25, n=13),
+    "olive": dict(top=(0.24, 0.29, 0.19), under=(0.52, 0.55, 0.47), L=82, W=15, shape="lance", teeth=0, under_p=0.25, opp=True, scale=1.0, n=22),
     "holm_oak": dict(top=(0.13, 0.20, 0.11), under=(0.50, 0.50, 0.40), L=95, W=44, shape="ovate", teeth=5, td=0.10, under_p=0.2, opp=False, scale=1.45, n=16),
     "chestnut": dict(top=(0.22, 0.34, 0.12), under=(0.36, 0.44, 0.24), L=190, W=62, shape="lance", teeth=14, td=0.12, under_p=0.15, opp=False, scale=1.2, n=9),
+    # ENV2 additions (all March 1300 states):
+    # downy oak (Quercus pubescens) is marcescent: last year's dry, lobed, russet leaves stay on until the new
+    # leaves push in April -> the oak woods read brown-bronze among the dark holm oaks in March.
+    "downy_oak": dict(top=(0.46, 0.31, 0.16), under=(0.58, 0.46, 0.30), L=105, W=58, shape="ovate", teeth=5, td=0.30, under_p=0.35, opp=False, scale=1.35, n=13, bark=(0.26, 0.22, 0.18)),
+    # strawberry tree (Arbutus unedo): evergreen, glossy dark elliptic serrate leaves, reddish twigs
+    "strawberry_tree": dict(top=(0.12, 0.22, 0.09), under=(0.34, 0.40, 0.22), L=110, W=36, shape="lance", teeth=10, td=0.05, under_p=0.15, opp=False, scale=1.3, n=15, bark=(0.42, 0.18, 0.12)),
 }
+
+
+def draw_tree_heath(size=1024, seed=21):
+    """Erica arborea (tree heath, scopo): needle-like leaves in whorls, white bell flowers in March-April."""
+    rng = np.random.default_rng(seed)
+    S = size * SS
+    img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    dr = ImageDraw.Draw(img)
+    for cell in range(4):
+        ox, oy = (cell % 2) * S / 2, (cell // 2) * S / 2
+        for b in range(5):
+            x0, y0 = ox + S / 4 + rng.normal(0, S * 0.03), oy + S / 2 - 2
+            a = -math.pi / 2 + rng.normal(0, 0.25)
+            L = S * rng.uniform(0.3, 0.44)
+            pts = [(x0 + math.cos(a) * L * t, y0 + math.sin(a) * L * t) for t in np.linspace(0, 1, 30)]
+            dr.line(pts, fill=rgb((0.30, 0.22, 0.15)) + (255,), width=int(2.5 * SS))
+            for (px, py) in pts[4:]:
+                for s in (-1, 1):
+                    la = a + s * rng.uniform(0.6, 1.2)
+                    ln = rng.uniform(7, 12) * SS
+                    dr.line([(px, py), (px + math.cos(la) * ln, py + math.sin(la) * ln)], fill=rgb(jitter((0.16, 0.26, 0.10), rng)) + (255,), width=SS * 2)
+                if rng.random() < 0.45:   # white bells
+                    r = rng.uniform(2.2, 3.4) * SS
+                    fx, fy = px + rng.normal(0, 6 * SS), py + rng.normal(0, 6 * SS)
+                    dr.ellipse([fx - r, fy - r, fx + r, fy + r], fill=rgb(jitter((0.90, 0.88, 0.84), rng, 0.04)) + (255,))
+    return finish_card(img, size)
+
+
+def draw_juniper(size=1024, seed=22):
+    """Juniperus communis / oxycedrus: stiff prickly needles in threes, grey-green with a bluish bloom."""
+    rng = np.random.default_rng(seed)
+    S = size * SS
+    img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    dr = ImageDraw.Draw(img)
+    for cell in range(4):
+        ox, oy = (cell % 2) * S / 2, (cell // 2) * S / 2
+
+        def twig(x, y, a, L, d):
+            pts = [(x + math.cos(a) * L * t, y + math.sin(a) * L * t) for t in np.linspace(0, 1, 18)]
+            dr.line(pts, fill=rgb((0.32, 0.25, 0.18)) + (255,), width=int((d + 1.5) * SS))
+            for (px, py) in pts[1:]:
+                for s in (-1, 0, 1):
+                    la = a + s * 0.9 + rng.normal(0, 0.15) - 0.4 * (s == 0)
+                    ln = rng.uniform(10, 16) * SS
+                    dr.line([(px, py), (px + math.cos(la) * ln, py + math.sin(la) * ln)], fill=rgb(jitter((0.22, 0.32, 0.24), rng, 0.08)) + (255,), width=SS * 2)
+            if d > 0:
+                for k in range(3):
+                    t = rng.uniform(0.3, 0.8)
+                    bx, by = pts[int(t * 17)]
+                    twig(bx, by, a + rng.choice([-1, 1]) * rng.uniform(0.4, 0.8), L * 0.5, d - 1)
+        twig(ox + S / 4, oy + S / 2 - 2, -math.pi / 2 + rng.normal(0, 0.1), S * 0.42, 2)
+    return finish_card(img, size)
+
+
+def draw_bramble(size=1024, seed=23):
+    """Rubus ulmifolius in March: arching purplish prickly canes, some overwintered dark trifoliate/
+    5-foliate leaves (semi-evergreen), a few fresh pale shoots."""
+    rng = np.random.default_rng(seed)
+    S = size * SS
+    img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    dr = ImageDraw.Draw(img)
+    for _ in range(14):
+        x0 = rng.uniform(0.1, 0.9) * S
+        a = -math.pi / 2 + rng.normal(0, 0.5)
+        L = S * rng.uniform(0.5, 0.95)
+        pts = []
+        for t in np.linspace(0, 1, 30):
+            pts.append((x0 + math.cos(a) * L * t + (t ** 2) * L * 0.35 * np.sign(math.cos(a) + 1e-3), S - 2 + math.sin(a) * L * t + (t ** 2) * L * 0.55))
+        dr.line(pts, fill=rgb(jitter((0.36, 0.20, 0.20), rng, 0.05)) + (255,), width=int(3.5 * SS))
+        for i, (px, py) in enumerate(pts[3::3]):
+            fresh = rng.random() < 0.25
+            col = jitter((0.30, 0.42, 0.16) if fresh else (0.12, 0.20, 0.09), rng, 0.05)
+            n = 3 if rng.random() < 0.6 else 5
+            base = rng.uniform(0, 2 * math.pi)
+            for k in range(n):
+                la = base + (k - (n - 1) / 2) * 0.9
+                ll = rng.uniform(26, 40) * SS * (0.8 if fresh else 1)
+                dr.polygon(leaf_poly(px, py, ll, ll * 0.55, la, "ovate", 8, 0.06), fill=rgb(col) + (255,))
+    return finish_card(img, size)
+
+
+def draw_catkins(kind, size=1024, seed=24):
+    """Bare winter twigs with catkins (March): willow (silver 'pussy willow' buds), alder (dangling
+    purple-brown catkins + last year's cones), poplar (red pendulous catkins)."""
+    rng = np.random.default_rng(seed)
+    S = size * SS
+    img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    dr = ImageDraw.Draw(img)
+    bark = {"willow": (0.48, 0.36, 0.20), "alder": (0.22, 0.18, 0.16), "poplar": (0.40, 0.38, 0.32)}[kind]
+    for cell in range(4):
+        ox, oy = (cell % 2) * S / 2, (cell // 2) * S / 2
+
+        def twig(x, y, a, L, d):
+            ex, ey = x + math.cos(a) * L, y + math.sin(a) * L
+            dr.line([(x, y), (ex, ey)], fill=rgb(jitter(bark, rng, 0.04)) + (255,), width=max(SS, int((d + 1) * 2 * SS)))
+            if d > 0:
+                for k in range(3):
+                    t = rng.uniform(0.35, 0.95)
+                    twig(x + (ex - x) * t, y + (ey - y) * t, a + rng.choice([-1, 1]) * rng.uniform(0.35, 0.7), L * 0.55, d - 1)
+            else:
+                for k in range(3):
+                    t = rng.uniform(0.3, 1.0)
+                    px, py = x + (ex - x) * t, y + (ey - y) * t
+                    if kind == "willow":
+                        r = rng.uniform(4, 6) * SS
+                        dr.ellipse([px - r * 0.7, py - r * 1.3, px + r * 0.7, py + r * 1.3], fill=rgb(jitter((0.80, 0.80, 0.70), rng, 0.04)) + (255,))
+                    else:
+                        cl = rng.uniform(26, 44) * SS
+                        col = (0.42, 0.24, 0.20) if kind == "alder" else (0.58, 0.20, 0.16)
+                        dr.line([(px, py), (px + rng.normal(0, 4 * SS), py + cl)], fill=rgb(jitter(col, rng, 0.05)) + (255,), width=int(5 * SS))
+        twig(ox + S / 4, oy + S / 2 - 2, -math.pi / 2 + rng.normal(0, 0.1), S * 0.24, 2)
+    return finish_card(img, size)
+
+
+def draw_flowers(size=1024, seed=25):
+    """Early-spring ground flora atlas (4 columns, sparse in March): sweet violet (Viola odorata),
+    Anemone hortensis (lilac-pink), daisy (Bellis perennis), wallflower (Erysimum cheiri, yellow, on walls)."""
+    rng = np.random.default_rng(seed)
+    S = size * SS
+    img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    dr = ImageDraw.Draw(img)
+    spec = [((0.36, 0.22, 0.52), 5, 0.22, 7), ((0.74, 0.56, 0.74), 10, 0.45, 9), ((0.94, 0.93, 0.88), 16, 0.30, 6), ((0.92, 0.72, 0.12), 4, 0.70, 7)]
+    for ci, (petal, npet, hmax, rr) in enumerate(spec):
+        x0 = ci * S / 4
+        # leaves rosette
+        for _ in range(26):
+            bx = x0 + rng.uniform(0.15, 0.85) * S / 4
+            la = -math.pi / 2 + rng.normal(0, 0.7)
+            ll = rng.uniform(40, 70) * SS * (1.4 if ci == 3 else 1)
+            dr.polygon(leaf_poly(bx, S - 2, ll, ll * (0.8 if ci == 0 else 0.35), la, "ovate" if ci == 0 else "lance"), fill=rgb(jitter((0.18, 0.30, 0.11), rng)) + (255,))
+        for _ in range(5 if ci != 3 else 4):
+            bx = x0 + rng.uniform(0.2, 0.8) * S / 4
+            h = S * rng.uniform(hmax * 0.6, hmax)
+            tx = bx + rng.normal(0, 10 * SS)
+            dr.line([(bx, S - 2), (tx, S - h)], fill=rgb((0.24, 0.34, 0.14)) + (255,), width=int(2.5 * SS))
+            heads = 1 if ci != 3 else 6
+            for k in range(heads):
+                hx, hy = tx + (rng.normal(0, 8 * SS) if heads > 1 else 0), S - h + k * 9 * SS
+                r = rr * SS
+                for p in range(npet):
+                    a = p * 2 * math.pi / npet
+                    px, py = hx + math.cos(a) * r, hy + math.sin(a) * r
+                    dr.ellipse([px - r * 0.62, py - r * 0.62, px + r * 0.62, py + r * 0.62], fill=rgb(jitter(petal, rng, 0.04)) + (255,))
+                dr.ellipse([hx - r * 0.45, hy - r * 0.45, hx + r * 0.45, hy + r * 0.45], fill=rgb((0.90, 0.75, 0.15) if ci != 1 else (0.18, 0.14, 0.24)) + (255,))
+    return finish_card(img, size)
+
+
+def draw_moss(size=512, seed=26):
+    """Moss / lichen cushions for wall tops and north faces (alpha card, 4x1 atlas)."""
+    rng = np.random.default_rng(seed)
+    S = size * SS
+    img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    dr = ImageDraw.Draw(img)
+    for _ in range(900):
+        x, y = rng.uniform(0.05, 0.95) * S, S - abs(rng.normal(0, 0.18)) * S
+        r = rng.uniform(3, 9) * SS
+        col = jitter((0.24, 0.30, 0.10) if rng.random() < 0.8 else (0.52, 0.50, 0.36), rng, 0.08)
+        dr.ellipse([x - r, y - r, x + r, y + r], fill=rgb(col) + (255,))
+    return finish_card(img, size)
 
 
 def draw_twig_card(species, size=1024, seed=0):
@@ -85,7 +250,7 @@ def draw_twig_card(species, size=1024, seed=0):
     S = size * SS
     img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
     dr = ImageDraw.Draw(img)
-    bark = (0.24, 0.20, 0.16) if species != "olive" else (0.42, 0.40, 0.34)
+    bark = sp.get("bark", (0.24, 0.20, 0.16) if species != "olive" else (0.42, 0.40, 0.34))
     # 4 sprigs in a 2x2 atlas, each a twig from bottom-centre of its cell
     for cell in range(4):
         ox, oy = (cell % 2) * S / 2, (cell // 2) * S / 2
@@ -420,6 +585,15 @@ def main():
     if on("chestnut"): fol.append(save_card("grass_foliage", "chestnut_leaves", draw_twig_card("chestnut", seed=3), "Castanea sativa twigs, 2x2 atlas"))
     if on("cypress"): fol.append(save_card("grass_foliage", "cypress_sprays", draw_cypress(), "Cupressus sempervirens sprays, 2x2 atlas"))
     if on("broom"): fol.append(save_card("grass_foliage", "broom_sprigs", draw_broom(), "Spartium junceum, no flowers (Holy Week)"))
+    if on("downy_oak"): fol.append(save_card("grass_foliage", "downy_oak_leaves", draw_twig_card("downy_oak", seed=31), "Quercus pubescens, marcescent dry leaves (March)"))
+    if on("strawberry_tree"): fol.append(save_card("grass_foliage", "strawberry_tree_leaves", draw_twig_card("strawberry_tree", seed=32), "Arbutus unedo, evergreen"))
+    if on("tree_heath"): fol.append(save_card("grass_foliage", "tree_heath_sprigs", draw_tree_heath(), "Erica arborea, white flowers March-April"))
+    if on("juniper"): fol.append(save_card("grass_foliage", "juniper_sprigs", draw_juniper(), "Juniperus communis/oxycedrus"))
+    if on("bramble"): fol.append(save_card("grass_foliage", "bramble_canes", draw_bramble(), "Rubus ulmifolius, March, semi-evergreen"))
+    for k in ("willow", "alder", "poplar"):
+        if on(k): fol.append(save_card("grass_foliage", f"{k}_catkins", draw_catkins(k, seed=40 + len(k)), f"{k}: bare twigs with March catkins"))
+    if on("flowers"): fol.append(save_card("grass_foliage", "spring_flowers", draw_flowers(), "4 cols: violet, Anemone hortensis, daisy, wallflower"))
+    if on("moss"): fol.append(save_card("grass_foliage", "moss_cushions", draw_moss(), "moss/lichen cushions"))
     if fol: update_pack_json("grass_foliage", fol)
     fx = []
     if on("fire"): fx.append(save_card("fire_smoke", "fire_flipbook", flipbook("fire"), "8x8 flipbook 64 frames, loops; rgb=colour a=intensity (use additive or premult)", normal=False))

@@ -1,0 +1,36 @@
+{
+	"_note": "Reputation tuning (separate from the Soul). Placeholder values until DESIGN docs define them. Temperaments set how an NPC reacts and whether forgiveness is possible; events are the deltas an act applies before temperament gains; distort maps how a rumour can mutate in retelling.",
+	"temperaments": {
+		"steady":    {"trust_gain": 1.0, "fear_gain": 0.8, "gratitude_gain": 1.0, "resentment_gain": 1.0, "resentment_decay": 1.0, "forgiving": true,  "forgive_max_resentment": 60, "gossip": 0.5, "credulity": 0.6},
+		"warm":      {"trust_gain": 1.3, "fear_gain": 0.7, "gratitude_gain": 1.4, "resentment_gain": 0.7, "resentment_decay": 2.0, "forgiving": true,  "forgive_max_resentment": 85, "gossip": 0.7, "credulity": 0.7},
+		"proud":     {"trust_gain": 0.7, "fear_gain": 0.5, "gratitude_gain": 0.8, "resentment_gain": 1.5, "resentment_decay": 0.3, "forgiving": true,  "forgive_max_resentment": 35, "gossip": 0.4, "credulity": 0.5},
+		"fearful":   {"trust_gain": 0.8, "fear_gain": 1.6, "gratitude_gain": 1.0, "resentment_gain": 0.8, "resentment_decay": 1.0, "forgiving": true,  "forgive_max_resentment": 60, "gossip": 0.9, "credulity": 0.9},
+		"vengeful":  {"trust_gain": 0.6, "fear_gain": 0.6, "gratitude_gain": 0.7, "resentment_gain": 1.8, "resentment_decay": 0.0, "forgiving": false, "forgive_max_resentment": 0,  "gossip": 0.6, "credulity": 0.6}
+	},
+	"events": {
+		"helped":     {"trust": 12, "gratitude": 15},
+		"gift":       {"trust": 5, "gratitude": 8},
+		"spared":     {"trust": 6, "gratitude": 10, "fear": 4},
+		"spared_kin": {"trust": 15, "gratitude": 25},
+		"threatened": {"fear": 15, "resentment": 8, "trust": -6},
+		"harmed":     {"resentment": 20, "trust": -12, "fear": 8},
+		"stole":      {"resentment": 15, "trust": -15},
+		"lied":       {"trust": -10, "resentment": 5},
+		"executed":   {"fear": 18, "resentment": 4, "trust": -4},
+		"killed_kin": {"resentment": 60, "trust": -40, "fear": 10, "unforgivable": true},
+		"amends":     {"resentment": -25, "trust": 8}
+	},
+	"distort": {
+		"spared": ["let_raider_go"],
+		"executed": ["butchered"],
+		"helped": ["helped"],
+		"threatened": ["harmed"]
+	},
+	"distort_events": {
+		"let_raider_go": {"trust": -4, "resentment": 4},
+		"butchered":     {"fear": 25, "resentment": 10, "trust": -10}
+	},
+	"rumour": {"delay_per_hop": 60.0, "hop_falloff": 0.6, "max_hops": 3, "distort_chance": 0.2, "min_magnitude": 0.15},
+	"communities": {"village": {"standing": 0}, "parish": {"standing": 0}, "pilgrims": {"standing": 0}, "commune": {"standing": 0}},
+	"community_weight": {"helped": 3, "spared": 2, "harmed": -4, "stole": -4, "executed": -2, "killed_kin": -8, "amends": 3, "threatened": -2, "gift": 1, "spared_kin": 4, "lied": -2, "let_raider_go": -1, "butchered": -4}
+}

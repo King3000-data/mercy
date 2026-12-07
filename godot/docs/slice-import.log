@@ -1,0 +1,275 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[   0% ] first_scan_filesystem | Started Project initialization (5 steps)
+[   0% ] first_scan_filesystem | Scanning file structure...
+[  16% ] first_scan_filesystem | Loading global class names...
+[  33% ] first_scan_filesystem | Verifying GDExtensions...
+[  50% ] first_scan_filesystem | Creating autoload scripts...
+[  66% ] first_scan_filesystem | Initializing plugins...
+[  83% ] first_scan_filesystem | Starting file scan...
+[ DONE ] first_scan_filesystem
+
+[   0% ] update_scripts_classes | Started Registering global classes... (13 steps)
+[   0% ] update_scripts_classes | EliasLook
+[   7% ] update_scripts_classes | 
+[  14% ] update_scripts_classes | Actor
+[  21% ] update_scripts_classes | Appearance
+[  28% ] update_scripts_classes | Player
+[  35% ] update_scripts_classes | SfxAudit
+[  42% ] update_scripts_classes | 
+[  50% ] update_scripts_classes | Enemy
+[  57% ] update_scripts_classes | OccluderFade
+[  64% ] update_scripts_classes | Rail
+[  71% ] update_scripts_classes | SliceLevel
+[  78% ] update_scripts_classes | SliceHud
+[  85% ] update_scripts_classes | GameClock
+[ DONE ] update_scripts_classes
+
+[   0% ] _update_scan_actions | Started Scanning actions... (130 steps)
+[   0% ] _update_scan_actions | tension.ogg
+[   0% ] _update_scan_actions | elias_cloth_elias_paternoster_base.png
+[   1% ] _update_scan_actions | elias_cloth_elias_paternoster_normal.png
+[   2% ] _update_scan_actions | elias_cloth_elias_paternoster_rough.png
+[   3% ] _update_scan_actions | elias_modular_cloth_elias_paternoster_base.png
+[   3% ] _update_scan_actions | elias_modular_cloth_elias_paternoster_normal.png
+[   4% ] _update_scan_actions | elias_modular_cloth_elias_paternoster_rough.png
+[   5% ] _update_scan_actions | elias_modular_metal_elias_coif_base.png
+[   6% ] _update_scan_actions | elias_modular_metal_elias_coif_normal.png
+[   6% ] _update_scan_actions | elias_modular_metal_elias_coif_rough.png
+[   7% ] _update_scan_actions | elias_modular_metal_elias_mail_base.png
+[   8% ] _update_scan_actions | elias_modular_metal_elias_mail_normal.png
+[   9% ] _update_scan_actions | elias_modular_metal_elias_mail_skirt_base.png
+[   9% ] _update_scan_actions | elias_modular_metal_elias_mail_skirt_normal.png
+[  10% ] _update_scan_actions | mira.glb
+[  11% ] _update_scan_actions | tomas_qa.png
+[  12% ] _update_scan_actions | tomas_qa_a.png
+[  12% ] _update_scan_actions | tomas_qa_b.png
+[  13% ] _update_scan_actions | cape_anselm_hood_base.png
+[  14% ] _update_scan_actions | cape_anselm_mantle_base.png
+[  15% ] _update_scan_actions | cape_anselm_mantle_normal.png
+[  16% ] _update_scan_actions | cape_anselm_mantle_rough.png
+[  16% ] _update_scan_actions | cloth_anselm_stole_l_base.png
+[  17% ] _update_scan_actions | cloth_anselm_stole_l_normal.png
+[  18% ] _update_scan_actions | cloth_anselm_stole_l_rough.png
+[  19% ] _update_scan_actions | cloth_anselm_stole_r_base.png
+[  19% ] _update_scan_actions | cloth_anselm_stole_r_normal.png
+[  20% ] _update_scan_actions | cloth_anselm_stole_r_rough.png
+[  21% ] _update_scan_actions | cloth_anselm_tunic_base.png
+[  22% ] _update_scan_actions | cloth_anselm_tunic_normal.png
+[  22% ] _update_scan_actions | cloth_anselm_tunic_rough.png
+[  23% ] _update_scan_actions | cloth_anselm_tunic_skirt_base.png
+[  24% ] _update_scan_actions | cloth_anselm_tunic_skirt_normal.png
+[  25% ] _update_scan_actions | cloth_anselm_tunic_skirt_rough.png
+[  25% ] _update_scan_actions | leather_anselm_cincture_base.png
+[  26% ] _update_scan_actions | leather_anselm_cincture_normal.png
+[  27% ] _update_scan_actions | leather_anselm_cincture_rough.png
+[  28% ] _update_scan_actions | leather_anselm_shoes_base.png
+[  29% ] _update_scan_actions | leather_anselm_shoes_normal.png
+[  29% ] _update_scan_actions | leather_anselm_shoes_rough.png
+[  30% ] _update_scan_actions | cloth_elias_gambeson_base.png
+[  31% ] _update_scan_actions | cloth_elias_gambeson_normal.png
+[  32% ] _update_scan_actions | cloth_elias_gambeson_rough.png
+[  32% ] _update_scan_actions | cloth_elias_gambeson_skirt_base.png
+[  33% ] _update_scan_actions | cloth_elias_gambeson_skirt_normal.png
+[  34% ] _update_scan_actions | cloth_elias_gambeson_skirt_rough.png
+[  35% ] _update_scan_actions | metal_elias_coif_base.png
+[  35% ] _update_scan_actions | metal_elias_coif_normal.png
+[  36% ] _update_scan_actions | metal_elias_mail_base.png
+[  37% ] _update_scan_actions | metal_elias_mail_normal.png
+[  38% ] _update_scan_actions | metal_elias_mail_rough.png
+[  38% ] _update_scan_actions | metal_elias_mail_skirt_base.png
+[  39% ] _update_scan_actions | metal_elias_mail_skirt_normal.png
+[  40% ] _update_scan_actions | metal_elias_mail_skirt_rough.png
+[  41% ] _update_scan_actions | cloth_mira_apron_base.png
+[  41% ] _update_scan_actions | cloth_mira_apron_normal.png
+[  42% ] _update_scan_actions | cloth_mira_apron_rough.png
+[  43% ] _update_scan_actions | cloth_mira_apron_tie_base.png
+[  44% ] _update_scan_actions | cloth_mira_apron_tie_normal.png
+[  45% ] _update_scan_actions | cloth_mira_apron_tie_rough.png
+[  45% ] _update_scan_actions | cloth_mira_dress_base.png
+[  46% ] _update_scan_actions | cloth_mira_dress_normal.png
+[  47% ] _update_scan_actions | cloth_mira_dress_rough.png
+[  48% ] _update_scan_actions | cloth_mira_dress_skirt_base.png
+[  48% ] _update_scan_actions | cloth_mira_dress_skirt_normal.png
+[  49% ] _update_scan_actions | cloth_mira_dress_skirt_rough.png
+[  50% ] _update_scan_actions | cloth_mira_hem_band_base.png
+[  51% ] _update_scan_actions | cloth_mira_hem_band_normal.png
+[  51% ] _update_scan_actions | cloth_mira_hem_band_rough.png
+[  52% ] _update_scan_actions | cloth_mira_hose_base.png
+[  53% ] _update_scan_actions | cloth_mira_hose_normal.png
+[  54% ] _update_scan_actions | cloth_mira_hose_rough.png
+[  54% ] _update_scan_actions | cloth_mira_keepsake_base.png
+[  55% ] _update_scan_actions | cloth_mira_keepsake_normal.png
+[  56% ] _update_scan_actions | cloth_mira_keepsake_rough.png
+[  57% ] _update_scan_actions | cloth_mira_ribbon_base.png
+[  58% ] _update_scan_actions | cloth_mira_ribbon_normal.png
+[  58% ] _update_scan_actions | cloth_mira_ribbon_rough.png
+[  59% ] _update_scan_actions | cloth_mira_shift_base.png
+[  60% ] _update_scan_actions | cloth_mira_shift_normal.png
+[  61% ] _update_scan_actions | cloth_mira_shift_rough.png
+[  61% ] _update_scan_actions | hair_mira_eyebrows_base.png
+[  62% ] _update_scan_actions | hair_mira_eyelashes_base.png
+[  63% ] _update_scan_actions | hair_mira_hair_base.png
+[  64% ] _update_scan_actions | leather_mira_shoes_base.png
+[  64% ] _update_scan_actions | leather_mira_shoes_normal.png
+[  65% ] _update_scan_actions | leather_mira_shoes_rough.png
+[  66% ] _update_scan_actions | skin_mira_base.png
+[  67% ] _update_scan_actions | skin_mira_eyes_base.png
+[  67% ] _update_scan_actions | cloth_tomas_hose_base.png
+[  68% ] _update_scan_actions | cloth_tomas_hose_normal.png
+[  69% ] _update_scan_actions | cloth_tomas_hose_rough.png
+[  70% ] _update_scan_actions | cloth_tomas_mallet_handle_base.png
+[  70% ] _update_scan_actions | cloth_tomas_mallet_handle_normal.png
+[  71% ] _update_scan_actions | cloth_tomas_mallet_handle_rough.png
+[  72% ] _update_scan_actions | cloth_tomas_shirt_base.png
+[  73% ] _update_scan_actions | cloth_tomas_shirt_normal.png
+[  74% ] _update_scan_actions | cloth_tomas_shirt_rough.png
+[  74% ] _update_scan_actions | cloth_tomas_tunic_base.png
+[  75% ] _update_scan_actions | cloth_tomas_tunic_normal.png
+[  76% ] _update_scan_actions | cloth_tomas_tunic_rough.png
+[  77% ] _update_scan_actions | cloth_tomas_tunic_skirt_base.png
+[  77% ] _update_scan_actions | cloth_tomas_tunic_skirt_normal.png
+[  78% ] _update_scan_actions | cloth_tomas_tunic_skirt_rough.png
+[  79% ] _update_scan_actions | hair_tomas_beard_base.png
+[  80% ] _update_scan_actions | hair_tomas_eyebrows_base.png
+[  80% ] _update_scan_actions | hair_tomas_eyelashes_base.png
+[  81% ] _update_scan_actions | hair_tomas_hair_base.png
+[  82% ] _update_scan_actions | leather_tomas_apron_base.png
+[  83% ] _update_scan_actions | leather_tomas_apron_normal.png
+[  83% ] _update_scan_actions | leather_tomas_apron_rough.png
+[  84% ] _update_scan_actions | leather_tomas_apron_strap_l_base.png
+[  85% ] _update_scan_actions | leather_tomas_apron_strap_l_normal.png
+[  86% ] _update_scan_actions | leather_tomas_apron_strap_l_rough.png
+[  87% ] _update_scan_actions | leather_tomas_apron_strap_r_base.png
+[  87% ] _update_scan_actions | leather_tomas_apron_strap_r_normal.png
+[  88% ] _update_scan_actions | leather_tomas_apron_strap_r_rough.png
+[  89% ] _update_scan_actions | leather_tomas_belt_base.png
+[  90% ] _update_scan_actions | leather_tomas_belt_normal.png
+[  90% ] _update_scan_actions | leather_tomas_belt_rough.png
+[  91% ] _update_scan_actions | leather_tomas_shoes_base.png
+[  92% ] _update_scan_actions | leather_tomas_shoes_normal.png
+[  93% ] _update_scan_actions | leather_tomas_shoes_rough.png
+[  93% ] _update_scan_actions | metal_tomas_mallet_head_base.png
+[  94% ] _update_scan_actions | metal_tomas_mallet_head_normal.png
+[  95% ] _update_scan_actions | metal_tomas_mallet_head_rough.png
+[  96% ] _update_scan_actions | slice_01_porta_franca.png
+[  96% ] _update_scan_actions | slice_02_tomas_dialogue.png
+[  97% ] _update_scan_actions | slice_03_tomas_portrait2.png
+[  98% ] _update_scan_actions | slice_04_sword_card.png
+[ DONE ] _update_scan_actions
+
+[   0% ] reimport | Started (Re)Importing Assets (43 steps)
+[   0% ] reimport | Preparing files to reimport...
+[   2% ] reimport | Preparing files to reimport...
+[   4% ] reimport | Preparing files to reimport...
+[   6% ] reimport | Preparing files to reimport...
+[   9% ] reimport | Preparing files to reimport...
+[  11% ] reimport | Preparing files to reimport...
+[  13% ] reimport | Preparing files to reimport...
+[  15% ] reimport | Preparing files to reimport...
+[  18% ] reimport | Preparing files to reimport...
+[  20% ] reimport | Preparing files to reimport...
+[  22% ] reimport | Preparing files to reimport...
+[  25% ] reimport | Preparing files to reimport...
+[  27% ] reimport | Preparing files to reimport...
+[  29% ] reimport | Preparing files to reimport...
+[  31% ] reimport | Preparing files to reimport...
+[  34% ] reimport | Preparing files to reimport...
+[  36% ] reimport | Preparing files to reimport...
+[  38% ] reimport | Preparing files to reimport...
+[  40% ] reimport | Preparing files to reimport...
+[  43% ] reimport | Preparing files to reimport...
+[  45% ] reimport | Preparing files to reimport...
+[  47% ] reimport | Preparing files to reimport...
+[  50% ] reimport | Preparing files to reimport...
+[  52% ] reimport | Preparing files to reimport...
+[  54% ] reimport | Preparing files to reimport...
+[  56% ] reimport | Preparing files to reimport...
+[  59% ] reimport | Preparing files to reimport...
+[  61% ] reimport | Preparing files to reimport...
+[  63% ] reimport | Preparing files to reimport...
+[  65% ] reimport | Preparing files to reimport...
+[  68% ] reimport | Preparing files to reimport...
+[  70% ] reimport | Preparing files to reimport...
+[  72% ] reimport | Preparing files to reimport...
+[  75% ] reimport | Preparing files to reimport...
+[  77% ] reimport | Preparing files to reimport...
+[  79% ] reimport | Preparing files to reimport...
+[  81% ] reimport | Preparing files to reimport...
+[  84% ] reimport | Preparing files to reimport...
+[  86% ] reimport | Preparing files to reimport...
+[  88% ] reimport | Preparing files to reimport...
+[  90% ] reimport | Preparing files to reimport...
+[  93% ] reimport | Preparing files to reimport...
+[  95% ] reimport | Preparing files to reimport...
+[   0% ] reimport | Executing pre-reimport operations...
+[   0% ] preload_reimporting_scene | Started Preparing scenes for reload (1 steps)
+[   0% ] preload_reimporting_scene | Analyzing scene [empty]
+[  50% ] preload_reimporting_scene | Preparation done.
+[ DONE ] preload_reimporting_scene
+
+[   0% ] reimport | mira_cloth_mira_hose_rough.png
+[   2% ] reimport | mira_cloth_mira_hose_normal.png
+[   4% ] reimport | mira_cloth_mira_keepsake_base.png
+[   6% ] reimport | mira_cloth_mira_keepsake_rough.png
+[   9% ] reimport | mira_cloth_mira_keepsake_normal.png
+[  11% ] reimport | mira_cloth_mira_ribbon_base.png
+[  13% ] reimport | mira_cloth_mira_ribbon_rough.png
+[  15% ] reimport | mira_cloth_mira_ribbon_normal.png
+[  18% ] reimport | mira_cloth_mira_shift_base.png
+[  20% ] reimport | mira_cloth_mira_shift_rough.png
+[  22% ] reimport | mira_cloth_mira_shift_normal.png
+[  25% ] reimport | mira_leather_mira_shoes_base.png
+[  27% ] reimport | mira_leather_mira_shoes_rough.png
+[  29% ] reimport | mira_leather_mira_shoes_normal.png
+[  31% ] reimport | tomas_qa.png
+[  34% ] reimport | tomas_qa_a.png
+[  36% ] reimport | tomas_qa_b.png
+[  38% ] reimport | slice_01_porta_franca.png
+[  40% ] reimport | slice_02_tomas_dialogue.png
+[  43% ] reimport | slice_03_tomas_portrait2.png
+[  45% ] reimport | slice_04_sword_card.png
+[  47% ] reimport | mira_cloth_mira_apron_base.png
+[  50% ] reimport | mira_cloth_mira_apron_rough.png
+[  52% ] reimport | mira_cloth_mira_apron_normal.png
+[  54% ] reimport | mira_cloth_mira_apron_tie_base.png
+[  56% ] reimport | mira_cloth_mira_apron_tie_rough.png
+[  59% ] reimport | mira_cloth_mira_apron_tie_normal.png
+[  61% ] reimport | mira_skin_mira_base.png
+[  63% ] reimport | mira_cloth_mira_dress_base.png
+[  65% ] reimport | mira_cloth_mira_dress_rough.png
+[  68% ] reimport | mira_cloth_mira_dress_normal.png
+[  70% ] reimport | mira_cloth_mira_dress_skirt_base.png
+[  72% ] reimport | mira_cloth_mira_dress_skirt_rough.png
+[  75% ] reimport | mira_cloth_mira_dress_skirt_normal.png
+[  77% ] reimport | mira_hair_mira_eyebrows_base.png
+[  79% ] reimport | mira_hair_mira_eyelashes_base.png
+[  81% ] reimport | mira_skin_mira_eyes_base.png
+[  84% ] reimport | mira_hair_mira_hair_base.png
+[  86% ] reimport | mira_cloth_mira_hem_band_base.png
+[  88% ] reimport | mira_cloth_mira_hem_band_rough.png
+[  90% ] reimport | mira_cloth_mira_hem_band_normal.png
+[  93% ] reimport | mira_cloth_mira_hose_base.png
+[  93% ] reimport | mira_cloth_mira_hose_base.png
+[  93% ] reimport | mira_cloth_mira_hose_base.png
+[  93% ] reimport | mira_cloth_mira_hose_base.png
+[  93% ] reimport | mira_cloth_mira_hose_base.png
+[  95% ] reimport | mira.glb
+[   0% ] import | Started Import Scene (104 steps)
+[   0% ] import | Importing Scene...
+[   1% ] import | Running Custom Script...
+[  99% ] import | Saving...
+[ DONE ] import
+
+[  97% ] reimport | Finalizing Asset Import...
+[ DONE ] reimport
+
+[   0% ] reimport | Started (Re)Importing Assets (43 steps)
+[   0% ] reimport | Executing post-reimport operations...
+[ DONE ] reimport
+
+[   0% ] loading_editor_layout | Started Loading editor (5 steps)
+[   0% ] loading_editor_layout | Loading editor layout...
+[  16% ] loading_editor_layout | Loading docks...
+[ DONE ] loading_editor_layout
+

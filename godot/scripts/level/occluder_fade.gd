@@ -1,0 +1,92 @@
+class_name OccluderFade
+extends Node
+## Camera remains at its designed distance. Only intervening obstacles become 12% opaque using
+## smooth transparency. Floor/terrain/street meshes are never included.
+## MultiMesh chunks use the same hash mode; all gameplay targets, not just Elias, are considered.
+var camera: Camera3D
+var level: Node3D
+var entries: Array = []
+var tick := 0.0
+var target_count := 0
+
+func setup(lvl: Node3D, cam: Camera3D, environment: Node3D) -> void:
+	level = lvl
+	camera = cam
+	for n in environment.find_children("*", "GeometryInstance3D", true, false):
+		if not (n is MeshInstance3D or n is MultiMeshInstance3D):
+			continue
+		var path := str(n.get_path()).to_lower()
+		if path.contains("terrain") or path.contains("street") or path.contains("field") or path.contains("ground") or path.contains("backdrop"):
+			continue
+		var mesh: Mesh = n.mesh if n is MeshInstance3D else n.multimesh.mesh
+		if mesh == null:
+			continue
+		n.add_to_group("occluder_fadeable")
+		entries.append({"node": n, "box": n.global_transform * n.get_aabb(), "alpha": 1.0, "target": 1.0, "mats": [], "mesh": mesh})
+
+func targets() -> Array[Vector3]:
+	var out: Array[Vector3] = []
+	if not is_instance_valid(level) or not is_instance_valid(level.player):
+		return out
+	out.append(level.player.center())
+	out.append(level.player.global_position + Vector3.UP * 0.2)
+	var nodes: Array = level.enemies.duplicate()
+	for group in ["history_collectible", "gameplay_visible", "interactable", "hazard", "pickup"]:
+		nodes.append_array(get_tree().get_nodes_in_group(group))
+	for n in nodes:
+		if not is_instance_valid(n) or not n is Node3D:
+			continue
+		var p: Vector3 = n.center() if n.has_method("center") else n.global_position + Vector3.UP * 0.5
+		if camera.global_position.distance_to(p) < 38.0 and camera.is_position_in_frustum(p):
+			out.append(p)
+	return out
+
+func _process(delta: float) -> void:
+	if camera == null:
+		return
+	tick -= delta
+	if tick <= 0:
+		tick = 0.08
+		var points := targets()
+		target_count = points.size()
+		for e in entries:
+			e.target = 1.0
+			for p in points:
+				# Broad phase includes roofs/edges, so telegraphs are never narrowly missed by one ray.
+				if e.box.intersects_segment(camera.global_position, p) != null:
+					e.target = 0.12
+					break
+	for e in entries:
+		if is_equal_approx(e.alpha, e.target):
+			continue
+		if e.mats.is_empty():
+			_make_local_materials(e)
+		e.alpha = move_toward(e.alpha, e.target, delta * 5.0)
+		for m in e.mats:
+			m.albedo_color.a = e.alpha * float(m.get_meta("base_alpha", 1.0))
+			m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA if e.alpha < 0.999 else int(m.get_meta("base_transparency", BaseMaterial3D.TRANSPARENCY_DISABLED))
+
+func _make_local_materials(e: Dictionary) -> void:
+	var n: GeometryInstance3D = e.node
+	if n is MultiMeshInstance3D:
+		n.multimesh = n.multimesh.duplicate()
+		n.multimesh.mesh = n.multimesh.mesh.duplicate()
+	for i in e.mesh.get_surface_count():
+		var original: Material = n.get_active_material(i) if n is MeshInstance3D else n.multimesh.mesh.surface_get_material(i)
+		if not original is BaseMaterial3D:
+			continue
+		var m: BaseMaterial3D = original.duplicate()
+		m.set_meta("base_transparency", original.transparency)
+		m.set_meta("base_alpha", original.albedo_color.a)
+		if n is MeshInstance3D:
+			n.set_surface_override_material(i, m)
+		else:
+			n.multimesh.mesh.surface_set_material(i, m)
+		e.mats.append(m)
+
+func opaque_blockers_for(p: Vector3) -> int:
+	var count := 0
+	for e in entries:
+		if e.box.intersects_segment(camera.global_position, p) != null and e.alpha > 0.25:
+			count += 1
+	return count

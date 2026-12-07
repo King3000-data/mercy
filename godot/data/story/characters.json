@@ -1,0 +1,63 @@
+{
+	"_note": "Story character registry (ids used by conditions, dialogue, level data). Placeholder roster from the current prologue; Agent DESIGN owns the final cast (docs/design/17-endings-and-branching.md). Antagonist entries are deliberately generic/replaceable. temperament -> data/story/reputation.json; community + links form the rumour graph.",
+	"characters": {
+		"elias": {
+			"name": "Elias",
+			"permadeath": false,
+			"rel": 0,
+			"temperament": "steady",
+			"community": "",
+			"links": []
+		},
+		"tomas": {
+			"name": "Tomas",
+			"permadeath": true,
+			"rel": 5,
+			"temperament": "steady",
+			"community": "village",
+			"links": [
+				"mira",
+				"anselm"
+			]
+		},
+		"mira": {
+			"name": "Mira",
+			"permadeath": true,
+			"rel": 5,
+			"temperament": "warm",
+			"community": "village",
+			"links": [
+				"tomas"
+			]
+		},
+		"anselm": {
+			"name": "Father Anselm",
+			"permadeath": true,
+			"rel": 3,
+			"temperament": "warm",
+			"community": "parish",
+			"links": [
+				"tomas",
+				"widow"
+			]
+		},
+		"widow": {
+			"name": "The widow on the road",
+			"permadeath": true,
+			"rel": 0,
+			"temperament": "fearful",
+			"community": "village",
+			"links": [
+				"anselm"
+			]
+		},
+		"antagonist": {
+			"name": "(antagonist — being redesigned)",
+			"permadeath": false,
+			"rel": -5,
+			"temperament": "vengeful",
+			"community": "",
+			"links": []
+		}
+	}
+}

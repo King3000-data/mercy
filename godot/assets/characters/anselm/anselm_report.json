@@ -1,0 +1,116 @@
+{
+ "character": "anselm",
+ "height_m": 1.64,
+ "bones": [
+  "Root",
+  "pelvis",
+  "spine_01",
+  "spine_02",
+  "spine_03",
+  "clavicle_l",
+  "upperarm_l",
+  "lowerarm_l",
+  "hand_l",
+  "index_01_l",
+  "index_02_l",
+  "index_03_l",
+  "middle_01_l",
+  "middle_02_l",
+  "middle_03_l",
+  "pinky_01_l",
+  "pinky_02_l",
+  "pinky_03_l",
+  "ring_01_l",
+  "ring_02_l",
+  "ring_03_l",
+  "thumb_01_l",
+  "thumb_02_l",
+  "thumb_03_l",
+  "clavicle_r",
+  "upperarm_r",
+  "lowerarm_r",
+  "hand_r",
+  "index_01_r",
+  "index_02_r",
+  "index_03_r",
+  "middle_01_r",
+  "middle_02_r",
+  "middle_03_r",
+  "pinky_01_r",
+  "pinky_02_r",
+  "pinky_03_r",
+  "ring_01_r",
+  "ring_02_r",
+  "ring_03_r",
+  "thumb_01_r",
+  "thumb_02_r",
+  "thumb_03_r",
+  "neck_01",
+  "head",
+  "thigh_l",
+  "calf_l",
+  "foot_l",
+  "ball_l",
+  "thigh_r",
+  "calf_r",
+  "foot_r",
+  "ball_r"
+ ],
+ "meshes": {
+  "anselm_body": {
+   "material": "skin_anselm",
+   "tris": 13888
+  },
+  "anselm_hair": {
+   "material": "hair_anselm_hair",
+   "tris": 2942
+  },
+  "anselm_eyebrows": {
+   "material": "hair_anselm_eyebrows",
+   "tris": 192
+  },
+  "anselm_eyelashes": {
+   "material": "hair_anselm_eyelashes",
+   "tris": 368
+  },
+  "anselm_eyes": {
+   "material": "skin_anselm_eyes",
+   "tris": 2040
+  },
+  "anselm_tunic": {
+   "material": "cloth_anselm_tunic.001",
+   "tris": 2320
+  },
+  "anselm_tunic_skirt": {
+   "material": "cloth_anselm_tunic_skirt.001",
+   "tris": 1440
+  },
+  "anselm_shoes": {
+   "material": "leather_anselm_shoes.001",
+   "tris": 832
+  },
+  "anselm_cincture": {
+   "material": "leather_anselm_cincture.001",
+   "tris": 384
+  },
+  "anselm_stole_l": {
+   "material": "cloth_anselm_stole_l.001",
+   "tris": 380
+  },
+  "anselm_stole_r": {
+   "material": "cloth_anselm_stole_r.001",
+   "tris": 380
+  },
+  "anselm_mantle": {
+   "material": "cape_anselm_mantle.001",
+   "tris": 7976
+  },
+  "anselm_hood": {
+   "material": "cape_anselm_hood.001",
+   "tris": 2216
+  }
+ },
+ "tris": {
+  "LOD0": 35358
+ }
+}

@@ -1,0 +1,7 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+  FAIL test_appearance.gd::test_appearance_hook_exists
+         - Appearance hook must exist
+  FAIL test_appearance.gd::test_clock_pauses_in_dialogue
+         - Frozen world time must not advance expected 12.0 got 13.0
+RESULT 2 tests, 2 failed, 2 asserts, 0.0 s

@@ -1,0 +1,68 @@
+[INFO ] services.locationservice ...............: Not adding link to MakeHuman user data, since neither explicit path nor auto-discovery is set in preferences.
+[INFO ] mpfb.init ..............................: Build info 20261010
+[INFO ] mpfb.init ..............................: Online access preference is not enabled. Not checking if MakeHuman is online.
+[INFO ] mpfb.init ..............................: MPFB initialization has finished.
+[WARN ] material.mhmaterial ....................: Patching input material line to cater for non-normalized key ('bumpTexture', 'bumpmapTexture')
+[WARN ] services.humanservice ..................: Creating game engine skin material
+HEIGHT natural 1.1481542932160664 target 1.3 scale 0.11322520045268501
+CTX mira neck 1.075129508972168 waist 0.7317366790771485 knee 0.3482116460800171 height 1.2999995946884155
+QA relax_boundary shift 52
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+QA relax_boundary dress 106
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: 27 vertex weights limited
+QA relax_boundary dress_skirt 72
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: 13 vertex weights limited
+QA relax_boundary hose 40
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+QA relax_boundary shoes 36
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: 84 vertex weights limited
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Saved copy as "mira_portrait_src.blend"
+PORTRAIT_SRC C:\Projects\Personal\Games\mercy\godot\blender\portrait_src\mira_portrait_src.blend
+Info: 51 vertex weights limited
+QA skirt_weights mira_dress_skirt 684
+QA skirt_weights mira_apron 714
+QA skirt_weights mira_apron_tie 0
+QA cull mira_shift under ['mira_dress', 'mira_dress_skirt', 'mira_apron'] -> 0 faces
+QA cull mira_dress under ['mira_apron'] -> 8 faces
+QA cull mira_dress_skirt under ['mira_apron'] -> 72 faces
+QA cull mira_hose under ['mira_dress', 'mira_dress_skirt', 'mira_apron'] -> 132 faces
+Info: 543 vertex weights limited
+CLOTH robe chains on ['mira_dress_skirt']
+INFO Draco is available, use library at C:\Program Files\Blender Foundation\Blender 5.3\blender.shared\bf_intern_draco_bridge.dll
+INFO MeshOptimizer is available, use library at C:\Program Files\Blender Foundation\Blender 5.3\blender.shared\bf_intern_meshopt_bridge.dll
+23:07:03 | INFO: Starting glTF 2.0 export
+23:07:04 | INFO: Extracting primitive: apron
+23:07:14 | INFO: Primitives created: 1
+23:07:14 | INFO: Extracting primitive: apron_tie
+23:07:14 | INFO: Primitives created: 1
+23:07:14 | INFO: Extracting primitive: base
+23:07:15 | INFO: Primitives created: 1
+23:07:15 | INFO: Extracting primitive: cloth_dress

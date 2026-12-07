@@ -1,0 +1,274 @@
+extends Node
+## Scripted smoke run (launch with `-- autotest`): drives the real input actions through the slice,
+## takes screenshots to docs/shots/, logs FPS and frame times, then quits. Used for export
+## verification and regression shots; never active in normal play.
+
+var level: Node
+var t := 0.0
+var step := 0
+var shots_dir := "res://docs/shots/"
+var log_lines: PackedStringArray = []
+var frame_ms: Array = []
+var held: Array = []
+var last_usec := 0
+var body_checks := 0
+var penetrations := 0
+var visibility_checks := 0
+var opaque_failures := 0
+var check_tick := 0
+var stable_targets := {}
+var blocked_since := {}
+
+func _physics_process(_dt: float) -> void:
+	check_tick += 1
+	if check_tick % 15 != 0 or t < 2.0:
+		return
+	var space: PhysicsDirectSpaceState3D = level.get_world_3d().direct_space_state
+	var actors: Array = level.enemies.duplicate()
+	actors.append(level.player)
+	for actor in actors:
+		if not is_instance_valid(actor) or not actor.placed or actor.state == "gone":
+			continue
+		var shape := CapsuleShape3D.new()
+		shape.radius = 0.26
+		shape.height = 1.56
+		var q := PhysicsShapeQueryParameters3D.new()
+		q.shape = shape
+		q.collision_mask = 1
+		q.transform = Transform3D(Basis.IDENTITY, actor.global_position + Vector3.UP * 0.86)
+		body_checks += 1
+		if not space.intersect_shape(q, 1).is_empty():
+			penetrations += 1
+			if penetrations < 6:
+				print("PHYSICS_FAIL ", actor.name, " u=", actor.u, " pos=", actor.global_position)
+	for p in level.occlusion.targets():
+		var k: Vector3 = p.snapped(Vector3.ONE)
+		if not stable_targets.has(k):
+			stable_targets[k] = t
+		elif t - float(stable_targets[k]) > 0.4:
+			visibility_checks += 1
+			if level.occlusion.opaque_blockers_for(p) > 0:
+				if not blocked_since.has(k):
+					blocked_since[k] = t
+				elif t - float(blocked_since[k]) > 0.4:
+					opaque_failures += 1
+			else:
+				blocked_since.erase(k)
+
+
+func _ready() -> void:
+	level = get_parent()
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(shots_dir))
+	run.call_deferred()
+
+
+func _press(a: String) -> void:
+	Input.action_press(a)
+	held.append(a)
+
+
+func _release_all() -> void:
+	for a in held:
+		Input.action_release(a)
+	held.clear()
+
+
+func _tap(a: String) -> void:
+	var event := InputEventAction.new()
+	event.action = a
+	event.pressed = true
+	Input.parse_input_event(event)
+	await get_tree().create_timer(0.08, true, false, true).timeout
+	event = InputEventAction.new()
+	event.action = a
+	event.pressed = false
+	Input.parse_input_event(event)
+
+
+func shot(name: String) -> void:
+	await RenderingServer.frame_post_draw
+	var img := get_viewport().get_texture().get_image()
+	var p := shots_dir + "slice_%s.png" % name
+	img.save_png(ProjectSettings.globalize_path(p))
+	print("SHOT ", ProjectSettings.globalize_path(p))
+
+
+func _process(delta: float) -> void:
+	t += delta
+	if level.player and not level.player.dead:
+		level.player.hp = level.player.max_hp
+	var now := Time.get_ticks_usec()
+	if last_usec > 0:
+		frame_ms.append((now - last_usec) / 1000.0)
+	last_usec = now
+
+
+func _wait(sec: float) -> void:
+	await get_tree().create_timer(sec, true, false, true).timeout
+
+
+func _p() -> Player:
+	return level.player
+
+
+## Walk right until cond() is true or timeout.
+func _walk_until(cond: Callable, timeout: float) -> bool:
+	var t0 := t
+	_press("move_right")
+	while not cond.call() and t - t0 < timeout:
+		await get_tree().process_frame
+	_release_all()
+	if not cond.call():
+		print("WALK_BLOCKED pos=", _p().global_position, " u=", _p().u)
+		for i in _p().get_slide_collision_count():
+			var c := _p().get_slide_collision(i)
+			print("COLLIDER ", c.get_collider().get_path(), " normal=", c.get_normal(), " point=", c.get_position())
+	return cond.call()
+
+
+func _advance_dialogue(timeout := 40.0) -> void:
+	var t0 := t
+	while level.busy and t - t0 < timeout:
+		await _tap("attack")
+		await _wait(0.25)
+
+
+func _nearest_enemy() -> Node:
+	var best: Node = null
+	var bd := 1e9
+	for e in level.enemies:
+		if is_instance_valid(e) and e.state != "gone":
+			var d: float = absf(e.u - _p().u)
+			if d < bd:
+				bd = d
+				best = e
+	return best
+
+
+## Fight the current encounter. mercy: "spare" or "execute" for yielding men.
+func _fight(mercy: String, timeout: float, shot_name := "", demon_shot := "") -> void:
+	var t0 := t
+	var shot_done := shot_name == ""
+	var dshot_done := demon_shot == ""
+	var encounter: int = level.active_enc
+	while level.active_enc == encounter and t - t0 < timeout:
+		var e = _nearest_enemy()
+		if e == null:
+			await _wait(0.1)
+			continue
+		var du: float = e.u - _p().u
+		if e.state in ["yield", "broken"]:
+			if not dshot_done and e.state == "broken":
+				dshot_done = true
+				await shot(demon_shot)
+			if absf(du) > 1.8:
+				_release_all()
+				_press("move_right" if du > 0 else "move_left")
+				await _wait(0.1)
+				continue
+			_release_all()
+			if mercy == "execute" and e.state == "yield":
+				_p().facing = signf(du) if du != 0 else 1.0
+				await _wait(1.1)
+				_press("heavy")
+				await _wait(0.4)
+				_release_all()
+				await _wait(1.6)
+			else:
+				_press("pray")
+				await _wait(1.4)
+				_release_all()
+			continue
+		if absf(du) > 1.7:
+			_release_all()
+			_press("move_right" if du > 0 else "move_left")
+			await _wait(0.08)
+		else:
+			_release_all()
+			_p().facing = signf(du) if du != 0 else 1.0
+			if e.state == "windup" and randf() < 0.5:
+				_press("guard")
+				await _wait(0.35)
+				_release_all()
+			else:
+				await _tap("attack")
+				await _wait(0.12)
+				if randf() < 0.15:
+					await _tap("heavy")
+					await _wait(0.3)
+			if not shot_done and t - t0 > 2.0:
+				shot_done = true
+				await shot(shot_name)
+	_release_all()
+	print("FIGHT done active_enc=", level.active_enc, " t=", snappedf(t - t0, 0.1), " hp=", _p().hp)
+
+
+func run() -> void:
+	_p().max_hp = 6.0 # scripted smoke replenishes health; this is not a difficulty acceptance run
+	_p().heal_full()
+	print("AUTOTEST start u=", _p().u)
+	await _wait(0.5)
+	while level.busy:
+		await _wait(0.2)
+	await _wait(0.6)
+	await shot("01_porta_franca")
+	var ok := await _walk_until(func(): return level.busy, 40.0)
+	print("TOMAS reached=", ok, " u=", _p().u)
+	await _wait(3.8)
+	await shot("02_tomas_dialogue")
+	await _tap("attack")
+	await _wait(1.2)
+	await _tap("attack")
+	await _wait(1.8)
+	await shot("03_tomas_portrait2")
+	await _advance_dialogue()
+	await _wait(0.8)
+	await shot("04_sword_card")
+	ok = await _walk_until(func(): return level.active_enc >= 0, 40.0)
+	print("ENC1 started=", ok, " u=", _p().u)
+	await _wait(0.8)
+	await _fight("spare", 70.0, "05_remnant_fight")
+	await _wait(0.5)
+	ok = await _walk_until(func(): return absf(_p().u - 134.0) < 1.0, 30.0)
+	_press("pray")
+	await _wait(1.7)
+	await shot("06_shrine_save")
+	_release_all()
+	print("SHRINE saved checkpoint=", SaveSystem.state.get("checkpoint", {}))
+	ok = await _walk_until(func(): return level.active_enc >= 0, 40.0)
+	print("ENC2 (manifestation) started=", ok)
+	await _wait(1.5)
+	await shot("07_demon_manifestation")
+	await _fight("spare", 60.0, "", "08_demon_broken")
+	await _wait(0.4)
+	await shot("09_expulsus")
+	ok = await _walk_until(func(): return level.active_enc >= 0, 40.0)
+	print("ENC3 started=", ok)
+	await _fight("execute", 60.0, "10_remnant_lane")
+	ok = await _walk_until(func(): return level.active_enc >= 0, 40.0)
+	print("BOSS started=", ok)
+	await _advance_dialogue()
+	await _wait(0.5)
+	await _fight("spare", 120.0, "11_corrado")
+	print("BOSS flags spared=", StoryState.flag("corrado_spared"), " executed=", StoryState.flag("corrado_executed"))
+	await shot("12_after_boss")
+	ok = await _walk_until(func(): return level.ended, 30.0)
+	await _wait(2.5)
+	await shot("13_end_card")
+	_report()
+	get_tree().quit(0 if level.ended and penetrations == 0 and opaque_failures == 0 and visibility_checks > 0 else 1)
+
+
+func _report() -> void:
+	var fr: Array = frame_ms.duplicate()
+	fr.sort()
+	var n := fr.size()
+	var avg := 0.0
+	for f in fr:
+		avg += f
+	avg /= maxf(1, n)
+	print("PERF frames=%d avg_ms=%.2f p50=%.2f p95=%.2f p99=%.2f max=%.2f fps_log=%s" % [n, avg, fr[n / 2], fr[int(n * 0.95)], fr[int(n * 0.99)], fr[n - 1], str(level.fps_log)])
+	print("PHYSICS checks=%d penetrations=%d; OCCLUSION checks=%d opaque_failures=%d" % [body_checks, penetrations, visibility_checks, opaque_failures])
+	print("COMPLETE=", level.ended, " boss=", StoryState.flag("corrado_spared") or StoryState.flag("corrado_executed"))
+	print("KARMA ", StoryState.karma, " meter=", StoryState.meter(), " aid=", StoryState.holy_aid())

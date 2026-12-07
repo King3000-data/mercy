@@ -1,0 +1,22 @@
+00:29.407  blend            | Read blend: "C:\Projects\Personal\Games\mercy\godot\blender\elias.blend"
+C:\Projects\Personal\Games\mercy\godot\blender\scripts\render_char.py:22: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m = bpy.data.materials.new("floor"); m.use_nodes = True
+00:43.344  render           | Saved: 'C:\Projects\Personal\Games\mercy\godot\blender\renders\elias_front.png'
+00:48.953  render           | Saved: 'C:\Projects\Personal\Games\mercy\godot\blender\renders\elias_q34.png'
+00:56.703  render           | Saved: 'C:\Projects\Personal\Games\mercy\godot\blender\renders\elias_side.png'
+01:00.735  render           | Saved: 'C:\Projects\Personal\Games\mercy\godot\blender\renders\elias_back.png'
+01:03.641  render           | Saved: 'C:\Projects\Personal\Games\mercy\godot\blender\renders\elias_face.png'
+01:05.828  render           | Saved: 'C:\Projects\Personal\Games\mercy\godot\blender\renders\elias_face_side.png'
+[INFO ] services.locationservice ...............: Not adding link to MakeHuman user data, since neither explicit path nor auto-discovery is set in preferences.
+[INFO ] mpfb.init ..............................: Build info 20261010
+[INFO ] mpfb.init ..............................: Online access preference is not enabled. Not checking if MakeHuman is online.
+[INFO ] mpfb.init ..............................: MPFB initialization has finished.
+RENDER C:\Projects\Personal\Games\mercy\godot\blender\renders\elias_front.png
+RENDER C:\Projects\Personal\Games\mercy\godot\blender\renders\elias_q34.png
+RENDER C:\Projects\Personal\Games\mercy\godot\blender\renders\elias_side.png
+RENDER C:\Projects\Personal\Games\mercy\godot\blender\renders\elias_back.png
+RENDER C:\Projects\Personal\Games\mercy\godot\blender\renders\elias_face.png
+RENDER C:\Projects\Personal\Games\mercy\godot\blender\renders\elias_face_side.png
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:33:43)
+
+Blender quit

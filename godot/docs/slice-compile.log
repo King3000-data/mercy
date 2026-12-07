@@ -1,0 +1,19 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Not supported by this display server.
+   at: keyboard_get_label_from_physical (servers/display/display_server.cpp:1228)
+   GDScript backtrace (most recent call first):
+       [0] _key_label (res://scripts/autoload/devices.gd:173)
+       [1] glyph (res://scripts/autoload/devices.gd:162)
+       [2] test_finisher_input_has_distinct_binding (res://tests/test_slice_compile.gd:9)
+       [3] _ready (res://tests/runner.gd:38)
+ERROR: Not supported by this display server.
+   at: keyboard_get_label_from_physical (servers/display/display_server.cpp:1228)
+   GDScript backtrace (most recent call first):
+       [0] _key_label (res://scripts/autoload/devices.gd:173)
+       [1] glyph (res://scripts/autoload/devices.gd:162)
+       [2] test_finisher_input_has_distinct_binding (res://tests/test_slice_compile.gd:9)
+       [3] _ready (res://tests/runner.gd:38)
+  ok   test_slice_compile.gd::test_slice_scripts_compile_with_real_autoloads (5)
+  ok   test_slice_compile.gd::test_finisher_input_has_distinct_binding (3)
+RESULT 2 tests, 0 failed, 8 asserts, 2.9 s

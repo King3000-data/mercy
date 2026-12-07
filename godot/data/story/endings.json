@@ -1,0 +1,8 @@
+{
+	"_note": "Ending table (placeholder structure only; DESIGN writes the ~10 real endings in docs/design/17-endings-and-branching.md). Highest priority whose condition holds wins.",
+	"endings": [
+		{"id": "placeholder_default", "title": "(default ending)", "priority": 0, "condition": ""},
+		{"id": "placeholder_merciful", "title": "(merciful path)", "priority": 10, "condition": "karma.mercy >= 5 and karma.exec == 0"},
+		{"id": "placeholder_wrathful", "title": "(wrathful path)", "priority": 10, "condition": "karma.exec >= 5 and karma.exec > karma.mercy"}
+	]
+}

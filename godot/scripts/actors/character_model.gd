@@ -1,0 +1,112 @@
+class_name CharacterModel
+extends Node3D
+## Swappable character visual: loads a GLB (ARTIST characters or UAL stand-ins), gives it an
+## AnimationPlayer with the UAL clip set (retargeted at load for MPFB rigs, native for UAL models),
+## and exposes hand sockets for weapons. Gameplay never touches the GLB directly, so ARTIST can
+## replace a model file without code changes.
+
+const CLIPS := ["Idle", "Jog_Fwd", "Sprint", "Walk", "Jump", "Jump_Start", "Jump_Land", "Roll", "Sword_Attack", "Sword_Idle",
+	"Punch_Jab", "Punch_Cross", "Hit_Chest", "Hit_Head", "Death01", "Crouch_Idle", "Spell_Simple_Shoot", "Interact",
+	"Idle_Talking", "Fixing_Kneeling", "Sitting_Idle", "Push", "Spell_Simple_Idle", "PickUp_Table"]
+
+@export var glb_path := ""
+var model: Node3D
+var skel: Skeleton3D
+var anim: AnimationPlayer
+var current := ""
+var hand_r: BoneAttachment3D
+var hand_l: BoneAttachment3D
+var back: BoneAttachment3D
+var hip_l: BoneAttachment3D
+var meshes: Array = []
+
+
+func setup(path: String, clips: Array = CLIPS) -> CharacterModel:
+	glb_path = path
+	if model:
+		model.queue_free()
+	var ps: PackedScene = load(path)
+	model = ps.instantiate()
+	add_child(model)
+	var sks := model.find_children("*", "Skeleton3D", true, false)
+	skel = sks[0] if sks.size() > 0 else null
+	meshes = model.find_children("*", "MeshInstance3D", true, false)
+	for m in meshes:
+		(m as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	# native animations (UAL models) or retargeted library
+	var native: AnimationPlayer = model.find_child("AnimationPlayer", true, false)
+	anim = AnimationPlayer.new()
+	anim.name = "Anim"
+	model.add_child(anim)
+	if skel:
+		var names := PackedStringArray()
+		for c in clips:
+			names.append(c)
+		var lib := Retarget.library_for(model, skel, names)
+		anim.add_animation_library("", lib)
+	if native and native != anim:
+		native.stop()
+	anim.playback_default_blend_time = 0.12
+	if skel:
+		hand_r = _socket("hand_r", "RightHand")
+		hand_l = _socket("hand_l", "LeftHand")
+		back = _socket("spine_03", "UpperChest")
+		hip_l = _socket("pelvis", "Hips")
+	play("Idle")
+	return self
+
+
+func _socket(ue: String, _humanoid: String) -> BoneAttachment3D:
+	var i := Retarget.find_bone(skel, ue)
+	if i < 0:
+		return null
+	var b := BoneAttachment3D.new()
+	b.bone_name = skel.get_bone_name(i)
+	skel.add_child(b)
+	return b
+
+
+func has_clip(n: String) -> bool:
+	return anim != null and anim.has_animation(n)
+
+
+func play(n: String, blend := 0.12, speed := 1.0, restart := false) -> void:
+	if anim == null or not anim.has_animation(n):
+		return
+	if n == current and not restart and anim.is_playing():
+		anim.speed_scale = speed
+		return
+	current = n
+	anim.play(n, blend, 1.0)
+	anim.speed_scale = speed
+	if restart:
+		anim.seek(0.0, true)
+
+
+## Holds a single frame of a clip (stances), fraction 0..1.
+func hold(n: String, frac: float, blend := 0.08) -> void:
+	if anim == null or not anim.has_animation(n):
+		return
+	if current != n:
+		anim.play(n, blend)
+		current = n
+	anim.seek(frac * anim.get_animation(n).length, true)
+	anim.pause()
+
+
+func set_tint(c: Color, amount: float) -> void:
+	for m in meshes:
+		var mi := m as MeshInstance3D
+		if amount <= 0.0:
+			mi.material_overlay = null
+			continue
+		var mat := StandardMaterial3D.new()
+		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		mat.albedo_color = Color(c.r, c.g, c.b, amount)
+		mi.material_overlay = mat
+
+
+func set_override(mat: Material) -> void:
+	for m in meshes:
+		(m as MeshInstance3D).material_override = mat

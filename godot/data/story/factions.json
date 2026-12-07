@@ -1,0 +1,8 @@
+{
+	"_note": "Faction registry. Placeholder; DESIGN defines the real factions.",
+	"factions": {
+		"village": {"standing": 0, "state": "fleeing"},
+		"church": {"standing": 0, "state": "neutral"},
+		"raiders": {"standing": -5, "state": "hostile"}
+	}
+}

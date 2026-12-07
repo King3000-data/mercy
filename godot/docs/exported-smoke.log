@@ -1,0 +1,33 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.323 - Forward+ - Using Device #0: Intel - Intel(R) Iris(R) Xe Graphics
+
+ENV_STATS { "meshes": 93, "instances": 2051 } missing=[]
+AUTOTEST start u=3.0
+SHOT docs/shots/slice_01_porta_franca.png
+TOMAS reached=true u=70.015548058822
+SHOT docs/shots/slice_02_tomas_dialogue.png
+SHOT docs/shots/slice_03_tomas_portrait2.png
+SHOT docs/shots/slice_04_sword_card.png
+ENC1 started=true u=90.1112258568931
+SHOT docs/shots/slice_05_remnant_fight.png
+FIGHT done active_enc=-1 t=13.6 hp=6.0
+SHOT docs/shots/slice_06_shrine_save.png
+SHRINE saved checkpoint={ "level": "monteriggioni_slice", "branch": "main", "s": 134.0, "name": "Cross by the cistern" }
+ENC2 (manifestation) started=true
+SHOT docs/shots/slice_07_demon_manifestation.png
+SHOT docs/shots/slice_08_demon_broken.png
+FIGHT done active_enc=-1 t=4.6 hp=6.0
+SHOT docs/shots/slice_09_expulsus.png
+ENC3 started=true
+SHOT docs/shots/slice_10_remnant_lane.png
+FIGHT done active_enc=3 t=5.8 hp=6.0
+BOSS started=true
+SHOT docs/shots/slice_11_corrado.png
+FIGHT done active_enc=-1 t=16.4 hp=6.0
+BOSS flags spared=true executed=false
+SHOT docs/shots/slice_12_after_boss.png
+SHOT docs/shots/slice_13_end_card.png
+PERF frames=5337 avg_ms=18.00 p50=16.64 p95=17.60 p99=25.10 max=1801.78 fps_log=[36.0, 60.0, 60.0, 60.0, 60.0, 60.0, 59.0, 34.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 31.0, 60.0, 60.0, 51.0, 42.0, 60.0, 60.0, 60.0, 43.0, 60.0, 60.0, 51.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 39.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 32.0, 63.0, 60.0, 60.0, 59.0, 60.0, 34.0, 60.0, 60.0, 31.0, 54.0, 39.0, 60.0, 60.0, 60.0, 59.0, 37.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 43.0, 51.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 36.0, 60.0, 60.0, 60.0]
+PHYSICS checks=594 penetrations=0; OCCLUSION checks=612 opaque_failures=0
+COMPLETE=true boss=true
+KARMA { "mercy": 3, "exec": 0 } meter=0.13714285714286 aid=1.00857142857143

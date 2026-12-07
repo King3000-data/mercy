@@ -1,0 +1,614 @@
+class_name Enemy
+extends Actor
+## Enemies on the rail. kind:
+##   "spearman"  Remnant spearman: closes in, telegraphed thrust (design 06: wind-up ~0.5 s), may yield.
+##   "crossbow"  Remnant crossbowman: keeps distance, aims with a visible line, fires a bolt; may yield.
+##   "larva"     lesser demonic manifestation (06 §4a tier I): a shape of shadow and air. At 0
+##               Manifestation it is BROKEN (scattered smoke); hold Pray near it or hit it with holy water
+##               to banish it (EXPULSUS), otherwise it re-forms. Never "killed".
+##   "corrado"   Corrado da Cave, Remnant sergeant, mid-boss (06 §1a): sword + buckler, feint; phase 2
+##               billhook overhead + hook pull; yields at 25 %.
+## Humans who yield kneel: hold Pray to spare, a fresh heavy strike executes (cut-away, no gore).
+
+signal defeated(enemy: Enemy, how: String)
+
+const MODELS := {
+	"spearman": "res://assets/characters/ual/male_ranger.glb",
+	"crossbow": "res://assets/characters/ual/male_ranger.glb",
+	"larva": "res://assets/characters/ual/male_peasant.glb",
+	"corrado": "res://assets/characters/ual/male_ranger.glb",
+}
+
+var kind := "spearman"
+var who := "remnant_spearman"
+var personality := "disciplined"
+var state := "idle" ## idle approach windup attack recover stagger yield broken gone
+var st_t := 0.0
+var aggro := 11.0
+var can_yield := true
+var has_token := false
+var atk := {}
+var atk_hit := false
+var phase := 1
+var poise := 0.0
+var flash := 0.0
+var bob := 0.0
+var aim_line: MeshInstance3D
+var smoke: CPUParticles3D
+var eye_light: OmniLight3D
+var cooldown := 0.0
+var passive := false ## dark-path hook: demons do not attack their own instruments (06 §4b)
+var yield_timer := 0.0
+var spare_hold := 0.0
+var recovered_from_break := 0
+var strike_hold := 0.0
+var strike_armed := false
+var bind_hold := 0.0
+var threat_age := 999.0
+var authored_context: Dictionary = {}
+var lethal_context: Dictionary = {}
+var weapon_parts: Array[Node3D] = []
+var leaving := false
+var breath_handle: Node
+
+
+func _exit_tree() -> void:
+	if is_instance_valid(breath_handle):
+		SfxManager.get_instance().stop(breath_handle, 0.0)
+
+func setup_enemy(lvl: Node, k: String, at_u: float, at_lat := 0.0) -> Enemy:
+	level = lvl
+	kind = k
+	u = at_u
+	lat = at_lat
+	lat_target = at_lat
+	facing = -1.0
+	visual = CharacterModel.new()
+	add_child(visual)
+	visual.setup(MODELS[k])
+	match k:
+		"spearman":
+			max_hp = 4.0
+			who = "remnant_spearman"
+			_attach(Fx.make_spear(), true)
+			visual.set_tint(Color(0.5, 0.12, 0.1), 0.18) # faded Colonna red jack (placeholder for real Remnant kit)
+		"crossbow":
+			max_hp = 3.0
+			who = "remnant_crossbow"
+			aggro = 16.0
+			_attach(Fx.make_crossbow(), true)
+			visual.set_tint(Color(0.45, 0.4, 0.3), 0.15)
+			_make_aim_line()
+		"larva":
+			max_hp = 5.0
+			who = "larva"
+			can_yield = false
+			aggro = 13.0
+			_make_demon_look()
+		"corrado":
+			max_hp = 30.0
+			mass = 90.0
+			who = "corrado"
+			personality = "proud"
+			aggro = 14.0
+			visual.scale = Vector3.ONE * 1.08
+			body_height = 1.9
+			_attach(Fx.make_sword(), true)
+			_attach(Fx.make_buckler(), false)
+			visual.set_tint(Color(0.55, 0.1, 0.08), 0.2)
+	set_meta("sfx_material", "demon" if is_demon() else ("mail" if kind == "corrado" else "gambeson"))
+	set_meta("sfx_armour", "mail" if kind == "corrado" else "cloth")
+	if is_demon():
+		breath_handle = SfxManager.get_instance().play("demon.breath", {"node": self})
+	hp = max_hp
+	y = level.ground_at(u, lat, 100.0)
+	_place()
+	return self
+
+
+func _attach(n: Node3D, right: bool) -> void:
+	weapon_parts.append(n)
+	var sock := visual.hand_r if right else visual.hand_l
+	if sock:
+		sock.add_child(n)
+		n.position = Vector3(0, 0.06, 0.02)
+		n.rotation_degrees = Vector3(90, 0, 0)
+	else:
+		visual.add_child(n)
+
+
+func _make_aim_line() -> void:
+	aim_line = MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = Vector3(0.015, 0.015, 1.0)
+	aim_line.mesh = bm
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.albedo_color = Color(1.0, 0.2, 0.1, 0.55)
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	aim_line.material_override = m
+	aim_line.visible = false
+	level.add_child(aim_line)
+
+
+func _make_demon_look() -> void:
+	# A body of shadow and air (Aquinas: assumed bodies). Dark translucent shell, ember eyes, smoke.
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color(0.015, 0.012, 0.02, 0.9)
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.roughness = 1.0
+	m.rim_enabled = true
+	m.rim = 1.0
+	m.rim_tint = 0.0
+	m.emission_enabled = true
+	m.emission = Color(0.12, 0.02, 0.03)
+	visual.set_override(m)
+	visual.scale = Vector3(1.05, 1.12, 1.05)
+	smoke = CPUParticles3D.new()
+	smoke.amount = 28
+	smoke.lifetime = 1.4
+	smoke.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	smoke.emission_box_extents = Vector3(0.3, 0.9, 0.3)
+	smoke.position = Vector3(0, 1.0, 0)
+	smoke.gravity = Vector3(0, 0.9, 0)
+	smoke.initial_velocity_max = 0.4
+	smoke.scale_amount_min = 1.0
+	smoke.scale_amount_max = 2.2
+	var q := QuadMesh.new()
+	q.size = Vector2(0.45, 0.45)
+	var sm := StandardMaterial3D.new()
+	sm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	sm.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	sm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	sm.vertex_color_use_as_albedo = true
+	var tex_path := "res://assets/textures/fire_smoke/smoke_flipbook/smoke_flipbook.tres"
+	sm.albedo_color = Color(0.03, 0.02, 0.03, 0.55)
+	q.material = sm
+	smoke.mesh = q
+	var g := Gradient.new()
+	g.set_color(0, Color(1, 1, 1, 0.0))
+	g.add_point(0.25, Color(1, 1, 1, 0.8))
+	g.set_color(g.get_point_count() - 1, Color(1, 1, 1, 0.0))
+	smoke.color_ramp = g
+	add_child(smoke)
+	eye_light = OmniLight3D.new()
+	eye_light.light_color = Color(1.0, 0.25, 0.1)
+	eye_light.light_energy = 0.8
+	eye_light.omni_range = 2.2
+	eye_light.position = Vector3(0, 1.62, 0.15)
+	add_child(eye_light)
+
+
+func is_demon() -> bool:
+	return kind == "larva"
+
+
+func is_human() -> bool:
+	return not is_demon()
+
+
+func _physics_process(delta: float) -> void:
+	if level == null:
+		return
+	if state == "gone":
+		if leaving:
+			vu = facing * 2.0
+			physics_step(delta)
+		return
+	if level.busy:
+		vu = 0.0
+		physics_step(delta)
+		return
+	st_t += delta
+	threat_age += delta
+	if state in ["approach", "windup", "attack"] and not passive:
+		threat_age = 0.0
+	cooldown -= delta
+	flash = maxf(0.0, flash - delta * 4.0)
+	var p: Player = level.player
+	var du := p.u - u
+	var dist := absf(du)
+	var lane_ok := absf(p.lat - lat) < 1.2
+	match state:
+		"idle":
+			vu = 0.0
+			visual.play("Sword_Idle" if kind == "corrado" else "Idle", 0.2)
+			if dist < aggro and not p.dead:
+				state = "approach"
+				level.on_enemy_aggro(self)
+		"approach":
+			_face(du)
+			_ai_approach(p, du, dist, lane_ok, delta)
+		"windup":
+			vu = move_toward(vu, 0.0, 30.0 * delta)
+			_windup(p, du, delta)
+		"attack":
+			_attack(p, du, delta)
+		"recover":
+			vu = move_toward(vu, 0.0, 20.0 * delta)
+			if st_t > float(atk.get("recover", 0.5)):
+				_release()
+				state = "approach"
+				st_t = 0.0
+		"stagger":
+			vu = move_toward(vu, 0.0, 14.0 * delta)
+			if st_t > float(atk.get("stagger_t", 0.55)):
+				state = "approach"
+				st_t = 0.0
+		"yield":
+			vu = 0.0
+			_yield_step(p, dist, delta)
+		"broken":
+			vu = 0.0
+			_broken_step(p, dist, delta)
+	if aim_line and state != "windup":
+		aim_line.visible = false
+	if is_demon() and state not in ["broken"]:
+		bob += delta * 3.0
+	physics_step(delta)
+	if is_demon():
+		visual.position.y = 0.15 + sin(bob) * 0.08
+		if eye_light:
+			eye_light.light_energy = 0.8 + (3.0 if state == "windup" else 0.0)
+
+
+func _face(du: float) -> void:
+	if absf(du) > 0.3:
+		facing = signf(du)
+
+
+func _ai_approach(p: Player, du: float, dist: float, lane_ok: bool, delta: float) -> void:
+	if p.dead:
+		vu = move_toward(vu, 0.0, 20.0 * delta)
+		visual.play("Idle", 0.2)
+		return
+	if passive or (is_demon() and level.demons_passive()):
+		# dark path: they follow at the edge of the light, never attack (06 §4b)
+		var want := 5.0
+		vu = move_toward(vu, signf(du) * (2.5 if dist > want else 0.0), 12.0 * delta)
+		visual.play("Walk" if absf(vu) > 0.3 else "Idle", 0.2)
+		return
+	var speed := 3.4
+	var reach := 2.3
+	match kind:
+		"crossbow":
+			speed = 2.6
+			reach = 14.0
+		"larva":
+			speed = 4.4
+			reach = 3.4
+		"corrado":
+			speed = 3.0 if phase == 1 else 3.6
+			reach = 2.6
+	var target_vu := 0.0
+	if kind == "crossbow":
+		if dist < 5.5:
+			target_vu = -signf(du) * speed # back off
+		elif dist > 12.0:
+			target_vu = signf(du) * speed
+	elif dist > reach * 0.8:
+		target_vu = signf(du) * speed
+	elif dist < 1.2:
+		target_vu = -signf(du) * 1.5
+	vu = move_toward(vu, target_vu, 18.0 * delta)
+	if absf(vu) > 0.4:
+		visual.play("Jog_Fwd" if absf(vu) > 2.5 else "Walk", 0.15, 1.0)
+	else:
+		visual.play("Sword_Idle" if kind == "corrado" else "Idle", 0.2)
+	if dist <= reach and lane_ok and cooldown <= 0.0 and absf(p.y - y) < 2.5:
+		if kind == "corrado" or Game.request_token(self):
+			has_token = kind != "corrado"
+			_begin_attack(dist)
+
+
+func _begin_attack(dist: float) -> void:
+	state = "windup"
+	st_t = 0.0
+	atk_hit = false
+	match kind:
+		"spearman":
+			atk = {"name": "thrust", "windup": 0.55, "active": 0.18, "recover": 0.6, "dmg": 1.0, "reach": 2.7, "lunge": 5.0, "clip": "Punch_Jab"}
+		"crossbow":
+			atk = {"name": "bolt", "windup": 1.0, "active": 0.05, "recover": 1.6, "dmg": 1.0, "clip": "Spell_Simple_Shoot"}
+		"larva":
+			atk = {"name": "rake", "windup": 0.5, "active": 0.32, "recover": 0.7, "dmg": 1.0, "reach": 1.8, "lunge": 9.0, "clip": "Punch_Cross"}
+		"corrado":
+			var opts: Array
+			if phase == 1:
+				opts = [
+					{"name": "bash", "windup": 0.3, "active": 0.16, "recover": 0.8, "dmg": 1.0, "reach": 1.9, "lunge": 4.0, "clip": "Punch_Jab"},
+					{"name": "rising", "windup": 0.37, "active": 0.2, "recover": 0.6, "dmg": 1.0, "reach": 2.5, "lunge": 4.5, "clip": "Sword_Attack"},
+					{"name": "feint", "windup": 0.45, "active": 0.2, "recover": 0.7, "dmg": 1.0, "reach": 2.5, "lunge": 5.0, "clip": "Sword_Attack", "feint": true},
+				]
+			else:
+				opts = [
+					{"name": "overhead", "windup": 0.53, "active": 0.22, "recover": 0.9, "dmg": 2.0, "reach": 2.8, "lunge": 4.0, "clip": "Sword_Attack"},
+					{"name": "hook", "windup": 0.43, "active": 0.2, "recover": 0.8, "dmg": 1.0, "reach": 4.2, "lunge": 2.0, "clip": "Punch_Cross", "pull": true},
+					{"name": "rising", "windup": 0.3, "active": 0.2, "recover": 0.5, "dmg": 1.0, "reach": 2.5, "lunge": 5.0, "clip": "Sword_Attack"},
+				]
+			atk = opts[randi() % opts.size()]
+	var clip: String = atk.clip
+	visual.hold(clip, 0.12, 0.1)
+	flash = 1.0
+	Fx.sfx("demon.growl" if is_demon() else ("voice.attack.crossbow" if kind == "crossbow" else "voice.attack"), center())
+	if kind == "corrado" and atk.name == "overhead":
+		Fx.flash_light(level, center() + Vector3.UP * 0.6, Color(1, 0.9, 0.7), 3.0, 3.0, 0.3)
+
+
+func _windup(p: Player, du: float, _delta: float) -> void:
+	var wt: float = atk.windup
+	if not is_demon():
+		visual.set_tint(Color(1.0, 0.9, 0.75), 0.25 * flash)
+	if kind == "crossbow" and aim_line:
+		_face(du)
+		aim_line.visible = true
+		var a := center() + Vector3.UP * 0.2
+		var b := p.center()
+		aim_line.global_position = (a + b) * 0.5
+		var direction := b - a
+		if direction.length_squared() > 0.0001:
+			aim_line.look_at(b, Vector3.FORWARD if absf(direction.normalized().dot(Vector3.UP)) > 0.98 else Vector3.UP)
+			aim_line.scale = Vector3(1, 1, direction.length())
+		else:
+			aim_line.visible = false
+	if atk.get("feint", false) and st_t > wt * 0.6 and not atk.has("feinted"):
+		atk["feinted"] = true
+		st_t = 0.0
+		atk.windup = 0.32 # the first swing stops; punish the real second one
+		visual.hold(atk.clip, 0.05, 0.05)
+		return
+	if st_t >= wt:
+		state = "attack"
+		st_t = 0.0
+		var clip: String = atk.clip
+		visual.play(clip, 0.04, 1.6, true)
+		if visual.has_clip(clip):
+			visual.anim.seek(0.25 * visual.anim.get_animation(clip).length, true)
+		if kind == "crossbow":
+			level.spawn_bolt(self, p)
+			Fx.sfx("crossbow.loose", center())
+		else:
+			Fx.sfx("demon.attack" if is_demon() else "swing.medium", center())
+		if not is_demon():
+			visual.set_tint(Color(0.5, 0.12, 0.1), 0.18)
+
+
+func _attack(p: Player, du: float, delta: float) -> void:
+	var act: float = atk.active
+	if st_t < act:
+		vu = facing * float(atk.get("lunge", 0.0))
+		if not atk_hit and kind != "crossbow":
+			var reach: float = atk.get("reach", 2.0)
+			if signf(du) == facing and absf(du) <= reach and absf(p.lat - lat) < 1.2 and absf(p.y - y) < 1.7:
+				atk_hit = true
+				var landed: bool = p.take_hit(float(atk.dmg) * level.damage_mult(), u, self, false)
+				if landed and atk.get("pull", false):
+					p.vu = -facing * 7.0
+	else:
+		vu = move_toward(vu, 0.0, 30.0 * delta)
+		state = "recover"
+		st_t = 0.0
+		cooldown = 0.6 if kind == "corrado" else randf_range(0.8, 1.6)
+
+
+func parried() -> void:
+	if state in ["attack", "windup"]:
+		state = "stagger"
+		st_t = 0.0
+		atk["stagger_t"] = 1.1
+		visual.play("Hit_Head", 0.05, 0.8, true)
+		vu = -facing * 3.0
+		_release()
+
+
+func _release() -> void:
+	if has_token:
+		Game.release_token(self)
+		has_token = false
+
+
+## Returns true if the strike connected.
+func take_damage(dmg: float, from_dir: float, knock: float, heavy: bool, holy := false) -> bool:
+	if state in ["gone"]:
+		return false
+	if state == "yield":
+		# Damage / buffered combo tails never authorize a deliberate finisher.
+		return false
+	if state == "broken":
+		if holy:
+			banish()
+		return holy
+	if is_demon() and holy:
+		dmg *= 3.0
+	lethal_context = combat_context(false)
+	hp -= dmg
+	flash = 1.0
+	vu = from_dir * knock * 65.0 / mass
+	if not (kind == "corrado" and not heavy and state == "attack"):
+		if state != "attack" or heavy or kind != "corrado":
+			state = "stagger"
+			st_t = 0.0
+			atk["stagger_t"] = 0.32 if kind != "corrado" else 0.2
+			_release()
+			visual.play("Hit_Chest", 0.03, 1.4, true)
+	if kind == "corrado":
+		if phase == 1 and hp <= max_hp * 0.6:
+			phase = 2
+			level.on_boss_phase(self, 2)
+		if hp <= max_hp * 0.25:
+			_yield()
+			return true
+	if hp <= 0.0:
+		if is_demon():
+			_break()
+		elif can_yield and kind != "corrado" and level.should_yield(self):
+			_yield()
+		else:
+			_fall()
+	elif can_yield and kind != "corrado" and hp <= max_hp * 0.3 and level.should_yield(self):
+		_yield()
+	return true
+
+
+func _yield() -> void:
+	state = "yield"
+	st_t = 0.0
+	strike_hold = 0.0
+	strike_armed = false
+	bind_hold = 0.0
+	_drop_weapons()
+	hp = maxf(hp, 0.5)
+	_release()
+	visual.play("Crouch_Idle" if visual.has_clip("Crouch_Idle") else "Sitting_Idle", 0.25)
+	level.on_enemy_yield(self)
+
+
+func _yield_step(p: Player, dist: float, delta: float) -> void:
+	var near := dist < 3.0 and absf(p.lat - lat) < 1.2 and p.control and p.on_ground
+	if near and strike_gate(Input.is_action_pressed("heavy"), delta):
+		lethal_context = combat_context(true)
+		level.execute_enemy(self)
+		return
+	if near and Input.is_action_pressed("interact"):
+		bind_hold += delta
+		if bind_hold >= 2.0:
+			bind_hold = 0.0
+			level.bind_enemy(self)
+	else:
+		bind_hold = 0.0
+	if near and Input.is_action_pressed("pray"):
+		spare_hold += delta
+		if spare_hold >= 1.2:
+			level.spare_enemy(self)
+	else:
+		spare_hold = maxf(0.0, spare_hold - delta * 2.0)
+	if dist > 18.0:
+		yield_timer += delta
+		if yield_timer > 3.0:
+			level.spare_enemy(self, "let_go")
+
+
+func strike_gate(pressed: bool, delta: float) -> bool:
+	# User's ~1 s safety lock supersedes the older 0.4 s table.
+	if state != "yield" or st_t < 1.0:
+		strike_hold = 0.0
+		strike_armed = false
+		return false
+	if not pressed:
+		strike_armed = true
+		strike_hold = 0.0
+	elif strike_armed:
+		strike_hold += delta
+		if strike_hold >= 0.3:
+			strike_armed = false
+			strike_hold = 0.0
+			return true
+	return false
+
+func combat_context(deliberate: bool) -> Dictionary:
+	var c := authored_context.duplicate(true)
+	c["demon"] = is_demon()
+	c["threat_active"] = threat_age < 4.0 and state not in ["yield", "gone", "broken"]
+	c["yielded"] = state == "yield"
+	c["disarmed"] = state == "yield"
+	c["wounded_helpless"] = state == "yield"
+	c["deliberate"] = deliberate
+	return c
+
+func _drop_weapons() -> void:
+	for part in weapon_parts:
+		if not is_instance_valid(part):
+			continue
+		var pose := part.global_transform
+		var body := RigidBody3D.new()
+		body.mass = 2.0
+		body.collision_layer = 8
+		body.collision_mask = 1
+		body.continuous_cd = true
+		level.add_child(body)
+		body.global_transform = pose
+		part.reparent(body, true)
+		var shape := CollisionShape3D.new()
+		var box := BoxShape3D.new()
+		box.size = Vector3(0.16, 1.0, 0.16)
+		shape.shape = box
+		shape.position.y = 0.5
+		body.add_child(shape)
+		body.angular_velocity = Vector3(0.7, 0.3, 0.2)
+		get_tree().create_timer(15.0).timeout.connect(body.queue_free)
+	weapon_parts.clear()
+	Fx.sfx("item.weapon.drop", center())
+
+func _fall() -> void:
+	state = "gone"
+	_release()
+	visual.play("Death01", 0.08)
+	defeated.emit(self, "fell")
+	var tw := create_tween()
+	tw.tween_interval(1.6)
+	tw.tween_property(visual, "scale", Vector3(1, 0.001, 1), 0.01)
+	tw.tween_callback(queue_free)
+
+
+func _break() -> void:
+	# the assumed shape scatters; banish it or it re-forms (06 §4a)
+	state = "broken"
+	st_t = 0.0
+	_release()
+	visual.visible = true
+	var tw := create_tween()
+	tw.tween_property(visual, "scale", Vector3(1.3, 0.35, 1.3), 0.35)
+	if smoke:
+		smoke.amount = 40
+	level.on_demon_broken(self)
+
+
+func _broken_step(p: Player, dist: float, delta: float) -> void:
+	if dist < 3.2 and Input.is_action_pressed("pray") and p.control:
+		spare_hold += delta
+		if spare_hold >= 0.8:
+			banish()
+			return
+	else:
+		spare_hold = maxf(0.0, spare_hold - delta)
+	if st_t > 4.5:
+		# it re-forms
+		recovered_from_break += 1
+		hp = max_hp * 0.5
+		state = "approach"
+		st_t = 0.0
+		var tw := create_tween()
+		tw.tween_property(visual, "scale", Vector3(1.05, 1.12, 1.05), 0.4)
+		Game.show_toast("It re-forms", 1.0)
+
+
+func banish() -> void:
+	if state == "gone":
+		return
+	state = "gone"
+	_release()
+	var c := center()
+	Fx.flash_light(level, c, Color(1.0, 0.95, 0.8), 9.0, 8.0, 0.6)
+	Fx.burst(level, c, Color(0.05, 0.04, 0.05), 60, 3.0, 1.6, 0.12, 0.6, false) # dark ash rising
+	Fx.burst(level, c, Color(1.0, 0.92, 0.7), 18, 5.0, 0.4, 0.05) # brief light
+	Fx.sfx("holy.flame.ignite", c)
+	Fx.sfx("demon.death", c)
+	defeated.emit(self, "banished")
+	level.on_demon_banished(self)
+	var tw := create_tween()
+	tw.set_parallel(true)
+	tw.tween_property(visual, "scale", Vector3(0.6, 1.6, 0.6), 0.5)
+	if eye_light:
+		tw.tween_property(eye_light, "light_energy", 0.0, 0.3)
+	if smoke:
+		smoke.emitting = false
+	tw.chain().tween_callback(queue_free)
+	visual.visible = false
+
+
+func leave() -> void:
+	state = "gone"
+	facing = 1.0 if randf() > 0.5 else -1.0
+	visual.play("Jog_Fwd", 0.2)
+	leaving = true
+	get_tree().create_timer(2.0).timeout.connect(queue_free)

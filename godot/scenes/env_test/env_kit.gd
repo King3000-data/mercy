@@ -298,9 +298,65 @@ func _build_village() -> void:
 		"side": [Vector3(-10, 6, 18), Vector3(-10, 3, -10)],
 	}
 	var pr: Array = presets.get(preset, presets["aerial"])
+	if preset == "lane" and lay.has("main_lane"):
+		pr = _lane_cam(lay["main_lane"]["points"], float(args.get("u", "120")))
+		cam.fov = 38.0   # = slice_level.gd gameplay camera (10.5 m to the side, +2.2 m, looks at player + 1.25 m)
+	elif preset == "walls" or preset == "walls_s":
+		pr = _walls_cam(lay["wall_line"], 300.0 if preset == "walls" else 190.0)
 	cam.position = pr[0]
 	cam.look_at(pr[1])
 	cam.current = true
+	if args.get("ref", "1") == "1" and pr.size() > 2:
+		_human_ref(pr[2])
+
+
+func _lane_cam(pts: Array, u: float) -> Array:
+	var cv := Curve3D.new()
+	for q in pts:
+		cv.add_point(Vector3(q[0], q[1], q[2]))
+	var a := cv.sample_baked(clampf(u - 1.0, 0.0, cv.get_baked_length()))
+	var b := cv.sample_baked(clampf(u + 1.0, 0.0, cv.get_baked_length()))
+	var p := cv.sample_baked(u)
+	var side := (b - a).normalized().cross(Vector3.UP).normalized()
+	var ground := height_at(p.x, p.z)
+	var focus := Vector3(p.x, ground + 1.25, p.z)
+	return [focus + side * 10.5 + Vector3.UP * 2.2, focus, Vector3(p.x, ground, p.z)]
+
+
+func _walls_cam(wall: Array, bearing: float) -> Array:
+	## stand on the wall-walk at the given compass bearing from the centre, look outward (horizon / landmarks)
+	var c := Vector3.ZERO
+	for q in wall:
+		c += Vector3(q[0], 0, q[2])
+	c /= wall.size()
+	var dir := Vector3(sin(deg_to_rad(bearing)), 0, -cos(deg_to_rad(bearing)))
+	var best: Array = wall[0]
+	var bd := -1e9
+	for q in wall:
+		var d := (Vector3(q[0], 0, q[2]) - c).normalized().dot(dir)
+		if d > bd:
+			bd = d
+			best = q
+	var out := (Vector3(best[0], 0, best[2]) - c).normalized()
+	var walk := Vector3(best[0], 0, best[2]) - out * 1.2   # on the wall-walk (wall centred 0.9 m inside the traced line)
+	walk.y = float(best[1]) + 10.0                         # walk = top of the 10 m curtain above its outer foot
+	var eye := walk + Vector3.UP * 1.6 - out * 1.6
+	return [eye, eye + out * 600.0 + Vector3.UP * -30.0, walk]
+
+
+func _human_ref(at: Vector3) -> void:
+	## 1.72 m human reference (Elias) in every check render
+	var mi := MeshInstance3D.new()
+	mi.name = "HumanRef_1_72m"
+	var cm := CapsuleMesh.new()
+	cm.height = 1.72
+	cm.radius = 0.22
+	mi.mesh = cm
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color(0.85, 0.12, 0.08)
+	mi.material_override = m
+	mi.position = at + Vector3.UP * 0.86
+	add_child(mi)
 
 
 func _terrain(t: Dictionary) -> MeshInstance3D:

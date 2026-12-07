@@ -1,0 +1,12 @@
+{
+	"_note": "New Game+ carry-over list (dotted paths into SaveSystem.state). Placeholder until docs/design/16-menus-and-saves.md and 08-difficulty define the rules; edit this file, not code.",
+	"carry": [
+		"progression.stats",
+		"progression.skills",
+		"progression.weapons",
+		"progression.armour",
+		"progression.upgrades",
+		"progression.codex"
+	],
+	"difficulties": ["pilgrim", "normal", "penitent"]
+}

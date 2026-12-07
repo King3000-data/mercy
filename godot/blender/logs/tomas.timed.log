@@ -1,0 +1,37 @@
+23:23:45 Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:33:43)
+23:25:49 [INFO ] services.locationservice ...............: Not adding link to MakeHuman user data, since neither explicit path nor auto-discovery is set in preferences.
+23:26:37 [INFO ] mpfb.init ..............................: Build info 20261010
+23:27:31 [INFO ] mpfb.init ..............................: Online access preference is not enabled. Not checking if MakeHuman is online.
+23:27:33 [INFO ] mpfb.init ..............................: MPFB initialization has finished.
+23:27:35 OBJ import of 'base.obj' took 714.95 ms
+23:28:06 OBJ import of 'base.obj' took 1362.64 ms
+23:28:56 OBJ import of 'high-poly.obj' took 192.19 ms
+23:29:02 OBJ import of 'eyelashes02.obj' took 96.18 ms
+23:29:04 OBJ import of 'eyebrow001.obj' took 34.85 ms
+23:29:06 [WARN ] material.mhmaterial ....................: Patching input material line to cater for non-normalized key ('bumpTexture', 'bumpmapTexture')
+23:29:09 OBJ import of 'short02.obj' took 85.57 ms
+23:29:12 OBJ import of 'scruffy_beard.obj' took 103.63 ms
+23:29:15 [WARN ] services.humanservice ..................: Creating game engine skin material
+23:29:17 HEIGHT natural 1.8641319034177286 target 1.78 scale 0.09548680523821948
+23:29:45 CTX tomas neck 1.5382992029190063 waist 1.0780189228057862 knee 0.5195733308792114 height 1.7799999713897705
+23:30:16 QA relax_boundary shirt 48
+23:31:30 Info: Baking map saved to internal image, save it externally or pack it
+23:32:43 Info: Baking map saved to internal image, save it externally or pack it
+23:33:32 Info: Baking map saved to internal image, save it externally or pack it
+23:34:06 QA relax_boundary tunic 116
+23:35:08 Info: Baking map saved to internal image, save it externally or pack it
+23:36:02 Info: Baking map saved to internal image, save it externally or pack it
+23:36:47 Info: Baking map saved to internal image, save it externally or pack it
+23:36:50 Info: 42 vertex weights limited
+23:37:18 QA relax_boundary tunic_skirt 74
+23:38:03 Info: Baking map saved to internal image, save it externally or pack it
+23:38:47 Info: Baking map saved to internal image, save it externally or pack it
+23:39:39 Info: Baking map saved to internal image, save it externally or pack it
+23:39:42 Info: 12 vertex weights limited
+23:40:09 QA relax_boundary hose 38
+23:40:29 Info: Baking map saved to internal image, save it externally or pack it
+23:41:08 Info: Baking map saved to internal image, save it externally or pack it
+23:41:46 Info: Baking map saved to internal image, save it externally or pack it
+23:41:49 Info: 7 vertex weights limited
+23:42:24 QA relax_boundary shoes 36
+23:42:41 Info: Baking map saved to internal image, save it externally or pack it

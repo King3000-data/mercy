@@ -1,0 +1,728 @@
+class_name SliceLevel
+extends Node3D
+## MERCY vertical slice: Monteriggioni, along the real main street (Via Primo Maggio, gate to gate).
+## Builds the ENVIRONMENT agent's village (env_kit.gd, village mode, no lighting), lays a 2.5D rail on
+## the street centre line from the layout JSON, and runs the slice beats:
+##   Porta Franca -> Tomas gives the sword (portrait dialogue) -> the Remnant attack in the piazza ->
+##   first demonic manifestation (banished: EXPULSUS) -> Remnant pair -> Corrado da Cave at Porta
+##   Fiorentina (mid-boss, yields: spare / execute) -> end card.
+## Shrines (wayside crosses) heal and save. GameClock drives a slow light shift.
+
+const ENV_SCENE := "res://scenes/env_test/monteriggioni_1300.tscn"
+const LAYOUT := "res://assets/environment/monteriggioni_1300_layout.json"
+const LEVEL_ID := "monteriggioni_slice"
+const Justice = preload("res://scripts/story/justice.gd")
+
+const SHRINES := [{"u": 8.0, "name": "Wayside cross, Via Francigena"}, {"u": 134.0, "name": "Cross by the cistern"}, {"u": 187.0, "name": "Cross on the north street"}]
+const ENCOUNTERS := [
+	{"id": "remnant_piazza", "trigger": 96.0, "lock": [84.0, 128.0], "music": "legion",
+		"spawn": [["spearman", 120.0], ["spearman", 89.0], ["crossbow", 126.0]]},
+	{"id": "manifestation", "trigger": 156.0, "lock": [146.0, 186.0], "music": "dread",
+		"spawn": [["larva", 176.0]]},
+	{"id": "remnant_lane", "trigger": 196.0, "lock": [188.0, 222.0], "music": "combat",
+		"spawn": [["spearman", 214.0], ["crossbow", 220.0]]},
+	{"id": "corrado", "trigger": 212.0, "lock": [199.0, 219.0], "music": "boss_corrado",
+		"spawn": [["corrado", 216.0]]},
+]
+const TOMAS_U := 70.0
+const END_U := 217.0
+
+var rail: Rail
+var env: Node3D
+var player: Player
+var cam: Camera3D
+var hud: SliceHud
+var dialogue: DialogueBox
+var clock: GameClock
+var sun: DirectionalLight3D
+var world_env: WorldEnvironment
+var u_min := 0.0
+var u_max := 270.0
+var enemies: Array = []
+var active_enc := -1
+var lock := Vector2(-1, -1)
+var tomas: CharacterModel
+var tomas_u := TOMAS_U + 3.0
+var shrine_nodes: Array = []
+var cam_u := 0.0
+var cam_shake := 0.0
+var zone_music := "road"
+var boss: Enemy
+var busy := false ## scripted scene running
+var ended := false
+var args := {}
+var fps_log: Array = []
+var _fps_t := 0.0
+var _ambient_u := -1.0
+var auto: Node = null
+var occlusion: OccluderFade
+
+
+func _ready() -> void:
+	for a in OS.get_cmdline_user_args():
+		var kv := a.split("=", true, 1)
+		args[kv[0]] = kv[1] if kv.size() == 2 else "1"
+	Game.level = self
+	Game.in_run = true
+	if SaveSystem.state.is_empty():
+		SaveSystem.new_game(1, "normal")
+	_build_world()
+	_build_player()
+	_build_camera()
+	occlusion = OccluderFade.new()
+	add_child(occlusion)
+	occlusion.setup(self, cam, env)
+	_build_ui()
+	_build_shrines()
+	_build_tomas()
+	Game.shake_requested.connect(func(a): cam_shake = maxf(cam_shake, a))
+	SaveSystem.state["location"] = "Monteriggioni"
+	SaveSystem.state["chapter"] = "Slice: The Remnant at the gate"
+	SaveSystem.state["date_label"] = "Thursday 10 March 1300"
+	if not StoryState.flag("slice_intro_seen"):
+		_intro_card()
+	if args.has("autotest"):
+		auto = preload("res://scripts/debug/slice_autotest.gd").new()
+		add_child(auto)
+
+
+func _build_world() -> void:
+	var f := FileAccess.open(LAYOUT, FileAccess.READ)
+	var lay: Dictionary = JSON.parse_string(f.get_as_text())
+	var pts := PackedVector3Array()
+	for p in lay["main_lane"]["points"]:
+		pts.append(Vector3(p[0], p[1], p[2]))
+	rail = Rail.new(pts)
+	var ps: PackedScene = load(ENV_SCENE)
+	env = ps.instantiate()
+	env.set("add_lighting", false)
+	env.set("build_collision", true)
+	if args.get("veg", "0") == "0":
+		env.set("build_vegetation", false)
+	add_child(env)
+	if env.has_method("height_at"):
+		rail.sample_heights(Callable(env, "height_at"), 2)
+	u_max = minf(rail.length - 2.0, 219.0) # v0.1 ends on the inner side of the north gate
+	# lighting
+	world_env = WorldEnvironment.new()
+	var e := Environment.new()
+	var sky := Sky.new()
+	var psm := ProceduralSkyMaterial.new()
+	sky.sky_material = psm
+	e.sky = sky
+	e.background_mode = Environment.BG_SKY
+	e.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+	e.ambient_light_sky_contribution = 0.85
+	e.tonemap_mode = Environment.TONE_MAPPER_ACES
+	e.tonemap_white = 6.0
+	e.ssao_enabled = true
+	e.ssao_intensity = 1.4
+	e.glow_enabled = true
+	e.glow_intensity = 0.5
+	e.glow_bloom = 0.05
+	e.fog_enabled = true
+	e.fog_density = 0.00025
+	e.fog_aerial_perspective = 0.08
+	e.volumetric_fog_density = 0.00015
+	e.adjustment_enabled = true
+	e.adjustment_contrast = 1.12
+	e.adjustment_saturation = 0.96
+	world_env.environment = e
+	add_child(world_env)
+	sun = DirectionalLight3D.new()
+	sun.shadow_enabled = true
+	sun.directional_shadow_max_distance = 60.0
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+	add_child(sun)
+	if Engine.has_singleton("Settings") or get_node_or_null("/root/Settings"):
+		Settings.apply_environment(e)
+		Settings.apply_light(sun)
+	clock = GameClock.new()
+	clock.name = "GameClock"
+	add_child(clock)
+	clock.hour = float(SaveSystem.state.get("clock", {}).get("hour", 16.5))
+	clock.bind(sun, e, psm)
+
+
+func _build_player() -> void:
+	player = Player.new()
+	player.name = "Elias"
+	add_child(player)
+	player.setup_player(self, "res://assets/characters/elias/elias_modular.glb")
+	var cp: Dictionary = SaveSystem.state.get("checkpoint", {})
+	player.u = float(cp.get("s", 3.0)) if cp.get("level", "") == LEVEL_ID else float(args.get("warp", 3.0))
+	if args.has("warp"):
+		player.u = float(args["warp"])
+	player.y = ground_at(player.u, 0.0, 0.0)
+	player.died.connect(_on_player_died)
+	Game.player = player
+	cam_u = player.u
+
+
+func _build_camera() -> void:
+	cam = Camera3D.new()
+	cam.fov = 38.0
+	cam.current = true
+	add_child(cam)
+	Game.camera = cam
+
+
+func _build_ui() -> void:
+	hud = SliceHud.new()
+	add_child(hud)
+	hud.bind(self)
+	dialogue = DialogueBox.new()
+	add_child(dialogue)
+
+
+func _build_shrines() -> void:
+	for s in SHRINES:
+		var n := _make_wayside_cross()
+		add_child(n)
+		n.global_position = rail.pos(s.u, -2.2)
+		n.rotation.y = atan2(rail.tangent(s.u).x, rail.tangent(s.u).z) + PI * 0.5
+		shrine_nodes.append(n)
+
+
+## A plain chestnut wayside cross on a stone step with a votive lamp. (Placeholder until ARTIST/ENV
+## deliver the painted wayside crucifix; a plain cross avoids iconographic errors in the meantime.)
+func _make_wayside_cross() -> Node3D:
+	var root := Node3D.new()
+	var wood := StandardMaterial3D.new()
+	wood.albedo_color = Color(0.32, 0.22, 0.13)
+	wood.roughness = 0.85
+	var stone := StandardMaterial3D.new()
+	stone.albedo_color = Color(0.62, 0.58, 0.5)
+	stone.roughness = 0.95
+	var step := MeshInstance3D.new()
+	step.mesh = BoxMesh.new()
+	(step.mesh as BoxMesh).size = Vector3(1.0, 0.35, 1.0)
+	step.material_override = stone
+	step.position.y = 0.17
+	root.add_child(step)
+	var post := MeshInstance3D.new()
+	post.mesh = BoxMesh.new()
+	(post.mesh as BoxMesh).size = Vector3(0.14, 2.6, 0.14)
+	post.material_override = wood
+	post.position.y = 1.6
+	root.add_child(post)
+	var arm := MeshInstance3D.new()
+	arm.mesh = BoxMesh.new()
+	(arm.mesh as BoxMesh).size = Vector3(1.1, 0.13, 0.13)
+	arm.material_override = wood
+	arm.position.y = 2.3
+	root.add_child(arm)
+	var lamp := OmniLight3D.new()
+	lamp.light_color = Color(1.0, 0.7, 0.4)
+	lamp.light_energy = 1.2
+	lamp.omni_range = 5.0
+	lamp.position = Vector3(0, 0.6, 0.45)
+	root.add_child(lamp)
+	var flame := MeshInstance3D.new()
+	flame.mesh = SphereMesh.new()
+	(flame.mesh as SphereMesh).radius = 0.05
+	(flame.mesh as SphereMesh).height = 0.1
+	var fm := StandardMaterial3D.new()
+	fm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	fm.albedo_color = Color(1.0, 0.75, 0.35)
+	flame.material_override = fm
+	flame.position = Vector3(0, 0.42, 0.45)
+	root.add_child(flame)
+	return root
+
+
+func _build_tomas() -> void:
+	if StoryState.flag("slice_tomas_done"):
+		return
+	tomas = CharacterModel.new()
+	add_child(tomas)
+	tomas.setup("res://assets/characters/tomas/tomas.glb", ["Idle", "Idle_Talking", "Walk"])
+	tomas.global_position = rail.pos(tomas_u, 0.0)
+	var t := rail.tangent(tomas_u) * -1.0
+	tomas.rotation.y = atan2(t.x, t.z)
+	tomas.play("Idle")
+
+
+# ------------------------------------------------------------------ queries used by actors
+
+func ground_at(u: float, _lat: float, _y: float) -> float:
+	return rail.ground(u)
+
+
+func lanes_at(_u: float) -> Array:
+	return [0.0]
+
+
+func clamp_blockers(_old_u: float, new_u: float, _lat: float) -> float:
+	if lock.x >= 0.0:
+		return clampf(new_u, lock.x, lock.y)
+	return new_u
+
+
+func surface_at(u: float) -> String:
+	return "cobbles" if u > 38.0 and u < 246.0 else "earth"
+
+
+func damage_mult() -> float:
+	match str(SaveSystem.state.get("difficulty", "normal")):
+		"easy":
+			return 0.5
+		"hard":
+			return 1.5
+	return 1.0
+
+
+## Dark path hook (06 §4b): demons leave alone a soul that is already theirs, unless he turns back.
+func demons_passive() -> bool:
+	return StoryState.meter() <= -0.5 and not StoryState.flag("turned_back")
+
+
+func should_yield(e: Enemy) -> bool:
+	if e.get_meta("asked", false):
+		return false
+	e.set_meta("asked", true)
+	return randf() < 0.5
+
+
+# ------------------------------------------------------------------ main loop
+
+func _physics_process(delta: float) -> void:
+	if player == null:
+		return
+	_update_camera(delta)
+	_beats()
+	_music()
+	_shrine_check(delta)
+	enemies = enemies.filter(func(x): return is_instance_valid(x) and x.state != "gone")
+	if active_enc >= 0 and _encounter_clear():
+		_end_encounter()
+
+
+var audio_space := ""
+var ambience_handle: Node
+
+func set_audio_space(space: String) -> void:
+	if audio_space == space:
+		return
+	audio_space = space
+	var s := SfxManager.get_instance()
+	s.set_space(space)
+	if is_instance_valid(ambience_handle):
+		s.stop(ambience_handle, 0.5)
+	var bed := "amb.church" if space == "church" else ("amb.village" if space == "street" else "amb.wind")
+	ambience_handle = s.play(bed)
+
+func _process(delta: float) -> void:
+	if player:
+		set_audio_space("road" if player.u < 38.0 else "street")
+	_fps_t += delta
+	if _fps_t >= 1.0:
+		_fps_t = 0.0
+		fps_log.append(Engine.get_frames_per_second())
+	if Input.is_action_just_pressed("pause") and not busy and not ended:
+		hud.toggle_pause()
+
+
+func _update_camera(delta: float) -> void:
+	var lead := player.facing * 1.6
+	cam_u = lerpf(cam_u, player.u + lead, 1.0 - exp(-delta * 3.2))
+	var focus := rail.pos(cam_u, player.lat, player.y + 1.25)
+	var side := rail.side(cam_u)
+	var dist := 10.5 if active_enc < 0 or ENCOUNTERS[active_enc].id != "corrado" else 12.0
+	var want := focus + side * dist + Vector3.UP * 2.2
+	cam.global_position = cam.global_position.lerp(want, 1.0 - exp(-delta * 6.0)) if cam.global_position.length() > 0.01 else want
+	if cam.global_position.distance_to(want) > 15.0:
+		cam.global_position = want
+	cam.look_at(focus, Vector3.UP)
+	# cut-away: everything nearer than ~3 m in front of the player is clipped (street-side houses)
+	cam.near = 0.08
+	cam.far = 900.0
+	if cam_shake > 0.0:
+		cam.h_offset = randf_range(-1.0, 1.0) * cam_shake * 0.18
+		cam.v_offset = randf_range(-1.0, 1.0) * cam_shake * 0.18
+		cam_shake = move_toward(cam_shake, 0.0, delta * 2.2)
+	else:
+		cam.h_offset = 0.0
+		cam.v_offset = 0.0
+
+
+func _music() -> void:
+	var u := player.u
+	zone_music = "road" if u < 40.0 else ("orchard" if u < 230.0 else "gate")
+	Music.request("zone", zone_music)
+	if active_enc >= 0:
+		var m: String = ENCOUNTERS[active_enc].music
+		Music.request("boss" if ENCOUNTERS[active_enc].id == "corrado" else "combat", m)
+	if player.dead:
+		Music.request("death", "requiem")
+
+
+# ------------------------------------------------------------------ beats
+
+func _beats() -> void:
+	if busy or ended or player.dead:
+		return
+	var u := player.u
+	if tomas and not StoryState.flag("slice_tomas_done") and u > TOMAS_U:
+		_tomas_scene()
+		return
+	if active_enc < 0:
+		for i in ENCOUNTERS.size():
+			var enc: Dictionary = ENCOUNTERS[i]
+			if StoryState.flag("enc_" + enc.id):
+				continue
+			if i == 0 and not StoryState.flag("slice_tomas_done"):
+				continue
+			if u >= float(enc.trigger) - (6.0 if i == 0 else 0.0):
+				_start_encounter(i)
+				return
+	if u >= END_U and StoryState.flag("enc_corrado"):
+		_end_slice()
+
+
+func _start_encounter(i: int) -> void:
+	active_enc = i
+	var enc: Dictionary = ENCOUNTERS[i]
+	lock = Vector2(enc.lock[0], enc.lock[1])
+	for s in enc.spawn:
+		var e := Enemy.new()
+		add_child(e)
+		e.setup_enemy(self, s[0], float(s[1]), 0.0)
+		e.defeated.connect(_on_enemy_defeated)
+		enemies.append(e)
+		if s[0] == "corrado":
+			boss = e
+	match enc.id:
+		"remnant_piazza":
+			Fx.sfx("env.bell.toll")
+			Game.show_toast("The Remnant! In the piazza!", 2.0)
+			Fx.sfx("voice.alert", rail.pos(120.0, 0.0))
+		"manifestation":
+			_manifestation_intro()
+		"corrado":
+			hud.show_boss("Corrado da Cave", "Sergeant of the Remnant")
+			_corrado_intro()
+		_:
+			Fx.sfx("voice.alert.crossbow", rail.pos(214.0, 0.0))
+
+
+func _manifestation_intro() -> void:
+	Fx.sfx("env.crows")
+	Game.show_toast("The air thickens. Something takes a shape of smoke.", 2.6)
+	clock.dim_for_event(0.35, 2.0)
+
+
+func _corrado_intro() -> void:
+	busy = true
+	player.set_cutscene(true)
+	await dialogue.play_scene("act1.corrado_gate")
+	player.set_cutscene(false)
+	busy = false
+
+
+func _encounter_clear() -> bool:
+	for e in enemies:
+		if is_instance_valid(e) and e.state not in ["gone", "yield"]:
+			return false
+	for e in enemies:
+		if is_instance_valid(e) and e.state == "yield":
+			return false
+	return true
+
+
+func _end_encounter() -> void:
+	var enc: Dictionary = ENCOUNTERS[active_enc]
+	StoryState.set_flag("enc_" + enc.id)
+	active_enc = -1
+	lock = Vector2(-1, -1)
+	if enc.id == "corrado":
+		hud.hide_boss()
+		Game.show_toast("The way to Porta Fiorentina is open.", 2.4)
+	else:
+		Game.show_toast("The lane falls quiet.", 1.4)
+
+
+func _on_enemy_defeated(e: Enemy, how: String) -> void:
+	if how in ["fell", "banished"]:
+		Justice.record(e.who, e.kind, e.personality, LEVEL_ID, e.lethal_context if how == "fell" else {"demon": true, "sacramental": true}, [])
+	if how == "banished":
+		hud.card("EXPULSUS", "Driven out. It is not dead. It does not die.")
+		_codex_add("lore", "larva_banished")
+
+
+func on_enemy_aggro(e: Enemy) -> void:
+	if e.is_human():
+		Fx.sfx("voice.alert", e.center())
+
+
+func on_enemy_yield(e: Enemy) -> void:
+	Fx.sfx("voice.yield", e.center())
+	var txt := "He throws down his weapon and kneels." if e.kind != "corrado" else "Corrado drops to one knee. \"Finish it, then.\""
+	Game.show_toast(txt, 2.4)
+	hud.mercy_hint(true)
+
+
+func on_boss_phase(e: Enemy, phase: int) -> void:
+	if phase == 2:
+		Game.show_toast("Corrado casts the buckler aside and takes up a billhook.", 2.0)
+		Fx.sfx("item.weapon.drop", e.center())
+
+
+func on_demon_broken(e: Enemy) -> void:
+	Game.show_toast("The shape breaks apart. Pray, or holy water, before it gathers again.", 2.6)
+	hud.mercy_hint(false, true)
+
+
+func on_demon_banished(_e: Enemy) -> void:
+	hud.mercy_hint(false)
+	clock.dim_for_event(0.0, 2.0)
+	StoryState.add_virtue("faith", 2.0)
+
+
+## Spare: hold Pray beside a kneeling man (no prompt button, design rule).
+func spare_enemy(e: Enemy, how := "spared") -> void:
+	if e.state != "yield":
+		return
+	hud.mercy_hint(false)
+	StoryState.record_mercy(e.who, e.kind, e.personality, LEVEL_ID, how)
+	StoryState.log_consequence("mercy_context", e.who, how, LEVEL_ID, {"context": Justice.context({"yielded": true, "disarmed": true, "wounded_helpless": true}), "witnesses": []})
+	StoryState.add_virtue("prudence" if how == "bound" else "charity", 3.0)
+	Fx.sfx("sacred.prayer.end", e.center())
+	if e.kind == "corrado":
+		StoryState.set_flag("corrado_spared")
+		Game.show_toast("Corrado rises slowly. \"I owe you a son.\" He walks out through the gate.", 3.2)
+	else:
+		Game.show_toast("Spared. He runs into the dark.", 1.8)
+	if how == "bound":
+		e.state = "gone"
+		Game.show_toast("Bound for the town's authority.", 2.0)
+		get_tree().create_timer(3.0).timeout.connect(e.queue_free)
+	else:
+		e.leave()
+	_check_after_yield()
+
+
+## Execute: a fresh heavy strike on a kneeling man. Cut-away to black, no gore (standing rule).
+func execute_enemy(e: Enemy) -> void:
+	if e.state != "yield":
+		return
+	hud.mercy_hint(false)
+	busy = true
+	e.state = "gone"
+	await hud.cutaway(0.35)
+	Fx.sfx("hit.layer.execute", e.center())
+	Justice.record(e.who, e.kind, e.personality, LEVEL_ID, e.lethal_context, [])
+	if e.kind == "corrado":
+		StoryState.set_flag("corrado_executed")
+	e.queue_free()
+	await get_tree().create_timer(0.5, false).timeout
+	await hud.cutaway_end(0.4)
+	busy = false
+	Game.show_toast("It is done.", 1.4)
+	_check_after_yield()
+
+
+func near_yielded() -> Enemy:
+	for e in enemies:
+		if is_instance_valid(e) and e.state == "yield" and absf(e.u - player.u) < 3.0 and absf(e.lat - player.lat) < 1.2:
+			return e
+	return null
+
+func bind_enemy(e: Enemy) -> void:
+	if e.state != "yield":
+		return
+	if player.cords <= 0:
+		Game.show_toast("No cord left. Spare him, or leave him.", 2.0)
+		return
+	player.cords -= 1
+	var prog: Dictionary = SaveSystem.state.get("progression", {})
+	prog["cords"] = player.cords
+	SaveSystem.state["progression"] = prog
+	spare_enemy(e, "bound")
+
+func _check_after_yield() -> void:
+	hud.mercy_hint(near_yielded() != null)
+
+
+# ------------------------------------------------------------------ combat resolution
+
+func on_player_attack_start(_p: Player, _m: String) -> void:
+	pass
+
+
+func player_hit_check(p: Player, m: String, data: Array, hit_set: Dictionary) -> void:
+	var reach: float = data[6]
+	var heavy := m in ["heavy", "finisher", "staff_heavy"]
+	for e in enemies:
+		if not is_instance_valid(e) or hit_set.has(e) or e.state == "gone":
+			continue
+		var du: float = e.u - p.u
+		if absf(du) > reach + e.radius or (signf(du) != p.facing and absf(du) > 0.5):
+			continue
+		if absf(e.lat - p.lat) > 1.3 or absf(e.y - p.y) > 1.8:
+			continue
+		hit_set[e] = true
+		if e.state == "yield" and not (m in ["heavy", "staff_heavy"]):
+			continue # light blows do not kill a kneeling man
+		var dmg: float = data[5]
+		var landed: bool = e.take_damage(dmg, p.facing, float(data[8]), m in ["heavy", "staff_heavy"])
+		if landed:
+			Game.hitstop(float(data[9]))
+			Game.shake(0.25 if heavy else 0.12)
+			Devices.rumble(0.25, 0.4 if heavy else 0.2, 0.08)
+			var hp: Vector3 = e.center() - p.world_dir() * 0.2
+			if e.is_demon():
+				SfxManager.get_instance().hit("sword" if p.has_sword else "club", SfxSurface.material_of(e), "heavy" if heavy else "light", hp, float(data[9]))
+				Fx.burst(self, hp, Color(0.08, 0.05, 0.08), 14, 3.0, 0.6, 0.08, 0.5, false)
+			else:
+				SfxManager.get_instance().hit("sword" if p.has_sword else "club", SfxSurface.material_of(e), "heavy" if heavy else "light", hp, float(data[9]))
+				Fx.burst(self, hp, Color(1.0, 0.8, 0.45), 8, 5.0, 0.18, 0.035)
+			if e.kind == "corrado":
+				hud.boss_hp(e.hp / e.max_hp)
+
+
+func spawn_holy_water(p: Player) -> void:
+	var f := HolyWater.new()
+	add_child(f)
+	f.launch(self, p.center() + p.world_dir() * 0.4 + Vector3.UP * 0.3, p.world_dir() * 7.5 + Vector3.UP * 6.0)
+	Fx.sfx("holy.flask.throw", p.center())
+
+
+func holy_splash(at: Vector3) -> void:
+	var aid := StoryState.holy_aid()
+	Fx.sfx("holy.flask.break", at)
+	Fx.burst(self, at, Color(0.75, 0.88, 1.0), 26, 4.5, 0.6, 0.06, -12.0)
+	Fx.flash_light(self, at + Vector3.UP * 0.5, Color(0.85, 0.92, 1.0), 2.5 * aid, 4.0, 0.4)
+	for e in enemies:
+		if not is_instance_valid(e) or e.state == "gone":
+			continue
+		if e.global_position.distance_to(at) < 2.4 + 0.6 * aid and e.is_demon():
+			e.take_damage(1.6 * aid, signf(e.u - player.u), 3.0, false, true)
+
+
+func spawn_bolt(from: Enemy, target: Player) -> void:
+	var b := Bolt.new()
+	add_child(b)
+	b.launch(self, from, from.center() + Vector3.UP * 0.2, target.center())
+
+
+# ------------------------------------------------------------------ shrines & saving
+
+func _shrine_check(delta: float) -> void:
+	if busy:
+		return
+	for i in SHRINES.size():
+		var s: Dictionary = SHRINES[i]
+		var near := absf(player.u - float(s.u)) < 2.2
+		if near:
+			hud.prompt(Devices.hint("Hold {pray} to pray at the cross"))
+			if player.state == "pray":
+				player.pray_hold += delta
+				if player.pray_hold >= 1.2:
+					player.pray_hold = -999.0
+					_shrine_rest(s)
+			return
+	hud.prompt("")
+
+
+func _shrine_rest(s: Dictionary) -> void:
+	player.heal_full()
+	Fx.sfx("ui.save")
+	Fx.flash_light(self, player.center(), Color(1.0, 0.85, 0.55), 3.0, 6.0, 1.0)
+	SaveSystem.state["clock"] = {"hour": clock.hour}
+	var img := get_viewport().get_texture().get_image()
+	SaveSystem.checkpoint(LEVEL_ID, "main", float(s.u), str(s.name), img)
+	StoryState.set_flag("shrine_" + str(s.name).to_snake_case())
+	Game.show_toast("Saved. %s" % s.name, 2.0)
+
+
+func _codex_add(tab: String, id: String) -> void:
+	var prog: Dictionary = SaveSystem.state.get("progression", {})
+	var codex: Array = prog.get("codex", [])
+	var key := "%s:%s" % [tab, id]
+	if key not in codex:
+		codex.append(key)
+		prog["codex"] = codex
+
+
+# ------------------------------------------------------------------ scenes
+
+func _intro_card() -> void:
+	busy = true
+	player.set_cutscene(true)
+	await hud.title_card("Monteriggioni, a castle of the Commune of Siena", "Thursday, the tenth day of March, in the Year of Our Lord 1300", 3.6)
+	StoryState.set_flag("slice_intro_seen")
+	player.set_cutscene(false)
+	busy = false
+	Game.show_toast(Devices.hint("{move} to walk   {jump} jump   {attack} strike   {roll} roll"), 4.0)
+
+
+func _tomas_scene() -> void:
+	busy = true
+	player.set_cutscene(true)
+	player.facing = 1.0
+	if tomas:
+		tomas.play("Idle_Talking")
+	await dialogue.play_scene("act1.tomas_sword")
+	var prog: Dictionary = SaveSystem.state.get("progression", {})
+	var w: Array = prog.get("weapons", ["staff"])
+	if "sword" not in w:
+		w.append("sword")
+	prog["weapons"] = w
+	player.set_weapon("sword")
+	Fx.sfx("sword.draw", player.center())
+	hud.card("THE SWORD", Devices.hint("A three-strike chain. {heavy} thrusts. {guard} at the last instant parries."))
+	StoryState.set_flag("slice_tomas_done")
+	StoryState.meet("tomas")
+	if tomas:
+		var tw := create_tween()
+		tomas.play("Walk")
+		var start := tomas_u
+		var departing := tomas
+		tw.tween_method(func(v: float): departing.global_position = rail.pos(start - v, 1.5), 0.0, 14.0, 5.0)
+		tw.tween_callback(departing.queue_free)
+		tomas = null
+	player.set_cutscene(false)
+	busy = false
+
+
+func _on_player_died() -> void:
+	busy = true
+	await get_tree().create_timer(1.4, false).timeout
+	await hud.death_screen()
+	# respawn at the last cross (keeps story; enemies of the current fight reset)
+	for e in enemies:
+		if is_instance_valid(e):
+			e.queue_free()
+	enemies.clear()
+	for t in Game._tokens.duplicate():
+		Game.release_token(t)
+	active_enc = -1
+	lock = Vector2(-1, -1)
+	boss = null
+	hud.hide_boss()
+	var cp: Dictionary = SaveSystem.state.get("checkpoint", {})
+	player.u = float(cp.get("s", 3.0)) if cp.get("level", "") == LEVEL_ID else 3.0
+	player.y = ground_at(player.u, 0, 0)
+	player.revive()
+	cam_u = player.u
+	busy = false
+
+
+func _end_slice() -> void:
+	ended = true
+	busy = true
+	player.set_cutscene(true)
+	var spared := StoryState.flag("corrado_spared")
+	await hud.title_card("End of the vertical slice", ("Corrado lives, and owes you a son." if spared else "Corrado lies at the gate."), 5.0, true)
+	SaveSystem.save_slot(SaveSystem.active_slot, "manual")
+	get_tree().change_scene_to_file("res://scenes/main.tscn")
+
+
+func _exit_tree() -> void:
+	if is_instance_valid(ambience_handle):
+		SfxManager.get_instance().stop(ambience_handle, 0.0)
+	Game.in_run = false
+	Game.level = null
+	Game.player = null
+	Engine.time_scale = 1.0

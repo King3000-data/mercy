@@ -315,61 +315,262 @@ for gx_ in range(-340, 240, 32):
             fields.append({"rect_local": [gx_ + 1, gy_ + 1, gx_ + 31, gy_ + 21], "crop": "wheat_green" if rng.random() < 0.7 else "fallow"})
 
 veg = []
-
-
+# ENV2 vegetation pass: dense, land-use-true planting for March 1300 (all positions RECONSTRUCTED; species,
+# spacings and states from the Sienese contado pattern, see godot/docs/scale-reference.md "Vegetation").
+#  * crown of the hill just outside the walls (r < ~118 m): kept open (defensive glacis, carbonaie fire
+#    ditches, pasture) -> grass, broom, bramble, juniper only; no trees against the wall.
+#  * north-facing slopes: mixed bosco of holm oak + downy oak (marcescent, brown in March) + chestnut
+#    coppice (ceduo) on the cooler, deeper soils, standard chestnuts, strawberry tree; understorey of tree
+#    heath (in flower), juniper, broom, bramble. Trees on a ~5.5 m jittered grid so canopies close.
+#  * terraced south/west slopes: olives at 7 m (6-8 m traditional), every 5th block vines on stakes,
+#    field maples carrying vines (alberata) along the terrace edges.
+#  * gentle ground: cereal strips bounded by hedgerows (bramble, juniper, broom, strawberry tree) with
+#    occasional downy oaks / alberata maples standing in the hedge.
+#  * drainage lines (flow accumulation on the DEM): poplar, alder, pollard willow + bramble.
 def addv(sp, x, y, yaw=None, s=1.0):
     veg.append({"sp": sp, "pos": G(x, y), "yaw": round(rng.uniform(0, 6.283) if yaw is None else yaw, 3), "s": round(s, 2)})
 
 
+# distance-to-wall and inside-wall rasters (2 m) so the dense passes stay fast
+_wp = np.array(wall, np.float64)
+_gx = np.arange(-400, 401, 2.0)
+_GX, _GY = np.meshgrid(_gx, _gx)
+_WD = np.full(_GX.shape, 1e9)
+for (wx, wy) in _wp:
+    np.minimum(_WD, np.hypot(_GX - wx, _GY - wy), out=_WD)
+_IN = np.zeros(_GX.shape, bool)
+for r_ in range(_GX.shape[0]):
+    for c_ in range(0, _GX.shape[1]):
+        if _WD[r_, c_] < 200 and inside((_GX[r_, c_], _GY[r_, c_]), wall):
+            _IN[r_, c_] = True
+
+
+def _cell(x, y):
+    return min(400, max(0, int(round((y + 400) / 2)))), min(400, max(0, int(round((x + 400) / 2))))
+
+
 def clear_of_walls(x, y, m=14):
-    for p in wall:
-        if math.dist(p, (x, y)) < m:
-            return False
-    return not inside((x, y), wall)
+    r_, c_ = _cell(x, y)
+    return _WD[r_, c_] >= m and not _IN[r_, c_]
 
 
-# olive groves on the south and west slopes (rows 6 m apart, trees 6 m)
-for gx in range(-300, 200, 6):
-    for gy in range(-300, 40, 6):
-        x, y = gx + rng.uniform(-1, 1), gy + rng.uniform(-1, 1)
-        if not clear_of_walls(x, y, 25):
+def free(x, y, m=14):
+    return clear_of_walls(x, y, m)
+
+
+def jgrid(step, x0=-398, x1=398, y0=-398, y1=398, jit=0.42):
+    for gx in np.arange(x0, x1, step):
+        for gy in np.arange(y0, y1, step):
+            yield float(gx + rng.uniform(-jit, jit) * step), float(gy + rng.uniform(-jit, jit) * step)
+
+
+GLACIS = 118.0
+
+
+def zone2(x, y):
+    if abs(x) > 396 or abs(y) > 396:
+        return None
+    r = math.hypot(x - cx, y - cy)
+    if _IN[_cell(x, y)]:
+        return "inside"
+    if r < GLACIS:
+        return "glacis"
+    gx, gy = grad(x, y)
+    sl = math.hypot(gx, gy)
+    aspect_south = -gy / (sl + 1e-6)
+    if aspect_south < -0.15 and r > 135:
+        return "wood"
+    if sl > 0.16:                      # too steep to terrace -> scrub wood
+        return "wood"
+    if sl > 0.07:
+        return "terrace"
+    return "field"
+
+
+def in_field(x, y, pad=0.0):
+    for f in fields:
+        r = f["rect_local"]
+        if r[0] - pad <= x <= r[2] + pad and r[1] - pad <= y <= r[3] + pad:
+            return True
+    return False
+
+
+def near_farm(x, y, m):
+    return any(math.dist((x, y), f) < m for f in FARMS)
+
+
+lane_local = []   # filled after the lane is built; vegetation keeps a 3 m clear corridor (see _clear below)
+
+# --- streams: D8 flow accumulation on a 4 m DEM ---------------------------------------------------
+_ds = dem[::2, ::2].astype(np.float64)
+_n = _ds.shape[0]
+_order = np.argsort(_ds, axis=None)[::-1]
+_acc = np.ones_like(_ds)
+for idx in _order:
+    r_, c_ = divmod(int(idx), _n)
+    best, bd = None, 0.0
+    for dr_ in (-1, 0, 1):
+        for dc_ in (-1, 0, 1):
+            if (dr_ or dc_) and 0 <= r_ + dr_ < _n and 0 <= c_ + dc_ < _n:
+                d = (_ds[r_, c_] - _ds[r_ + dr_, c_ + dc_]) / math.hypot(dr_, dc_)
+                if d > bd:
+                    best, bd = (r_ + dr_, c_ + dc_), d
+    if best:
+        _acc[best] += _acc[r_, c_]
+stream_cells = [(OX + c_ * 4.0, OY + r_ * 4.0) for r_, c_ in zip(*np.where(_acc > 900))]
+stream_pts = []
+for (x, y) in stream_cells:
+    if zone2(x, y) in ("wood", "terrace", "field") and free(x, y, 30):
+        stream_pts.append((x, y))
+for (x, y) in stream_pts:
+    if rng.random() < 0.55:
+        ox_, oy_ = rng.uniform(-3.5, 3.5), rng.uniform(-3.5, 3.5)
+        u = rng.random()
+        sp = "poplar" if u < 0.3 else ("alder" if u < 0.62 else "willow")
+        addv(sp, x + ox_, y + oy_, s=rng.uniform(0.8, 1.1))
+    if rng.random() < 0.5:
+        addv("bramble", x + rng.uniform(-4, 4), y + rng.uniform(-4, 4), s=rng.uniform(0.8, 1.3))
+stream_set = {(int(x // 8), int(y // 8)) for (x, y) in stream_pts}
+
+
+def near_stream(x, y):
+    return (int(x // 8), int(y // 8)) in stream_set
+
+
+# --- woods ----------------------------------------------------------------------------------------
+for x, y in jgrid(5.6):
+    if zone2(x, y) != "wood" or not free(x, y, 40) or near_stream(x, y) or near_farm(x, y, 30) or in_field(x, y, 2):
+        continue
+    if rng.random() > 0.9:          # small clearings
+        continue
+    hh = h_at(x, y)
+    gx, gy = grad(x, y)
+    north = (gy / (math.hypot(gx, gy) + 1e-6)) > 0.3     # slope faces north: cooler, deeper soil
+    u = rng.random()
+    if north and hh < -25:
+        sp = "chestnut_coppice" if u < 0.42 else ("holm_oak" if u < 0.68 else ("downy_oak" if u < 0.88 else ("chestnut" if u < 0.95 else "strawberry_tree")))
+    else:
+        sp = "holm_oak" if u < 0.5 else ("downy_oak" if u < 0.8 else ("strawberry_tree" if u < 0.9 else "chestnut_coppice"))
+    addv(sp, x, y, s=rng.uniform(0.75, 1.15))
+# understorey: denser at wood edges (ecotone) and in clearings
+for x, y in jgrid(3.4):
+    z = zone2(x, y)
+    if z != "wood" or not free(x, y, 30) or in_field(x, y, 1):
+        continue
+    edge = any(zone2(x + dx, y + dy) not in ("wood",) for dx, dy in ((9, 0), (-9, 0), (0, 9), (0, -9)))
+    if rng.random() > (0.75 if edge else 0.42):
+        continue
+    u = rng.random()
+    sp = ("bramble" if u < 0.3 else "broom" if u < 0.55 else "juniper" if u < 0.75 else "tree_heath") if edge else \
+         ("tree_heath" if u < 0.35 else "juniper" if u < 0.55 else "strawberry_tree" if u < 0.7 else "bramble")
+    addv(sp, x, y, s=rng.uniform(0.7, 1.2))
+
+# --- olive terraces (7 m; every 5th block vines on stakes) -----------------------------------------
+for gx in range(-396, 396, 7):
+    for gy in range(-396, 396, 7):
+        x, y = gx + rng.uniform(-0.8, 0.8), gy + rng.uniform(-0.8, 0.8)
+        if zone2(x, y) != "terrace" or not free(x, y, 24) or near_stream(x, y):
             continue
-        z_ = ag_zone(x, y)
-        if z_ == "terrace" and (gx // 6 + gy // 6) % 5 != 0:    # olive terraces, every 5th block left to vines
-            if rng.random() < 0.85:
-                addv("olive", x, y, s=rng.uniform(0.8, 1.1))
-# vineyards (vines on stakes) on the east slope, rows 1.6 m x 1.2 m
-for gx in range(-360, 260, 2):
-    for gy in range(-340, 300, 2):
+        if (gx // 7 + gy // 7) % 5 != 0 or abs(gx) > 330 or abs(gy) > 330:
+            if rng.random() < 0.92:
+                addv("olive", x, y, s=rng.uniform(0.75, 1.1))
+for gx in range(-396, 396, 2):
+    for gy in range(-396, 396, 2):
         x, y = gx * 1.0, gy * 1.0
-        if gx % 4 == 0 and clear_of_walls(x, y, 30) and ag_zone(x, y) == "terrace" and ((int(x) // 6 + int(y) // 6) % 5 == 0) and rng.random() < 0.85:
+        if gx % 4 == 0 and (int(gx // 7) + int(gy // 7)) % 5 == 0 and abs(gx) <= 330 and abs(gy) <= 330 and \
+                zone2(x, y) == "terrace" and free(x, y, 30) and rng.random() < 0.85:
             addv("vine", x + rng.uniform(-0.1, 0.1), y + rng.uniform(-0.1, 0.1), s=rng.uniform(0.9, 1.1))
-# cypress lines along the road up to Porta Franca and a few landmark cypresses
+# alberata (vines married to field maples) along terrace walls, ~1 in 3 terrace segments
+for i, (mx, my) in enumerate(terraces):
+    if i % 3 == 0 and free(mx, my, 26) and rng.random() < 0.7:
+        addv("maple_alberata", mx + rng.uniform(-0.6, 0.6), my + rng.uniform(-0.6, 0.6), s=rng.uniform(0.85, 1.1))
+
+# --- hedgerows on field boundaries + lone oaks ------------------------------------------------------
+for f in fields:
+    x0, y0, x1, y1 = f["rect_local"]
+    for (ax, ay, bx, by) in ((x0, y0, x1, y0), (x1, y0, x1, y1), (x1, y1, x0, y1), (x0, y1, x0, y0)):
+        L = math.dist((ax, ay), (bx, by))
+        n = int(L / 2.6)
+        for k in range(n):
+            t = (k + rng.uniform(0.2, 0.8)) / n
+            x, y = ax + (bx - ax) * t + rng.uniform(-0.6, 0.6), ay + (by - ay) * t + rng.uniform(-0.6, 0.6)
+            if not free(x, y, 16) or rng.random() < 0.3:
+                continue
+            u = rng.random()
+            sp = "bramble" if u < 0.4 else "juniper" if u < 0.55 else "broom" if u < 0.75 else "strawberry_tree" if u < 0.85 else "tree_heath"
+            addv(sp, x, y, s=rng.uniform(0.7, 1.15))
+        if rng.random() < 0.55:
+            t = rng.uniform(0.15, 0.85)
+            x, y = ax + (bx - ax) * t, ay + (by - ay) * t
+            if free(x, y, 20):
+                addv("downy_oak" if rng.random() < 0.55 else "maple_alberata", x, y, s=rng.uniform(0.85, 1.2))
+
+# --- cypresses: road up to Porta Franca (kept from v1), pairs at the poderi and the few landmark trees.
+# (Long cypress avenues are a later, Renaissance/19th-c. fashion: kept short and sparse on purpose.)
 for i in range(18):
     t = i / 17
     x, y = 60 + t * 140, -23 - t * 120
     addv("cypress", x + 5, y + 3, s=rng.uniform(0.85, 1.1))
 for (x, y) in ((-170, 60), (-180, 70), (60, 110), (80, 120), (-60, 140)):
     addv("cypress", x, y, s=rng.uniform(0.9, 1.15))
-# holm oak / chestnut wood on the north slope (bosco), chestnuts higher & moister
-for i in range(700):
-    a = rng.uniform(0, 2 * math.pi)
-    r = rng.uniform(150, 390)
-    x, y = cx + math.cos(a) * r, cy + math.sin(a) * r
-    if clear_of_walls(x, y, 40) and ag_zone(x, y) in ("wood", None):
-        addv("holm_oak" if rng.random() < 0.7 else "chestnut", x, y, s=rng.uniform(0.75, 1.15))
-# broom on rough ground at the foot of the walls (outside), grass tufts everywhere around
-for i in range(160):
-    a = rng.uniform(0, 2 * math.pi)
-    r = rng.uniform(110, 150)
-    x, y = cx + math.cos(a) * r, cy + math.sin(a) * r
-    if clear_of_walls(x, y, 12):
-        addv("broom", x, y, s=rng.uniform(0.6, 1.0))
+for fx, fy_ in FARMS:
+    for k in range(2 + rng.randrange(3)):
+        a = rng.uniform(0, 2 * math.pi)
+        addv("cypress", fx + math.cos(a) * rng.uniform(10, 16), fy_ + math.sin(a) * rng.uniform(10, 16), s=rng.uniform(0.75, 1.05))
+
+# --- glacis below the walls: open pasture with scrub -------------------------------------------------
+for x, y in jgrid(4.0, cx - 130, cx + 130, cy - 130, cy + 130):
+    if zone2(x, y) != "glacis" or not free(x, y, 7):
+        continue
+    if rng.random() < 0.16:
+        u = rng.random()
+        addv("broom" if u < 0.45 else "bramble" if u < 0.75 else "juniper", x, y, s=rng.uniform(0.6, 1.0))
+
+# --- weeds, moss, wallflowers and ivy on the town wall ----------------------------------------------
+wl = len(wall)
+for i in range(wl):
+    ax, ay = wall[i]
+    bx, by = wall[(i + 1) % wl]
+    L = math.dist((ax, ay), (bx, by))
+    if L < 0.5:
+        continue
+    tx, ty = (bx - ax) / L, (by - ay) / L
+    mx, my = (ax + bx) / 2, (ay + by) / 2
+    ox_, oy_ = -ty, tx
+    if inside((mx + ox_ * 2, my + oy_ * 2), wall):
+        ox_, oy_ = -ox_, -oy_                       # (ox, oy) = outward normal
+    for k in range(max(1, int(L / 2.8))):
+        t = (k + rng.uniform(0.1, 0.9)) / max(1, int(L / 2.8))
+        x, y = ax + (bx - ax) * t, ay + (by - ay) * t
+        if rng.random() < 0.75:
+            addv("wall_weeds", x + ox_ * 0.3, y + oy_ * 0.3, yaw=yaw_facing(-ox_, -oy_), s=rng.uniform(0.8, 1.2))
+    north_face = oy_ > 0.3
+    if rng.random() < (0.35 if north_face else 0.12):
+        t = rng.uniform(0.2, 0.8)
+        addv("ivy_patch", ax + (bx - ax) * t + ox_ * 0.05, ay + (by - ay) * t + oy_ * 0.05, yaw=yaw_facing(-ox_, -oy_), s=rng.uniform(0.8, 1.4))
+# ivy on terrace walls (dry-stone, shaded faces)
+for i, (mx, my) in enumerate(terraces):
+    if i % 7 == 3:
+        g1, g2 = grad(mx, my)
+        sl = math.hypot(g1, g2) + 1e-6
+        addv("ivy_patch", mx, my, yaw=yaw_facing(g1 / sl, g2 / sl), s=rng.uniform(0.4, 0.6))
+
+# --- ground layer: grass tufts and sparse early-spring flowers (separate compact list) --------------
 grass = []
-for i in range(9000):
-    x, y = rng.uniform(-300, 200), rng.uniform(-250, 250)
-    if clear_of_walls(x, y, 6):
-        grass.append(G(x, y) + [round(rng.uniform(0, 6.283), 2), round(rng.uniform(0.7, 1.3), 2)])
+flowers_ = 0
+for x, y in jgrid(1.55, cx - 330, cx + 330, cy - 330, cy + 330, jit=0.5):
+    z = zone2(x, y)
+    if z in (None, "inside") or not free(x, y, 2.5):
+        continue
+    if z == "field" and in_field(x, y, -1.5):   # inside sown strips: the crop (green wheat) is the cover
+        continue
+    p = {"glacis": 0.85, "terrace": 0.55, "field": 0.9, "wood": 0.22}[z]
+    if rng.random() > p:
+        continue
+    grass.append(G(x, y) + [round(rng.uniform(0, 6.283), 2), round(rng.uniform(0.6, 1.3), 2)])
+    if z in ("glacis", "field", "terrace") and rng.random() < 0.045:
+        addv("flowers", x + rng.uniform(-0.5, 0.5), y + rng.uniform(-0.5, 0.5), s=rng.uniform(0.8, 1.2))
+        flowers_ += 1
 # inside the walls: a little grass in gardens only
 # ------------------------------------------------------------------ history collectibles (markers for GODOT)
 # Real-history items placed where the history happened. "status": S = sourced, U = our interpretation.
@@ -443,6 +644,27 @@ def _clear(e):
 _n = len(pieces)
 pieces[:] = [e for e in pieces if _clear(e)]
 print("dropped for lane clearance:", _n - len(pieces))
+# vegetation keeps the gameplay strip readable: no trunks within 4.5 m, shrubs 2.5 m, ground cover 0.9 m
+_lh = {}
+for q in lane_g:
+    _lh.setdefault((int(q[0] // 6), int(q[2] // 6)), []).append(q)
+
+
+def _lane_d(x, z):
+    best = 1e9
+    for i in (-1, 0, 1):
+        for j in (-1, 0, 1):
+            for q in _lh.get((int(x // 6) + i, int(z // 6) + j), ()):
+                best = min(best, math.hypot(q[0] - x, q[2] - z))
+    return best
+
+
+_TREES = {"olive", "holm_oak", "downy_oak", "chestnut", "chestnut_coppice", "cypress", "poplar", "alder", "willow", "maple_alberata", "strawberry_tree"}
+_nv = len(veg)
+veg[:] = [v for v in veg if _lane_d(v["pos"][0], v["pos"][2]) >= (4.5 if v["sp"] in _TREES else 0.9 if v["sp"] in ("flowers", "wall_weeds", "ivy_patch") else 2.5)]
+_ng = len(grass)
+grass[:] = [g for g in grass if _lane_d(g[0], g[2]) >= 0.9]
+print("vegetation dropped for lane clearance:", _nv - len(veg), "grass", _ng - len(grass))
 print("lane points", len(lane_g), "length m", round(sum(math.dist(a, b) for a, b in zip(lane, lane[1:]))))
 
 collectibles = [{"id": i, "title": t, "pos": G(x, y, h_at(x, y) + 1.0), "status": st, "where": w} for i, t, (x, y), st, w in COLLECT]

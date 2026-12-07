@@ -1,0 +1,19 @@
+[gd_resource type="StandardMaterial3D" load_steps=3 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/grass_foliage/bramble_canes/bramble_canes_albedo.png" id="1"]
+[ext_resource type="Texture2D" path="res://assets/textures/grass_foliage/bramble_canes/bramble_canes_normal.jpg" id="2"]
+
+[resource]
+resource_name = "bramble_canes"
+transparency = 2
+alpha_scissor_threshold = 0.4
+alpha_antialiasing_mode = 1
+cull_mode = 2
+albedo_texture = ExtResource("1")
+roughness = 0.75
+backlight_enabled = true
+backlight = Color(0.28, 0.33, 0.16, 1)
+texture_filter = 3
+normal_enabled = true
+normal_scale = 0.6
+normal_texture = ExtResource("2")

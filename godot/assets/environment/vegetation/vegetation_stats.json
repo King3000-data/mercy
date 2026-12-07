@@ -1,12 +1,12 @@
 {
  "olive": {
-  "lod0_tris": 2994,
+  "lod0_tris": 3954,
   "size_m": [
-   6.5,
-   8.19,
-   5.97
+   7.15,
+   8.36,
+   6.03
   ],
-  "lod1_tris": 1602,
+  "lod1_tris": 1686,
   "impostor_tris": 4
  },
  "cypress": {
@@ -87,5 +87,132 @@
   ],
   "lod1_tris": 94,
   "impostor_tris": 4
+ },
+ "downy_oak": {
+  "lod0_tris": 2560,
+  "size_m": [
+   10.55,
+   13.35,
+   11.99
+  ],
+  "lod1_tris": 1408,
+  "impostor_tris": 4
+ },
+ "chestnut_coppice": {
+  "lod0_tris": 940,
+  "size_m": [
+   2.58,
+   2.89,
+   8.24
+  ],
+  "lod1_tris": 356,
+  "impostor_tris": 4
+ },
+ "strawberry_tree": {
+  "lod0_tris": 2544,
+  "size_m": [
+   5.64,
+   5.96,
+   4.49
+  ],
+  "lod1_tris": 1392,
+  "impostor_tris": 4
+ },
+ "tree_heath": {
+  "lod0_tris": 24,
+  "size_m": [
+   3.18,
+   2.98,
+   3.22
+  ],
+  "lod1_tris": 12,
+  "impostor_tris": 4
+ },
+ "juniper": {
+  "lod0_tris": 28,
+  "size_m": [
+   2.18,
+   2.15,
+   2.45
+  ],
+  "lod1_tris": 14,
+  "impostor_tris": 4
+ },
+ "bramble": {
+  "lod0_tris": 20,
+  "size_m": [
+   4.01,
+   4.23,
+   2.52
+  ],
+  "lod1_tris": 10,
+  "impostor_tris": 4
+ },
+ "poplar": {
+  "lod0_tris": 3220,
+  "size_m": [
+   10.09,
+   10.65,
+   25.37
+  ],
+  "lod1_tris": 2268,
+  "impostor_tris": 4
+ },
+ "alder": {
+  "lod0_tris": 3676,
+  "size_m": [
+   10.89,
+   10.73,
+   16.77
+  ],
+  "lod1_tris": 2588,
+  "impostor_tris": 4
+ },
+ "willow": {
+  "lod0_tris": 276,
+  "size_m": [
+   5.02,
+   3.7,
+   6.49
+  ],
+  "lod1_tris": 124,
+  "impostor_tris": 4
+ },
+ "maple_alberata": {
+  "lod0_tris": 942,
+  "size_m": [
+   5.54,
+   2.51,
+   5.51
+  ],
+  "lod1_tris": 366,
+  "impostor_tris": 4
+ },
+ "flowers": {
+  "lod0_tris": 12,
+  "size_m": [
+   0.63,
+   0.31,
+   0.27
+  ],
+  "lod1_tris": 8
+ },
+ "ivy_patch": {
+  "lod0_tris": 80,
+  "size_m": [
+   3.39,
+   0.75,
+   3.22
+  ],
+  "lod1_tris": 28
+ },
+ "wall_weeds": {
+  "lod0_tris": 20,
+  "size_m": [
+   3.14,
+   0.43,
+   0.48
+  ],
+  "lod1_tris": 10
  }
 }

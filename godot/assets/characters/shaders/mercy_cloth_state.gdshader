@@ -1,0 +1,94 @@
+shader_type spatial;
+// MERCY character state shader (cloth / leather / metal / cape). Drop-in replacement for the imported
+// StandardMaterial3D: elias_look.gd copies albedo / normal / roughness textures in and drives the state.
+// dirt  : dust and grime gathering toward the hem (object height) and in the cloth's darker values
+// blood : dried, brown-red, unwashed spatter on the front, low and on the sleeves; never bright red
+// wear  : threadbare/scuffed patches (desaturate + lighten + rougher) and, past 0.6, small torn holes
+render_mode cull_disabled, depth_draw_opaque;
+
+uniform sampler2D albedo_tex : source_color, filter_linear_mipmap_anisotropic;
+uniform sampler2D normal_tex : hint_normal, filter_linear_mipmap_anisotropic;
+uniform sampler2D rough_tex : hint_default_white, filter_linear_mipmap;
+uniform bool has_normal = false;
+uniform bool has_rough = false;
+uniform float roughness = 0.85;
+uniform float metallic = 0.0;
+uniform float alpha_scissor = 0.0; // > 0 for hair-like cards
+uniform float dirt : hint_range(0.0, 1.0) = 0.0;
+uniform float blood : hint_range(0.0, 1.0) = 0.0;
+uniform float wear : hint_range(0.0, 1.0) = 0.0;
+uniform float tear_enabled = 1.0; // 0 on metal / leather straps
+uniform float char_height = 1.72;  // metres, for hem-relative dirt
+uniform vec3 dirt_color : source_color = vec3(0.20, 0.17, 0.13);
+uniform vec3 blood_color : source_color = vec3(0.23, 0.06, 0.045);
+
+varying vec3 obj_pos;
+
+float hash(vec3 p) {
+	p = fract(p * 0.3183099 + vec3(0.1, 0.2, 0.3));
+	p *= 17.0;
+	return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
+}
+float vnoise(vec3 x) {
+	vec3 i = floor(x);
+	vec3 f = fract(x);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(mix(hash(i), hash(i + vec3(1, 0, 0)), f.x), mix(hash(i + vec3(0, 1, 0)), hash(i + vec3(1, 1, 0)), f.x), f.y),
+			mix(mix(hash(i + vec3(0, 0, 1)), hash(i + vec3(1, 0, 1)), f.x), mix(hash(i + vec3(0, 1, 1)), hash(i + vec3(1, 1, 1)), f.x), f.y), f.z);
+}
+float fbm(vec3 p) {
+	float a = 0.5, s = 0.0;
+	for (int k = 0; k < 4; k++) { s += a * vnoise(p); p *= 2.03; a *= 0.5; }
+	return s;
+}
+
+void vertex() {
+	obj_pos = VERTEX; // skinned, object space: Y up, +Z forward (Godot)
+}
+
+void fragment() {
+	vec4 base = texture(albedo_tex, UV);
+	vec3 col = base.rgb;
+	float r = has_rough ? texture(rough_tex, UV).r : roughness;
+	float h = clamp(obj_pos.y / char_height, 0.0, 1.0);
+	float lum = dot(col, vec3(0.3, 0.59, 0.11));
+
+	// wear: scuffed, sun-faded patches
+	float wn = fbm(obj_pos * 7.0);
+	float wmask = smoothstep(1.0 - wear * 0.9, 1.05 - wear * 0.9, wn) * step(0.001, wear);
+	col = mix(col, mix(vec3(lum), col, 0.55) * 1.18, wmask * 0.7);
+	r = mix(r, min(1.0, r + 0.12), wmask);
+
+	// dirt: from the hem up, heavier in folds (dark values)
+	float dn = fbm(obj_pos * 11.0 + 3.1);
+	float dmask = clamp((0.15 + dirt * 0.65 - h) / 0.35, 0.0, 1.0) * dirt;
+	dmask += dirt * 0.35 * smoothstep(0.45, 0.2, lum) * dn;
+	dmask = clamp(dmask * (0.55 + dn), 0.0, 1.0);
+	col = mix(col, dirt_color * (0.7 + 0.5 * dn), dmask * 0.85);
+	r = mix(r, 0.95, dmask * 0.5);
+
+	// blood: dried spatter, front-facing, chest-to-thigh and forearms
+	float front = smoothstep(-0.05, 0.12, obj_pos.z);
+	float band = smoothstep(0.25, 0.4, h) * smoothstep(0.78, 0.62, h);
+	float bn = fbm(obj_pos * 18.0 + 7.7);
+	float bmask = smoothstep(1.0 - blood * 0.55, 1.02 - blood * 0.55, bn) * front * band * blood;
+	bmask = max(bmask, smoothstep(0.82 - blood * 0.12, 0.86 - blood * 0.12, fbm(obj_pos * 40.0)) * blood * band * 0.9);
+	col = mix(col, blood_color * (0.8 + 0.4 * bn), clamp(bmask, 0.0, 1.0) * 0.92);
+	r = mix(r, 0.55, clamp(bmask, 0.0, 1.0) * 0.6);
+
+	// tears: small ragged holes near the hem once wear is high
+	float tear = tear_enabled * smoothstep(0.6, 1.0, wear);
+	float tn = fbm(obj_pos * 14.0 + 11.0);
+	if (tear > 0.0 && h < 0.45 && tn > 1.0 - tear * 0.22 * (1.0 - h / 0.45)) {
+		discard;
+	}
+	if (alpha_scissor > 0.0 && base.a < alpha_scissor) {
+		discard;
+	}
+	ALBEDO = col;
+	ROUGHNESS = r;
+	METALLIC = metallic;
+	if (has_normal) {
+		NORMAL_MAP = texture(normal_tex, UV).rgb;
+	}
+}

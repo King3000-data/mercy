@@ -1,0 +1,5 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+  FAIL test_finisher.gd::test_combo_tail_cannot_execute_yielded_man
+         - Heavy damage callback is not deliberate Strike authorization expected 0 got 1
+RESULT 1 tests, 1 failed, 1 asserts, 1.8 s

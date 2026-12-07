@@ -1,0 +1,17 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+  FAIL test_justice.gd::test_all_eleven_classes_first_match_wins
+         - First-match classification { "demon": true, "possessed": true, "yielded": true } expected "banishing" got "banishment"
+         - First-match classification { "possessed": true, "threat_active": true, "no_nonlethal_option": true } expected "tragic_defence" got "justified_defense"
+         - First-match classification { "possessed": true, "threat_active": true } expected "killing_victim" got "justified_defense"
+         - First-match classification { "yielded": true, "threat_active": true, "vengeance": true } expected "murder_helpless" got "grave"
+         - First-match classification { "disarmed": true } expected "murder_helpless" got "grave"
+         - First-match classification { "wounded_helpless": true } expected "murder_helpless" got "grave"
+         - First-match classification { "fleeing": true, "threat_active": true } expected "killing_fleeing" got "grave"
+         - First-match classification { "vengeance": true, "threat_active": true } expected "vengeance" got "justified_defense"
+         - First-match classification { "provoked_by_elias": true, "threat_active": true } expected "unjust_aggression" got "grave"
+         - First-match classification { "defending_innocent": true, "threat_active": true, "under_lawful_authority": true } expected "defence_innocent" got "justified_defense"
+         - First-match classification { "under_lawful_authority": true, "threat_active": true } expected "lawful_combat" got "justified_defense"
+         - First-match classification { "threat_active": true } expected "self_defence" got "justified_defense"
+         - First-match classification {  } expected "unlawful_killing" got "grave"
+RESULT 1 tests, 1 failed, 13 asserts, 2.5 s

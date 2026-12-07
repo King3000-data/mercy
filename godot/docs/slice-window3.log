@@ -1,0 +1,15 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.323 - Forward+ - Using Device #0: Intel - Intel(R) Iris(R) Xe Graphics
+
+SCRIPT ERROR: Parse Error: Could not find type "OccluderFade" in the current scope.
+   at: GDScript::reload (res://scripts/level/slice_level.gd:57)
+   GDScript backtrace (most recent call first):
+       [0] _go (res://scripts/ui/main_menu.gd:151)
+SCRIPT ERROR: Parse Error: Identifier "OccluderFade" not declared in the current scope.
+   at: GDScript::reload (res://scripts/level/slice_level.gd:71)
+   GDScript backtrace (most recent call first):
+       [0] _go (res://scripts/ui/main_menu.gd:151)
+ERROR: Failed to load script "res://scripts/level/slice_level.gd" with error "Parse error".
+   at: load (modules/gdscript/gdscript_resource_format.cpp:46)
+   GDScript backtrace (most recent call first):
+       [0] _go (res://scripts/ui/main_menu.gd:151)

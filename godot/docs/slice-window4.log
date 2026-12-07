@@ -1,0 +1,41 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.323 - Forward+ - Using Device #0: Intel - Intel(R) Iris(R) Xe Graphics
+
+ENV_STATS { "meshes": 93, "instances": 2051 } missing=[]
+AUTOTEST start u=36.0
+SHOT C:/Projects/Personal/Games/mercy/godot/docs/shots/slice_01_porta_franca.png
+WALK_BLOCKED pos=(48.24238, 1.017004, 16.96894) u=38.4070530562826
+COLLIDER /root/SliceLevel/Monteriggioni1300/monteriggioni_gate2/monteriggioni_gate/monteriggioni_gate_col normal=(0.902959, 0.35626, 0.240299) point=(47.9498, 1.229797, 16.88967)
+TOMAS reached=false u=38.4070530562826
+SHOT C:/Projects/Personal/Games/mercy/godot/docs/shots/slice_02_tomas_dialogue.png
+SHOT C:/Projects/Personal/Games/mercy/godot/docs/shots/slice_03_tomas_portrait2.png
+SHOT C:/Projects/Personal/Games/mercy/godot/docs/shots/slice_04_sword_card.png
+WALK_BLOCKED pos=(48.24238, 1.017004, 16.96894) u=38.4070530562826
+COLLIDER /root/SliceLevel/Monteriggioni1300/monteriggioni_gate2/monteriggioni_gate/monteriggioni_gate_col normal=(0.902959, 0.35626, 0.240299) point=(47.9498, 1.229797, 16.88967)
+ENC1 started=false u=38.4070530562826
+FIGHT done active_enc=-1 t=0.0 hp=6.0
+WALK_BLOCKED pos=(48.24238, 1.017004, 16.96894) u=38.4070530562826
+COLLIDER /root/SliceLevel/Monteriggioni1300/monteriggioni_gate2/monteriggioni_gate/monteriggioni_gate_col normal=(0.902959, 0.35626, 0.240299) point=(47.9498, 1.229797, 16.88967)
+SHOT C:/Projects/Personal/Games/mercy/godot/docs/shots/slice_06_shrine_save.png
+SHRINE saved checkpoint={  }
+WALK_BLOCKED pos=(48.24238, 1.017004, 16.96894) u=38.4070530562826
+COLLIDER /root/SliceLevel/Monteriggioni1300/monteriggioni_gate2/monteriggioni_gate/monteriggioni_gate_col normal=(0.902959, 0.35626, 0.240299) point=(47.9498, 1.229797, 16.88967)
+ENC2 (manifestation) started=false
+SHOT C:/Projects/Personal/Games/mercy/godot/docs/shots/slice_07_demon_manifestation.png
+FIGHT done active_enc=-1 t=0.0 hp=6.0
+SHOT C:/Projects/Personal/Games/mercy/godot/docs/shots/slice_09_expulsus.png
+WALK_BLOCKED pos=(48.24238, 1.017004, 16.96894) u=38.4070530562826
+COLLIDER /root/SliceLevel/Monteriggioni1300/monteriggioni_gate2/monteriggioni_gate/monteriggioni_gate_col normal=(0.902959, 0.35626, 0.240299) point=(47.9498, 1.229797, 16.88967)
+ENC3 started=false
+FIGHT done active_enc=-1 t=0.0 hp=6.0
+WALK_BLOCKED pos=(48.24238, 1.017004, 16.96894) u=38.4070530562826
+COLLIDER /root/SliceLevel/Monteriggioni1300/monteriggioni_gate2/monteriggioni_gate/monteriggioni_gate_col normal=(0.902959, 0.35626, 0.240299) point=(47.9498, 1.229797, 16.88967)
+BOSS started=false
+FIGHT done active_enc=-1 t=0.0 hp=6.0
+BOSS flags spared=false executed=false
+SHOT C:/Projects/Personal/Games/mercy/godot/docs/shots/slice_12_after_boss.png
+WALK_BLOCKED pos=(48.24238, 1.017004, 16.96894) u=38.4070530562826
+COLLIDER /root/SliceLevel/Monteriggioni1300/monteriggioni_gate2/monteriggioni_gate/monteriggioni_gate_col normal=(0.902959, 0.35626, 0.240299) point=(47.9498, 1.229797, 16.88967)
+SHOT C:/Projects/Personal/Games/mercy/godot/docs/shots/slice_13_end_card.png
+PERF frames=16534 avg_ms=16.82 p50=16.67 p95=16.67 p99=20.46 max=77.88 fps_log=[11.0, 59.0, 60.0, 60.0, 60.0, 60.0, 35.0, 57.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 58.0, 61.0, 60.0, 60.0, 58.0, 62.0, 60.0, 60.0, 19.0, 60.0, 60.0, 21.0, 34.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 29.0, 61.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 55.0, 62.0, 36.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 58.0, 61.0, 61.0, 59.0, 60.0, 57.0, 61.0, 62.0, 60.0, 60.0, 55.0, 53.0, 63.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 59.0, 60.0, 61.0, 60.0, 60.0, 60.0, 59.0, 61.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 59.0, 61.0, 60.0, 60.0, 59.0, 61.0, 60.0, 60.0, 58.0, 59.0, 58.0, 58.0, 59.0, 60.0, 57.0, 60.0, 60.0, 60.0, 59.0, 59.0, 60.0, 60.0, 59.0, 59.0, 60.0, 60.0, 58.0, 57.0, 58.0, 57.0, 58.0, 59.0, 57.0, 56.0, 19.0, 54.0, 60.0, 58.0, 58.0, 58.0, 60.0, 58.0, 58.0, 58.0, 55.0, 60.0, 59.0, 59.0, 59.0, 58.0, 59.0, 60.0, 59.0, 57.0, 58.0, 58.0, 59.0, 58.0, 56.0, 59.0, 55.0, 56.0, 57.0, 56.0, 59.0]
+KARMA { "mercy": 0, "exec": 0 } meter=0.0 aid=1.0
