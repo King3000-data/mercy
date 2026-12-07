@@ -19,6 +19,7 @@ uniform float dirt : hint_range(0.0, 1.0) = 0.0;
 uniform float blood : hint_range(0.0, 1.0) = 0.0;
 uniform float wear : hint_range(0.0, 1.0) = 0.0;
 uniform float tear_enabled = 1.0; // 0 on metal / leather straps
+uniform float rim_strength = 0.7;
 uniform float char_height = 1.72;  // metres, for hem-relative dirt
 uniform vec3 dirt_color : source_color = vec3(0.20, 0.17, 0.13);
 uniform vec3 blood_color : source_color = vec3(0.23, 0.06, 0.045);
@@ -88,8 +89,9 @@ void fragment() {
 	}
 	col *= dye.rgb;
 	ALBEDO = col;
-	float rim = pow(1.0 - max(dot(NORMAL, VIEW), 0.0), 3.0);
-	EMISSION = col * 0.17 + vec3(0.40, 0.25, 0.12) * rim * 0.45;
+	// Round 2: crisp warm rim (Belmont-style cut-out against the dusk), small fill emission.
+	float rim = pow(1.0 - max(dot(NORMAL, VIEW), 0.0), 2.2);
+	EMISSION = col * vec3(0.05, 0.05, 0.08) + vec3(1.0, 0.62, 0.30) * smoothstep(0.30, 0.52, rim) * rim_strength * 0.42;
 	ROUGHNESS = r;
 	METALLIC = metallic;
 	if (has_normal) {
@@ -98,7 +100,9 @@ void fragment() {
 }
 void light(){
  float n=dot(NORMAL,LIGHT);
- float band=0.22+0.33*smoothstep(-0.1,0.12,n)+0.45*smoothstep(0.45,0.62,n);
- DIFFUSE_LIGHT+=LIGHT_COLOR*ATTENUATION*band/3.14159;
+ float att=smoothstep(0.35,0.65,ATTENUATION);
+ // three visible bands: cool core shadow / half tone / warm lit
+ float lit=0.40*smoothstep(-0.03,0.05,n)*att+0.60*smoothstep(0.36,0.44,n)*att;
+ vec3 tint=mix(vec3(0.42,0.44,0.78),vec3(1.0),smoothstep(0.0,0.5,lit));
+ DIFFUSE_LIGHT+=LIGHT_COLOR*tint*(0.10+lit)/3.14159;
 }
-

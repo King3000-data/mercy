@@ -1,188 +1,766 @@
 extends Node3D
-## Original MERCY dressing, metre-scaled and seeded. Does not alter OSM footprints/collision.
+## Round 2 painted dressing (original MERCY work, metre-scaled, seeded). Belmont-style layering:
+##  - a thick dark foreground lip (kerb stones, grass and shrub silhouettes) on the camera side,
+##  - camera-side buildings/trees in the view corridor are cut away (no see-through blobs),
+##  - clumped per-species trees (olive / cypress / holm oak) with trunks, grass and spring flowers,
+##  - far-side facade life: doorways, windows with shutters, beam ends, putlog holes, eaves,
+##    wooden ballatoi, outdoor stairs, laundry, baskets, barrels, woodpiles, lanterns,
+##  - a wayside cross near the gate road.
+## Does not alter OSM footprints or collision.
 const Style = preload("res://scripts/world/style_world.gd")
+const CORRIDOR_NEAR := 2.6   # metres toward the camera where cut-away starts
+const CORRIDOR_FAR := 14.0
 var rail: Rail
 var env: Node
+var level: Node
 var rng := RandomNumberGenerator.new()
 var batches := {}
 var meshes := {}
+var mats := {}
+var lights_placed := 0
+var stats := {"trees": 0, "facades": 0, "hidden": 0, "lip": 0}
+var _rp := PackedVector2Array()
 
 func build(lvl: Node, layout: Dictionary) -> void:
 	name = "PaintedDressing"
+	level = lvl
 	rail = lvl.rail
 	env = lvl.env
 	rng.seed = 13000310
-	var leaf := SphereMesh.new()
-	leaf.radius = 1.0
-	leaf.height = 2.0
-	leaf.radial_segments = 12
-	leaf.rings = 6
-	leaf.material = Style.material("foliage")
-	meshes["canopy"] = leaf
-	var foreground := leaf.duplicate() as SphereMesh
-	foreground.material = Style.material("foliage")
-	foreground.material.set_shader_parameter("pigment",Color("273b34"))
-	meshes["foreground_leaves"] = foreground
-	var trunk := CylinderMesh.new()
-	trunk.top_radius = 0.7
-	trunk.bottom_radius = 1.0
-	trunk.height = 1.0
-	trunk.radial_segments = 7
-	trunk.rings = 1
-	trunk.material = Style.material("wood")
-	meshes["trunk"] = trunk
-	var rock := SphereMesh.new()
-	rock.radius = 1.0
-	rock.height = 2.0
-	rock.radial_segments = 6
-	rock.rings = 3
-	rock.material = Style.material("stone")
-	meshes["verge_stone"] = rock
-	meshes["grass"] = _grass_mesh()
-	var flowers := SphereMesh.new()
-	flowers.radius = 0.025
-	flowers.height = 0.025
-	flowers.radial_segments = 5
-	flowers.rings = 2
-	var fm := StandardMaterial3D.new()
-	fm.albedo_color = Color("dac8df")
-	fm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	flowers.material = fm
-	meshes["flowers"] = flowers
-	var count := 0
-	var candidates: Array = []
-	for v in layout.vegetation:
-		var p := Vector3(v.pos[0], v.pos[1], v.pos[2])
-		var u := _nearest(p)
-		v["distance_to_lane"] = p.distance_squared_to(rail.pos(u))
-		candidates.append(v)
-	candidates.sort_custom(func(a,b): return a.distance_to_lane < b.distance_to_lane)
-	for v in candidates:
-		if v.sp not in ["olive", "cypress", "holm_oak"]: continue
-		var p := Vector3(v.pos[0], v.pos[1], v.pos[2])
-		var u := _nearest(p)
-		var distance := p.distance_to(rail.pos(u))
-		if distance < 4.5 or distance > 100.0: continue
-		if count > 140: break
-		_tree(p, str(v.sp), float(v.s))
-		count += 1
-	# Irregular, low verges: leave the central 3m gameplay corridor clear.
-	for i in 1800:
-		var u := rng.randf_range(0, 222)
-		var side := -1.0 if i % 2 == 0 else 1.0
-		var lateral := side * rng.randf_range(2.2, 5.6)
-		var p := rail.pos(u, lateral)
-		p.y = env.height_at(p.x,p.z)
-		var s := rng.randf_range(0.16, 0.42)
-		_put("grass", p, Vector3(s,s,s), rng.randf()*TAU)
-		if i % 3 == 0:
-			_put("flowers",p+Vector3(0,s*0.5,0),Vector3.ONE,rng.randf()*TAU)
-		if i % 8 == 0:
-			_put("verge_stone",p,Vector3(s*0.55,s*0.3,s*0.4),rng.randf()*TAU)
-	# Modest roadside carts at authored interpretive locations, never across the rail.
-	for u in [25.0, 82.0, 143.0, 202.0]:
-		_cart(u)
-	for piece in layout.pieces:
-		if piece.piece == "monteriggioni_garden":
-			_tree(Vector3(piece.pos[0],piece.pos[1],piece.pos[2]),"olive",1.0)
-	# Close dark planting masks the broad terrain without masking the central walkable strip.
-	for i in 120:
-		var u := float(i)*1.85
-		var p := rail.pos(u,7.7+rng.randf_range(-0.4,0.4))
-		p.y = env.height_at(p.x,p.z)+1.3
-		for j in 3:
-			_put("foreground_leaves",p+Vector3(rng.randf_range(-0.6,0.6),rng.randf_range(-0.15,0.15),rng.randf_range(-0.4,0.4)),Vector3(0.9,0.95,0.75),rng.randf()*TAU)
+	for i in 223:
+		var q := rail.pos(float(i))
+		_rp.append(Vector2(q.x, q.z))
+	_make_materials()
+	_make_meshes()
+	_cut_corridor()
+	_trees(layout)
+	_lip()
+	_verges()
+	_facades()
+	_props()
+	_wayside_cross(18.0)
+	_overhead()
 	_flush()
-	print("STYLE_DRESSING trees=",count," batches=",batches.size())
+	print("STYLE_DRESSING trees=%d facades=%d hidden=%d lip=%d batches=%d lights=%d" % [stats.trees, stats.facades, stats.hidden, stats.lip, batches.size(), lights_placed])
 
-func _nearest(p: Vector3) -> float:
-	var best := 0.0
-	var dist := INF
-	for u in range(0,223,4):
-		var d := p.distance_squared_to(rail.pos(float(u)))
-		if d < dist: dist=d; best=float(u)
-	return best
+# ------------------------------------------------------------------ materials / meshes
+func _mat(key: String, label: String, col: Color, family := -1) -> ShaderMaterial:
+	var m := Style.material(label)
+	m.set_shader_parameter("pigment", col)
+	if family >= 0:
+		m.set_shader_parameter("family", family)
+	mats[key] = m
+	return m
 
-func _put(key: String, p: Vector3, scale: Vector3, yaw: float) -> void:
-	var span := 4.0 if key == "foreground_leaves" else 32.0
-	var chunk := Vector2i(floori(p.x/span),floori(p.z/span))
-	var id := key+str(chunk)
-	if not batches.has(id): batches[id]={"key":key,"transforms":[]}
-	batches[id].transforms.append(Transform3D(Basis(Vector3.UP,yaw).scaled(scale),p))
+func _make_materials() -> void:
+	_mat("leaf", "foliage", Color(1, 1, 1))
+	_mat("leaf_dark", "foliage", Color(0.42, 0.40, 0.46))
+	_mat("bark", "bark", Color("5a4a3c"))
+	_mat("olive_bark", "bark", Color("6e6a60"))
+	_mat("lip", "lip", Color("6a5646"), 11)
+	_mat("lip_bank", "lip_bank", Color("2e2a22"), 12)
+	_mat("hole", "hole", Color("2a1c16"), 10)
+	_mat("wood", "wood", Color("6b5340"))
+	_mat("wood_dark", "wood", Color("4a3a2e"))
+	_mat("stone", "stone_trim", Color("a89878"), 9)
+	_mat("iron", "iron", Color("2f3036"))
+	_mat("linen", "plaster_linen", Color("d8cdb4"), 4)
+	_mat("linen_red", "plaster_madder", Color("9a3b2c"), 4)
+	_mat("linen_blue", "plaster_woad", Color("4b5f86"), 4)
+	_mat("wicker", "wood_wicker", Color("8c6a3e"))
+	var glow := StandardMaterial3D.new()
+	glow.albedo_color = Color(1.0, 0.7, 0.35)
+	glow.emission_enabled = true
+	glow.emission = Color(1.0, 0.62, 0.28)
+	glow.emission_energy_multiplier = 3.0
+	glow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mats["glow"] = glow
 
-func _tree(p: Vector3, species: String, scale: float) -> void:
-	var cypress := species == "cypress"
-	var height := (11.5 if cypress else 5.2)*scale
-	_put("trunk",p+Vector3.UP*height*0.3,Vector3(0.19,height*0.6,0.19),rng.randf()*TAU)
-	if cypress:
-		for j in 5:
-			var t := float(j)/4.0
-			_put("canopy",p+Vector3.UP*(height*(0.40+t*0.45)),Vector3(0.72*(1.0-t*0.65),height*0.22,0.72*(1.0-t*0.65)),rng.randf()*TAU)
+func _make_meshes() -> void:
+	var box := BoxMesh.new()
+	box.size = Vector3.ONE
+	meshes["box"] = box
+	var cyl := CylinderMesh.new()
+	cyl.top_radius = 0.5
+	cyl.bottom_radius = 0.5
+	cyl.height = 1.0
+	cyl.radial_segments = 8
+	cyl.rings = 1
+	meshes["cyl"] = cyl
+	for v in 3:
+		meshes["olive%d" % v] = _tree_mesh("olive", v)
+		meshes["holm_oak%d" % v] = _tree_mesh("holm_oak", v)
+		meshes["cypress%d" % v] = _tree_mesh("cypress", v)
+	meshes["shrub"] = _tree_mesh("shrub", 0)
+	meshes["shrub_dark"] = _tree_mesh("shrub_dark", 1)
+	meshes["grass"] = _grass_mesh(Color(0.14, 0.19, 0.09), Color(0.38, 0.46, 0.20), mats.leaf)
+	meshes["grass_dark"] = _grass_mesh(Color(0.08, 0.07, 0.08), Color(0.20, 0.17, 0.16), mats.leaf)
+	meshes["flowers"] = _flower_mesh()
+
+## Append a displaced low-poly blob to SurfaceTool with vertex colour shading.
+func _blob(st: SurfaceTool, c: Vector3, r: Vector3, col_lo: Color, col_hi: Color, h0: float, h1: float, center: Vector3, seed_i: int) -> void:
+	var rings := 4
+	var segs := 7
+	var pts := []
+	for i in rings + 1:
+		var row := []
+		var th := PI * float(i) / rings
+		for j in segs:
+			var ph := TAU * float(j) / segs + float(seed_i) * 0.7
+			var d := Vector3(sin(th) * cos(ph), cos(th), sin(th) * sin(ph))
+			var bump := 0.82 + 0.36 * fposmod(sin(float(seed_i * 31 + i * 7 + j * 13)) * 43758.5453, 1.0)
+			row.append(d * r * bump)
+		pts.append(row)
+	for i in rings:
+		for j in segs:
+			var q := [pts[i][j], pts[i][(j + 1) % segs], pts[i + 1][(j + 1) % segs], pts[i + 1][j]]
+			for idx in [0, 1, 2, 0, 2, 3]:
+				var lp: Vector3 = q[idx]
+				var wp := c + lp
+				var t := clampf((wp.y - h0) / maxf(h1 - h0, 0.01), 0.0, 1.0)
+				var outward := clampf((wp - center).normalized().dot(lp.normalized()) * 0.5 + 0.5, 0.0, 1.0)
+				var col := col_lo.lerp(col_hi, clampf(t * 0.65 + outward * 0.45, 0.0, 1.0))
+				st.set_color(col)
+				st.set_normal(((wp - center).normalized() * 0.6 + lp.normalized() * 0.4).normalized())
+				st.add_vertex(wp)
+
+func _limb(st: SurfaceTool, a: Vector3, b: Vector3, ra: float, rb: float) -> void:
+	var axis := (b - a).normalized()
+	var side := axis.cross(Vector3.FORWARD if absf(axis.y) > 0.9 else Vector3.UP).normalized()
+	var up := side.cross(axis)
+	var n := 6
+	for j in n:
+		var a0 := TAU * j / n
+		var a1 := TAU * (j + 1) / n
+		var d0 := side * cos(a0) + up * sin(a0)
+		var d1 := side * cos(a1) + up * sin(a1)
+		var q := [a + d0 * ra, a + d1 * ra, b + d1 * rb, b + d0 * rb]
+		var nn := [d0, d1, d1, d0]
+		for idx in [0, 2, 1, 0, 3, 2]:
+			st.set_color(Color.WHITE)
+			st.set_normal(nn[idx])
+			st.add_vertex(q[idx])
+
+func _tree_mesh(kind: String, variant: int) -> ArrayMesh:
+	var r := RandomNumberGenerator.new()
+	r.seed = hash(kind) + variant * 977
+	var leaves := SurfaceTool.new()
+	leaves.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var wood := SurfaceTool.new()
+	wood.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var lo: Color
+	var hi: Color
+	if kind == "olive":
+		lo = Color(0.20, 0.25, 0.21); hi = Color(0.50, 0.56, 0.46)
+		# twisted, split trunk
+		var base := Vector3.ZERO
+		for k in 2 + variant % 2:
+			var lean := Vector3(r.randf_range(-0.8, 0.8), 0, r.randf_range(-0.8, 0.8))
+			var mid := base + Vector3(lean.x * 0.5, 1.0, lean.z * 0.5)
+			var top := base + Vector3(lean.x, 2.1 + r.randf() * 0.5, lean.z)
+			_limb(wood, base, mid, 0.26, 0.17)
+			_limb(wood, mid, top, 0.17, 0.09)
+		var center := Vector3(0, 2.8, 0)
+		for b in 15:
+			var lobe := Vector3(r.randf_range(-2.3, 2.3), r.randf_range(-0.5, 0.9), r.randf_range(-1.6, 1.6))
+			_blob(leaves, center + lobe, Vector3(1, 0.62, 1) * r.randf_range(0.55, 0.95), lo, hi, 1.8, 3.9, center, b + variant * 40)
+	elif kind == "holm_oak":
+		lo = Color(0.10, 0.15, 0.10); hi = Color(0.34, 0.42, 0.24)
+		_limb(wood, Vector3.ZERO, Vector3(0.1, 2.2, 0), 0.32, 0.22)
+		_limb(wood, Vector3(0.1, 1.9, 0), Vector3(1.1, 3.0, 0.3), 0.15, 0.08)
+		_limb(wood, Vector3(0.1, 2.0, 0), Vector3(-0.9, 3.2, -0.4), 0.15, 0.08)
+		var center := Vector3(0, 4.0, 0)
+		var h := 1.0 + variant * 0.15
+		for b in 22:
+			var dir := Vector3(r.randf_range(-1, 1), r.randf_range(-0.6, 1), r.randf_range(-1, 1)).normalized()
+			_blob(leaves, center + dir * Vector3(2.3, 1.7 * h, 2.1) * r.randf_range(0.4, 1.0), Vector3.ONE * r.randf_range(0.75, 1.15), lo, hi, 2.4, 6.2, center, b + variant * 50)
+	elif kind == "cypress":
+		lo = Color(0.04, 0.07, 0.05); hi = Color(0.13, 0.20, 0.10)
+		_limb(wood, Vector3.ZERO, Vector3(0, 1.2, 0), 0.22, 0.18)
+		var height := 9.0 + variant * 1.4
+		var bend := r.randf_range(-0.25, 0.25)
+		for b in 20:
+			var t := float(b) / 19.0
+			var radius := lerpf(0.95, 0.12, pow(t, 1.25)) * (1.0 if t > 0.08 else 0.8)
+			var p := Vector3(sin(t * 3.0) * bend + r.randf_range(-0.12, 0.12), 0.9 + t * height, r.randf_range(-0.12, 0.12))
+			_blob(leaves, p, Vector3(radius, radius * 1.9, radius) * r.randf_range(0.9, 1.1), lo, hi, 0.5, height, Vector3(0, p.y, 0), b + variant * 60)
 	else:
-		for j in 8:
-			var a := j*TAU/8.0
-			var at := p+Vector3(cos(a)*1.25,height*0.72+sin(a*3)*0.35,sin(a)*1.25)*scale
-			_put("canopy",at,Vector3(1.4,0.9,1.2)*scale,rng.randf()*TAU)
+		lo = Color(0.10, 0.14, 0.10) if kind == "shrub" else Color(0.06, 0.06, 0.07)
+		hi = Color(0.33, 0.40, 0.24) if kind == "shrub" else Color(0.16, 0.15, 0.16)
+		var center := Vector3(0, 0.45, 0)
+		for b in 9:
+			var lobe := Vector3(r.randf_range(-0.6, 0.6), r.randf_range(0.0, 0.35), r.randf_range(-0.45, 0.45))
+			_blob(leaves, center + lobe, Vector3.ONE * r.randf_range(0.35, 0.55), lo, hi, 0.0, 1.0, center, b + variant * 70)
+	var mesh := ArrayMesh.new()
+	leaves.commit(mesh)
+	mesh.surface_set_material(0, mats.leaf)
+	if kind in ["olive", "holm_oak", "cypress"]:
+		wood.commit(mesh)
+		mesh.surface_set_material(1, mats.olive_bark if kind == "olive" else mats.bark)
+	return mesh
+
+func _grass_mesh(base_col: Color, tip_col: Color, m: Material) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var r := RandomNumberGenerator.new()
+	r.seed = base_col.to_rgba32()
+	for j in 30:
+		var a := r.randf() * TAU
+		var root := Vector3(cos(a), 0, sin(a)) * r.randf_range(0.0, 0.14)
+		var lean := Vector3(cos(a), 0, sin(a)) * r.randf_range(0.08, 0.3)
+		var h := r.randf_range(0.18, 0.42)
+		var w := Vector3(-sin(a), 0, cos(a)) * 0.035
+		var mid := root + lean * 0.4 + Vector3.UP * h * 0.6
+		var tip := root + lean + Vector3.UP * h
+		for tri in [[root - w, root + w, mid + w * 0.6], [root - w, mid + w * 0.6, mid - w * 0.6], [mid - w * 0.6, mid + w * 0.6, tip]]:
+			for p in tri:
+				st.set_color(base_col.lerp(tip_col, clampf(p.y / h, 0.0, 1.0)))
+				st.set_normal(Vector3.UP)
+				st.add_vertex(p)
+	var mesh := st.commit()
+	mesh.surface_set_material(0, m)
+	return mesh
+
+func _flower_mesh() -> ArrayMesh:
+	# March meadow: daisies, yellow, violet anemones and a few red anemones on short stems.
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var r := RandomNumberGenerator.new()
+	r.seed = 1300
+	var cols := [Color(0.96, 0.94, 0.86), Color(0.98, 0.82, 0.24), Color(0.60, 0.42, 0.82), Color(0.86, 0.22, 0.16), Color(0.96, 0.94, 0.86)]
+	for k in 11:
+		var p := Vector3(r.randf_range(-0.3, 0.3), r.randf_range(0.10, 0.26), r.randf_range(-0.3, 0.3))
+		var col: Color = cols[k % cols.size()]
+		var rad := r.randf_range(0.035, 0.06)
+		for j in 5:
+			var a0 := TAU * j / 5.0
+			var a1 := a0 + TAU / 10.0
+			var a2 := a0 + TAU / 5.0
+			for q in [p, p + Vector3(cos(a0), 0.25, sin(a0)) * rad * 0.5, p + Vector3(cos(a1), 0.15, sin(a1)) * rad, p, p + Vector3(cos(a1), 0.15, sin(a1)) * rad, p + Vector3(cos(a2), 0.25, sin(a2)) * rad * 0.5]:
+				st.set_color(col)
+				st.set_normal(Vector3.UP)
+				st.add_vertex(q)
+		var stem := Vector3(0.006, 0, 0)
+		for q in [Vector3(p.x, 0, p.z) - stem, Vector3(p.x, 0, p.z) + stem, p + stem, Vector3(p.x, 0, p.z) - stem, p + stem, p - stem]:
+			st.set_color(Color(0.25, 0.35, 0.15))
+			st.set_normal(Vector3.UP)
+			st.add_vertex(q)
+	var mesh := st.commit()
+	var m := Style.material("foliage_flowers")
+	m.set_shader_parameter("pigment", Color(1, 1, 1))
+	mesh.surface_set_material(0, m)
+	return mesh
+
+# ------------------------------------------------------------------ batching
+func _put(key: String, p: Vector3, scale: Vector3, yaw: float, span := 32.0, basis_override = null) -> void:
+	var chunk := Vector2i(floori(p.x / span), floori(p.z / span))
+	var id := key + str(chunk)
+	if not batches.has(id):
+		batches[id] = {"key": key, "transforms": []}
+	var b: Basis = basis_override if basis_override != null else Basis(Vector3.UP, yaw).scaled(scale)
+	batches[id].transforms.append(Transform3D(b, p))
+
+## A box with its own material, batched by material key (scale = size).
+func _part(mat_key: String, p: Vector3, size: Vector3, basis: Basis, mesh_key := "box") -> void:
+	var key := mesh_key + "|" + mat_key
+	if not meshes.has(key):
+		var m: Mesh = meshes[mesh_key].duplicate()
+		m.surface_set_material(0, mats[mat_key])
+		meshes[key] = m
+	_put(key, p, Vector3.ONE, 0.0, 24.0, basis * Basis.from_scale(size))
 
 func _flush() -> void:
 	for id in batches:
-		var b: Dictionary=batches[id]
-		var mm:=MultiMesh.new()
-		mm.transform_format=MultiMesh.TRANSFORM_3D
-		mm.mesh=meshes[b.key]
-		mm.instance_count=b.transforms.size()
-		for i in mm.instance_count:mm.set_instance_transform(i,b.transforms[i])
-		var n:=MultiMeshInstance3D.new()
-		n.name=b.key
-		n.multimesh=mm
-		n.visibility_range_end=160.0 if b.key in ["canopy","trunk"] else 45.0
-		n.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var b: Dictionary = batches[id]
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = meshes[b.key]
+		mm.instance_count = b.transforms.size()
+		for i in mm.instance_count:
+			mm.set_instance_transform(i, b.transforms[i])
+		var n := MultiMeshInstance3D.new()
+		var k: String = b.key
+		n.name = k.replace("|", "_")
+		n.multimesh = mm
+		if k.contains("lip"):
+			n.name = "lip_" + n.name
+		n.visibility_range_end = 170.0 if (k.contains("olive") or k.contains("oak") or k.contains("cypress")) else 70.0
+		n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if (k.contains("oak") or k.contains("cypress") or k.contains("olive")) else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(n)
 
-func _grass_mesh() -> ArrayMesh:
-	var st:=SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for j in 9:
-		var a:=j*2.399
-		var side:=Vector3(cos(a),0,sin(a))*0.04
-		var base:=Vector3(sin(a),0,cos(a))*0.11
-		var middle:=base+Vector3(0,0.44+0.2*sin(j),0)+side
-		var tip:=middle+Vector3(0,0.3,0)+side*2
-		for tri in [[base-side,base+side,middle+side*0.5],[base-side,middle+side*0.5,middle-side*0.5],[middle-side*0.5,middle+side*0.5,tip]]:
-			for p in tri:st.set_normal(Vector3.UP);st.add_vertex(p)
-	var mesh:=st.commit()
-	var m:=Style.material("foliage")
-	m.set_shader_parameter("pigment",Color("6e7358"))
-	mesh.surface_set_material(0,m)
-	return mesh
+# ------------------------------------------------------------------ helpers
+func _nearest(p: Vector3) -> float:
+	var pp := Vector2(p.x, p.z)
+	var best := 0
+	var dist := INF
+	for i in _rp.size():
+		var d := pp.distance_squared_to(_rp[i])
+		if d < dist:
+			dist = d
+			best = i
+	var fine := float(best)
+	for k in 9:
+		var uu := clampf(best - 1.0 + k * 0.25, 0.0, 222.0)
+		var q := rail.pos(uu)
+		var d := pp.distance_squared_to(Vector2(q.x, q.z))
+		if d < dist:
+			dist = d
+			fine = uu
+	return fine
 
-func _box(parent: Node3D, pos: Vector3, size: Vector3, material: Material) -> void:
-	var n:=MeshInstance3D.new()
-	var b:=BoxMesh.new()
-	b.size=size
-	b.material=material
-	n.mesh=b;n.position=pos
-	parent.add_child(n)
+func _lateral(p: Vector3) -> Vector2:
+	var u := _nearest(p)
+	var rp := rail.pos(u)
+	var off := Vector3(p.x - rp.x, 0, p.z - rp.z)
+	return Vector2(u, off.dot(rail.side(u)))
+
+func _ground(p: Vector3) -> float:
+	return env.height_at(p.x, p.z)
+
+# ------------------------------------------------------------------ corridor cut-away
+func _cut_corridor() -> void:
+	# Camera-side buildings that would stand between the lens and the lane are cut away entirely
+	# (Belmont-style cutaway). Their collision stays; nothing is see-through.
+	for n in env.get_children():
+		if not n is Node3D or n == self:
+			continue
+		var path := str(n.scene_file_path).to_lower()
+		if not (path.contains("house") or path.contains("farmhouse") or path.contains("mason")):
+			continue
+		var box := _world_box(n)
+		if box.size == Vector3.ZERO:
+			continue
+		var hit := false
+		for k in 9:
+			var c := box.position + Vector3(box.size.x * (k % 3) / 2.0, 0, box.size.z * (k / 3) / 2.0)
+			var lu := _lateral(c)
+			if lu.y > CORRIDOR_NEAR and lu.y < CORRIDOR_FAR and lu.x > 0.5 and lu.x < 221.0:
+				hit = true
+				break
+		if hit:
+			n.visible = false
+			n.set_meta("style_cutaway", true)
+			stats.hidden += 1
+
+func _world_box(n: Node3D) -> AABB:
+	var box := AABB()
+	var first := true
+	for mi in n.find_children("*", "MeshInstance3D", true, false):
+		var b: AABB = (mi as MeshInstance3D).global_transform * (mi as MeshInstance3D).get_aabb()
+		box = b if first else box.merge(b)
+		first = false
+	return box
+
+# ------------------------------------------------------------------ trees
+func _trees(layout: Dictionary) -> void:
+	var cands: Array = []
+	for v in layout.vegetation:
+		if v.sp not in ["olive", "cypress", "holm_oak"]:
+			continue
+		var p := Vector3(v.pos[0], v.pos[1], v.pos[2])
+		var lu := _lateral(p)
+		var d := absf(lu.y)
+		if lu.y > -3.5 and lu.y < CORRIDOR_FAR + 4.0:
+			continue   # never between camera and lane: no faded canopies over the street
+		if d > 140.0:
+			continue
+		v["d"] = d
+		cands.append(v)
+	cands.sort_custom(func(a, b): return a.d < b.d)
+	for v in cands:
+		if stats.trees >= 230:
+			break
+		var p := Vector3(v.pos[0], v.pos[1], v.pos[2])
+		_tree(p, str(v.sp), float(v.s))
+	for piece in layout.pieces:
+		if piece.piece == "monteriggioni_garden":
+			var gp := Vector3(piece.pos[0], piece.pos[1], piece.pos[2])
+			if _lateral(gp).y < -3.0:
+				_tree(gp, "olive", 0.9)
+
+func _tree(p: Vector3, species: String, s: float) -> void:
+	var v := rng.randi() % 3
+	var sc := s * rng.randf_range(0.85, 1.15)
+	p.y = _ground(p)
+	_put("%s%d" % [species, v], p, Vector3.ONE * sc, rng.randf() * TAU, 48.0)
+	stats.trees += 1
+	# base: grass clumps and spring flowers
+	for k in 5:
+		var q := p + Vector3(rng.randf_range(-1.6, 1.6), 0, rng.randf_range(-1.6, 1.6))
+		q.y = _ground(q)
+		_put("grass", q, Vector3.ONE * rng.randf_range(0.7, 1.3), rng.randf() * TAU)
+		if k % 2 == 0:
+			_put("flowers", q + Vector3(0.2, 0, 0.1), Vector3.ONE * rng.randf_range(0.8, 1.3), rng.randf() * TAU)
+
+# ------------------------------------------------------------------ foreground lip
+func _lip() -> void:
+	var u := 0.0
+	while u < 222.0:
+		var step := rng.randf_range(0.7, 1.15)
+		var lat := 3.5 + rng.randf_range(-0.08, 0.1)
+		var top := rail.ground(u) + 0.14 + rng.randf_range(-0.03, 0.05)
+		var depth := 4.0
+		var t := rail.tangent(u)
+		var b := Basis.looking_at(t, Vector3.UP).rotated(Vector3.UP, rng.randf_range(-0.04, 0.04))
+		# kerb stone on the lane edge, and a dark bank falling toward the lens beneath it
+		var p := rail.pos(u + step * 0.5, lat)
+		_part("lip", Vector3(p.x, top - depth * 0.5, p.z), Vector3(0.7, depth, step - 0.04), b)
+		var bank := rail.pos(u + step * 0.5, lat + 3.2)
+		_part("lip_bank", Vector3(bank.x, top - 0.12 - depth * 0.5, bank.z), Vector3(5.6, depth, step + 0.1), b)
+		stats.lip += 1
+		# grass silhouettes on top of the lip
+		for k in 2:
+			var g := rail.pos(u + rng.randf() * step, lat + rng.randf_range(-0.35, 0.3))
+			g.y = top - 0.02
+			_put("lip_grass_dark", g, Vector3(1, rng.randf_range(0.45, 0.85), 1), rng.randf() * TAU, 8.0)
+		if rng.randf() < 0.14:
+			var sp := rail.pos(u, lat + 0.15)
+			sp.y = top - 0.05
+			_put("lip_shrub_dark", sp, Vector3(rng.randf_range(0.7, 1.1), rng.randf_range(0.42, 0.62), rng.randf_range(0.7, 1.0)), rng.randf() * TAU, 8.0)
+		u += step
+	meshes["lip_grass_dark"] = meshes["grass_dark"]
+	meshes["lip_shrub_dark"] = meshes["shrub_dark"]
+
+func _verges() -> void:
+	# far verge at the foot of the facades and the near verge just inside the lip
+	for i in 1500:
+		var u := rng.randf_range(0, 222)
+		var lat := rng.randf_range(-5.5, -2.7) if i % 3 != 0 else rng.randf_range(2.75, 3.2)
+		var p := rail.pos(u, lat)
+		p.y = maxf(_ground(p), rail.ground(u) - 0.3)
+		_put("grass", p, Vector3.ONE * rng.randf_range(0.5, 1.1), rng.randf() * TAU)
+		if i % 4 == 0:
+			_put("flowers", p, Vector3.ONE * rng.randf_range(0.7, 1.2), rng.randf() * TAU)
+
+# ------------------------------------------------------------------ facades
+func _facades() -> void:
+	for n in env.get_children():
+		if not n is Node3D or not n.visible:
+			continue
+		var path := str(n.scene_file_path).to_lower()
+		if not (path.contains("house") or path.contains("farmhouse")):
+			continue
+		var box := _world_box(n)
+		if box.size == Vector3.ZERO:
+			continue
+		var lu := _lateral(box.get_center())
+		if lu.y > -1.5 or lu.y < -52.0 or lu.x < 1.0 or lu.x > 221.0:
+			continue
+		_dress_house(n as Node3D, lu.x)
+
+func _dress_house(n: Node3D, u: float) -> void:
+	# local AABB of the whole instance in its own frame
+	var inv := n.global_transform.affine_inverse()
+	var lb := AABB()
+	var first := true
+	for mi in n.find_children("*", "MeshInstance3D", true, false):
+		var b: AABB = inv * (mi as MeshInstance3D).global_transform * (mi as MeshInstance3D).get_aabb()
+		lb = b if first else lb.merge(b)
+		first = false
+	var to_cam := rail.side(u)
+	var gb := n.global_transform.basis.orthonormalized()
+	var faces := [[Vector3.RIGHT, Vector3.BACK], [Vector3.LEFT, Vector3.FORWARD], [Vector3.BACK, Vector3.LEFT], [Vector3.FORWARD, Vector3.RIGHT]]
+	var best: Array = faces[0]
+	var bd := -2.0
+	for f in faces:
+		var d: float = (gb * (f[0] as Vector3)).dot(to_cam)
+		if d > bd:
+			bd = d
+			best = f
+	if bd < 0.45:
+		return
+	var nrm_l: Vector3 = best[0]
+	var along_l: Vector3 = best[1]
+	var half := lb.size * 0.5
+	var c := lb.get_center()
+	var face_c := c + nrm_l * absf(nrm_l.dot(half))
+	var width := absf(along_l.dot(lb.size))
+	var nrm: Vector3 = (gb * nrm_l).normalized()
+	var along: Vector3 = (gb * along_l).normalized()
+	var origin: Vector3 = n.global_transform * Vector3(face_c.x, lb.position.y, face_c.z)
+	var ground := _ground(origin)
+	origin.y = ground
+	var height := lb.end.y + n.global_position.y - ground
+	var eave := height - 0.22 * minf(lb.size.x, lb.size.z)
+	var fb := Basis(along, Vector3.UP, nrm)   # x along facade, z out of the facade
+	var h := hash(str(n.get_path()))
+	var r := RandomNumberGenerator.new()
+	r.seed = h
+	stats.facades += 1
+	var at := func(x: float, y: float, z: float) -> Vector3:
+		return origin + along * x + Vector3.UP * y + nrm * z
+	var floors := clampi(int((eave - 0.4) / 3.1), 1, 4)
+	# eaves: projecting rafter ends and a dark soffit band (sporto)
+	_part("wood_dark", at.call(0, eave - 0.10, 0.42), Vector3(width + 1.0, 0.10, 0.85), fb)
+	var x := -width * 0.5 + 0.3
+	while x < width * 0.5:
+		_part("wood_dark", at.call(x, eave - 0.24, 0.32), Vector3(0.12, 0.14, 0.70), fb)
+		x += 0.55
+	# floor lines: beam ends (and putlog holes in the masonry)
+	for f in range(1, floors):
+		var fy := 0.4 + f * 3.1
+		x = -width * 0.5 + 0.45 + r.randf() * 0.3
+		while x < width * 0.5 - 0.3:
+			_part("wood_dark", at.call(x, fy, 0.12), Vector3(0.20, 0.22, 0.26), fb)
+			x += r.randf_range(0.85, 1.1)
+	for k in 6 + r.randi() % 8:
+		var px := r.randf_range(-width * 0.45, width * 0.45)
+		var py := r.randf_range(1.2, eave - 0.6)
+		_part("hole", at.call(px, py, 0.015), Vector3(0.14, 0.12, 0.04), fb)
+	# windows: per-house rhythm (count, size, arched vs square, shutters)
+	var per_floor := 1 + r.randi() % 3
+	var arched := r.randf() < 0.5
+	var win_w := r.randf_range(0.42, 0.66)
+	for f in range(1, floors + 1):
+		var wy := 0.4 + f * 3.1 - 1.9
+		if wy + 1.2 > eave - 0.3:
+			break
+		for k in per_floor:
+			var wx := (float(k) + 0.5) / per_floor * width - width * 0.5 + r.randf_range(-0.25, 0.25)
+			_window(at, fb, wx, wy, win_w, arched, r)
+	# ground floor: doorway (arched, stone voussoirs) and maybe a shop opening (bottega)
+	var dx := r.randf_range(-width * 0.25, width * 0.25)
+	_doorway(at, fb, dx, r)
+	# ballatoio (timber gallery) or outdoor stair, never both
+	var roll := r.randf()
+	if roll < 0.38 and floors >= 2 and width > 4.0:
+		_ballatoio(at, fb, width, 0.4 + 3.1, r)
+	elif roll < 0.5 and width > 7.5:
+		_outdoor_stair(at, fb, width, r)
+	# life at the base
+	for k in 1 + r.randi() % 3:
+		var bx := r.randf_range(-width * 0.45, width * 0.45)
+		if absf(bx - dx) < 1.0:
+			continue
+		var kind := r.randi() % 4
+		if kind == 0:
+			_barrel(at.call(bx, 0, 0.55))
+		elif kind == 1:
+			_woodpile(at, fb, bx, r)
+		elif kind == 2:
+			_basket(at.call(bx, 0, 0.45), r)
+		else:
+			_barrel(at.call(bx, 0, 0.55))
+			_basket(at.call(bx + 0.7, 0, 0.5), r)
+	if r.randf() < 0.55:
+		_lantern(at.call(dx + 1.0, 2.6, 0.32), fb)
+
+func _window(at: Callable, fb: Basis, x: float, y: float, w: float, arched: bool, r: RandomNumberGenerator) -> void:
+	var h := w * 1.5
+	_part("hole", at.call(x, y + h * 0.5, 0.02), Vector3(w, h, 0.05), fb)
+	_part("stone", at.call(x, y - 0.05, 0.08), Vector3(w + 0.24, 0.10, 0.18), fb)   # sill
+	if arched:
+		for k in 7:
+			var a := PI * k / 6.0
+			_part("stone", at.call(x + cos(a) * w * 0.55, y + h + sin(a) * w * 0.45, 0.05), Vector3(0.16, 0.2, 0.1), fb.rotated(fb.z, a - PI * 0.5))
+	else:
+		_part("wood_dark", at.call(x, y + h + 0.06, 0.05), Vector3(w + 0.3, 0.14, 0.1), fb)   # lintel
+	if r.randf() < 0.6:   # one or two shutters open against the wall
+		var sx := w * 0.5 + w * 0.26
+		_part("wood", at.call(x - sx, y + h * 0.5, 0.06), Vector3(w * 0.5, h, 0.05), fb)
+		if r.randf() < 0.6:
+			_part("wood", at.call(x + sx, y + h * 0.5, 0.06), Vector3(w * 0.5, h, 0.05), fb)
+
+func _doorway(at: Callable, fb: Basis, x: float, r: RandomNumberGenerator) -> void:
+	var w := r.randf_range(1.1, 1.6)
+	var h := r.randf_range(2.0, 2.4)
+	_part("hole", at.call(x, h * 0.5, 0.02), Vector3(w, h, 0.05), fb)
+	_part("wood_dark", at.call(x - w * 0.25, h * 0.45, 0.05), Vector3(w * 0.48, h * 0.9, 0.05), fb)  # leaf ajar
+	for k in 9:
+		var a := PI * k / 8.0
+		_part("stone", at.call(x + cos(a) * (w * 0.5 + 0.12), h + sin(a) * (w * 0.42 + 0.1), 0.06), Vector3(0.24, 0.30, 0.14), fb.rotated(fb.z, a - PI * 0.5))
+	for s in [-1, 1]:
+		_part("stone", at.call(x + s * (w * 0.5 + 0.12), h * 0.5, 0.06), Vector3(0.24, h, 0.14), fb)
+	_part("stone", at.call(x, 0.08, 0.45), Vector3(w + 0.5, 0.16, 0.7), fb)   # threshold step
+
+func _ballatoio(at: Callable, fb: Basis, width: float, y: float, r: RandomNumberGenerator) -> void:
+	var len := width * r.randf_range(0.5, 0.75)
+	var cx := r.randf_range(-width * 0.5 + len * 0.5, width * 0.5 - len * 0.5)
+	var depth := 0.95
+	_part("wood", at.call(cx, y, depth * 0.5), Vector3(len, 0.10, depth), fb)   # floor
+	var x := cx - len * 0.5 + 0.1
+	while x <= cx + len * 0.5:
+		# brackets (sorgozzoni) under, posts and rail above
+		_part("wood_dark", at.call(x, y - 0.45, 0.35), Vector3(0.12, 0.12, 0.95), fb.rotated(fb.x, -0.75))
+		_part("wood_dark", at.call(x, y + 0.5, depth - 0.05), Vector3(0.09, 1.0, 0.09), fb)
+		x += 1.2
+	_part("wood_dark", at.call(cx, y + 1.0, depth - 0.05), Vector3(len, 0.09, 0.09), fb)
+	_part("wood", at.call(cx, y + 0.55, depth - 0.04), Vector3(len, 0.05, 0.03), fb)
+	# roof on posts over the gallery
+	_part("wood_dark", at.call(cx, y + 2.55, depth * 0.55), Vector3(len + 0.3, 0.08, depth + 0.3), fb.rotated(fb.x, 0.22))
+	# laundry over the rail: undyed linen, madder, woad
+	var cloth := ["linen", "linen_red", "linen", "linen_blue"]
+	x = cx - len * 0.4
+	for k in 2 + r.randi() % 3:
+		if x > cx + len * 0.45:
+			break
+		var cw := r.randf_range(0.45, 0.9)
+		_part(cloth[(k + r.randi()) % cloth.size()], at.call(x + cw * 0.5, y + 0.6, depth + 0.02), Vector3(cw, r.randf_range(0.6, 0.9), 0.02), fb)
+		x += cw + r.randf_range(0.1, 0.4)
+
+func _outdoor_stair(at: Callable, fb: Basis, width: float, r: RandomNumberGenerator) -> void:
+	var dir := 1.0 if r.randf() < 0.5 else -1.0
+	var x0 := -dir * (width * 0.5 - 0.4)
+	var steps := 11
+	for k in steps:
+		var x := x0 + dir * (k * 0.3 + 0.15)
+		var top := 0.28 * (k + 1)
+		_part("stone", at.call(x, top * 0.5, 0.55), Vector3(0.32, top, 1.0), fb)
+	var land_x := x0 + dir * (steps * 0.3 + 0.55)
+	_part("stone", at.call(land_x, 0.28 * steps * 0.5, 0.55), Vector3(0.9, 0.28 * steps, 1.0), fb)
+	# upper door off the landing
+	_part("hole", at.call(land_x, 0.28 * steps + 1.0, 0.02), Vector3(0.85, 2.0, 0.05), fb)
+	_part("wood_dark", at.call(land_x, 0.28 * steps + 2.05, 0.06), Vector3(1.1, 0.14, 0.1), fb)
+
+func _barrel(p: Vector3) -> void:
+	p.y = _ground(p)
+	_part("wood", p + Vector3.UP * 0.42, Vector3(0.62, 0.84, 0.62), Basis(), "cyl")
+	for hy in [0.15, 0.69]:
+		_part("iron", p + Vector3.UP * hy, Vector3(0.66, 0.05, 0.66), Basis(), "cyl")
+
+func _basket(p: Vector3, r: RandomNumberGenerator) -> void:
+	p.y = maxf(p.y, _ground(p))
+	var s := r.randf_range(0.45, 0.6)
+	_part("wicker", p + Vector3.UP * s * 0.35, Vector3(s, s * 0.7, s), Basis(), "cyl")
+
+func _woodpile(at: Callable, fb: Basis, x: float, r: RandomNumberGenerator) -> void:
+	var len := r.randf_range(1.2, 2.0)
+	var log_basis := fb * Basis(Vector3(0, 0, 1), PI * 0.5)
+	for row in 3:
+		for k in 4 - row:
+			var p: Vector3 = at.call(x, 0.0, 0.25 + (k + row * 0.5) * 0.23)
+			p.y = _ground(p) + 0.11 + row * 0.2
+			_part("wood", p, Vector3(0.22, len, 0.22), log_basis, "cyl")
+
+func _lantern(p: Vector3, fb: Basis) -> void:
+	# iron wall bracket with a horn-paned lantern
+	_part("iron", p + fb.z * -0.16 + Vector3.UP * 0.32, Vector3(0.04, 0.04, 0.36), fb)
+	_part("iron", p + Vector3.UP * 0.18, Vector3(0.22, 0.04, 0.22), fb)
+	_part("glow", p, Vector3(0.16, 0.26, 0.16), fb)
+	_part("iron", p - Vector3.UP * 0.15, Vector3(0.2, 0.04, 0.2), fb)
+	if lights_placed < 14:
+		var l := OmniLight3D.new()
+		l.light_color = Color(1.0, 0.62, 0.30)
+		l.light_energy = 1.6
+		l.omni_range = 5.5
+		l.shadow_enabled = false
+		l.distance_fade_enabled = true
+		l.distance_fade_begin = 40.0
+		l.distance_fade_length = 10.0
+		l.position = p + fb.z * 0.3
+		add_child(l)
+		lights_placed += 1
+
+# ------------------------------------------------------------------ props on the far verge
+func _props() -> void:
+	# carts and woodpiles on the far verge (never between lens and lane)
+	for u in [25.0, 82.0, 143.0, 202.0]:
+		_cart(u)
+	# dry-stone field wall (muretto a secco) along the far side of the approach road
+	var u := 0.5
+	while u < 36.0:
+		var a := rail.pos(u, -5.6)
+		var b := rail.pos(u + 1.2, -5.6)
+		a.y = _ground(a)
+		b.y = _ground(b)
+		var bas := Basis.looking_at((b - a).normalized() if a.distance_to(b) > 0.01 else rail.tangent(u), Vector3.UP)
+		_part("stone", (a + b) * 0.5 + Vector3.UP * 0.42, Vector3(0.6, 0.9 + rng.randf_range(-0.1, 0.1), 1.24), bas)
+		if rng.randf() < 0.5:
+			_put("grass", a + Vector3.UP * 0.85, Vector3.ONE * 0.8, rng.randf() * TAU)
+		u += 1.2
 
 func _cart(u: float) -> void:
-	var cart:=Node3D.new()
-	cart.name="ForegroundCart"
-	add_child(cart)
-	cart.position=rail.pos(u,4.6)
-	cart.position.y=env.height_at(cart.position.x,cart.position.z)
-	cart.rotation.y=atan2(rail.tangent(u).x,rail.tangent(u).z)
-	var wood:=Style.material("wood")
-	wood.set_shader_parameter("pigment",Color("403345"))
-	_box(cart,Vector3(0,0.62,0),Vector3(1.25,0.14,1.85),wood)
-	for side in [-0.66,0.66]:
-		for h in [0.78,0.98]:_box(cart,Vector3(side,h,0),Vector3(0.08,0.15,1.85),wood)
-		var w:=MeshInstance3D.new()
-		var torus:=TorusMesh.new()
-		torus.inner_radius=0.34;torus.outer_radius=0.45
-		torus.rings=16;torus.ring_segments=6;torus.material=wood
-		w.mesh=torus;w.position=Vector3(side*1.2,0.45,0);w.rotation.z=PI/2
-		cart.add_child(w)
-		for j in 6:
-			var spoke:=Node3D.new();cart.add_child(spoke)
-			spoke.position=w.position;spoke.rotation.x=j*PI/3
-			_box(spoke,Vector3.ZERO,Vector3(0.06,0.8,0.06),wood)
+	# two-wheeled farm cart (carro), shafts resting on the ground
+	var p := rail.pos(u, -4.0)
+	p.y = _ground(p)
+	var t := rail.tangent(u)
+	var b := Basis.looking_at(t, Vector3.UP)
+	var at := func(x: float, y: float, z: float) -> Vector3:
+		return p + b.x * x + Vector3.UP * y - b.z * z
+	_part("wood", at.call(0, 0.78, 0), Vector3(1.3, 0.10, 1.9), b)
+	for s in [-0.66, 0.66]:
+		_part("wood", at.call(s, 1.02, 0), Vector3(0.06, 0.42, 1.9), b)
+		var wheel_b := b * Basis(Vector3(0, 0, 1), PI * 0.5)
+		_part("wood_dark", at.call(s * 1.12, 0.6, 0), Vector3(1.2, 0.10, 1.2), wheel_b, "cyl")
+		_part("wood", at.call(s * 1.17, 0.6, 0), Vector3(0.3, 0.12, 0.3), wheel_b, "cyl")
+	for s in [-0.4, 0.4]:
+		_part("wood_dark", at.call(s, 0.4, 1.75), Vector3(0.08, 0.08, 2.0), b.rotated(b.x, -0.36))
+	_basket(at.call(0.3, 0.83, -0.4), rng)
+	_basket(at.call(-0.3, 0.83, 0.3), rng)
+
+# ------------------------------------------------------------------ top-edge framing
+## Belmont-style enclosure: dark overhead framing along the top edge of the frame, above any head
+## height the player reaches (eave underside >= 3.5 m at lat +5.2 projects into the top ~10 %).
+## Town: the cut-away house's projecting eave (sporto) with rafter ends, broken by gaps where a
+## laundry line crosses to the far facades. Outside the walls: holm-oak boughs overhang instead.
+func _overhead() -> void:
+	var u := 1.0
+	while u < 219.0:
+		var town := u > 40.0
+		var run := rng.randf_range(6.0, 13.0)
+		if town:
+			_eave_run(u, minf(u + run, 219.0))
+			var gap := rng.randf_range(3.0, 6.0)
+			if u + run + gap * 0.5 < 218.0:
+				_laundry_line(u + run + gap * 0.5)
+			u += run + gap
+		else:
+			_bough_run(u, minf(u + run * 0.6, 40.0))
+			u += run * 0.6 + rng.randf_range(5.0, 9.0)
+
+func _eave_run(u0: float, u1: float) -> void:
+	var h := rng.randf_range(3.55, 3.9)
+	var y := maxf(rail.ground(u0), rail.ground(u1)) + h   # one level per eave: no stepping
+	var u := u0
+	while u < u1:
+		var p := rail.pos(u + 0.5, 5.4)
+		var b := Basis.looking_at(rail.tangent(u), Vector3.UP)
+		_part("lip_bank", Vector3(p.x, y + 0.5, p.z), Vector3(2.6, 0.22, 1.06), b)       # roof boards
+		_part("wood_dark", rail.pos(u + 0.5, 4.3, y + 0.2), Vector3(0.14, 0.16, 1.06), b)  # fascia beam
+		_part("wood_dark", rail.pos(u + 0.25, 4.6, y + 0.32), Vector3(1.6, 0.13, 0.13), b)  # rafter end
+		u += 1.0
+
+func _bough_run(u0: float, u1: float) -> void:
+	var u := u0
+	while u < u1:
+		var p := rail.pos(u, rng.randf_range(4.8, 6.2))
+		p.y = rail.ground(u) + rng.randf_range(4.3, 5.4)
+		_put("lip_canopy", p, Vector3(rng.randf_range(1.4, 2.2), rng.randf_range(0.8, 1.1), rng.randf_range(1.4, 2.0)), rng.randf() * TAU, 8.0)
+		u += rng.randf_range(0.9, 1.6)
+	meshes["lip_canopy"] = meshes["shrub_dark"]
+
+func _laundry_line(u: float) -> void:
+	var a := rail.pos(u, -4.6)
+	a.y = rail.ground(u) + 4.6
+	var b := rail.pos(u + 0.4, 6.5)
+	b.y = rail.ground(u) + 4.4
+	var d := b - a
+	var segs := 8
+	for k in segs:
+		var t0 := float(k) / segs
+		var t1 := float(k + 1) / segs
+		var p0 := a + d * t0 - Vector3.UP * sin(t0 * PI) * 0.35
+		var p1 := a + d * t1 - Vector3.UP * sin(t1 * PI) * 0.35
+		_part("wood_dark", (p0 + p1) * 0.5, Vector3(0.025, 0.025, p0.distance_to(p1)), Basis.looking_at((p1 - p0).normalized(), Vector3.UP))
+		if k > 0 and k < segs - 1 and rng.randf() < 0.7:
+			var cloth: String = ["linen", "linen", "linen_red", "linen_blue"][rng.randi() % 4]
+			var cw := rng.randf_range(0.5, 0.9)
+			var ch := rng.randf_range(0.5, 1.0)
+			var mid := (p0 + p1) * 0.5
+			var cb := Basis.looking_at(Vector3(d.x, 0, d.z).normalized(), Vector3.UP).rotated(Vector3.UP, PI * 0.5)
+			_part(cloth, mid - Vector3.UP * ch * 0.5, Vector3(cw, ch, 0.02), cb)
+
+func _wayside_cross(u: float) -> void:
+	# Croce viaria: a plain timber cross with a small gabled hood on a dry-stone base, as stood at
+	# road approaches; no inscription, no painted image (kept generic and period-plausible).
+	var p := rail.pos(u, -4.2)
+	p.y = _ground(p)
+	var b := Basis.looking_at(-rail.side(u), Vector3.UP)
+	_part("stone", p + Vector3.UP * 0.35, Vector3(1.1, 0.7, 1.1), b)
+	_part("stone", p + Vector3.UP * 0.82, Vector3(0.8, 0.25, 0.8), b)
+	_part("wood_dark", p + Vector3.UP * 2.1, Vector3(0.16, 2.6, 0.16), b)
+	_part("wood_dark", p + Vector3.UP * 2.7, Vector3(1.2, 0.14, 0.14), b)
+	_part("wood_dark", p + Vector3.UP * 3.55 + b.x * 0.22, Vector3(0.6, 0.05, 0.42), b.rotated(b.z, -0.6))
+	_part("wood_dark", p + Vector3.UP * 3.55 - b.x * 0.22, Vector3(0.6, 0.05, 0.42), b.rotated(b.z, 0.6))
+	for k in 3:
+		_tree(p + b.x * (2.4 if k == 0 else -2.4) + b.z * 1.5 * k, "cypress", 0.7)

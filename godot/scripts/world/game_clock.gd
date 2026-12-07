@@ -15,6 +15,9 @@ var dim := 0.0
 var _dim_target := 0.0
 var _dim_speed := 1.0
 var _last_emit := -1
+## Per-area colour script (set by the level from the player's position): sun tint/energy,
+## ambient (shadow) colour and sky mid colour. Keeps dusk, but with a real value range.
+var palette := {"sun": Color(1.0, 0.74, 0.46), "energy": 2.3, "amb": Color(0.27, 0.29, 0.50), "sky": Color("c99a86")}
 
 
 func bind(s: DirectionalLight3D, e: Environment, k: ProceduralSkyMaterial) -> void:
@@ -63,13 +66,18 @@ func apply() -> void:
 	var night_col := Color(0.55, 0.65, 1.0)
 	sun.light_color = day_col if is_day else night_col
 	sun.light_energy = (lerpf(1.0, 1.8, d) if is_day else 0.5) * (1.0 - dim * 0.6)
+	if env and env.has_meta("painted_style"):
+		var p: Dictionary = palette
+		sun.light_color = (p.sun as Color).lerp(night_col, 1.0 - minf(1.0, d * 4.0))
+		sun.light_energy = (float(p.energy) if is_day else 0.6) * (1.0 - dim * 0.6)
+		env.ambient_light_color = (p.amb as Color).lerp(Color(0.12, 0.13, 0.26), 1.0 - minf(1.0, d * 4.0)).lerp(Color(0.10, 0.06, 0.10), dim * 0.5)
 	if env:
 		env.ambient_light_energy = lerpf(0.65, 0.95, d) * (1.0 - dim * 0.4)
 		env.fog_light_color = Color(0.62, 0.66, 0.74).lerp(Color(0.75, 0.5, 0.35), dusk).lerp(Color(0.12, 0.13, 0.2), 1.0 - minf(1.0, d * 4.0))
 	if env and env.sky and env.sky.sky_material is ShaderMaterial:
 		var paint := env.sky.sky_material as ShaderMaterial
 		var night := clampf(1.0-d*4.0,0.0,1.0)
-		paint.set_shader_parameter("mid_col",Color("a88c9e").lerp(Color("242b52"),maxf(night,dim*0.8)))
+		paint.set_shader_parameter("mid_col",(palette.sky as Color).lerp(Color("242b52"),maxf(night,dim*0.8)))
 		paint.set_shader_parameter("energy",1.0-maxf(night,dim)*0.6)
 	if sky:
 		var top := Color(0.34, 0.48, 0.72).lerp(Color(0.22, 0.24, 0.42), dusk).lerp(Color(0.04, 0.05, 0.11), 1.0 - minf(1.0, d * 4.0))

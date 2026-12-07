@@ -8,18 +8,24 @@ static func material(label: String) -> ShaderMaterial:
  m.resource_name="painted_"+label
  var family:=0
  var col:=Color("a58b63")
- if "plaster" in label or "lime" in label or "fresco" in label:
-  family=1;col=Color("cbb4a0")
+ if "street" in label or "earth_road" in label:
+  family=7;col=Color("8a7053")
+ elif "piazza" in label or "cobble_road" in label:
+  family=8;col=Color("9a8a72")
+ elif "city_wall" in label or "travertine_dressed" in label:
+  family=9;col=Color("9e8f76")
+ elif "plaster" in label or "lime" in label or "fresco" in label or "intonaco" in label:
+  family=1;col=Color("c9b391")
  elif "wood" in label or "oak" in label or "chestnut" in label or "bark" in label:
-  family=2;col=Color("725144")
+  family=2;col=Color("6b5340")
  elif "roof" in label or "coppi" in label or "terracotta" in label or "cotto" in label or "brick" in label:
-  family=3;col=Color("a7614e")
+  family=3;col=Color("a85a3e")
  elif "ground" in label or "earth" in label or "grass" in label or "field" in label or "terrain" in label or "meadow" in label:
   family=4;col=Color("6c665b")
  elif "leaf" in label or "foliage" in label:
   family=5;col=Color("586b40")
  elif "iron" in label or "metal" in label:
-  family=6;col=Color("514e62")
+  family=6;col=Color("3e4048")
  m.set_shader_parameter("family",family)
  m.set_shader_parameter("pigment",col)
  return m

@@ -27,6 +27,7 @@ var pause_root: Control
 var perf_lbl: Label
 var hint_lbl: Label
 var font: Font
+var vitals: ManuscriptVitals
 
 
 func _init() -> void:
@@ -49,6 +50,13 @@ func _ready() -> void:
 	panel.position = Vector2(28, 24)
 	panel.add_theme_stylebox_override("panel", _box(INK, GOLD * Color(1, 1, 1, 0.5)))
 	root.add_child(panel)
+	# Round 2: the visible vitals are the illuminated plate; the legacy bars stay as data holders.
+	panel.visible = false
+	vitals = ManuscriptVitals.new()
+	vitals.name = "ManuscriptVitals"
+	vitals.position = Vector2(22, 18)
+	vitals.font = font
+	root.add_child(vitals)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 6)
 	panel.add_child(v)
@@ -187,6 +195,8 @@ func _process(delta: float) -> void:
 	stam.value = p.stamina
 	flask_lbl.text = "Holy water  " + "◆".repeat(p.flasks) + "◇".repeat(maxi(0, p.max_flasks - p.flasks))
 	soul_bar.value = StoryState.meter()
+	if vitals:
+		vitals.set_values(p.hp, p.max_hp, stam.ratio, p.flasks, p.max_flasks)
 	aid_lbl.text = ""
 	if toast_t > 0.0:
 		toast_t -= delta

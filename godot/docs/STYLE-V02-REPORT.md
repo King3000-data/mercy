@@ -74,3 +74,39 @@ This is **not a locked 60 fps result**. Static warmed shots are faster: gate p50
 - A fresh full day/night/burn-state visual acceptance matrix and steady 60 fps performance target remain outstanding.
 
 Phase 1 has usable playable evidence, but its requested beauty/reference-quality gate remains **open**. Phase 2 integration and native packaging are complete as a **candidate**, not a claim that the art brief is fully satisfied.
+
+
+# Round 2 (v0.2b) — response to the lead's review
+
+v0.2 above was rejected ("NOT close to Belmont's Curse"). Round 2 addresses the nine listed items. All evidence is real renderer output from the **exported** build `builds/windows-v0.2b/MERCY.exe`, off-screen.
+
+| # | Review item | Change | Evidence |
+|---|---|---|---|
+| 1 | Ground dominates | `side_on_frame.gd`: eye 1.3 m above lane, zero tilt, off-axis lens shift 0.1027 (vista raised by projection, verticals stay vertical); lane near edge projects into the bottom 12–18 %. `style_dressing._lip`: kerb stones + dark bank + dark grass/shrub silhouettes cover the bottom strip. TDD: `test_style_camera.gd` RED (`r2-camera-red.log`) then GREEN (`r2-camera-green.log`). | style_gate_r2 / style_combat_r2 |
+| 2 | Dome blobs + stick debris | Cause: every painted material used `depth_prepass_alpha`, so the whole set was alpha-sorted and occluder-faded canopies/houses between lens and lane drew as translucent domes. Fix: opaque `painted_world.gdshader`; alpha variant `painted_world_fade.gdshader` only while an occluder is fading; camera-side houses in the view corridor are cut away (hidden, collision kept); no trees between lens and lane. Street: painted cobbled edges, packed earth with ruts, a slab gutter, damp and dirt banked at walls (family 7). Grass blades re-coloured/shortened. | all r2 shots |
+| 3 | Empty composition | Facade life on 41 facades (doorways with voussoirs, sills, lintels, shutters, beam ends, putlog holes, eaves with rafters, ballatoi with brackets and laundry, outdoor stairs, barrels, baskets, woodpiles, iron lanterns with 14 real lights), carts, dry-stone field wall, wayside timber cross with cypresses, top-edge framing (projecting eaves / holm-oak boughs) and laundry lines; painted vista: field patchwork with furrows, hedgerow/cypress lines, olive terraces, ridge woods, aerial perspective; sky light shafts. | style_piazza_r2, style_gate_r2 |
+| 4 | White boxes, blotch noise | `painted_core.gdshaderinc`: per-building ashlar / rubble / brick / plaster-over-stone, brush-stroke plaster, exposed-stone patches, rain streaks, damp band and dirt gradient at the base. | style_piazza_r2 |
+| 5 | Lollipop trees | Procedural clumped canopies per species (olive silvery/irregular with split trunk, cypress dark flame, holm oak dense round), limbs, grass clumps and March flowers at bases. Gate foreground blobs removed. | style_gate_r2 |
+| 6 | Floating red plank | `style_fork._wall_top`: wall body to the ground, flagstone walkway, low camera-side parapet with coping, crenellated outer parapet; timber stair has stringers and posts. Native fork test with real input passes (`style-v02b-fork.log`). | style_wallwalk_r2 |
+| 7 | Ink/bands invisible | Depth ink: 1.6 px, hue-tinted (not black), stronger silhouettes. Characters and world: 3 light bands; warm rim (Elias 1.6). | crops of combat/piazza |
+| 8 | Purple cast | `colour_script.gd`: per-area sun/ambient/sky; camera-relative key light (sun keeps drawing the sky only) so faces read warm gold and shadows blue-violet; exposure 0.84, glow 0.28. | all r2 shots |
+| 9 | Dev HUD | `manuscript_vitals.gd`: vellum plate, gilded cross roundel on lapis, vermilion health band in gilded frame, ochre stamina rule, lead ampullae for holy water, "Aqua benedicta", red/blue penwork. | all r2 shots |
+
+Iterations: gate a→f (6), piazza a→d, street b→c, combat a→b, wall a→b in the editor build; then the final native set. Sheet: `docs/shots/style_vs_bc_r2.png` (reference | v0.2 | v0.2b); grid `style_four_shots_r2.png`.
+
+## v0.2b verification
+
+- Tests: 61 tests, 0 failed, 472 asserts (`docs/r2-suite.log`; the one `Parse JSON` line is the intentional save-corruption test, also present in v0.2).
+- Native walkthrough (`docs/style-v02b-verified.log`): COMPLETE=true boss=true; PHYSICS 602 checks / 0 penetrations; OCCLUSION 601 checks / 0 opaque failures; 0 ERROR lines.
+- Performance: avg 16.63 ms (60.1 fps), p50 14.21, p95 20.50, p99 34.76 ms. Slower than v0.2 (14.84 ms avg) because of the added dressing and lights. Not a locked 60 fps.
+- Package: `builds/MERCY-windows-v0.2b.zip`, 589,247,293 bytes, SHA-256 `0ea26636548e42a6116e8f596c50e250b0fd2d594228b16abea01852df3a1a59`; CRC pass, extracted bytes match; the extracted exe passed an off-screen smoke capture with 0 errors.
+- `git diff --check -- godot` is clean (the old `mercy_skin_state.gdshader:84` whitespace is fixed). After export, only the line endings of `lookdev_sky.gdshader` were normalised; this changes no content.
+
+## Still weak (honest)
+
+- Still reads as a stylised 3D prototype rather than BC's hand-painted, densely ornamented sets. Building massing comes from the OSM kit, so facades are dressed boxes, and the box-built stairs and ballatoi are crude.
+- The foreground lip steps visibly on slopes. Top-edge eaves are thin, and the side edges of the frame have no dark framing.
+- Plaster still clips toward white in direct key light on some piazza facades. The sky is warm and bright over a large area.
+- The vista has no far towns or towers, and the wall-walk shot is mostly a single sandstone value.
+- Characters, the demon, animation impact and portraits are unchanged from v0.2.
+- Frame time got worse, with a p99 of about 35 ms in combat.

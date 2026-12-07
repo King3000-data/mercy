@@ -67,3 +67,14 @@ Observed method: a clear lateral gameplay plane; graphic dark foreground framing
 `docs/style-v02-evidence.json` records actual screenshot dimensions/hashes, native log summaries and executable/PCK hashes. `docs/STYLE-V02-REPORT.md` gives release status and performance. Use `scripts/tools/run_visual_qa.py` for renders: it starts the owned process without activation, verifies its HWND beyond (10000,10000), and rejects fresh script/shader/renderer errors even after exit 0. Run one renderer at a time.
 
 Release templates reject command-line scene-path overrides. For native style/fork QA, launch the normal menu with user argument `newgame` plus `styleout=...` or `forktest`; do not pass `--scene`. Headless imports/tests cannot substitute for rendering. Rebuild and verify the exact EXE/PCK again after any runtime changes.
+
+
+## Round 2 rules (v0.2b)
+
+- Lens: eye 1.3 m above the walking surface, **zero tilt**, off-axis lens shift 0.1027 (`side_on_frame.gd` `apply()`), FOV 38, 11 m. Raise the vista with lens shift, never by pitching down.
+- Bottom strip: always covered by the foreground lip (kerb + dark bank + grass/shrub silhouettes). The lane edge sits in the bottom 12–18 % (`test_style_camera.gd`).
+- Nothing translucent between the lens and the lane. Camera-side houses in the corridor are cut away; trees and dressing never stand there. The painted shader is opaque; the alpha variant is swapped in only while an occluder fades.
+- Top edge: dark framing (eaves with rafters, boughs, laundry lines) placed above head height.
+- Light: the clock's sun draws only the sky. A camera-relative key from upper-left-front lights the set. Per-area palettes live in `colour_script.gd`.
+- Materials: per-building masonry choice (ashlar / rubble / brick / plaster-over-stone) plus a base dirt/damp gradient. Never use global blotch noise.
+- HUD: illuminated-manuscript plate (`manuscript_vitals.gd`), drawn in code; no external art.

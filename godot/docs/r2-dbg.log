@@ -1,0 +1,73 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.323 - Forward+ - Using Device #0: Intel - Intel(R) Iris(R) Xe Graphics
+
+ENV_STATS { "meshes": 93, "instances": 2051 } missing=[]
+FACADE_CAND @Node3D@204 u=86.3 lat=-23.3
+FACADE_CAND @Node3D@205 u=216.0 lat=-43.1
+FACADE_CAND @Node3D@206 u=194.8 lat=-45.1
+FACADE_CAND @Node3D@207 u=180.8 lat=-46.6
+FACADE_CAND @Node3D@208 u=166.3 lat=-48.1
+FACADE_CAND @Node3D@209 u=151.0 lat=-49.6
+FACADE_CAND @Node3D@210 u=76.5 lat=-33.8
+FACADE_CAND @Node3D@211 u=112.3 lat=-39.7
+FACADE_CAND @Node3D@212 u=134.8 lat=-11.0
+FACADE_FACE @Node3D@212 bd=1.00
+FACADE_CAND @Node3D@213 u=93.5 lat=-41.5
+FACADE_CAND @Node3D@215 u=179.5 lat=-12.2
+FACADE_FACE @Node3D@215 bd=1.00
+FACADE_CAND @Node3D@216 u=118.3 lat=-25.0
+FACADE_CAND @Node3D@217 u=156.5 lat=-64.5
+FACADE_CAND @Node3D@218 u=157.0 lat=-87.6
+FACADE_CAND @Node3D@219 u=91.5 lat=-22.6
+FACADE_CAND @Node3D@220 u=188.5 lat=-45.8
+FACADE_CAND @Node3D@221 u=106.3 lat=-39.3
+FACADE_CAND @Node3D@222 u=143.5 lat=-11.1
+FACADE_FACE @Node3D@222 bd=1.00
+FACADE_CAND @Node3D@223 u=115.8 lat=-23.5
+FACADE_CAND @Node3D@224 u=75.3 lat=-24.6
+FACADE_CAND @Node3D@225 u=82.3 lat=-24.8
+FACADE_CAND @Node3D@226 u=97.0 lat=-22.2
+FACADE_CAND @Node3D@227 u=202.5 lat=-44.3
+FACADE_CAND @Node3D@228 u=174.3 lat=-47.3
+FACADE_CAND @Node3D@229 u=118.3 lat=-50.0
+FACADE_CAND @Node3D@232 u=84.8 lat=-45.3
+FACADE_CAND @Node3D@233 u=156.0 lat=-12.5
+FACADE_FACE @Node3D@233 bd=1.00
+FACADE_CAND @Node3D@234 u=163.5 lat=-12.4
+FACADE_FACE @Node3D@234 bd=1.00
+FACADE_CAND @Node3D@235 u=171.0 lat=-12.3
+FACADE_FACE @Node3D@235 bd=1.00
+FACADE_CAND @Node3D@236 u=186.3 lat=-12.0
+FACADE_FACE @Node3D@236 bd=1.00
+FACADE_CAND @Node3D@237 u=194.5 lat=-11.9
+FACADE_FACE @Node3D@237 bd=1.00
+FACADE_CAND @Node3D@238 u=118.5 lat=-28.9
+FACADE_CAND @Node3D@239 u=204.8 lat=-30.2
+FACADE_CAND @Node3D@240 u=99.3 lat=-50.0
+FACADE_CAND @Node3D@241 u=70.8 lat=-18.8
+FACADE_FACE @Node3D@241 bd=0.94
+FACADE_CAND @Node3D@242 u=66.8 lat=-12.3
+FACADE_FACE @Node3D@242 bd=0.98
+FACADE_CAND @Node3D@243 u=80.3 lat=-28.6
+FACADE_CAND @Node3D@244 u=103.5 lat=-22.2
+FACADE_CAND @Node3D@245 u=109.5 lat=-22.5
+FACADE_CAND @Node3D@246 u=209.3 lat=-43.7
+FACADE_CAND @Node3D@247 u=159.5 lat=-48.8
+FACADE_CAND @Node3D@248 u=84.3 lat=-38.7
+FACADE_CAND @Node3D@249 u=85.8 lat=-51.2
+FACADE_CAND @Node3D@250 u=155.5 lat=-56.4
+FACADE_CAND @Node3D@251 u=84.3 lat=-64.1
+FACADE_CAND monteriggioni_farmhouse2 u=222.0 lat=-207.9
+FACADE_CAND @Node3D@2161 u=222.0 lat=-79.0
+FACADE_CAND @Node3D@2162 u=0.0 lat=-70.5
+FACADE_CAND @Node3D@2163 u=0.0 lat=-187.1
+FACADE_CAND @Node3D@2164 u=99.5 lat=-255.4
+FACADE_CAND @Node3D@2165 u=0.0 lat=137.2
+FACADE_CAND @Node3D@2166 u=222.0 lat=-162.9
+STYLE_DRESSING trees=237 facades=10 hidden=9 lip=237 batches=309 lights=3
+STYLE_MATERIAL wood family=2 pigment=(0.4196, 0.3255, 0.251, 1.0)
+STYLE_MATERIAL foliage family=5 pigment=(0.3451, 0.4196, 0.251, 1.0)
+STYLE_MATERIAL earth family=4 pigment=(0.4235, 0.4, 0.3569, 1.0)
+STYLE_MATERIAL stone family=0 pigment=(0.6471, 0.5451, 0.3882, 1.0)
+STYLE_SETTINGS quality=1 scale=1.0 sky=():<ShaderMaterial#-9223371654988555463> fog=false
+STYLE_CAPTURE res://docs/shots/r2/dbg.png size=(1600, 900) p50_ms=12.281 p90_ms=14.07 p99_ms=15.822 draws=499.0 prims=538530.0

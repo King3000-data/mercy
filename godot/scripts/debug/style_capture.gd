@@ -18,8 +18,23 @@ func run() -> void:
 	level.player.u = u
 	level.player.y = level.ground_at(u, 0, 0)
 	level.player._place()
-	level.player.visual.hold(level.args.get("pose", "Jog_Fwd"), 0.25)
+	if not level.args.has("combat"):
+		level.player.visual.hold(level.args.get("pose", "Jog_Fwd"), 0.25)
 	level.cam_u = u
+	if level.args.has("combat"):
+		# Real encounter: release control so the trigger fires and the Remnant engage, then freeze
+		# the moment with Elias on guard.
+		level.busy = false
+		level.player.set_cutscene(false)
+		var t_end := Time.get_ticks_msec() + int(float(level.args.combat) * 1000.0)
+		while Time.get_ticks_msec() < t_end:
+			Input.action_press("attack")
+			await get_tree().create_timer(0.08).timeout
+			Input.action_release("attack")
+			await get_tree().create_timer(0.5).timeout
+		Input.action_press("attack")
+		await get_tree().create_timer(0.12).timeout
+		Input.action_release("attack")
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	if level.args.has("scale"):
 		get_viewport().scaling_3d_scale = float(level.args.scale)
@@ -27,7 +42,7 @@ func run() -> void:
 		var mat := preload("res://scripts/world/style_world.gd").material(matlabel)
 		print("STYLE_MATERIAL ",matlabel," family=",mat.get_shader_parameter("family")," pigment=",mat.get_shader_parameter("pigment"))
 	print("STYLE_SETTINGS quality=",Settings.quality," scale=",get_viewport().scaling_3d_scale," sky=",level.world_env.environment.sky.sky_material," fog=",level.world_env.environment.volumetric_fog_enabled)
-	for i in 90:
+	for i in (6 if level.args.has("combat") else 90):
 		await get_tree().process_frame
 	var samples: Array[float] = []
 	var last := Time.get_ticks_usec()

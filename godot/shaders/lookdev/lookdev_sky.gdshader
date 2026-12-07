@@ -21,6 +21,7 @@ uniform float cloud_scale = 0.35;
 uniform float cloud_opacity = 0.85;
 uniform float cirrus = 0.5;
 uniform vec2 cloud_offset = vec2(0.0, 0.0);
+uniform float shafts = 0.0; // crepuscular light shafts fanning from the low sun through the clouds
 
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float vnoise(vec2 p) {
@@ -73,6 +74,14 @@ void sky() {
 		cl += sun_col * pow(max(mu, 0.0), 12.0) * (1.0 - dens) * 1.5; // silver lining toward the sun
 		float fade = smoothstep(0.0, 0.08, h);
 		col = mix(col, cl, dens * cloud_opacity * fade);
+		if (shafts > 0.0) {
+			vec3 t1 = normalize(cross(sd, vec3(0.0, 1.0, 0.0)));
+			vec3 t2 = cross(t1, sd);
+			float ang = atan(dot(d, t2), dot(d, t1));
+			float rays = smoothstep(0.45, 0.85, vnoise(vec2(ang * 7.0, 3.0)) * 0.7 + vnoise(vec2(ang * 19.0, 8.0)) * 0.3);
+			float fall = pow(max(mu, 0.0), 2.5) * smoothstep(0.0, 0.1, h) * (1.0 - smoothstep(0.25, 0.7, h));
+			col += sun_side_col * rays * fall * shafts * 0.55 * (1.0 - dens * 0.5);
+		}
 	}
 	// sun disc (behind clouds is fine: dusk)
 	col += sun_col * sun_disc_energy * smoothstep(cos(sun_disc), cos(sun_disc * 0.75), mu) * step(0.0, h + 0.01);

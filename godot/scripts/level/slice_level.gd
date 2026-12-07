@@ -35,6 +35,7 @@ var hud: SliceHud
 var dialogue: DialogueBox
 var clock: GameClock
 var sun: DirectionalLight3D
+var key_light: DirectionalLight3D
 var world_env: WorldEnvironment
 var u_min := 0.0
 var u_max := 270.0
@@ -133,15 +134,16 @@ func _build_world() -> void:
 	e.sky = sky
 	e.background_mode = Environment.BG_SKY
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	e.ambient_light_color = Color(0.68, 0.60, 0.78)
+	e.ambient_light_color = Color(0.27, 0.29, 0.50)
 	e.ambient_light_sky_contribution = 0.15
 	e.tonemap_mode = Environment.TONE_MAPPER_ACES
 	e.tonemap_white = 6.0
+	e.tonemap_exposure = 0.84
 	e.ssao_enabled = false
 	e.ssil_enabled = false
 	e.volumetric_fog_enabled = false
 	e.glow_enabled = true
-	e.glow_intensity = 0.5
+	e.glow_intensity = 0.28
 	e.glow_bloom = 0.05
 	e.fog_enabled = true
 	e.fog_density = 0.000035
@@ -149,8 +151,8 @@ func _build_world() -> void:
 	e.fog_sky_affect = 0.08
 	e.volumetric_fog_density = 0.00015
 	e.adjustment_enabled = true
-	e.adjustment_contrast = 1.12
-	e.adjustment_saturation = 0.96
+	e.adjustment_contrast = 1.16
+	e.adjustment_saturation = 1.06
 	world_env.environment = e
 	add_child(world_env)
 	sun = DirectionalLight3D.new()
@@ -168,16 +170,38 @@ func _build_world() -> void:
 	clock.bind(sun, e, psm)
 	var painted_sky := ShaderMaterial.new()
 	painted_sky.shader = preload("res://shaders/lookdev/lookdev_sky.gdshader")
-	painted_sky.set_shader_parameter("mid_col", Color("a88c9e"))
+	painted_sky.set_shader_parameter("mid_col", Color("c99a86"))
+	painted_sky.set_shader_parameter("zenith_col", Color(0.08, 0.10, 0.27))
+	painted_sky.set_shader_parameter("glow_strength", 1.1)
+	painted_sky.set_shader_parameter("cloud_dark_col", Color(0.26, 0.20, 0.34))
+	painted_sky.set_shader_parameter("anti_sun_col", Color(0.48, 0.42, 0.62))
+	painted_sky.set_shader_parameter("horizon_col", Color(0.98, 0.66, 0.42))
 	painted_sky.set_shader_parameter("cloud_cover", 0.42)
+	painted_sky.set_shader_parameter("shafts", 0.7)
 	painted_sky.set_shader_parameter("cloud_scale", 0.7)
 	sky.sky_material = painted_sky
 	var fill := DirectionalLight3D.new()
 	fill.name = "VioletBounce"
 	fill.rotation_degrees = Vector3(-25, 160, 0)
-	fill.light_color = Color("a9a0ce")
-	fill.light_energy = 0.7
+	fill.light_color = Color("7f8fd6")
+	fill.light_energy = 0.35
+	fill.shadow_enabled = false
+	fill.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_ONLY
 	add_child(fill)
+	# Round 2 key light: the clock's sun keeps drawing the sky (glow, shafts) but stops lighting;
+	# a camera-relative key with the sun's colour lights the set from upper-left-front, so faces
+	# turned to the player read warm gold and shadows fall back and to the right (Belmont method).
+	key_light = DirectionalLight3D.new()
+	key_light.name = "KeyLight"
+	key_light.shadow_enabled = true
+	key_light.directional_shadow_max_distance = 60.0
+	key_light.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+	key_light.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_ONLY
+	if Settings.has_method("apply_light"):
+		Settings.apply_light(key_light)
+	add_child(key_light)
+	sun.sky_mode = DirectionalLight3D.SKY_MODE_SKY_ONLY
+	sun.shadow_enabled = false
 
 
 func _build_player() -> void:
@@ -193,6 +217,19 @@ func _build_player() -> void:
 	player.died.connect(_on_player_died)
 	Game.player = player
 	cam_u = player.u
+	_strong_rim(player)
+
+
+## Elias carries the strongest warm rim so he cuts out of every background (Belmont-style read).
+func _strong_rim(root: Node) -> void:
+	for gi in root.find_children("*", "MeshInstance3D", true, false):
+		var mi := gi as MeshInstance3D
+		var mats: Array = [mi.material_override]
+		for i in mi.get_surface_override_material_count():
+			mats.append(mi.get_surface_override_material(i))
+		for m in mats:
+			if m is ShaderMaterial and m.shader and "rim_strength" in str(m.shader.code):
+				m.set_shader_parameter("rim_strength", 1.6)
 
 
 func _build_camera() -> void:
@@ -358,6 +395,14 @@ func set_audio_space(space: String) -> void:
 func _process(delta: float) -> void:
 	if player:
 		set_audio_space("road" if player.u < 38.0 else "street")
+		if clock:
+			clock.palette = ColourScript.at(player.u, style_fork != null and style_fork.active)
+		if key_light and rail:
+			var to_cam := rail.side(cam_u)
+			var to_light := (to_cam * 0.42 - rail.tangent(cam_u) * 0.78 + Vector3.UP * 0.42).normalized()
+			key_light.look_at_from_position(Vector3.ZERO, -to_light, Vector3.UP)
+			key_light.light_color = sun.light_color
+			key_light.light_energy = sun.light_energy * (1.0 if sun.visible else 0.0)
 	_fps_t += delta
 	if _fps_t >= 1.0:
 		_fps_t = 0.0
@@ -370,21 +415,14 @@ func _update_camera(delta: float) -> void:
 	var lead := player.facing * 1.6
 	cam_u = lerpf(cam_u, player.u + lead, 1.0 - exp(-delta * 3.2))
 	var frame: Dictionary = preload("res://scripts/camera/side_on_frame.gd").solve(rail, cam_u, player.y, player.lat)
-	var focus: Vector3 = frame.focus
 	# Smooth arc position, not a world-space chord: never introduce a diagonal camera on bends.
-	cam.global_position = frame.eye
-	cam.fov = frame.fov
-	cam.look_at(focus, Vector3.UP)
-	# cut-away: everything nearer than ~3 m in front of the player is clipped (street-side houses)
-	cam.near = 0.08
-	cam.far = 32000.0
+	var shake := Vector2.ZERO
 	if cam_shake > 0.0:
-		cam.h_offset = randf_range(-1.0, 1.0) * cam_shake * 0.18
-		cam.v_offset = randf_range(-1.0, 1.0) * cam_shake * 0.18
+		shake = Vector2(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)) * cam_shake * 0.016
 		cam_shake = move_toward(cam_shake, 0.0, delta * 2.2)
-	else:
-		cam.h_offset = 0.0
-		cam.v_offset = 0.0
+	cam.h_offset = 0.0
+	cam.v_offset = 0.0
+	preload("res://scripts/camera/side_on_frame.gd").apply(cam, frame, shake)
 
 
 func _music() -> void:

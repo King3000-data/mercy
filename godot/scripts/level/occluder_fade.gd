@@ -8,6 +8,8 @@ var level: Node3D
 var entries: Array = []
 var tick := 0.0
 var target_count := 0
+const OPAQUE = preload("res://shaders/style/painted_world.gdshader")
+const FADE = preload("res://shaders/style/painted_world_fade.gdshader")
 
 func setup(lvl: Node3D, cam: Camera3D, environment: Node3D) -> void:
 	level = lvl
@@ -15,8 +17,12 @@ func setup(lvl: Node3D, cam: Camera3D, environment: Node3D) -> void:
 	for n in environment.find_children("*", "GeometryInstance3D", true, false):
 		if not (n is MeshInstance3D or n is MultiMeshInstance3D):
 			continue
+		if not n.is_visible_in_tree():
+			continue   # Round 2: corridor cut-away buildings never fade and never count as blockers
 		var path := str(n.get_path()).to_lower()
-		if path.contains("terrain") or path.contains("street") or path.contains("field") or path.contains("ground") or path.contains("backdrop") or path.contains("piazza") or str(n.name) in ["grass", "flowers", "verge_stone"]:
+		if path.contains("painteddressing"):
+			continue   # dressing is placed outside the view corridor by construction
+		if path.contains("terrain") or path.contains("street") or path.contains("field") or path.contains("ground") or path.contains("backdrop") or path.contains("piazza") or str(n.name) in ["grass", "flowers", "verge_stone"] or str(n.name).begins_with("lip_") or path.contains("foregroundlip"):
 			continue
 		var mesh: Mesh = n.mesh if n is MeshInstance3D else n.multimesh.mesh
 		if mesh == null:
@@ -65,6 +71,8 @@ func _process(delta: float) -> void:
 		for m in e.mats:
 			if m is ShaderMaterial:
 				m.set_shader_parameter("fade_alpha", e.alpha)
+				# Back to the opaque shader once fully restored: no lingering sorted transparency.
+				m.shader = OPAQUE if e.alpha >= 0.999 else FADE
 			else:
 				m.albedo_color.a = e.alpha * float(m.get_meta("base_alpha", 1.0))
 				m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA if e.alpha < 0.999 else int(m.get_meta("base_transparency", BaseMaterial3D.TRANSPARENCY_DISABLED))
@@ -79,6 +87,8 @@ func _make_local_materials(e: Dictionary) -> void:
 		var m: Material
 		if original is ShaderMaterial and original.get_meta("style_painted", false):
 			m = original.duplicate()
+			# Opaque painted shader by default; the alpha variant only while this occluder fades.
+			(m as ShaderMaterial).shader = preload("res://shaders/style/painted_world_fade.gdshader")
 		elif original is BaseMaterial3D:
 			m = original.duplicate()
 			m.set_meta("base_transparency", original.transparency)

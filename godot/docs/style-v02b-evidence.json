@@ -1,0 +1,47 @@
+{
+  "build": "v0.2b",
+  "native_walkthrough": {
+    "log": "docs/style-v02b-verified.log",
+    "frames": 5899,
+    "avg_ms": 16.63,
+    "p50_ms": 14.21,
+    "p95_ms": 20.5,
+    "p99_ms": 34.76,
+    "physics_checks": 602,
+    "penetrations": 0,
+    "occlusion_checks": 601,
+    "opaque_failures": 0,
+    "complete": true,
+    "render_error_lines": 0
+  },
+  "native_fork": {
+    "log": "docs/style-v02b-fork.log",
+    "continuous": true,
+    "ascent": true,
+    "descent": true
+  },
+  "native_style_shots": [
+    "docs/shots/style_gate_r2.png",
+    "docs/shots/style_piazza_r2.png",
+    "docs/shots/style_combat_r2.png",
+    "docs/shots/style_wallwalk_r2.png"
+  ],
+  "sheets": [
+    "docs/shots/style_vs_bc_r2.png",
+    "docs/shots/style_four_shots_r2.png"
+  ],
+  "tests": {
+    "log": "docs/r2-suite.log",
+    "result": "61 tests, 0 failed, 472 asserts"
+  },
+  "binaries": {
+    "MERCY.exe": {
+      "sha256": "6e025bd9f67e99e6813455ba65b06bdd34647525451de4e86c51eee8c25e6c3f",
+      "bytes": 109136896
+    },
+    "MERCY.pck": {
+      "sha256": "e56a66913340de5b2b54dc7488b9ba9daeb7846df7d20f9c6d28c771b5a98ba5",
+      "bytes": 645166068
+    }
+  }
+}
