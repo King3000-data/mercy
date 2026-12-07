@@ -1,5 +1,7 @@
 # MERCY — Full Game Plan
 
+> **Superseded in part:** the full Game Design Document now lives in [docs/design/](design/README.md) (start at README.md). It replaces the Count Ruggero plot and fixes the 1300 calendar.
+
 A 2D action-adventure about one family's tragedy and a pilgrim's war against Satan, set on the road to Rome during the first Jubilee, Holy Week of 1300. The target is **about 30 hours even when rushed**, and 45 to 50 hours for a player who finds everything. It has real combat, real danger and fully orthodox, traditional Catholic theology. All characters are original, so no licensing is needed.
 
 **The one-sentence story:** On the night before his family leaves on pilgrimage, Elias is praying before the crucifix when demons attack his village church. They kill his father and take his little sister, and Elias must reach Rome by Easter to save her and stop a man who sold his soul from turning the Jubilee into a feast of despair.

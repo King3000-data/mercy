@@ -1,0 +1,192 @@
+# 01 — Story
+
+Status: **canon draft**. Dates come from `12-liturgical-calendar.md`. Liturgy follows `13-liturgy-and-orthodoxy.md`. Branches and endings are in `17-endings-and-branching.md`. Moral mechanics are in `09-karma-and-morality.md`.
+
+## 1. Logline
+
+Thursday, 10 March 1300, in Lent of the first Jubilee. A company of men whose town was razed by the Pope comes by night to a Tuscan village church to settle a debt of blood. They kill a stonemason and a priest and take the mason's nine-year-old daughter. The mason's son, sixteen, walks after them to Rome. He has a staff, then his father's sword, and a letter that must reach the Cardinal Penitentiary before Easter. Every man he beats on the road has a name, a reason and a family, and what Elias does to them does not go away.
+
+## 2. Why the Count is gone: three antagonist concepts
+
+The old plan had Count Ruggero of Valcorvo, a grieving noble who sold his soul in a castle on a crag. That is Dracula in a surcoat, and it is dropped. Castlevania has always had one dark lord whose castle *is* the evil. Its humans are victims or minions. **What MERCY can do that Castlevania never did:** there is no dark lord. The evil is a chain of real human grievances from 1300 Italy. Each link is understandable. The demonic is real and works *through* consent, the way Scripture and tradition describe it: tempter, accuser, liar (Jn 8:44; Rev 12:10). Demons never act as a rival god with an army.
+
+### Concept A — "The Salt" (RECOMMENDED)
+
+- **History.** In 1297 Boniface VIII declared a crusade against the Colonna cardinals. Their stronghold Palestrina surrendered in September 1298. Dante claims the surrender rested on a false promise of pardon ("lunga promessa con l'attender corto", *Inf.* XXVII 110; Dante's accusation, disputed by historians). The town was razed. Boniface's own letter describes ploughing and salting it (reported; see Sources). Its people were scattered.
+- **Antagonist.** **Bernardo di Pietro**, called *il Salato* ("the Salted"), 44, a Palestrina militia captain. His wife Agnese and their two children died in the refugee winter of 1298–99. He is not possessed and has made no pact. He has despaired of justice and keeps a **list**: the men who pulled the town down. He leads the **Remnant**, about 80 people:
+  - Palestrina refugees
+  - unpaid Ghibelline mercenaries
+  - a Catalan crossbow squad
+  - money from **Ser Lapo Bonsignori**, a factor ruined in the 1298 collapse of Siena's Gran Tavola, who wants plunder and ransom
+  - religious cover from **Fra Ugolino**, an apostate preacher of Segarelli's Apostolic movement. Ugolino says Boniface is no true pope, because Celestine V's abdication was invalid (the Colonna manifesto of 1297 made this claim).
+- **The plan.** Enter Rome in Holy Week disguised as a Jubilee confraternity, with women and children for cover. Kill Boniface before the crowd at the Lateran Easter Vigil, then fire the palace. "Salt for salt."
+- **Why Elias's family.** **Tomas**, Elias's father, was a master mason on the papal demolition crew in 1298. He took the work under a debt he could not refuse. He has not slept well since. The 1300 pilgrimage was his penance. He is on the list.
+- **Moral question:** *When the injustice done to you is real, is vengeance justice? And when you spare a man, are you answerable for what he does next?*
+- **Why it isn't cheesy.** Bernardo is right about the wrong done to him and wrong about everything he does with it. Elias becomes a version of Bernardo if the player lets him. The Pope is neither saint nor monster. He is a historical figure seen at a distance. The demonic appears where men open the door.
+
+### Concept B — "The Year of Pardon"
+Jubilee profiteering is the enemy. Innkeepers, toll-lords, false pardoners and a Sienese banking house traffic pilgrims, sell forged relics and indulgence "letters", and kidnap the stranded for ransom. Mira is taken as ransom stock.
+- *Moral question:* can grace be sold, and what do you owe people who sell it?
+- *Not cheesy because* it is mundane and was real (Villani notes the money Rome made; the Church condemned simony). *Weakness:* there is no single human face to love or hate.
+
+### Concept C — "The White and the Black"
+The Black and White Guelf feud, which broke into open violence in Florence on 1 May 1300. A vendetta between two families, with the factions behind them, swallows a village. Elias carries a *pax* (a notarised peace instrument) that both sides want destroyed.
+- *Moral question:* is there a side worth killing for?
+- *Not cheesy because* nobody is a villain, everyone is someone's son. *Weakness:* the geography pulls toward Florence, away from Rome.
+
+**Recommendation: A, with B and C as threads.** Ser Lapo carries B: the Gran Tavola collapse, Jubilee rackets in Siena and Rome. Vendetta law and peace instruments carry C: Corrado's vendetta, the Act 2 pacification scene in Siena. One spine, real history, a human villain who can repent.
+
+### Demo assets affected by dropping the Count (see `14-demo-compliance.md`)
+- The Count Ruggero model (`enemies.js:39–41, 357–379`; `cloth.js` mantle) is **re-dressed as Bernardo**: worn mail, faded red-and-white Colonna-livery surcoat with the arms cut off, no crown or gold. The raven arms of Valcorvo are removed from him. Valcorvo is the village, not his fief.
+- The **castle on the crag** backdrop is **replaced** by the burning Montagnola ridge and the Remnant's camp at the ruined Rocca Vecchia (fictional ruin above Valcorvo). There is no throne room.
+- Every Count line (`church.js:713, 737, 755, 783`) and Corrado's "the Count holds my son in the castle" (`bosses.js:206, 210`) is rewritten below.
+- **Malacoda** (Dante's demon, a literary invention of c.1308–20) is cut as a boss name. His fight is reused as the Prologue Legion phase or the Act 1 Hound.
+
+## 3. The demonic: rules
+
+1. Demons are fallen angels: real, intelligent, permitted, and limited (Job 1–2). They never act as a rival god. They cannot read thoughts or force the will. They tempt, deceive, accuse, harass and occasionally possess.
+2. They act through consent: a curse rite, a sacrilege, a despairing oath. Every demonic manifestation in the game follows an authored human act.
+3. Their forms are lies. They take terrible shapes that are not what they are (Legion's eyes and limbs). Named demons come from Scripture or tradition only: Legion (Mk 5), Asmodeus (Tob), the noonday devil (Ps 90:6 Vulg.), the lying spirit (1 Kgs 22:22), Mammon (Mt 6:24), the Accuser (Rev 12:10), Abaddon (Rev 9:11).
+4. Victory belongs to God. Elias endures, protects, prays and fights men and beasts. He never "kills" a demon. Demons are driven off by prayer, by sacramentals used in faith (ex opere operantis), by the Church's exorcism (only a priest), and by angels.
+
+## 4. Fixed vs open
+
+| Fixed (do not change without the user) | Open for refinement |
+|---|---|
+| Dates (12); route; Easter Vigil ending | Exact dialogue; minor NPC names |
+| Tomas and Anselm die in the prologue; Mira is taken | Which companion dies on which branch (17 gives defaults) |
+| Bernardo, the Remnant, Palestrina | Bernardo's lieutenants beyond Corrado, Lapo, Ugolino |
+| Elias's arc: grief, temptation to vengeance, despair, hope | Act 3 and Act 8 boss specifics |
+| Orthodoxy rules (13); no Count/castle | Ending wording; epilogue cards |
+
+## 5. Characters in the spine (full sheets in 02)
+
+- **Elias di Tomas**, 16, apprentice mason. Practical, quiet, good with his hands. His prayer is honest but young. His wound is that he could not protect Mira. His temptation is to become the man who "makes it right" by force.
+- **Mira**, 9, his sister. Stubborn, funny, devout the way children are, literal. Her capacity to forgive is the moral centre. She is not a saint in a halo. She is frightened, and she chooses anyway.
+- **Tomas**, ~45, master mason, widower. Dies in the prologue. His guilt over Palestrina is the hidden root of the story.
+- **Father Anselm**, ~60, *pievano* of Santa Lucia. Dies in the prologue. He carries the warning letter.
+- **Bernardo il Salato**, antagonist (above).
+- **Corrado da Cave**, 38, Bernardo's sergeant. His son **Nuccio** (15) rides with the company.
+- **Ser Lapo**, financier. **Fra Ugolino**, false preacher.
+- **Companions:** **Fra Bartolo** (Franciscan priest, confessor; joins Act 3), **Vartan** (Armenian archer; joins Act 4), **Azarias** (Raphael unrevealed, Tob 5:4–13; Act 6 only). **Corrado** may join on one branch (Act 7).
+
+### The letter (MacGuffin, now orthodox)
+A Remnant deserter, Fulco, dying of a crossbow wound, made his confession to Anselm three days before the prologue. Then, **outside confession and at his own wish**, he told Anselm the plan and begged him to warn Rome. Nothing from the confession itself is ever used. The seal is absolute (Lateran IV c. 21; see 13). Anselm wrote to the **Cardinal Major Penitentiary** (Matteo d'Acquasparta held that office in 1300; *verify*), because a penitentiary letter could reach the Pope's household without passing the Caetani officials Bernardo had bribed. The letter is sealed with Anselm's seal and wrapped with a small bronze crucifix as a token. If the letter reaches the Lateran by Holy Thursday, Rome is warned (`plot` branch in 17).
+
+## 6. Prologue — "The Vigil" (Thu 10 March 1300, night)
+
+**Place:** Pieve di Santa Lucia, Valcorvo (on the Montagnola Senese near Monteriggioni). Romanesque pieve with a tramezzo, a Lenten veil before the high altar, a painted cross above the screen (unveiled until Passion Sunday), a locked wall tabernacle with a lamp on the Gospel side, the font by the west door. **No pews.** See 13.
+
+1. **Compline is over.** Anselm leaves Elias to keep a night of prayer before the family's pilgrimage. Mira slips back in with her blanket. Tomas, unable to sleep, comes to sit at the back. The scene is quiet, with the hourly candle-trim tasks. This is the demo's interactive vigil. Player actions: kneel, trim candles, read the dedication stones, talk.
+2. **The bell rings once.** It is the third hour of the night. **No one is at the rope.** Anselm returns, uneasy. (This replaces the "bell bound at the Gloria" line: bells are not silent in Lent.)
+3. **The Remnant arrives.** Bernardo comes in alone and unarmed. He speaks quietly to Tomas: "Do you remember the cathedral of Sant'Agapito, mason? You took the roof off first so the rain would do the rest." Tomas does not deny it. Bernardo reads the name from the list. Anselm interposes; it is still sanctuary. Bernardo respects the altar for one breath.
+4. **Sacrilege.** Lapo's men break in through the sacristy for the tabernacle's silver. **Anselm reaches the tabernacle first.** He unlocks it and reverently consumes the remaining Hosts so they cannot be profaned (canonists allowed this in extreme danger; see 13). Then he gives the **empty** pyx to no one. A man tears it from his hands. Fra Ugolino, at the door, pronounces a curse over the church: "Let this house be desolate" (Ps 68:26 / Mt 23:38 twisted). The windows burst inward.
+5. **Legion.** Consent plus sacrilege: the curse, the theft, a church full of hate. Legion manifests in the nave, a lie-shape of eyes and fused limbs (the user's image). Elias fights with his **staff**. Tomas uses a mason's hammer. *(Boss: Legion, phase 1. See 06.)* The fight is not "won". Legion breaks off when Anselm, bleeding, lifts the painted cross's lamp and begins the *Exsurgat Deus* (Ps 67). Victory belongs to God.
+6. **The cost.** In the dark, Corrado's men take Mira. Tomas, run through defending her, is dying. Anselm is wounded and absolves Tomas: "Ego te absolvo…" (form, 13). He has no Host left to give. Tomas, dying, gives Elias the **sword** he carried in the Sienese host, and the chisel ("You will carry it all the way to Rome"). He says the one thing he never said: "I took the roof off a church once. Ask God to forgive me, and don't make them pay for it." Anselm dies after him. Elias, a layman, prays the commendation he knows: "Proficiscere, anima christiana…" (laity may pray it). The lamp of the tabernacle goes out because the Sacrament is no longer there to watch over.
+7. **Dawn.** Elias takes the letter from Anselm's satchel and the crucifix. The church door. *Card:* "I. The Burning Valley. Friday, the eleventh day of March, 1300."
+
+**Emotional beat:** the first real grief. No music over the deaths; only the wind through broken glass, then the *Kyrie* motif on a single viola.
+**Stakes established:** death is permanent; the Host is protected at a priest's cost; Elias's first choice (see demo spec) already has a name attached.
+
+## 7. Acts (dates per 12)
+
+Each act gives: *place · what happens · emotional beat · boss · companion arc · lesson shown · set pieces · branch hooks (17).*
+
+### Act 1 — The Burning Valley (Fri 11 – Sat 12 Mar) · Montagnola, Abbadia a Isola, Monteriggioni
+- **What happens.** The Remnant fires farms on its way south and takes what it needs. Elias tracks them through the burning valley. He finds the village survivors hiding at the abbey of Abbadia a Isola (real Cistercian/Benedictine abbey on the Francigena). Monteriggioni's garrison will not leave its walls: Siena does not risk men for a hill village.
+- **Mid-boss Corrado.** Corrado guards the rearguard. He yields, and says his son is with the company. Spare him and he goes back for Nuccio. Execute him and Nuccio sees it from the ridge.
+- **Boss: the Hound of Valcorvo.** A wolf into which part of Legion entered when it was driven from the church (Mk 5:13 is the scriptural pattern: the swine). It is an animal, and killing it carries no moral weight. Exorcising the remnant spirit needs a priest. The abbey's monk performs it once the beast is down.
+- **Emotional beat:** a widow, **Giacomina**, and her son **Pietro** ask Elias to stay and help them bury her husband. He has to choose between time and mercy (see 15).
+- **Lesson shown:** mercy has costs and names.
+- **Ends:** the Remnant's rearguard breaks for Siena. Elias holds the first payoffs (Gano, Fulco's wife, Corrado).
+
+### Act 2 — The Broken Table (Sun 13 – Tue 15 Mar; Lent III) · Siena
+- **What happens.** Sunday Mass at the cathedral: Duccio's *Maestà* is NOT there yet (1311). Siena's hospital of Santa Maria della Scala feeds pilgrims. Ser Lapo's house, the shell of the Gran Tavola, pays Remnant debts in the dark. A pacification ceremony between two vendetta families in the Campo uses a notary's *pax* (Concept C thread). Elias can witness it or ruin it.
+- **Boss: Baldo the Collector**, a human, Lapo's enforcer, in the counting-house vaults. He can be spared, bound or killed. Optional: the *Campo* night fight.
+- **Lesson:** money as a power that acts like a person (sets up Mammon).
+
+### Act 3 — The Penitent's Town (Wed 16 – Sat 19 Mar) · Val di Chiana marsh, Cortona
+- **What happens.** Cortona, where Margaret (d. 1297) is already venerated by the people. She was not canonised until 1728. She is called "Margherita", never "Saint". A possessed farmhand, **Ciuto**, terrorises the marsh. **Fra Bartolo**, a Franciscan priest from Le Celle, is trying to bring him to the friary.
+- **Boss: Ciuto possessed.** Elias must **survive and restrain**, never kill. Damage to Ciuto wounds a man. Bartolo performs the exorcism afterwards, off-screen and quietly. Bartolo joins. He is the travelling confessor (huge mechanical value; see 09).
+- **Lesson:** the enemy is not the man.
+
+### Act 4 — The Lake (Sun 20 – Tue 22 Mar; Laetare) · Trasimeno, Isola Maggiore, Perugia
+- **What happens.** Francis kept a Lent on Isola Maggiore (1211 tradition). Perugia's flagellant memory (1260) still stirs. Fra Ugolino preaches the "true poverty" against a "false pope". **Vartan**, an Armenian archer, is lodged with Armenian monks (San Matteo degli Armeni; dating *unverified*). He came west after the Cilician wars of 1299 to seek a papal hearing for his people.
+- **Boss: the lying spirit** (1 Kgs 22:22) in the island's fog. Illusions turn Ugolino's listeners into enemies. Elias must find the true voices.
+- **Lesson:** a lie that sounds like holiness.
+
+### Act 5 — The Little Poor Man (Wed 23 – Fri 25 Mar; Annunciation) · Assisi
+- **What happens.** The Basilica of St Francis: the upper church's St Francis frescoes are recent (c.1290s; attribution debated). The San Damiano cross is at Santa Chiara, moved in 1257. A relic-seller, **Rinaldo of the Bones**, sells false relics to Jubilee pilgrims. The Annunciation Mass.
+- **Boss: Mammon.** He comes out of the hoard Lapo's agent has bought with stolen church silver, including St Lucy's pyx. Restitution option: return the pyx to a church (09).
+- **Lesson:** poverty as freedom.
+
+### Act 6 — The Road of Tobit (Sat 26 – Mon 28 Mar; Passion Sunday) · Foligno, Spoleto, Monteluco
+- **What happens.** A young guide, **Azarias**, walks with them (Tob 5). He never declares himself. Crosses are veiled on Passion Sunday. At Monteluco's hermitages a bride, **Sara di Trevi**, has seen three betrothed men die. The Remnant is buying her family's horses.
+- **Boss: Asmodeus.** Driven off by prayer and the burnt-offering pattern of Tob 8:2–3: the angel binds him; Elias holds the line.
+- **Lesson:** the angel does the binding; the man does the praying.
+
+### Act 7 — The Gorge (Tue 29 – Wed 30 Mar) · Somma pass, Terni, Marmore falls, Narni
+- **What happens.** Acedia. The road is long, the heat comes early, a companion is wounded. **Corrado returns** on branch C1 (17).
+- **Boss: the noonday devil** (*daemonium meridianum*, Ps 90:6 Vulg.). It fights by stealing motivation: a mechanic of fading will (06).
+- **Lesson:** faithfulness in the dull middle.
+
+### Act 8 — The Abbey (Thu 31 Mar – Sat 2 Apr) · Otricoli, Tiber, Farfa
+- **What happens.** The Remnant raids the imperial abbey of Farfa for horses and money. **Boss: En Berenguer**, captain of the Catalan crossbowmen, in a siege of the abbey's walls. This is the first possible companion permadeath (17).
+- **Lesson:** defending others is not vengeance.
+
+### Act 9 — Salt (Sun 3 Palm Sunday – Mon 4 Apr) · Tivoli, Palestrina
+- **What happens.** Palm Sunday procession at Tivoli. Palestrina's ruins. Bernardo shows Elias the graves, and Tomas's mark cut in the stones of the demolished cathedral. **Truth revealed.**
+- **Key choice (Fork of Palestrina):** chase Bernardo (vengeance) or follow the children's cart (Mira). Taken by action: which gate you run through.
+- **Boss: Bernardo, first duel.** He beats Elias, or Elias wins and must spare, bind or kill. Killing him here starts the vengeance branch.
+- **Lesson:** the wrong was real.
+
+### Act 10 — The Wilderness (Tue 5 Apr, day and night) · Campagna, aqueducts
+- **What happens.** Despair. A companion or Mira's ribbon is lost (branch). Elias walks the night alone.
+- **Boss: the Accuser** (Rev 12:10). He speaks Elias's actual record from the codex, every execution and abandonment. Can Elias hope? Turning point for every dark path (09/17).
+
+### Act 11 — The City of Pilgrims (Wed 6 – Thu 7 Apr) · Porta Maggiore, Lateran, Ponte Sant'Angelo, St Peter's, St Paul's
+- **What happens.**
+  - Crowds and two-way traffic on the bridge.
+  - The Veronica is not shown that day. The Holy Thursday Mass: bells silent after the Gloria, altars stripped.
+  - **Deliver the letter** (if Elias still has it and the will).
+  - Confession for the Jubilee, at St Peter's penitentiaries.
+  - **Boss: Fra Ugolino and the lying spirit** in the crowd crush at the bridge.
+
+### Act 12 — The Vigil (Fri 8 Good Friday – Sat 9 Apr, morning) · Lateran
+- **Good Friday:** Mass of the Presanctified; veneration of the Cross. Elias, if in grace, kneels with the crowd. Players may not touch sacred vessels or the Host.
+- **Holy Saturday morning:** new fire, Lumen Christi, the Exsultet in daylight. The Remnant strikes during the prophecies.
+- **Boss: Bernardo** (final, multi-phase) and **Abaddon the Destroyer**, the demonic tide over the panicking crowd. Elias protects; he does not slay.
+- **Mira** stands between them. Her forgiveness is offered, not forced. The Gloria: every bell in Rome.
+- **Endings** split here (17).
+
+### Epilogue — Easter, Sun 10 April
+Cards per ending, then home. Valcorvo's church rebuilt or not; who lights the tabernacle lamp.
+
+## 8. Elias's arc (all branches)
+
+| Stage | Acts | Interior | Shown by |
+|---|---|---|---|
+| Grief | P–2 | Numb, practical | He digs graves; won't talk |
+| Anger | 2–5 | "They will pay" | Execution animations get faster if vice is high |
+| Testing | 6–8 | Mercy costs; companions argue | Codex payoffs arrive |
+| Truth | 9 | His father's guilt | The stones of Palestrina |
+| Despair | 10 | "Nothing I did mattered" | The Accuser reads the record |
+| Hope or hardness | 11–12 | Chooses | Confession, the letter, the final spare |
+
+**Real stakes (permanent):** Tomas, Anselm, and any side character who dies stay dead. Repentance restores the soul, not the dead (09, 17). The only full reset is NG+ (16).
+
+## Sources
+- Palestrina 1297–98, the Colonna crusade: Wikipedia, "Palestrina", "Colonna family", "Pope Boniface VIII"; Britannica "Boniface VIII".
+- Salting: Wikipedia "Salting the earth" (cites Boniface's 1299 letter; treat as reported).
+- Dante, *Inferno* XXVII 85–111 (Guido da Montefeltro), Princeton Dante Project.
+- Black/White Guelfs, 1 May 1300: Wikipedia "Guelphs and Ghibellines"; Villani VIII.39.
+- Gran Tavola Bonsignori collapse 1298: Wikipedia "Bonsignori".
+- Segarelli burned at Parma 18 July 1300; the Apostolic Brethren: Wikipedia "Gerard Segarelli".
+- Celestine V d. 1296, canonised 1313: Catholic Encyclopedia.
+- Margaret of Cortona d. 1297, canonised 1728: Catholic Encyclopedia.
+- Duccio's *Maestà* installed 1311: Wikipedia "Maestà (Duccio)".
+- San Damiano cross moved 1257: Wikipedia "San Damiano cross".
+- Farfa Abbey: Wikipedia "Farfa Abbey". Abbadia a Isola: Wikipedia.
+- Matteo d'Acquasparta, cardinal 1288, Major Penitentiary: Wikipedia (the office date is *to verify*).
+- Lateran IV canons 20–21: Fordham Medieval Sourcebook / Papal Encyclicals Online.
+- Cilician Armenia 1299 (Wadi al-Khaznadar): Wikipedia "Battle of Wadi al-Khaznadar".

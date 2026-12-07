@@ -1,0 +1,204 @@
+# 13 — Liturgy and Orthodoxy Reference (1300, Tuscany and Rome)
+
+**This document is the authority for every agent.** It covers church layout, prayers, actions, clergy, sacraments and sacramentals. If a scene, model, line or animation contradicts it, the scene is wrong.
+
+- Period: **pre-Tridentine Roman rite, as used in Tuscany and at the papal court c.1300.**
+- Where local use varied, this document picks one option and says so.
+- Each claim is either **[S]** (sourced; listed at the end) or **[U]** (unverified or our decision; may change).
+
+## 1. Principles
+
+1. **No anachronism after 1300.** None of the following existed: the Tridentine missal (1570), the Rituale Romanum (1614), confessional boxes (after Borromeo, 1570s), pews, altar tabernacles of the Tridentine kind, the fifteen-decade rosary in its later form, or the second half of the Hail Mary. [S]
+2. **Only clergy touch the Host and the sacred vessels** (chalice, paten, pyx). A layman, Elias included, may never carry the Host, except in the extreme case of saving It from profanation. The game never puts him in that position: Anselm consumes the Hosts himself (§5.3). [S/U]
+3. **Power belongs to God.** Prayer asks for help; it does not command. Sacramentals act through the Church's prayer and the disposition of the user. Relics are honoured, not used. Saints intercede and angels are sent. Demons are driven off by God's power, through exorcism by a priest and through the prayers of the faithful. [S]
+4. **Reverence in gameplay.** Elias never fights on an altar, never stands on one, and never uses sacred objects as weapons. A church interior is sanctuary: combat there happens only when it is forced on him (the prologue). [U, design rule]
+
+## 2. Church layout (a Tuscan pieve, c.1300)
+
+### 2.1 Orientation and plan
+- The church is **oriented**: the apse and altar face east and the façade faces west. Most medieval Tuscan churches follow this, though there are many exceptions forced by the terrain. [S]
+- Santa Lucia, Valcorvo, is a three-aisled Romanesque pieve with a single apse. Its **baptismal font** stands near the west door, because a pieve held baptismal rights over the chapels around it. The **holy-water stoup** is beside the door. [S]
+- **No pews or benches** for the laity. People stand or kneel on the floor. Some carried stools, and the infirm leaned on the walls. [S]
+- Men and women were often separated by side (custom varied). [U]
+
+### 2.2 The screen (tramezzo)
+- Italian churches commonly had a **tramezzo**, a screen or wall dividing the nave. The laity stood west of it; clergy and choir stood east of it. Altars often stood against the screen, and the **painted cross** (croce dipinta) hung above it or stood on its beam. [S: Marcia Hall; recent tramezzo scholarship]
+- In a village pieve the screen is low: a parapet with a central doorway. [U]
+
+### 2.3 The altar
+- It is a fixed stone altar. The **altar stone** (mensa) is consecrated, and **relics** are sealed in a small cavity, the *sepulcrum*. [S]
+- **Cloths:** several linen altar cloths; we use three [U]. On solemn days a **frontal** (antependium) of painted wood or cloth covers the front. In Lent it is plain or omitted. [S/U]
+- **Cross and candles:** Innocent III, writing before his election in 1198, describes the cross placed **on the altar between two candlesticks**. Two candles are therefore correct for 1300. Do not use six (that is Tridentine). [S]
+- The **painted cross** above the screen is separate from the small altar cross. [S]
+- There is **nothing else** on the altar: no flowers, no tabernacle, no standing statues. [U, decision]
+
+### 2.4 Reservation of the Blessed Sacrament
+- **Lateran IV, canon 20 (1215):** "the chrism and the Eucharist [must] be kept in properly protected places provided with locks and keys." The penalty for neglect is three months' suspension. [S]
+- Forms in use during the Middle Ages (Righetti, cited by Folsom):
+  1. a locked chest on the altar (propitiatorium), which was "rather widespread in Italy" in the 13th–14th c.
+  2. the sacristy
+  3. a wall aumbry
+  4. a hanging pyx or dove
+  5. sacrament towers (northern Europe) [S]
+- **MERCY's choice:** a **locked wall aumbry on the Gospel side** (the north side of the sanctuary, which is the left as you face the altar), with a hanging **lamp** burning before it. Tomas carved its stone frame. The Host is kept in a small **pyx** (silver-gilt) inside. [U, defensible]
+- **The lamp:** a burning lamp before the Sacrament was widespread custom and was enjoined by many synods, but it was not universal law until later. [S/U]
+
+### 2.5 Lent and Passiontide
+- **Lenten veil** (velum quadragesimale): a large plain cloth hung before the sanctuary from the first Monday of Lent (Durandus) until Holy Week. [S]
+- **Crosses and images veiled:** some churches did this from Lent I, others from Passion Sunday. Durandus records both. Santa Lucia uses **Passion Sunday**, so on 10 March its crosses are unveiled. [S/U]
+- **Bells ring normally in Lent.** [S]
+- **Holy Week:**
+  - Holy Thursday: bells are rung at the Gloria and then fall silent until the Gloria of the Vigil, with wooden clappers (crotalus) used instead. The altars are stripped after Mass. The Sacrament reserved for Good Friday is carried to a place of repose. [S]
+  - Good Friday: Mass of the Presanctified (§4.4). [S]
+  - Holy Saturday: the Vigil, in the morning (12 §6). [S/U]
+
+### 2.6 Images in a Tuscan church of 1300
+| Allowed | Notes |
+|---|---|
+| Painted cross, *Christus patiens* | The Cimabue type: 4 nails [S] |
+| Carved crucifix corpora | 3 nails, feet right over left. No crown of thorns. Side wound on the right. Titulus *HIC EST IHESVS NAZARENVS REX IVDEORVM* (per `church-accuracy.md`) |
+| Panel Madonna (Maestà type) | Coppo, Duccio, Cimabue style |
+| Fresco cycles | Saints' lives, Last Judgement on the west wall |
+| St Lucy's image | Lucy with a dish (the eyes) or a lamp [S, medieval attributes] |
+| Wayside crosses and tabernacoli | Small roadside shrines |
+| **Not allowed** | Sacred Heart imagery, the later Pietà type (northern, c.1300+; avoid in Tuscany [U]), stations of the cross (later), the rosary, Lourdes/Fatima/Miraculous Medal iconography, haloes on non-saints (Margaret of Cortona gets no halo on a church image) |
+
+## 3. Clergy and dress
+- **Priest at Mass:** amice, alb, girdle, maniple, stole crossed over the breast, chasuble (full, conical or bell-shaped, *not* the later fiddleback). Lenten colour is **violet**. [S]
+- **Choir and outdoors:** surplice, **cappa** (cloak), and a cap or biretta-like *pileus* [U].
+- **Friars:** Franciscans wear a grey-brown tunic, a cord with three knots, a hood, and sandals or bare feet. Dominicans wear white with a black cappa. Benedictines wear black. Cistercians wear white with a black scapular. [S]
+- **Women religious:** Poor Clares are enclosed (Boniface VIII's *Periculoso*, 1298), so they never appear on the road. [S]
+
+## 4. The Mass and the Offices (what may be shown)
+
+### 4.1 Low Mass (village)
+- The priest celebrates **facing the altar (east), with his back to the people**. [S]
+- **Latin** throughout. The canon is said silently. [S]
+- At the **elevation** after the consecration, the Host is lifted for the people to see. The **sacring bell** is rung and a candle may be lifted. The people kneel and look. The **elevation of the Host** was general by c.1200; the chalice elevation was spreading. [S]
+- **The laity rarely received Communion,** often only at Easter as Lateran IV required. When they did, they knelt, received **on the tongue**, and did **not** receive the chalice. [S]
+- **The game shows** the elevation from the nave, at a distance. **It never shows** close-ups of the consecration words, a player-controlled priest, or the player touching the Host.
+
+### 4.2 Sung Mass and the Divine Office
+- Chant: the Gregorian propers. Use real chants for the day, from the Graduale and Antiphonale tradition (see 10 for the cue list). [S]
+- Compline closes the prologue's first scene. Its hymn is *Te lucis ante terminum*, and its responsory includes *In manus tuas, Domine*. [S]
+
+### 4.3 Holy Thursday (7 April)
+The order is:
+1. Mass of the Lord's Supper in the morning [S].
+2. The Gloria with all the bells, then silence [S].
+3. The Mandatum (washing of feet) [S].
+4. Hosts consecrated for Good Friday [S].
+5. Stripping of the altars during Psalm 21 (*Deus, Deus meus*) [S].
+6. Tenebrae in the evening [S].
+
+### 4.4 Good Friday (8 April)
+The Mass of the Presanctified [S]:
+1. Readings.
+2. The Passion according to John.
+3. The solemn prayers, with no genuflection for the Jews, as per the medieval rubric. *Show the rite, not the prayer text.* [S]
+4. **Unveiling and veneration of the Cross:** *Ecce lignum crucis*, the Improperia, *Crux fidelis*. The people approach on their knees [S].
+5. The Host consecrated on Thursday is brought back and **the priest alone communicates** [S].
+
+### 4.5 Holy Saturday Vigil (9 April, morning)
+The Vigil follows the medieval Roman order (12 §6) [S/U]:
+1. The new fire.
+2. The triple candle with *Lumen Christi*.
+3. The *Exsultet*.
+4. Twelve prophecies.
+5. The blessing of the font.
+6. The litany.
+7. Mass with the Gloria and bells.
+8. Short Vespers.
+
+## 5. Sacraments in the story
+
+### 5.1 Confession (penance)
+- **Lateran IV can. 21 (Omnis utriusque sexus):** every Christian who has reached the age of discretion must confess to their own priest at least once a year and receive Communion at Easter. [S]
+- **The seal:** a priest who reveals a sin is deposed and confined to a monastery for perpetual penance. *In MERCY the seal is never broken, never bent, and never used as a plot device.* Fulco's warning to Anselm was given outside confession (01 §5). [S]
+- **Setting:** the penitent kneels before the priest, who sits on a chair in the open church, often near the altar or the screen. There is no box and no grille. [S]
+- **Form of absolution:** the indicative form *"Ego te absolvo a peccatis tuis in nomine Patris et Filii et Spiritus Sancti"* was taught by Aquinas and was general by the 13th c. It was preceded by the deprecatory *Misereatur… Indulgentiam…* [S]
+- **Penance:** assigned by the priest and done afterwards (09 §5). [S]
+
+### 5.2 Last rites (what Anselm can and cannot do in the prologue)
+- The order of the sacraments of the dying varied. In many medieval rites it was **penance, then extreme unction, then viaticum**; the later 1614 order is penance, viaticum, unction. [U]
+- Anselm, wounded, **absolves Tomas**. He cannot give viaticum because he has consumed the Hosts. He has no oil of the sick at hand, because the oils are locked in the aumbry and the sacristy is burning. He may anoint conditionally if the oils are reached [U, design: not reached].
+- Anselm himself has **no priest**. He dies making an act of contrition, which Elias hears.
+- **Commendation of the soul:** *"Proficiscere, anima christiana, de hoc mundo…"* is an old prayer, found in medieval sacramentaries and *ordines*. Laity may pray it. [S: the prayer's antiquity; the exact 1300 wording U]
+
+### 5.3 Protecting the Host from profanation
+- When there is imminent danger of profanation, a priest may **consume** the reserved species. This is long-standing canonical practice; a precise 13th-c. canon has not been located [U]. Anselm does this in the prologue, then the empty pyx is stolen. Its later return (Act 5) is restitution of a sacred vessel, carried in a cloth to a priest.
+
+### 5.4 Communion for Elias
+Elias may receive only after confession and only at Mass. This happens at Easter (epilogue) if he is in grace. The camera stays on the people kneeling, not on the Host.
+
+## 6. Prayers: Latin texts for 1300
+
+| Prayer | Text and form to use | Status |
+|---|---|---|
+| **Signum crucis** | Three fingers (Trinity), forehead → breast → **right shoulder → left shoulder** (Innocent III, *De sacro altaris mysterio* II.45, notes this form and the alternative right-to-left of the people). Words: *In nomine Patris et Filii et Spiritus Sancti. Amen.* | [S] |
+| **Pater noster** | The Vulgate Mt 6:9–13, ending *sed libera nos a malo. Amen*. No doxology | [S] |
+| **Ave Maria** | *Ave Maria, gratia plena, Dominus tecum; benedicta tu in mulieribus, et benedictus fructus ventris tui, Iesus Christus. Amen.* The name "Jesus" was added in the 13th c. and is popularly attributed to Urban IV. The second half (*Sancta Maria, Mater Dei…*) is 15th–16th c. and is **forbidden** | [S/U on "Christus"] |
+| **Credo** | Apostles' Creed for the laity (they were required to know the Pater, Ave and Credo) | [S] |
+| **Confiteor** | Many local forms. Use the short form: *Confiteor Deo omnipotenti, beatae Mariae, omnibus sanctis, et tibi, pater, quia peccavi nimis cogitatione, locutione et opere, mea culpa; precor te, ora pro me.* | [U: one of many attested forms] |
+| **Miserere** (Ps 50 Vulg.) | Psalm text | [S] |
+| **Seven penitential psalms** | Pss 6, 31, 37, 50, 101, 129, 142 (Vulgate) | [S] |
+| **Adoramus te, Christe** | *Adoramus te, Christe, et benedicimus tibi, quia per sanctam crucem tuam redemisti mundum* — medieval and Franciscan (Testament of St Francis) | [S] |
+| **Sancte Michael Archangele** | *Sancte Michael Archangele, defende nos in proelio, ut non pereamus in tremendo iudicio* — the medieval antiphon/alleluia verse. **Not** the 1886 Leonine prayer. Do not add *"…contra nequitiam et insidias diaboli…"* | [S/U] |
+| **Kyrie / Agnus Dei / Gloria** | Liturgical | [S] |
+| **Exsurgat Deus** | Ps 67:2 Vulg., used against demons | [S] |
+| **Salve Regina** | Medieval (11th c.); sung after Compline by many orders | [S] |
+| **Anima Christi** | **Forbidden in 1300.** It dates from the first half of the 14th c.; John XXII indulgenced it in 1330. Earliest MS c.1370 | [S] |
+| **Angelus** | Do **not** use the full later form. The evening Ave bell (Franciscan, 1269 at the latest) is allowed as a bell custom only | [S/U] |
+| **Te lucis ante terminum** | Compline hymn | [S] |
+
+### Prayer beads
+- **Paternoster beads** existed: strings for counting Paters or Aves. Paris had a guild of *paternostriers* by the 13th c. [S]
+- The 150-Ave "Psalter of Our Lady" practice existed. The **five-decade rosary with mysteries** is 15th c. and later. [S]
+- **In game:** the item is the *paternoster cord*; its menu is the "Cord", never the "Rosary". Beads are collectibles (05).
+
+## 7. Gestures
+| Gesture | Use |
+|---|---|
+| **Kneeling, on both knees** | Prayer, the elevation, confession |
+| **Genuflection, on one knee** | Before the altar and the Sacrament. Reverence on the right knee [U]. Brief |
+| **Prostration** | Clergy on Good Friday; in game used only by Anselm (prologue flashback) |
+| **Orans (hands raised)** | Priest at Mass; laity sometimes at private prayer [S] |
+| **Hands joined, palms together** | Spreading from the 13th c. (feudal homage gesture) [S] |
+| **Striking the breast** | At the Confiteor and *mea culpa* |
+| **Signing with holy water** | On entering a church, at the stoup |
+| **Kissing a relic or reliquary** | Allowed on feast days or when one is offered; through the glass or crystal |
+
+## 8. Sacramentals and devotions (allowed list)
+- **Holy water:** blessed on Sundays, salt mixed in (*Asperges* before the Sunday Mass). Carried in small ampullae or flasks.
+- **Blessed candles** (Candlemas, 2 Feb).
+- **Blessed palms or olive** (Palm Sunday).
+- **Pilgrim's scrip and staff:** blessed in the *benedictio perae et baculi* before departure. The rite existed by the 11th c. [S]
+- **Pilgrim badges:** lead-tin ampullae and badges. Rome sold badges of Sts Peter and Paul and the Veronica (the *vernicle*) [S]. Elias wears a scallop by family custom; the scallop is a Compostela emblem [S]. The **red cloth cross** is the crusader's cross [S]. **CONFLICT:** level-authoring gives Elias a red cross after the sword. A cloth cross means a vowed crusader and is wrong for a Jubilee pilgrim. **Replace it with a pilgrim's cross sewn on the mantle (plain), or remove it** [U, recommendation; see 14].
+- **Relics:** honoured in reliquaries. Authentication required the bishop's approval (Lateran IV c.62 forbade selling relics and showing new relics without papal approval) [S].
+- **Exorcism:** by a priest using the Church's prayers. A layman may pray and use holy water but may not perform the rite. Bartolo, a priest, does it [S].
+
+## 9. Superstition and magic (how the game treats them)
+- The *Canon Episcopi* (c.906, in Gratian's *Decretum*) calls night flights with "Diana" **illusions of the devil**. Believing them real is a falling from faith [S]. In 1300 the Church's line was that **witch-flight is not real**, while sorcery and divination are real sins. Witch-hunting manias came **later** (from the 1420s in Italy) [S].
+- **In game:** villagers may fear and falsely accuse. Elias may defend the accused with truth. **Pagan beings are never shown as real powers.** A demon may take a feared shape (see 06 bestiary).
+
+## 10. Quick "never" list
+- No pews. No altar tabernacle (Tridentine type). No six candles. No confessional box.
+- No "Sancta Maria, Mater Dei". No rosary (cord only). No Anima Christi. No Leonine St Michael prayer.
+- Bells are not silent in Lent before Holy Thursday.
+- No layman touching the Host or chalice. No player-priest.
+- No crusader cross on Elias.
+- "Saint" only for those canonised by 1300: Francis (1228), Clare (1255), Dominic (1234), Anthony of Padua (1232), Peter Martyr (1253). **Not** Aquinas (1323), Celestine V (1313), Margaret of Cortona (1728) or Bonaventure (1482). Bonaventure is "Brother", **Cardinal** Bonaventure, d. 1274.
+- No Malacoda (Dante) as a real demon.
+- No Corpus Christi procession as universal yet. The feast was instituted by Urban IV in 1264 but generally kept only after 1317 [S].
+
+## Sources
+- Fourth Lateran Council canons 20, 21, 62: Fordham Medieval Sourcebook (fordham.edu/halsall/basis/lateran4.asp); EWTN Library.
+- C. Folsom OSB, "A Short History of Reservation of the Eucharist", *Sacred Architecture* 22 (2012), citing Righetti.
+- Innocent III, *De sacro altaris mysterio* II.21 (altar cross between two candles), II.45 (sign of the cross); via the Catholic Encyclopedia, "Sign of the Cross", "Altar Crucifix".
+- Durandus, *Rationale* I.3, VI: New Liturgical Movement translations; Catholic Encyclopedia "Passiontide", "Lenten veil".
+- Catholic Encyclopedia (1913): "Anima Christi" (first half of 14th c.; John XXII 1330; MS c.1370); "Hail Mary"; "Rosary"; "Confiteor"; "Elevation"; "Holy Water"; "Exorcism"; "Extreme Unction"; "Tenebrae"; "Good Friday"; "Holy Saturday"; "Altar (in Liturgy)"; "Vestments".
+- Rituale Romanum, Ordo commendationis animae (for the later form of the Proficiscere; its medieval antiquity per CE "Prayers for the Dying").
+- Marcia B. Hall, "The Tramezzo in Santa Croce" (Art Bulletin 1974), and later tramezzo scholarship.
+- Canon Episcopi: Wikipedia; Regino of Prüm, *De synodalibus causis* II.371.
+- Corpus Christi: Catholic Encyclopedia "Feast of Corpus Christi".
+- Testament of St Francis (Adoramus te).
