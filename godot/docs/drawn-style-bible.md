@@ -129,3 +129,16 @@ script, because the script is the source.
 - **All plants**: trunk and branches use `drawn_cel` plus an outline. The foliage mass uses `drawn_cel_2s` with a cutout and
   `shadow_hue` 0.7, with the outline only on the mass mesh.
 - **Backdrop**: unlit painted cards (`drawn_cel` with `mid_value = shadow_value = 1`) with no rim and no outline.
+
+## 7. 2-D illustration rendering (portraits, key art) - Lead review 2
+- **4 values per material**, each a hard shape: painted highlight (with a small brighter specular core on the
+  peak), base, shadow, deep core. Never two flat bands.
+- **Inside the hard shadow shape the value moves**: darkest just past the terminator (core shadow), lifting
+  toward the far edge with warm reflected light (`BOUNCE`). Shadows lean violet-black (`SHADOW_HUE`), not grey.
+- **Band edges are brushed** (noise-broken), not ruled; cloth/leather shadows carry sparse broken hatching.
+- **Ink tapers**: thick on the shadow side and at overlaps, thinning to a lost edge toward the key light.
+- **Accents**: the orange rim is a broken, tapering sliver only where a form turns to the back-light; one strong
+  colour accent per figure (Elias's blue cloak, Anselm's violet stole, Corrado's red livery).
+- **Faces are built, not re-coloured**: skull, nose type, eye shape, brow, mouth and age marks differ per person
+  (`people.Head(build=...)`); hands have joints, knuckles and separated fingers that wrap what they hold.
+- Implementation: `godot/assets/portraits/tools/inkdraw.py` (`Part.auto`, `derive`, hatching in `texture()`).

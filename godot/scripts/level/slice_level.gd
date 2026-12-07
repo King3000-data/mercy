@@ -78,6 +78,7 @@ func _ready() -> void:
 	_build_ui()
 	_build_shrines()
 	_build_tomas()
+	_prewarm()
 	Game.shake_requested.connect(func(a): cam_shake = maxf(cam_shake, a))
 	SaveSystem.state["location"] = "Monteriggioni"
 	SaveSystem.state["chapter"] = "Slice: The Remnant at the gate"
@@ -95,6 +96,9 @@ func _ready() -> void:
 		add_child(auto)
 	elif args.has("styleout"):
 		auto = preload("res://scripts/debug/style_capture.gd").new()
+		add_child(auto)
+	elif args.has("spawnprobe"):
+		auto = preload("res://scripts/debug/spawn_probe.gd").new()
 		add_child(auto)
 	elif args.has("autotest"):
 		auto = preload("res://scripts/debug/slice_autotest.gd").new()
@@ -134,6 +138,9 @@ func _build_world() -> void:
 	var e := Environment.new()
 	e.set_meta("painted_style", true)
 	var sky := Sky.new()
+	# v0.3 perf: ambient is a flat colour (painted style) and materials are rough, so the sky only
+	# feeds faint reflections; a 64 px radiance map is indistinguishable and ~16x cheaper to re-bake.
+	sky.radiance_size = Sky.RADIANCE_SIZE_64
 	var psm := ProceduralSkyMaterial.new()
 	sky.sky_material = psm
 	e.sky = sky
@@ -425,7 +432,13 @@ func _process(delta: float) -> void:
 		fps_log.append(Engine.get_frames_per_second())
 		if args.has("autotest"):
 			# perf diagnosis: u, nodes, draws, primitives per second (accumulation vs location vs thermal)
-			print("PERFTICK u=%.0f fps=%d nodes=%d draws=%d prims=%d" % [player.u if player else -1.0, Engine.get_frames_per_second(), Performance.get_monitor(Performance.OBJECT_NODE_COUNT), Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)])
+			# v0.3: + per-frame CPU (process/physics) and measured render CPU/GPU ms for the main viewport,
+			# so dips can be attributed (script vs render submission vs GPU fill).
+			var vp := get_viewport().get_viewport_rid()
+			if not _measuring:
+				_measuring = true
+				RenderingServer.viewport_set_measure_render_time(vp, true)
+			print("PERFTICK u=%.0f fps=%d nodes=%d draws=%d prims=%d proc=%.2f phys=%.2f rcpu=%.2f rgpu=%.2f enem=%d" % [player.u if player else -1.0, Engine.get_frames_per_second(), Performance.get_monitor(Performance.OBJECT_NODE_COUNT), Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME), Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0, Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0, RenderingServer.viewport_get_measured_render_time_cpu(vp) + RenderingServer.get_frame_setup_time_cpu(), RenderingServer.viewport_get_measured_render_time_gpu(vp), enemies.size()])
 	if Input.is_action_just_pressed("pause") and not busy and not ended:
 		hud.toggle_pause()
 
@@ -455,12 +468,131 @@ func _music() -> void:
 		Music.request("death", "requiem")
 
 
+# ------------------------------------------------------------------ encounter staging
+# v0.3 perf: building an enemy (model instance, outfit, outline, weapons) costs 30-75 ms, so an
+# encounter that spawned three at once dropped ~10 frames. Each encounter is now built ahead of
+# time, one enemy per frame, while the player is still 30 m out; the enemies wait hidden, inert and
+# without collision, and the trigger only switches them on.
+
+const STAGE_AHEAD := 30.0
+var _staged := {}      # encounter index -> Array[Enemy]
+var _staging := false
+
+func _stage_ahead(u: float) -> void:
+	if _staging or args.has("nostage"):
+		return
+	for i in ENCOUNTERS.size():
+		var enc: Dictionary = ENCOUNTERS[i]
+		if _staged.has(i) or i == active_enc or StoryState.flag("enc_" + enc.id):
+			continue
+		if u >= float(enc.trigger) - STAGE_AHEAD:
+			_stage(i)
+			return
+
+
+func _stage(i: int) -> void:
+	_staging = true
+	var list: Array = []
+	_staged[i] = list
+	for s in ENCOUNTERS[i].spawn:
+		await get_tree().process_frame
+		if not is_inside_tree() or i == active_enc:
+			break   # trigger beat us to it: the remaining ones spawn the normal way
+		var e := Enemy.new()
+		e.name = "Staged_%s" % s[0]
+		add_child(e)
+		e.setup_enemy(self, s[0], float(s[1]), 0.0)
+		e.visible = false
+		e.process_mode = Node.PROCESS_MODE_DISABLED
+		e.set_meta("staged_mask", e.collision_mask)
+		e.collision_layer = 0
+		e.collision_mask = 0
+		if is_instance_valid(e.breath_handle):
+			SfxManager.get_instance().stop(e.breath_handle, 0.0)
+			e.breath_handle = null
+		list.append(e)
+	_staging = false
+
+
+func _unstage(e: Enemy) -> void:
+	e.visible = true
+	e.process_mode = Node.PROCESS_MODE_INHERIT
+	e.collision_layer = 4
+	e.collision_mask = int(e.get_meta("staged_mask", e.collision_mask))
+	e.remove_meta("staged_mask")
+	e.y = ground_at(e.u, e.lat, 100.0)
+	e.reset_physics_interpolation()
+	if e.is_demon():
+		e.breath_handle = SfxManager.get_instance().play("demon.breath", {"node": e})
+
+
+# ------------------------------------------------------------------ prewarm
+# v0.3 perf: the first appearance of each enemy kind cost 180-280 ms (model instance + animation
+# retarget bake + hat/weapon/demon meshes) and the first draw of each new material another
+# ~400 ms of pipeline compilation. Do all of it during the load frame instead: build one of every
+# encounter kind and every FX material variant, draw them for a few frames at 1/50 scale just in front
+# of the camera (a few pixels, under the fade-in), then free them. Retarget libraries stay cached.
+
+func _prewarm() -> void:
+	if args.has("noprewarm"):
+		return
+	var t0 := Time.get_ticks_msec()
+	var kinds := {}
+	for enc in ENCOUNTERS:
+		for s in enc.spawn:
+			kinds[s[0]] = true
+	var holder := Node3D.new()
+	holder.name = "Prewarm"
+	add_child(holder)
+	var warm: Array = []
+	for k in kinds:
+		var e := Enemy.new()
+		e.name = "Prewarm_" + k
+		holder.add_child(e)
+		e.setup_enemy(self, k, player.u, 0.0)
+		e.process_mode = Node.PROCESS_MODE_DISABLED
+		e.collision_layer = 0
+		e.collision_mask = 0
+		warm.append(e)
+		if e.visual:
+			for clip in ["Walk", "Run", "Attack", "Hit", "Death01"]:
+				if e.visual.anim and e.visual.anim.has_animation(clip):
+					e.visual.play(clip, 0.0)
+	# FX material variants (emissive / non-emissive particles, flash light)
+	Fx.burst(holder, player.global_position, Color(0.8, 0.1, 0.05), 4, 1.0, 0.3, 0.05, -9.0, true)
+	Fx.burst(holder, player.global_position, Color(0.4, 0.35, 0.3), 4, 1.0, 0.3, 0.05, -9.0, false)
+	Fx.flash_light(holder, player.global_position + Vector3.UP, Color(1, 0.8, 0.5), 0.01, 0.5, 0.2)
+	for w in [Fx.make_spear(), Fx.make_crossbow(), Fx.make_sword(), Fx.make_buckler(), Fx.make_staff()]:
+		holder.add_child(w)
+	_prewarm_place.call_deferred(holder, warm, t0)
+
+
+func _prewarm_place(holder: Node3D, warm: Array, t0: int) -> void:
+	var c := get_viewport().get_camera_3d()
+	if c == null:
+		holder.queue_free()
+		return
+	var i := 0
+	for n in holder.get_children():
+		if n is Node3D:
+			var nd := n as Node3D
+			nd.top_level = true
+			var fwd := -c.global_basis.z
+			nd.global_transform = Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * 0.02), c.global_position + fwd * 1.2 + c.global_basis.x * (float(i) * 0.03 - 0.1) - c.global_basis.y * 0.3)
+			i += 1
+	for f in 4:
+		await get_tree().process_frame
+	holder.queue_free()
+	print("PREWARM kinds=%d ms=%d" % [warm.size(), Time.get_ticks_msec() - t0])
+
+
 # ------------------------------------------------------------------ area titles
 # v0.2c: real world triggers for the HUD area banner. Each place is located from the OSM layout
 # (gate / church positions) and projected onto the street rail; the banner fires once when the
 # player first crosses it moving forward and the place is genuinely beside the route (< 14 m).
 
 var _areas: Array = []
+var _measuring := false
 var _areas_built := false
 
 func _build_areas() -> void:
@@ -520,6 +652,7 @@ func _beats() -> void:
 	if tomas and not StoryState.flag("slice_tomas_done") and u > TOMAS_U:
 		_tomas_scene()
 		return
+	_stage_ahead(u)
 	if active_enc < 0:
 		for i in ENCOUNTERS.size():
 			var enc: Dictionary = ENCOUNTERS[i]
@@ -538,10 +671,17 @@ func _start_encounter(i: int) -> void:
 	active_enc = i
 	var enc: Dictionary = ENCOUNTERS[i]
 	lock = Vector2(enc.lock[0], enc.lock[1])
-	for s in enc.spawn:
-		var e := Enemy.new()
-		add_child(e)
-		e.setup_enemy(self, s[0], float(s[1]), 0.0)
+	var staged: Array = _staged.get(i, [])
+	for si in enc.spawn.size():
+		var s: Array = enc.spawn[si]
+		var e: Enemy
+		if si < staged.size() and is_instance_valid(staged[si]):
+			e = staged[si]
+			_unstage(e)
+		else:
+			e = Enemy.new()
+			add_child(e)
+			e.setup_enemy(self, s[0], float(s[1]), 0.0)
 		e.defeated.connect(_on_enemy_defeated)
 		enemies.append(e)
 		if s[0] == "corrado":

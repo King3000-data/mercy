@@ -97,3 +97,41 @@ Still open:
 ## Files touched outside DRAW folders
 - `scripts/actors/appearance.gd`: `setup(model, drawn := -1)` creates the `DrawnLook` node.
 - New files: `scenes/debug/drawn_compare.tscn`, `docs/shots/drawn_elias_*.png`, `docs/shots/elias_keyart_concept.png`.
+- Round 2 (Lead review 2): shared shaders `shaders/drawn/drawn_outline.gdshader` + `drawn_cel_2s.gdshader` now
+  `#include drawn_drape.gdshaderinc`; `drape_enabled` defaults to **false**, so every non-cloak user (FIX's world)
+  is unchanged.
+
+## Round 2 (Lead review 2, 7 Dec 2026)
+1. **Rendering depth** (key art + portraits, `inkdraw.py`): `Part.auto()` is now volumetric - the shape's
+   distance field is read as a form, lit by the key, and quantised into 4 hard values (painted highlight with a
+   specular core / base / shadow / deep core) with a soft core-shadow gradient inside the hard shadow shape,
+   warm reflected light at the far edge and brushed (noisy) band edges. Authored bands keep the form gradient.
+   Ink tapers harder (lost edges toward the light). Cloth/leather shadows get broken diagonal hatching.
+2. **Distinct faces** (`people.py`): `Head(build=...)` warps the head construction per character (skull,
+   crown, jaw width, brow ridge, nose type straight/aquiline/broken/broad/button, eye size/tilt/hood/roundness,
+   brow weight/arch/colour, mouth width/corners, cheek hollows, temples, eye bags, scars, freckles, Mira's gap
+   tooth). Builds: `ELIAS_B`, `MIRA_B` (18, soft, round eyes, freckles), `TOMAS_B` (50s, broad nose, heavy brow,
+   bags), `ANSELM_B` (60s, gaunt, aquiline, hooded), `CORRADO_B` (40s, broken nose, split brow + cheek scar),
+   `REMNANT_B` (hollow-cheeked). **Poses**: `portraits.pose()` warps each body (lean, stoop, shoulder tilt) -
+   none are symmetric now. **Hands**: `people.hand()/grip()` - jointed 2.5-D hands (palm slab + 3 phalanges per
+   finger + opposable thumb, depth-sorted, knuckle highlights, nails, palm creases); grips wrap the shaft that
+   passes through the computed finger-loop centre (staffs/spear/bill/hammer are drawn through the grip).
+   Key art: weighted legs (weight leg under the neck pit, free knee bent, thicker thighs/calves), grips on staff
+   and cloak, Elias build.
+3. **3-D Elias** (drawn mode only):
+   - Face: `paint_elias.py` face is one clean skin value + crisp linework (no streaks, no painted cheek/jaw
+     planes, no blurred stubble smear); skin cel ramp softened (`band_lit 0.55`, `shadow_value 0.72`).
+   - Hair: `tools/make_hair.py` (Blender 5.3, `-b`) builds `hair_drawn.glb` - a scalp shell + 54 clumped,
+     tapered, solid lock shells (fringe swept to his left, crown whorl tousle, layered back rows, temple/side
+     locks). Solid shells get the ink hull, so every clump is outlined. `DrawnLook._add_hair()` skins it 100 % to
+     the Head bone through the stock hair's own Skin and hides the stock hair. Texture: `make_hair_tex.py`.
+     Preview without Godot: `tools/preview_hair.py` (workbench renders).
+   - Cloak: there are **no cloth bones** on `elias_modular` (MercyCloth is unused), so weight is a vertex
+     drape in `drawn_drape.gdshaderinc` (deep pipe folds with analytically bent normals, hem hangs in toward the
+     legs, slow sway; hood roll inflate). FIX: if a cloth chain lands later, lower `drape_hang` in `DrawnLook.DRAPE`.
+   - Idle: `scripts/actors/drawn/drawn_pose.gd` (SkeletonModifier3D) - contrapposto (weight on the right leg,
+     free knee bent, thighs in, pelvis/chest counter-tilt and twist, head turned, arms settled with bent elbows).
+     Limb swings are done in skeleton space (`_swing`) so they do not depend on the retargeted bone axes.
+     Idle-only: fades out on non-idle clips, so locomotion, attacks and FootIK are untouched.
+     `drawn_compare.tscn -- shot=posetest look=drawn` renders one tile per parameter for axis checks.
+   - Re-shot: `drawn_elias_compare/face/gameplay_dist/run_strip/attack_strip/turn.png`.

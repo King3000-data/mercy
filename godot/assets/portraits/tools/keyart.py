@@ -13,7 +13,7 @@ import cv2
 from PIL import Image
 
 from inkdraw import Canvas, hexc, INK, xf
-from people import Head, pal, fist
+from people import Head, pal, fist, grip, hand
 from elias_design import C
 
 W, H = 1200, 1750
@@ -146,14 +146,18 @@ def hood(cv, rim):
     pr.rim(rim, d=6, dirv=(1, -0.3), inset=0)
 
 
+FAR_LEG = [(574, 880), (532, 1046), (486, 1200), (492, 1310), (500, 1420), (508, 1516)]
+NEAR_LEG = [(678, 880), (668, 1060), (648, 1222), (638, 1334), (626, 1452), (614, 1562)]
+
+
 def legs(cv, rim):
     hose, hsh, hhi = C["hose"], C["hose_sh"], C["hose_hi"]
     out = {}
     for key, cl, wl, wr in (
-            ("far", [(580, 880), (530, 1050), (478, 1205), (458, 1320), (440, 1440), (428, 1548)],
-             [60, 54, 37, 35, 26, 20], [60, 52, 35, 48, 31, 20]),
-            ("near", [(682, 880), (698, 1060), (708, 1225), (716, 1330), (724, 1450), (730, 1565)],
-             [58, 53, 37, 35, 27, 21], [60, 52, 35, 49, 31, 21])):
+            # relaxed far leg: knee bent and forward (screen-left), shin angled back, heel lifting - mid-step
+            ("far", FAR_LEG, [68, 60, 38, 40, 30, 21], [70, 62, 40, 60, 36, 21]),
+            # weight-bearing near leg: thigh angles in so the foot plants under the neck pit (balance line)
+            ("near", NEAR_LEG, [72, 64, 40, 42, 31, 23], [72, 62, 42, 62, 37, 23])):
         m = cv.poly(limb(cl, wl, wr))
         pr = cv.part(m, hose, ink=3.6, mat=1)
         pr.auto(hsh, d=26 if key == "near" else 30)
@@ -175,11 +179,11 @@ def legs(cv, rim):
 
 
 def shoes(cv, rim):
-    for dx, pts in zip((-40, 28), ([(448, 1526), (492, 1528), (502, 1590), (502, 1628, 'c'), (404, 1632), (350, 1624, 'c'), (372, 1606),
+    for dx, dy, pts in zip((-40 + 80, 28 - 116), (-32, -3), ([(448, 1526), (492, 1528), (502, 1590), (502, 1628, 'c'), (404, 1632), (350, 1624, 'c'), (372, 1606),
                  (432, 1590)],
                 [(680, 1540), (724, 1540), (740, 1600), (738, 1642, 'c'), (640, 1644), (592, 1636, 'c'), (612, 1616),
                  (668, 1602)])):
-        pts = [(x + dx, y - (4 if dx < 0 else 0)) + tuple(r) for x, y, *r in pts]
+        pts = [(x + dx, y + dy) + tuple(r) for x, y, *r in pts]
         m = cv.poly(pts)
         pr = cv.part(m, C["leather"], ink=3.4, mat=1)
         pr.auto(C["leather_sh"], d=14)
@@ -313,7 +317,8 @@ def far_arm(cv, rim, p):
     cuff = cv.poly([(470, 636), (452, 634), (446, 690), (466, 690)]) & sl
     cv.paint(cuff, C["tunic_hi"])
     cv.stroke([(470, 636), (466, 690)], 1.0, 2.8, 1.0)
-    fist(cv, 380, 650, 1.12, 6, p)
+    # the staff passes through the closed hand: fingers wrap behind, knuckles and thumb over the wood
+    grip(cv, 452, 662, 1.0, 88, p, flip=True, yaw=25)
 
 
 def near_arm(cv, rim, p):
@@ -343,7 +348,7 @@ def near_arm(cv, rim, p):
     gp = cv.part(ge, C["cloak"], ink=3.6, mat=1)
     gp.band(C["lining"], [(640, 392), (652, 394), (646, 540), (654, 640), (650, 640), (640, 540), (630, 450)])
     gp.auto(C["cloak_sh"], d=10)
-    fist(cv, 640, 482, 1.06, 32, p)
+    grip(cv, 706, 522, 0.98, 124, p, flip=True, yaw=25)
 
 
 def scallop(cv, cx, cy, s):
@@ -384,6 +389,12 @@ def hair(h, part):
         pr.rim(p["rim"], d=4 * h.s, dirv=(1, -0.3), inset=0)
 
 
+# Elias's own construction (shared with the dialogue portrait): long straight nose with a little projection, a
+# real brow ridge over hooded, slightly upswept eyes, high cheekbones, a square-ish jaw, mouth set a little down.
+ELIAS_B = dict(fw=0.97, chin=1.06, jaw_w=1.04, brow_ridge=0.5, nose="straight", nose_p=0.25, eye_tilt=0.2, lid=0.35,
+               brow_w=1.05, brow_y=3, cheekbone=1.0, mouth_w=0.94, corners=0.1)
+
+
 def main(out):
     cv = Canvas(W, H, S=2, seed=11)
     cv.tex_strength.update({1: 1.0, 2: 0.45})
@@ -397,10 +408,12 @@ def main(out):
     torso(cv, rim)
     belt_kit(cv, rim)
     scrip(cv, rim)
-    staff(cv, rim)
+    c = grip(cv, 452, 662, 1.0, 88, p, flip=True, yaw=25, dry=True)
+    lean = (246 - 405) / (1645 - 140)
+    staff(cv, rim, top=(c[0] + lean * (140 - c[1]), 140), bot=(c[0] + lean * (1645 - c[1]), 1645))
     far_arm(cv, rim, p)
     # head: chin slightly raised, determined ('resolve'), lean strong jaw, some hardness
-    h = Head(cv, 600, 236, 0.86, p, "resolve", jaw=1.08, age=0.35, rot=-4)
+    h = Head(cv, 600, 236, 0.86, p, "resolve", jaw=1.08, age=0.2, rot=-8, build=ELIAS_B)
     hair(h, "back")
     h.neck([(-40, 80), (46, 62), (60, 120), (68, 168), (-52, 172), (-46, 128)])
     h.draw_face()

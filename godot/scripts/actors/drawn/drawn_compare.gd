@@ -60,6 +60,8 @@ func _ready() -> void:
 			await _strip("Sword_Attack", 8, 0.0)
 		"turn":
 			await _turn()
+		"posetest":
+			await _posetest()
 		_:
 			await _still(shot)
 	get_tree().quit()
@@ -169,12 +171,41 @@ func _turn() -> void:
 	_save_strip(tiles, out)
 
 
+## DrawnPose axis check: one tile per parameter, that parameter exaggerated to +30, the rest 0 (first tile = all 0).
+func _posetest() -> void:
+	_frame_cam("full")
+	var out := String(args.get("out", "user://posetest.png"))
+	var names := ["", "hips_tilt", "hips_twist", "chest_tilt", "chest_twist", "head_turn", "head_tilt", "leg_in",
+		"free_knee", "arm_down", "elbow"]
+	var tiles: Array[Image] = []
+	for f in figs:
+		f[0].rotation_degrees.y = float(args.get("yaw", 0))
+		f[0].play("Idle")
+	for nm in names:
+		for f in figs:
+			var p: DrawnPose = f[1].pose if f[1] else null
+			if p == null:
+				continue
+			for k in names:
+				if k != "":
+					p.set(k, 0.0)
+			if nm != "":
+				p.set(nm, 30.0)
+		for i in 6:
+			await get_tree().process_frame
+		await RenderingServer.frame_post_draw
+		tiles.append(get_viewport().get_texture().get_image())
+	_save_strip(tiles, out)
+
+
 func _strip(clip: String, n: int, _t0: float) -> void:
 	_frame_cam("full")
 	var out := String(args.get("out", "user://strip.png"))
 	var tiles: Array[Image] = []
 	for f in figs:
 		f[0].rotation_degrees.y = float(args.get("yaw", 70))
+		if f[1] and f[1].pose:
+			f[1].pose.weight = 0.0   # locomotion/attack clips: the idle layer is faded out in game too
 	for i in n:
 		for f in figs:
 			var ap: AnimationPlayer = f[0].anim

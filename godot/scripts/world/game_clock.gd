@@ -31,7 +31,11 @@ func _process(delta: float) -> void:
 	if not get_meta("frozen", false) and not (is_instance_valid(Game.level) and Game.level.busy):
 		hour = fposmod(hour + delta * game_hours_per_real_second, 24.0)
 	dim = move_toward(dim, _dim_target, delta / maxf(_dim_speed, 0.01))
-	apply()
+	# v0.3 perf: every sun/sky-parameter change re-bakes the sky radiance cubemap (~3 ms on an Iris
+	# Xe). The clock moves 1 game hour per 6 real minutes, so re-apply only when the sun has moved a
+	# visible amount (1 game minute = 6 s real, 0.15 deg) or the event dimming has changed.
+	if absf(hour - _applied_hour) >= 1.0 / 60.0 or absf(dim - _applied_dim) >= 0.01 or (dim != _applied_dim and dim == _dim_target):
+		apply()
 	if int(hour * 4.0) != _last_emit:
 		_last_emit = int(hour * 4.0)
 		hour_changed.emit(hour)
@@ -55,9 +59,14 @@ static func sun_pitch(h: float) -> float:
 	return -maxf(4.0, daylight(h) * 62.0)
 
 
+var _applied_hour := -100.0
+var _applied_dim := -1.0
+
 func apply() -> void:
 	if sun == null:
 		return
+	_applied_hour = hour
+	_applied_dim = dim
 	var d := daylight(hour)
 	var dusk := clampf(1.0 - absf(d - 0.25) / 0.38, 0.0, 1.0) # warm band near sunrise/sunset
 	var is_day := d > 0.02

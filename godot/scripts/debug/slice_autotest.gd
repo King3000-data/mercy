@@ -98,11 +98,14 @@ func _tap(a: String) -> void:
 
 func shot(name: String) -> void:
 	await RenderingServer.frame_post_draw
+	_skip_frames = 2   # the GPU readback below stalls the frame; it is QA cost, not game cost
 	var img := get_viewport().get_texture().get_image()
 	var p := shots_dir + "slice_%s.png" % name
 	img.save_png(ProjectSettings.globalize_path(p))
 	print("SHOT ", ProjectSettings.globalize_path(p))
 
+
+var _skip_frames := 0
 
 func _process(delta: float) -> void:
 	t += delta
@@ -110,7 +113,13 @@ func _process(delta: float) -> void:
 		level.player.hp = level.player.max_hp
 	var now := Time.get_ticks_usec()
 	if last_usec > 0:
-		frame_ms.append((now - last_usec) / 1000.0)
+		var ms := (now - last_usec) / 1000.0
+		if _skip_frames > 0:
+			_skip_frames -= 1
+		else:
+			frame_ms.append(ms)
+			if ms > 40.0:
+				print("HITCH ms=%.1f u=%.1f t=%.1f enemies=%d" % [ms, level.player.u if level.player else -1.0, t, level.enemies.size()])
 	last_usec = now
 
 

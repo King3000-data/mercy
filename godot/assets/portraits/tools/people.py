@@ -9,7 +9,7 @@ import math
 
 import numpy as np
 
-from inkdraw import Canvas, xf, hexc, INK
+from inkdraw import Canvas, xf, hexc, INK, derive
 
 # ------------------------------------------------------------------ expressions
 EXPR = {
@@ -148,8 +148,9 @@ class Head:
     def ear(self):
         p = self.p
         m = self.poly([(34, -22), (50, -28), (60, -12), (58, 12), (48, 30), (36, 26)])
-        pr = self.cv.part(m, p["skin"], ink=2.6 * self.s)
-        pr.auto(p["skin_sh"], d=7 * self.s, dirv=(-1, -0.2))
+        pr = self.cv.part(m, p["skin"], ink=2.6 * self.s, mat=2)
+        hi_, b_, sh_, dp_ = derive(p["skin"], p["skin_sh"])
+        pr.auto(p["skin_sh"], d=7 * self.s, dirv=(-1, -0.2), ramp=(b_, b_, sh_, dp_))
         pr.rim(p["rim"], d=3 * self.s, dirv=(1, -0.3), inset=0)
         self.stroke([(52, -14), (54, 4), (46, 20)], 1.6, 1.8, 0.4, clip=m)
         self.stroke([(42, -6), (46, 6), (42, 14)], 1.2, 1.4, 0.4, clip=m)
@@ -158,7 +159,7 @@ class Head:
         p, e, s = self.p, self.e, self.s
         fm = self.poly(self.face_pts())
         self.fm = fm
-        pr = self.cv.part(fm, p["skin"], ink=3.4 * s)
+        pr = self.cv.part(fm, p["skin"], ink=3.4 * s, mat=2)
         # light planes: forehead/cheek/nose ridge lighter
         pr.band(p["skin_hi"], self.T([(-56, -96), (-10, -112), (8, -80), (-20, -50), (-44, -44), (-60, -56)]), soft=4)
         pr.band(p["skin_hi"], self.T([(-64, -2), (-40, -8), (-30, 14), (-52, 24), (-66, 18)]), soft=3)
@@ -512,6 +513,9 @@ FINGERS = (   # knuckle x, knuckle y, (proximal, middle, distal) lengths, base r
 )
 
 
+HAND_K = 1.3   # a hand is about three-quarters of a face long; earlier hands read as mittens partly by being tiny
+
+
 def _rotv(v, yaw, pitch):
     x, y, z = v
     cy, sy = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
@@ -522,11 +526,12 @@ def _rotv(v, yaw, pitch):
 
 
 def hand(cv, ox, oy, s, rot, p, flip=False, curl=(0.2, 0.25, 0.3, 0.35), spread=0.0, thumb=(0.4, 0.3),
-         yaw=0.0, pitch=0.0, between=None, wrist_w=17.0, knuckle_hi=True, nails=True):
+         yaw=0.0, pitch=0.0, between=None, wrist_w=17.0, knuckle_hi=True, nails=True, dry=False):
     """Draw a hand. curl: per finger 0 (straight) .. 1 (closed fist); thumb: (opposition 0..1, curl 0..1);
     yaw/pitch turn the hand in 3-D before projection (yaw 180 = palm toward the viewer).
     between(): drawn after everything behind the palm plane (z<0) - the object the hand holds."""
     sg = -1.0 if flip else 1.0
+    s = s * HAND_K
 
     def P(v):
         x, y, z = _rotv(v, yaw, pitch)
@@ -575,6 +580,17 @@ def hand(cv, ox, oy, s, rot, p, flip=False, curl=(0.2, 0.25, 0.3, 0.35), spread=
         j = j2
     items.sort(key=lambda it: it[0])
     ink = 2.2 * s
+    # centre of the finger loop (where a held shaft passes), in canvas space
+    mj = [d[0] for z_, kd, d in items if kd == "seg" and d[4] in (1, 2)]
+    ctr = None
+    if mj:
+        q = [P(v)[0] for v in mj]
+        ctr = T2([(sum(a for a, _ in q) / len(q), sum(b for _, b in q) / len(q))])[0]
+    if dry:
+        return ctr
+    if between is not None and between.__code__.co_argcount >= 1:
+        _b = between
+        between = lambda: _b(ctr)
     called = between is None
     pm = None
     for z, kind, data in items:
@@ -623,11 +639,11 @@ def hand(cv, ox, oy, s, rot, p, flip=False, curl=(0.2, 0.25, 0.3, 0.35), spread=
             pr.rim(p["rim"], d=ink * 1.1, dirv=(1, -0.2), inset=0)
     if not called:
         between()
-    return pm
+    return ctr
 
 
-def grip(cv, ox, oy, s, rot, p, flip=False, between=None, tight=1.0, yaw=0.0):
+def grip(cv, ox, oy, s, rot, p, flip=False, between=None, tight=1.0, yaw=0.0, dry=False):
     """Closed hand round a shaft (staff, haft, belt): knuckles to the viewer, fingers wrap behind, thumb over."""
     c = 0.78 + 0.2 * tight
     return hand(cv, ox, oy, s, rot, p, flip=flip, curl=(c - 0.05, c, c + 0.02, c + 0.04), thumb=(0.85, 0.55),
-                yaw=yaw, pitch=0.0, between=between)
+                yaw=yaw, pitch=0.0, between=between, dry=dry)

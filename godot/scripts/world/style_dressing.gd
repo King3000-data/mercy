@@ -106,6 +106,7 @@ func _make_meshes() -> void:
 	var box := BoxMesh.new()
 	box.size = Vector3.ONE
 	meshes["box"] = box
+	meshes["wedge"] = _wedge_mesh(0.68)
 	var cyl := CylinderMesh.new()
 	cyl.top_radius = 0.5
 	cyl.bottom_radius = 0.5
@@ -319,6 +320,25 @@ func _put(key: String, p: Vector3, scale: Vector3, yaw: float, span := 32.0, bas
 	batches[id].transforms.append(Transform3D(b, p))
 
 ## A box with its own material, batched by material key (scale = size).
+## Unit voussoir: a trapezoid prism (inner face narrower by `ratio`), centred, y = radial, z = depth.
+## Adjacent wedges meet along radial joints, so an arch ring reads as one continuous band of stone
+## instead of a staircase of square boxes (release-v02c slice_02 doorway).
+static func _wedge_mesh(ratio: float) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var hi := 0.5
+	var lo := 0.5 * ratio
+	var v := [
+		Vector3(-lo, -0.5, 0.5), Vector3(lo, -0.5, 0.5), Vector3(hi, 0.5, 0.5), Vector3(-hi, 0.5, 0.5),
+		Vector3(-lo, -0.5, -0.5), Vector3(lo, -0.5, -0.5), Vector3(hi, 0.5, -0.5), Vector3(-hi, 0.5, -0.5)]
+	var faces := [[0, 1, 2, 3], [5, 4, 7, 6], [3, 2, 6, 7], [4, 5, 1, 0], [1, 5, 6, 2], [4, 0, 3, 7]]
+	for fc in faces:
+		for idx in [0, 1, 2, 0, 2, 3]:
+			st.set_uv(Vector2(v[fc[idx]].x + 0.5, v[fc[idx]].y + 0.5))
+			st.add_vertex(v[fc[idx]])
+	st.generate_normals()
+	return st.commit()
+
 func _part(mat_key: String, p: Vector3, size: Vector3, basis: Basis, mesh_key := "box") -> void:
 	var key := mesh_key + "|" + mat_key
 	if not meshes.has(key):
@@ -666,9 +686,11 @@ func _window(at: Callable, fb: Basis, x: float, y: float, w: float, arched: bool
 		_part("reveal", at.call(x + s * (w * 0.5 - 0.02), y + h * 0.5, 0.06), Vector3(0.04, h, 0.12), fb)
 	_part("stone", at.call(x, y - 0.05, 0.12), Vector3(w + 0.3, 0.10, 0.26), fb)   # sill
 	if arched:
+		var wr := w * 0.5 + 0.08
 		for k in 7:
-			var a := PI * k / 6.0
-			_part("stone", at.call(x + cos(a) * w * 0.55, y + h + sin(a) * w * 0.45, 0.05), Vector3(0.16, 0.2, 0.1), fb.rotated(fb.z, a - PI * 0.5))
+			var a := PI * (float(k) + 0.5) / 7.0
+			var chord := 2.0 * (wr + 0.08) * sin(PI / 14.0) - 0.01
+			_part("stone", at.call(x + cos(a) * wr, y + h + sin(a) * wr, 0.1), Vector3(chord, 0.16, 0.2), fb.rotated(fb.z, a - PI * 0.5), "wedge")
 	else:
 		_part("wood_dark", at.call(x, y + h + 0.06, 0.05), Vector3(w + 0.3, 0.14, 0.1), fb)   # lintel
 	if r.randf() < 0.6:   # one or two shutters open against the wall
@@ -683,13 +705,18 @@ func _doorway(at: Callable, fb: Basis, x: float, r: RandomNumberGenerator) -> vo
 	_part("hole", at.call(x, h * 0.5, 0.02), Vector3(w, h, 0.05), fb)
 	_part("wood_dark", at.call(x - w * 0.25, h * 0.45, 0.03), Vector3(w * 0.48, h * 0.9, 0.05), fb)  # leaf ajar
 	# round arch of wedge voussoirs (radial joints) with a taller keystone, deep jambs
+	# v0.3: true circular ring of trapezoid wedges, all the same radial depth (keystone only slightly
+	# proud), flush with the jamb face; the old alternating-length boxes on an ellipse read as stepped
+	# dark stacks floating off the wall.
 	var n_v := 11
-	var rad := w * 0.5 + 0.14
+	var len := 0.32
+	var rad := w * 0.5 + len * 0.5
 	for k in n_v:
 		var a := PI * (float(k) + 0.5) / n_v
 		var key := k == n_v / 2
-		var len := 0.42 if key else (0.34 + 0.06 * (k % 2))
-		_part("stone", at.call(x + cos(a) * rad, h + sin(a) * rad * 0.92, 0.1), Vector3(PI * rad / n_v - 0.025, len, 0.22), fb.rotated(fb.z, a - PI * 0.5))
+		var l := len + (0.05 if key else 0.0)
+		var chord := 2.0 * (rad + l * 0.5) * sin(PI / n_v * 0.5) - 0.012
+		_part("stone", at.call(x + cos(a) * (rad + (l - len) * 0.5), h + sin(a) * (rad + (l - len) * 0.5), 0.1), Vector3(chord, l, 0.22), fb.rotated(fb.z, a - PI * 0.5), "wedge")
 	for s in [-1, 1]:
 		_part("stone", at.call(x + s * (w * 0.5 + 0.13), h * 0.5, 0.1), Vector3(0.26, h, 0.22), fb)
 		_part("reveal", at.call(x + s * (w * 0.5 - 0.02), h * 0.5, 0.06), Vector3(0.04, h, 0.12), fb)
@@ -855,24 +882,30 @@ func _bough_run(u0: float, u1: float) -> void:
 	meshes["lip_canopy"] = pt.bough_mesh()
 
 func _laundry_line(u: float) -> void:
-	var a := rail.pos(u, -4.6)
-	a.y = rail.ground(u) + 3.9
-	var b := rail.pos(u + 0.4, 5.6)
-	b.y = rail.ground(u) + 3.05
+	# v0.3: the line hangs ALONG the far facades between two iron brackets, parallel to the street.
+	# It used to cross the street to lat +5.6, ~5 m from the lens, where perspective stretched the
+	# rope and its sunlit linen into a giant pike shaft hanging from the top of the frame
+	# (release-v02c slice_02/04/05/07).
+	var a := rail.pos(u - 1.8, -4.35)
+	a.y = rail.ground(u) + 3.55
+	var b := rail.pos(u + 1.8, -4.35)
+	b.y = rail.ground(u) + 3.45
+	for e in [a, b]:
+		_part("wood_dark", e + rail.side(u) * -0.18, Vector3(0.04, 0.04, 0.4), Basis.looking_at(rail.side(u), Vector3.UP))
 	var d := b - a
 	var segs := 8
 	for k in segs:
 		var t0 := float(k) / segs
 		var t1 := float(k + 1) / segs
-		var p0 := a + d * t0 - Vector3.UP * sin(t0 * PI) * 0.35
-		var p1 := a + d * t1 - Vector3.UP * sin(t1 * PI) * 0.35
+		var p0 := a + d * t0 - Vector3.UP * sin(t0 * PI) * 0.22
+		var p1 := a + d * t1 - Vector3.UP * sin(t1 * PI) * 0.22
 		_part("wood_dark", (p0 + p1) * 0.5, Vector3(0.025, 0.025, p0.distance_to(p1)), Basis.looking_at((p1 - p0).normalized(), Vector3.UP))
 		if k > 0 and k < segs - 1 and rng.randf() < 0.7:
 			var cloth: String = ["linen", "linen", "linen_red", "linen_blue"][rng.randi() % 4]
 			var cw := rng.randf_range(0.5, 0.9)
 			var ch := rng.randf_range(0.5, 1.0)
 			var mid := (p0 + p1) * 0.5
-			var cb := Basis.looking_at(Vector3(d.x, 0, d.z).normalized(), Vector3.UP).rotated(Vector3.UP, PI * 0.5)
+			var cb := Basis.looking_at(rail.side(u), Vector3.UP)   # cloth faces the camera
 			_part(cloth, mid - Vector3.UP * ch * 0.5, Vector3(cw, ch, 0.02), cb)
 
 func _wayside_cross(u: float) -> void:

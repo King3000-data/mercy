@@ -81,6 +81,14 @@ func refresh(skel: Skeleton3D = null) -> void:
 	if skel == null or not has_legs():
 		return
 	_mesh_sig = _signature(skel)
+	# v0.3 perf: the vertex scan below runs in GDScript over every skinned vertex (200-450 ms per
+	# character). Instances of one model share mesh/skin resources and rest pose, so cache the result
+	# by resource identity; only the first character of a given outfit pays, during the load prewarm.
+	var key := _resource_key(skel)
+	if _sole_cache.has(key):
+		soles = _sole_cache[key].duplicate(true)
+		ready_soles = not soles["l"].is_empty() and not soles["r"].is_empty()
+		return
 	var rest_g: Array[Transform3D] = []
 	rest_g.resize(skel.get_bone_count())
 	for b in skel.get_bone_count():
@@ -99,6 +107,13 @@ func refresh(skel: Skeleton3D = null) -> void:
 			if bb < 0:
 				bb = skel.find_bone(skin.get_bind_name(j))
 			bind_bone.append(bb)
+		var touches_feet := false
+		for bb in bind_bone:
+			if sets["l"].has(bb) or sets["r"].has(bb):
+				touches_feet = true
+				break
+		if not touches_feet:
+			continue
 		for s in mi.mesh.get_surface_count():
 			var arr := mi.mesh.surface_get_arrays(s)
 			var verts: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
@@ -150,6 +165,18 @@ func refresh(skel: Skeleton3D = null) -> void:
 			var b: int = c[0]
 			soles[side].append([b, rest_g[b].affine_inverse() * (c[1] as Vector3)])
 	ready_soles = not soles["l"].is_empty() and not soles["r"].is_empty()
+	_sole_cache[key] = soles.duplicate(true)
+
+
+static var _sole_cache := {}
+
+func _resource_key(skel: Skeleton3D) -> String:
+	var k := str(skel.get_bone_count()) + "|" + str(skel.get_bone_global_rest(0)) + "|"
+	for node in skel.find_children("*", "MeshInstance3D", true, false):
+		var mi := node as MeshInstance3D
+		if mi.mesh and mi.skin and mi.is_visible_in_tree():
+			k += str(mi.mesh.get_instance_id()) + ":" + str(mi.skin.get_instance_id()) + ","
+	return k
 
 
 ## World-space sole points for one side under the skeleton's current pose.

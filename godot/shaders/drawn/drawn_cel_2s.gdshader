@@ -3,6 +3,7 @@ shader_type spatial;
 // (a painted inner fabric) with the same painted folds, so turned edges read as two layers of cloth.
 render_mode blend_mix, depth_draw_opaque, cull_disabled, diffuse_lambert, specular_disabled;
 #include "res://shaders/drawn/drawn_cel.gdshaderinc"
+#include "res://shaders/drawn/drawn_drape.gdshaderinc"
 
 uniform vec4 lining_color : source_color = vec4(0.72, 0.65, 0.52, 1.0);
 /// how much of the painted outer texture's value (folds, ink) carries through to the lining
@@ -11,6 +12,10 @@ uniform float lining_marks : hint_range(0.0, 1.0) = 0.75;
 uniform float outer_value = 0.33;
 uniform bool cutout = false;
 uniform float cutout_threshold = 0.5;
+
+void vertex() {
+	drawn_drape(VERTEX, NORMAL, TIME);
+}
 
 void fragment() {
 	float a;

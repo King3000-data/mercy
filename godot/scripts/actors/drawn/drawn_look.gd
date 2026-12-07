@@ -20,7 +20,13 @@ const HIDE := ["eyebrows", "eyelashes", "stubble"]
 const EXPRESSIONS := ["neutral", "anger", "hurt"]
 
 static var outline_scale := 1.0
+const HAIR_GLB := "res://assets/characters/elias_drawn/hair_drawn.glb"
+## heavy-wool drape (drawn_drape.gdshaderinc) per two-sided mesh: [fold_amp, folds, hang, hood_inflate]
+const DRAPE := {"cloak": [0.032, 7.0, 0.22, 0.0], "cloak_armoured": [0.03, 7.0, 0.2, 0.0],
+	"hood": [0.012, 5.0, 0.0, 0.028]}
 var root: Node3D
+var hair_drawn: MeshInstance3D
+var pose: DrawnPose
 var _body_mat: ShaderMaterial
 var _expr := "neutral"
 var _expr_tex := {}
@@ -50,6 +56,85 @@ func apply(model_root: Node3D) -> void:
 		_expr_tex[e] = _tex("body_" + e)
 	for mi in root.find_children("*", "MeshInstance3D", true, false):
 		_skin(mi as MeshInstance3D)
+	_add_hair()
+	_add_pose()
+
+
+## Clumped, inked hair shells (hair_drawn.glb, built in Blender by tools/make_hair.py) replace the stock hair cap.
+## The new mesh is skinned 100 % to the Head bone through the stock hair's own Skin, so it rides every animation
+## exactly like the original (same mesh space, same bind poses).
+func _add_hair() -> void:
+	var src: MeshInstance3D = null
+	for mi in root.find_children("elias_hair*", "MeshInstance3D", true, false):
+		if String(mi.name) == "elias_hair":
+			src = mi
+		if not String(mi.name).begins_with("elias_hair_drawn"):
+			mi.visible = false
+			mi.set_meta("drawn_hidden", true)
+			_hidden.append(mi)
+	if src == null or src.skin == null or not ResourceLoader.exists(HAIR_GLB):
+		return
+	var sk := src.get_node_or_null(src.skeleton) as Skeleton3D
+	if sk == null:
+		return
+	var head := sk.find_bone("Head")
+	var bind := -1
+	for i in src.skin.get_bind_count():
+		if src.skin.get_bind_bone(i) == head or String(src.skin.get_bind_name(i)) == "Head":
+			bind = i
+			break
+	var inst := (load(HAIR_GLB) as PackedScene).instantiate()
+	var hm: MeshInstance3D = inst.find_children("*", "MeshInstance3D", true, false).front()
+	var arrays := hm.mesh.surface_get_arrays(0)
+	inst.free()
+	if bind < 0 or arrays.is_empty():
+		return
+	var n: int = (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
+	var bones := PackedInt32Array()
+	var weights := PackedFloat32Array()
+	bones.resize(n * 4)
+	weights.resize(n * 4)
+	for v in n:
+		bones[v * 4] = bind
+		weights[v * 4] = 1.0
+	arrays[Mesh.ARRAY_BONES] = bones
+	arrays[Mesh.ARRAY_WEIGHTS] = weights
+	var am := ArrayMesh.new()
+	am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	var mi := MeshInstance3D.new()
+	mi.name = "elias_hair_drawn"
+	mi.mesh = am
+	mi.transform = src.transform
+	src.get_parent().add_child(mi)
+	mi.skin = src.skin
+	mi.skeleton = mi.get_path_to(sk)
+	var sm := ShaderMaterial.new()
+	sm.shader = CEL
+	sm.resource_name = "drawn_hair_drawn"
+	sm.set_shader_parameter("paint_tex", _tex("hair_drawn"))
+	sm.set_shader_parameter("shadow_hue", 0.0)
+	sm.set_shader_parameter("mid_value", 0.78)
+	sm.set_shader_parameter("shadow_value", 0.55)
+	sm.set_shader_parameter("rim_amount", 1.0)
+	var ol := ShaderMaterial.new()
+	ol.shader = OUTLINE
+	ol.set_shader_parameter("width_px", 1.7 * outline_scale)
+	sm.next_pass = ol
+	mi.set_surface_override_material(0, sm)
+	hair_drawn = mi
+
+
+## Contrapposto idle layer (see drawn_pose.gd); fades out on non-idle clips.
+func _add_pose() -> void:
+	var sks := root.find_children("*", "Skeleton3D", true, false)
+	if sks.is_empty():
+		return
+	pose = DrawnPose.new()
+	pose.name = "DrawnPose"
+	var aps := root.find_children("*", "AnimationPlayer", true, false)
+	if not aps.is_empty():
+		pose.anim = aps.front()
+	(sks.front() as Skeleton3D).add_child(pose)
 
 
 func _skin(mi: MeshInstance3D) -> void:
@@ -84,20 +169,29 @@ func _skin(mi: MeshInstance3D) -> void:
 				sm.set_shader_parameter("shadow_hue", 0.0)
 				sm.set_shader_parameter("rim_amount", 0.6)
 		if short == "body":
+			# skin: one soft step only - a clean painted face, not a patchwork of bands on the facial planes
 			sm.set_shader_parameter("shadow_hue", 0.35)    # skin keeps warm shadows
-			sm.set_shader_parameter("mid_value", 0.86)
-			sm.set_shader_parameter("shadow_value", 0.55)
-			sm.set_shader_parameter("band_lit", 0.2)
-			sm.set_shader_parameter("band_mid", -0.25)
+			sm.set_shader_parameter("mid_value", 0.9)
+			sm.set_shader_parameter("shadow_value", 0.72)
+			sm.set_shader_parameter("band_lit", 0.55)
+			sm.set_shader_parameter("band_mid", -0.35)
 			sm.set_shader_parameter("rim_amount", 0.5)
 			_body_mat = sm
 		if short.begins_with("cloak") or short == "hood":
 			sm.set_shader_parameter("rim_amount", 1.3)
+		var drape: Array = DRAPE.get(short, [])
 		if HULL.has(short):
 			var ol := ShaderMaterial.new()
 			ol.shader = OUTLINE
 			ol.set_shader_parameter("width_px", HULL[short] * outline_scale)
 			sm.next_pass = ol
+		for m: ShaderMaterial in ([sm, sm.next_pass] if sm.next_pass else [sm]):
+			if not drape.is_empty():
+				m.set_shader_parameter("drape_enabled", true)
+				m.set_shader_parameter("drape_fold_amp", drape[0])
+				m.set_shader_parameter("drape_folds", drape[1])
+				m.set_shader_parameter("drape_hang", drape[2])
+				m.set_shader_parameter("hood_inflate", drape[3])
 		mi.set_surface_override_material(i, sm)
 
 

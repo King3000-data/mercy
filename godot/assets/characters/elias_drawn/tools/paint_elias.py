@@ -494,8 +494,9 @@ def draw_face(expr="neutral"):
         fstroke(ink, [(ex - sg * 0.010, 1.6115 - e["lid"] * 0.5), (ex + sg * 0.012, 1.6125)], 0.3, 0.9, 0.3, 0.6)
         fshape(shd, [(sg * 0.014, 1.612), (sg * 0.03, 1.6155), (sg * 0.05, 1.612), (sg * 0.052, 1.602), (sg * 0.048, 1.598),
                      (sg * 0.02, 1.604)])
-        # cheekbone shadow plane, hollow under it
-        fshape(shd, [(sg * 0.045, 1.578), (sg * 0.064, 1.585), (sg * 0.07, 1.55), (sg * 0.058, 1.528), (sg * 0.046, 1.545)])
+        # cheekbone: one crisp ink accent under the bone instead of a painted plane (planes fought the cel light
+        # and read as blotches in game); the shader supplies the light/shadow bands
+        fstroke(ink, [(sg * 0.050, 1.566), (sg * 0.058, 1.556), (sg * 0.062, 1.544)], 0.3, 1.1, 0.3, 0.55)
         # nasolabial fold
         fstroke(ink, [(sg * 0.017, 1.545), (sg * 0.023, 1.534), (sg * 0.024, 1.526)], 0.3, 1.2 + e["knit"] * 1.2, 0.3,
                 0.45 + 0.4 * e["knit"])
@@ -503,8 +504,6 @@ def draw_face(expr="neutral"):
     for sg in (-1, 1):
         fshape(shd, [(sg * 0.010, 1.6085), (sg * 0.03, 1.6125), (sg * 0.052, 1.6115), (sg * 0.05, 1.6065),
                      (sg * 0.03, 1.6075), (sg * 0.012, 1.6045)])
-    # jaw plane: hard shadow on the screen-right jaw and under the cheekbone
-    fshape(shd, [(0.035, 1.53), (0.068, 1.555), (0.072, 1.5), (0.04, 1.468), (0.02, 1.47), (0.04, 1.5)])
     # nose: bridge shadow on screen-right side, tip + nostrils
     fshape(shd, [(0.006, 1.600), (0.012, 1.598), (0.014, 1.552), (0.008, 1.542), (0.004, 1.556)])
     fstroke(ink, [(0.009, 1.578), (0.011, 1.556), (0.007, 1.541)], 0.4, 1.4, 0.6, 0.8)
@@ -526,11 +525,11 @@ def draw_face(expr="neutral"):
     fstroke(ink, [(-0.006, 1.484), (0.0, 1.481), (0.006, 1.484)], 0.3, 1.2, 0.3, 0.6)
     fshape(shd, [(-0.06, 1.505), (-0.03, 1.47), (0.03, 1.47), (0.06, 1.505), (0.075, 1.53), (0.074, 1.47), (-0.074, 1.47),
                  (-0.075, 1.53)])
-    # stubble field (jaw, upper lip, chin)
-    fshape(stb, [(-0.068, 1.545), (-0.03, 1.528), (0.0, 1.528), (0.03, 1.528), (0.068, 1.545), (0.07, 1.49),
-                 (0.03, 1.462), (-0.03, 1.462), (-0.07, 1.49)])
+    # stubble field (jaw line + chin, not the cheeks): crisp-edged so it reads as a painted shape, not a smear
+    fshape(stb, [(-0.066, 1.522), (-0.03, 1.506), (-0.022, 1.522), (0.022, 1.522), (0.03, 1.506), (0.066, 1.522),
+                 (0.068, 1.49), (0.03, 1.462), (-0.03, 1.462), (-0.068, 1.49)])
     shd[:] = cv2.GaussianBlur(np.clip(shd, 0, 1), (0, 0), 1.2)
-    stb[:] = cv2.GaussianBlur(np.clip(stb, 0, 1), (0, 0), 14)
+    stb[:] = cv2.GaussianBlur(np.clip(stb, 0, 1), (0, 0), 3)
     return np.clip(ink, 0, 1), shd, stb, np.clip(lip, 0, 1)
 
 
@@ -550,13 +549,15 @@ def paint_skin(pt, pal, expr="neutral"):
     base, sh, dp, li = pal
     P, N = pt.P, pt.N
     pt.fill(base)
-    pt.streaks(0.03, (60, 60, 60))
     head = ss(1.40, 1.44, P[..., 2])
+    flat = pt.img.copy()
+    pt.streaks(0.03, (60, 60, 60))
+    pt.img[:] = pt.img * (1 - head[..., None]) + flat * head[..., None]   # the face stays one clean skin value
     # painted form: warm shadow under the jaw/neck, side planes of the head, ear inner, hands' knuckle creases
     neck = (1 - ss(1.42, 1.49, P[..., 2])) * ss(1.30, 1.36, P[..., 2])
     pt.lay(pt.brushy(neck, 0.5, seed=111), sh)
-    sideplane = ss(0.55, 0.8, np.abs(N[..., 0])) * head
-    pt.lay(pt.brushy(sideplane, 0.5, seed=112), sh, 0.7)
+    sideplane = ss(0.75, 0.9, np.abs(N[..., 0])) * head * (P[..., 2] < 1.62)
+    pt.lay(sideplane, sh, 0.35)
     # hair line darkening (scalp under hair)
     scalp = ss(1.66, 1.69, P[..., 2]) + ss(-0.05, 0.02, P[..., 1]) * head * ss(1.54, 1.58, P[..., 2])
     pt.lay(np.clip(scalp, 0, 1), pal_hair_scalp, 1.0)
@@ -569,17 +570,18 @@ def paint_skin(pt, pal, expr="neutral"):
     # face
     front = ss(-0.05, -0.35, N[..., 1]) * head * (P[..., 1] < -0.04)
     ink, shd, stb, lip = sample_face(P, front, draw_face(expr))
-    pt.lay(shd, sh, 0.9)
-    g = cv2.GaussianBlur(np.random.default_rng(115).standard_normal((pt.res, pt.res)).astype(np.float32), (0, 0), 0.7)
-    stip = (g > 0.35) * (P[..., 2] > 1.468)
-    pt.lay(stb * stip, hx("#5a4648"), 0.35)   # stippled stubble on jaw/lip/chin only
+    pt.lay(shd, sh, 0.6)
+    pt.lay(stb, hx("#8a6a62"), 0.28)          # even, clean stubble tint on jaw/chin
+    g = cv2.GaussianBlur(np.random.default_rng(115).standard_normal((pt.res, pt.res)).astype(np.float32), (0, 0), 0.6)
+    stip = (g > 0.9) * (P[..., 2] > 1.468)
+    pt.lay(stb * stip, hx("#5a4648"), 0.3)    # sparse stipple only
     pt.lay(lip, hx("#a5645a") if expr == "neutral" else hx("#efe6d6"), 0.35 if expr == "neutral" else 0.85)
     pt.lay(ink, INK)
     # ears: a crisp inner-ear ink shape on the side planes
     ear = (np.abs(P[..., 0]) > 0.072) & (P[..., 2] > 1.55) & (P[..., 2] < 1.62) & head.astype(bool)
     pt.lay(pt.brushy(-np.abs(N[..., 1]), -0.5, seed=114) * ear, dp, 0.6)
     pt.ink_edges(pt.boundary(), 1.0, col=dp)
-    pt.grain(0.02)
+    pt.grain(0.006)
 
 
 pal_hair_scalp = hx("#2a2124")   # = hair base, so gaps between hair cards read as hair mass, not scalp

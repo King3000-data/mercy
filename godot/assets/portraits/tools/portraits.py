@@ -14,7 +14,7 @@ import numpy as np
 from PIL import Image
 
 from inkdraw import Canvas, hexc, INK, xf
-from people import Head, pal, fist, hooked_hand, open_hand
+from people import Head, pal, fist, hooked_hand, open_hand, hand, grip
 from elias_design import C
 from keyart import limb, lock, scallop, hair as elias_hair
 
@@ -166,6 +166,35 @@ def kettle_hat(h, steel="#80838a", sh="#4c4f58", dp="#2c2e36", hi="#c4c7cc", rus
     pr.rim(h.p["rim"], d=5 * s, dirv=(1, -0.3), inset=0)
 
 
+def pose(lean=0.0, tilt=0.0, curve=0.0, pivot=(420, 1000), tilt_x=420):
+    """Body attitude as a smooth warp of every authored point: lean = forward lean (px per px of height; <0 leans
+    toward screen-left, where everyone faces), curve = extra lean growing with height (a stoop), tilt = shoulder line
+    slope (>0 drops the screen-right / near shoulder). Fades out toward the frame bottom so the cut stays put."""
+    px, py = pivot
+
+    def f(x, y):
+        h = max(0.0, py - y)
+        nx = x + lean * h + curve * h * h / 1000.0
+        w = 1.0 if y < 640 else max(0.0, 1.0 - (y - 640) / 300.0)
+        ny = y + tilt * (x - tilt_x) * w
+        return nx, ny
+    return f
+
+
+def staff_through(c, lean, col="#7a5636", sh="#4c3422", w=10, y_top=-40, y_bot=1040, cv=None):
+    """Full-length staff passing through the grip centre c with a lean (dx per dy)."""
+    x_top = c[0] + lean * (y_top - c[1])
+    x_bot = c[0] + lean * (y_bot - c[1])
+    return staff_v(cv, x_top, x_bot, y_top, y_bot, col=col, sh=sh, w=w)
+
+
+def shaft_seg(cv, x0, y0, x1, y1, col, sh, w):
+    m = cv.poly([(x0 - w, y0), (x0 + w, y0), (x1 + w, y1), (x1 - w, y1)])
+    pr = cv.part(m, hexc(col), ink=3.0, mat=1)
+    pr.auto(hexc(sh), d=w * 0.9, dirv=(1, 0))
+    pr.rim(hexc(RIM), d=3, dirv=(1, 0), inset=0)
+
+
 # ------------------------------------------------------------------ characters
 # Every body function draws everything below the head (and returns nothing); every head function draws the head.
 # Coordinates: canvas px, head origin at HX,HY with scale HS (people.Head: crown -118, chin +116).
@@ -218,21 +247,28 @@ def elias_body(cv, p, ex):
         lin = cv.poly([(526, 560), (540, 560), (552, 720), (596, 880), (616, 1000), (600, 1000), (566, 880), (528, 720)])
         cv.part(lin, C["lining"], ink=2.0).auto(C["lining_sh"], d=4)
         scallop(cv, 664, 560, 1.15)
-        # near arm comes from under the cloak: forearm to the gripping fist at the chest
-        arm(cv, [(700, 780), (610, 720), (540, 690)], [34, 30, 27], [34, 30, 27], tu, tsh, thi, cuff=thi)
-        fist(cv, 520, 678, 1.25, 30, p)
-        # far arm: hangs, forearm forward to the staff
-        staff_v(cv, 200, 150)
-        arm(cv, [(232, 560), (226, 760), (210, 900)], [40, 36, 30], [40, 34, 30], tu, tsh, thi, cuff=thi)
-        fist(cv, 190, 890, 1.25, 4, p)
+        # near arm comes from under the cloak: forearm up to the hand that grips the cloak edge at the chest
+        arm(cv, [(720, 800), (640, 740), (574, 700)], [34, 30, 27], [34, 30, 27], tu, tsh, thi, cuff=thi)
+        lin_x = 540
+        grip(cv, 584, 706, 1.75, 72, p, flip=True, yaw=35,
+             between=lambda: cv.part(cv.poly([(lin_x - 14, 640), (lin_x + 12, 640), (lin_x + 18, 780),
+                                               (lin_x - 10, 780)]), C["lining"], ink=2.2).auto(C["lining_sh"], d=5))
+        # far arm: out and forward to the staff, planted wide of the body
+        arm(cv, [(236, 560), (240, 760), (196, 850)], [40, 36, 30], [40, 34, 30], tu, tsh, thi, cuff=thi)
+        grip(cv, 200, 852, 1.75, 98, p, flip=True, yaw=30,
+             between=lambda c: staff_through(c, -0.03, cv=cv))
     else:
         arm(cv, [(236, 560), (250, 780), (380, 800)], [40, 36, 30], [40, 34, 30], tu, tsh, thi, cuff=thi)
         arm(cv, [(640, 560), (640, 790), (480, 800)], [42, 38, 32], [42, 36, 32], tu, tsh, thi, cuff=thi)
         prayer_hands(cv, 428, 730, 1.2, p)
 
 
+ELIAS_B = dict(fw=0.97, chin=1.06, jaw_w=1.04, brow_ridge=0.5, nose="straight", nose_p=0.25, eye_tilt=0.2, lid=0.35,
+               brow_w=1.05, brow_y=3, cheekbone=1.0, mouth_w=0.94, corners=0.1)
+
+
 def elias_head(cv, p, ex, blink, talk=False):
-    h = Head(cv, HX, HY, HS, p, ex, talk=talk, blink=blink, jaw=1.08, age=0.3, rot=-3)
+    h = Head(cv, HX, HY, HS, p, ex, talk=talk, blink=blink, jaw=1.08, age=0.15, rot=-7, build=ELIAS_B)
     elias_hair(h, "back")
     h.neck([(-40, 80), (46, 62), (60, 120), (68, 172), (-52, 176), (-46, 128)])
     h.draw_face()
@@ -267,15 +303,20 @@ def mira_body(cv, p, ex):
         arm(cv, [(590, 600), (580, 810), (460, 820)], [34, 30, 26], [34, 30, 26], g, gs, gh, cuff=C["shirt"])
         prayer_hands(cv, 426, 760, 1.05, p)
     else:
-        # hands clasped in front at the waist (the near hand over the far one)
-        arm(cv, [(270, 600), (282, 800), (380, 900)], [34, 30, 26], [34, 30, 26], g, gs, gh, cuff=C["shirt"])
-        arm(cv, [(590, 600), (586, 810), (480, 900)], [34, 30, 26], [34, 30, 26], g, gs, gh, cuff=C["shirt"])
-        fist(cv, 400, 904, 1.05, 80, p)
-        hooked_hand(cv, 452, 890, 1.05, -60, p)
+        # far arm hangs loose, hand half-open at the skirt; near hand comes up and closes round the little cross
+        arm(cv, [(272, 600), (256, 800), (270, 920)], [34, 30, 26], [34, 30, 26], g, gs, gh, cuff=C["shirt"])
+        hand(cv, 270, 922, 1.3, -6, p, flip=True, curl=(0.3, 0.38, 0.46, 0.55), thumb=(0.35, 0.3), yaw=-35)
+        arm(cv, [(588, 600), (600, 790), (500, 700)], [34, 30, 26], [34, 30, 26], g, gs, gh, cuff=C["shirt"])
+        hand(cv, 506, 706, 1.3, 80, p, flip=True, curl=(0.55, 0.72, 0.8, 0.86), thumb=(0.75, 0.35), yaw=25)
+
+
+MIRA_B = dict(fw=1.07, crown=1.1, mid=0.86, chin=0.82, jaw_w=0.86, nose="button", eye_s=1.1, eye_round=0.45,
+              iris_s=1.12, brow_w=0.72, brow_arch=0.5, brow_col=hexc("#4a2a1a"), mouth_w=0.9, lip=1.15,
+              gap_tooth=True, freckles=16)
 
 
 def mira_head(cv, p, ex, blink, talk=False):
-    h = Head(cv, HX, HY + 30, 1.36, p, ex, talk=talk, blink=blink, jaw=0.8, age=0.0, rot=-2)
+    h = Head(cv, HX, HY + 30, 1.36, p, ex, talk=talk, blink=blink, jaw=0.8, age=0.0, rot=6, build=MIRA_B)
     # a child's face: brows higher and softer, eyes a touch more open
     h.e["bi"] -= 6
     h.e["bl"] += 2
@@ -346,22 +387,30 @@ def tomas_body(cv, p, ex):
     pr.auto(p["skin_sh"], d=24).rim(p["rim"], d=4, dirv=(1, -0.2), inset=0)
     for a, b in (((660, 720), (580, 670)), ((640, 740), (570, 690))):
         cv.stroke([a, b], 0.3, 1.4, 0.3, col=p["skin_dp"], clip=fa)   # forearm muscle / hair strokes
-    hooked_hand(cv, 520, 600, 1.35, 30, p)
-    # far arm: holds the mason's hammer
-    arm(cv, [(210, 600), (200, 790), (210, 870)], [52, 46, 36], [50, 44, 36], t, ts, th, cuff=th)
-    # mason's hammer (bush/scabbling head) held head-up at the fist: drawn after the arm so it reads
-    hm = cv.poly([(186, 640), (204, 640), (206, 846), (186, 846)])
-    cv.part(hm, hexc("#8a6440"), ink=2.6).auto(hexc("#5a3e26"), d=6)
-    head = cv.poly([(140, 600, 'c'), (250, 596, 'c'), (252, 652, 'c'), (140, 656, 'c')])
-    pr = cv.part(head, hexc("#6e6c6a"), ink=3.0)
-    pr.auto(hexc("#3c3a3a"), d=10, dirv=(0, 1)).hi(hexc("#a8a4a0"), d=6)
-    for x in range(148, 246, 10):
-        cv.stroke([(x, 604), (x, 648)], 0.6, 0.8, 0.6, col=hexc("#3c3a3a"), clip=head)
-    fist(cv, 196, 870, 1.4, -84, p)
+    # thumb hooked behind the apron strap, fingers hanging over it
+    hand(cv, 540, 640, 1.75, 62, p, flip=True, curl=(0.45, 0.5, 0.55, 0.62), thumb=(0.1, 0.15), yaw=15)
+    # far arm: holds the mason's hammer, head-up
+    arm(cv, [(210, 600), (214, 790), (250, 850)], [52, 46, 36], [50, 44, 36], t, ts, th, cuff=th)
+    hx = 150
+
+    def hammer():
+        hm = cv.poly([(hx - 10, 640), (hx + 10, 640), (hx + 11, 900), (hx - 9, 900)])
+        cv.part(hm, hexc("#8a6440"), ink=2.6).auto(hexc("#5a3e26"), d=6)
+        head = cv.poly([(hx - 56, 600, 'c'), (hx + 54, 596, 'c'), (hx + 56, 652, 'c'), (hx - 56, 656, 'c')])
+        pr = cv.part(head, hexc("#6e6c6a"), ink=3.0)
+        pr.auto(hexc("#3c3a3a"), d=10, dirv=(0, 1)).hi(hexc("#a8a4a0"), d=6)
+        for x in range(hx - 48, hx + 50, 10):
+            cv.stroke([(x, 604), (x, 648)], 0.6, 0.8, 0.6, col=hexc("#3c3a3a"), clip=head)
+    grip(cv, 254, 852, 1.8, 96, p, flip=True, yaw=30, between=hammer)
+
+
+TOMAS_B = dict(fw=1.06, crown=0.95, chin=1.06, jaw_w=1.18, brow_ridge=0.9, nose="broad", nose_p=0.2, eye_s=0.9,
+               lid=0.5, brow_w=1.25, brow_bushy=12, brow_col=hexc("#3a3030"), mouth_w=1.05, corners=0.3,
+               cheekbone=1.0, bags=0.7)
 
 
 def tomas_head(cv, p, ex, blink, talk=False):
-    h = Head(cv, HX, HY, HS, p, ex, talk=talk, blink=blink, jaw=1.15, age=0.8, rot=-2)
+    h = Head(cv, HX, HY, HS, p, ex, talk=talk, blink=blink, jaw=1.15, age=0.85, rot=-1, build=TOMAS_B)
     hb = h.poly([(-60, -74), (-50, -112), (-10, -136), (40, -132), (76, -104), (92, -56), (88, 10), (60, 30), (10, -20)])
     h.cv.part(hb, p["hair_sh"], ink=3.2 * h.s)
     h.neck([(-44, 80), (50, 62), (66, 120), (76, 172), (-60, 176), (-52, 128)])
@@ -413,21 +462,31 @@ def anselm_body(cv, p, ex):
     # wide surplice sleeves, both hands holding the breviary at the chest
     arm(cv, [(220, 640), (230, 830), (340, 820)], [44, 48, 54], [44, 48, 54], *X("#e6e0d2", "#aaa494", "#fbf8f0"))
     arm(cv, [(640, 640), (650, 830), (540, 820)], [44, 48, 54], [44, 48, 54], *X("#e6e0d2", "#aaa494", "#fbf8f0"))
-    bk = cv.poly([(330, 730), (520, 716), (530, 860), (340, 878)])
-    pr = cv.part(bk, hexc("#5a2a24"), ink=3.4)
-    pr.auto(hexc("#381a16"), d=16).hi(hexc("#7e4034"), d=8)
-    pg = cv.poly([(340, 872), (530, 856), (532, 868), (342, 886)])
-    cv.part(pg, hexc("#e8dcc0"), ink=2.0)
-    cv.stroke([(380, 760), (488, 750)], 1.2, 1.6, 1.2, col=hexc("#c8a050"), clip=bk)   # blind-tooled border
-    cv.stroke([(384, 840), (494, 830)], 1.2, 1.6, 1.2, col=hexc("#c8a050"), clip=bk)
-    cv.stroke([(432, 770), (434, 824)], 2.0, 2.0, 2.0, col=hexc("#c8a050"), clip=bk)
-    cv.stroke([(412, 790), (456, 786)], 2.0, 2.0, 2.0, col=hexc("#c8a050"), clip=bk)
-    hooked_hand(cv, 336, 760, 1.15, 70, p)
-    hooked_hand(cv, 528, 748, 1.15, -70, p, flip=True)
+    def book():
+        bk = cv.poly([(330, 730), (520, 716), (530, 860), (340, 878)])
+        pr = cv.part(bk, hexc("#5a2a24"), ink=3.4)
+        pr.auto(hexc("#381a16"), d=16).hi(hexc("#7e4034"), d=8)
+        pg = cv.poly([(340, 872), (530, 856), (532, 868), (342, 886)])
+        cv.part(pg, hexc("#e8dcc0"), ink=2.0)
+        cv.stroke([(380, 760), (488, 750)], 1.2, 1.6, 1.2, col=hexc("#c8a050"), clip=bk)   # blind-tooled border
+        cv.stroke([(384, 840), (494, 830)], 1.2, 1.6, 1.2, col=hexc("#c8a050"), clip=bk)
+        cv.stroke([(432, 770), (434, 824)], 2.0, 2.0, 2.0, col=hexc("#c8a050"), clip=bk)  # a plain cross, gilt
+        cv.stroke([(412, 790), (456, 786)], 2.0, 2.0, 2.0, col=hexc("#c8a050"), clip=bk)
+    # far hand grips the book's spine edge (fingers behind it, thumb over the board); the near hand lies flat on
+    # the cover with long thin fingers - an old priest's hand, knuckly
+    grip(cv, 300, 806, 1.6, -92, p, between=book, tight=0.6, yaw=-25)
+    hand(cv, 560, 770, 1.6, 104, p, flip=True, curl=(0.12, 0.08, 0.15, 0.25), spread=0.35, thumb=(0.2, 0.1), yaw=8)
+
+
+ANSELM_B = dict(fw=0.9, crown=1.08, mid=1.08, chin=1.04, jaw_w=0.82, brow_ridge=0.9, nose="aquiline", nose_p=0.6,
+                eye_s=0.92, lid=0.85, eye_tilt=-0.35, brow_w=0.8, brow_bushy=16, brow_col=hexc("#d4d0d0"),
+                brow_arch=0.45, mouth_w=0.9, lip=0.8, corners=0.45, cheek_hollow=0.8, cheekbone=1.0, temple=1.0,
+                bags=1.0)
 
 
 def anselm_head(cv, p, ex, blink, talk=False):
-    h = Head(cv, HX + 10, HY + 26, 1.24, p, ex, talk=talk, blink=blink, jaw=0.96, age=1.0, rot=6)   # stooped
+    h = Head(cv, HX - 6, HY + 34, 1.24, p, ex, talk=talk, blink=blink, jaw=0.96, age=1.0, rot=10,
+             build=ANSELM_B)   # stooped, head craned forward
     # bald crown behind the face (tonsure) + the ring of grey hair round the back and over the ear
     sk = h.poly([(-50, -100), (-20, -132), (30, -134), (70, -110), (88, -60), (80, -20), (40, -40)])
     pr = h.cv.part(sk, p["skin"], ink=3.2 * h.s)
@@ -513,28 +572,38 @@ def soldier_body(cv, p, ex, sur, mail_body=False, weapon="bill"):
         cv.stroke([(712, 110), (726, 50), (738, 8)], 0.6, 1.4, 0.4, col=hexc("#dfe2e6"), clip=bl)   # honed edge
         sp = cv.poly([(704, 120), (740, 112), (744, 122), (706, 134)])
         cv.part(sp, hexc("#6e7076"), ink=2.4).auto(hexc("#3c3e46"), d=4)
-        arm(cv, [(680, 620), (690, 800), (590, 730)], [56, 50, 40], [56, 48, 40], sleeve[0], sleeve[1], sleeve[3],
+        arm(cv, [(680, 620), (700, 800), (650, 752)], [56, 50, 40], [56, 48, 40], sleeve[0], sleeve[1], sleeve[3],
             cuff=sleeve[2])
-        fist(cv, 578, 720, 1.45, 15, p)
-        arm(cv, [(200, 620), (190, 830), (250, 920)], [56, 50, 40], [56, 48, 40], sleeve[0], sleeve[1], sleeve[3],
+        grip(cv, 654, 752, 1.9, 104, p, flip=True, yaw=35,
+             between=lambda c: shaft_seg(cv, 485 + (1070 - c[1]) * 0.238, c[1] - 70, 485 + (930 - c[1]) * 0.238,
+                                         c[1] + 70, "#7a5636", "#4c3422", 12))
+        # far thumb hooked in the belt, fingers hanging over it: a man at ease with violence
+        arm(cv, [(200, 620), (186, 820), (240, 906)], [56, 50, 40], [56, 48, 40], sleeve[0], sleeve[1], sleeve[3],
             cuff=sleeve[2])
-        hooked_hand(cv, 268, 930, 1.4, -10, p)
+        hand(cv, 244, 906, 1.8, -24, p, curl=(0.5, 0.55, 0.62, 0.7), thumb=(0.05, 0.1), yaw=-15)
     else:
-        staff_v(cv, 190, 170, col="#6e4e30", sh="#40281a", w=11)   # spear shaft (head above the frame)
-        arm(cv, [(200, 620), (220, 820), (200, 860)], [56, 50, 40], [56, 48, 40], sleeve[0], sleeve[1], sleeve[3],
+        arm(cv, [(200, 620), (232, 800), (250, 850)], [56, 50, 40], [56, 48, 40], sleeve[0], sleeve[1], sleeve[3],
             cuff=sleeve[2])
-        fist(cv, 186, 858, 1.45, -6, p)
-        arm(cv, [(680, 620), (690, 830), (620, 920)], [56, 50, 40], [56, 48, 40], sleeve[0], sleeve[1], sleeve[3],
+        grip(cv, 254, 852, 1.85, 96, p, flip=True, yaw=30,   # spear shaft (head above the frame)
+             between=lambda c: staff_through(c, -0.025, col="#6e4e30", sh="#40281a", w=11, cv=cv))
+        # near arm hangs slack, the hand open and empty
+        arm(cv, [(680, 620), (700, 830), (690, 920)], [56, 50, 40], [56, 48, 40], sleeve[0], sleeve[1], sleeve[3],
             cuff=sleeve[2])
-        hooked_hand(cv, 600, 930, 1.4, 10, p, flip=True)
+        hand(cv, 690, 922, 1.8, 8, p, curl=(0.22, 0.3, 0.38, 0.45), thumb=(0.3, 0.2), yaw=-40)
 
 
 def corrado_body(cv, p, ex):
     soldier_body(cv, p, ex, ("#6e3a32", "#4a2420", "#5a2620", "#8e5446"), mail_body=False, weapon="bill")
 
 
+CORRADO_B = dict(fw=1.1, crown=0.9, mid=0.95, chin=1.1, jaw_w=1.3, brow_ridge=1.3, nose="broken", nose_p=0.3,
+                 eye_s=0.84, lid=0.6, eye_tilt=-0.1, brow_w=1.4, brow_y=5, brow_len=1.1, mouth_w=1.08, lip=0.9,
+                 corners=0.6, cheekbone=1.0,
+                 scar=[[(16, -50), (20, -34)], [(30, 2), (26, 30), (18, 62), (16, 84)]])   # split brow, cheek cut
+
+
 def corrado_head(cv, p, ex, blink, talk=False):
-    h = Head(cv, HX, HY + 24, HS, p, ex, talk=talk, blink=blink, jaw=1.22, age=0.6, rot=-2)
+    h = Head(cv, HX - 8, HY + 30, HS, p, ex, talk=talk, blink=blink, jaw=1.22, age=0.55, rot=-9, build=CORRADO_B)
     hb = h.poly([(30, -60), (80, -70), (96, -20), (84, 30), (50, 20)])
     h.cv.part(hb, p["hair_sh"], ink=3.0 * h.s)
     h.neck([(-50, 80), (56, 60), (76, 120), (86, 176), (-66, 180), (-58, 128)])
@@ -557,8 +626,13 @@ def remnant_body(cv, p, ex):
     soldier_body(cv, p, ex, ("#7a4a3c", "#523026", "#64302a", "#98604c"), mail_body=True, weapon="spear")
 
 
+REMNANT_B = dict(fw=0.92, mid=1.06, chin=1.1, jaw_w=0.9, nose="straight", nose_p=0.45, eye_s=0.9, lid=0.3,
+                 eye_round=0.25, brow_w=0.9, brow_arch=0.3, cheek_hollow=1.0, temple=1.0, bags=1.0, mouth_w=0.9,
+                 corners=0.35, lip=0.8)
+
+
 def remnant_head(cv, p, ex, blink, talk=False):
-    h = Head(cv, HX, HY + 24, HS, p, ex, talk=talk, blink=blink, jaw=1.05, age=0.7, rot=-2)
+    h = Head(cv, HX + 6, HY + 34, HS, p, ex, talk=talk, blink=blink, jaw=1.0, age=0.6, rot=4, build=REMNANT_B)
     # mail coif: frames the face, covers the neck and the throat, drapes onto the shoulders
     coif = h.poly([(-80, -96), (-40, -132), (30, -136), (86, -104), (110, -40), (116, 60), (120, 150), (150, 210),
                    (-120, 214), (-90, 150), (-70, 120)])
@@ -575,6 +649,16 @@ def remnant_head(cv, p, ex, blink, talk=False):
     kettle_hat(h, steel="#72757c", rust="#7a4a30")
     return h
 
+
+# Each character's attitude (asymmetric, not a front-on mannequin)
+POSES = {
+    "elias": pose(lean=-0.05, tilt=0.07),              # leaning into the road, near shoulder dropped to the grip
+    "mira": pose(lean=0.03, tilt=-0.06),               # head-up, shoulder hitched: a question coming
+    "tomas": pose(lean=0.06, tilt=0.04),               # weight back, chest out, master of his yard
+    "anselm": pose(lean=-0.02, curve=-0.25, tilt=0.05),  # stooped, shoulders rounded over the book
+    "corrado": pose(lean=-0.08, tilt=-0.08),           # pushing forward, bill-shoulder squared up
+    "remnant": pose(lean=0.04, tilt=0.09),             # slumped, the slack arm's shoulder dropping
+}
 
 CHARS = {
     "elias": (elias_pal, elias_body, elias_head),
@@ -593,8 +677,9 @@ def render(who, ex, blink=False, body_cache=None):
     if body_cache is not None and pose in body_cache:
         cv = copy.deepcopy(body_cache[pose])
     else:
-        cv = Canvas(W, H, S=2, seed=hash(who) % 1000)
+        cv = Canvas(W, H, S=2, seed=sum(map(ord, who)) % 1000)
         cv.tex_strength.update({1: 1.0})
+        cv.pre = POSES.get(who)
         bf(cv, p, ex)
         if body_cache is not None:
             body_cache[pose] = copy.deepcopy(cv)

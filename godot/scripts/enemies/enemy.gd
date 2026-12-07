@@ -543,26 +543,33 @@ func combat_context(deliberate: bool) -> Dictionary:
 	return c
 
 func _drop_weapons() -> void:
+	# v0.3: weapons fall IN the lane plane and lie flat along the street. A free RigidBody could
+	# tumble toward the camera and prop itself against the foreground lip, leaving a giant pike shaft
+	# hanging from the top of the frame (release-v02c slice_05). Scripted fall = deterministic.
+	var t: Vector3 = level.rail.tangent(u) if level and "rail" in level and level.rail else Vector3.RIGHT
+	var sd: Vector3 = level.rail.side(u) if level and "rail" in level and level.rail else Vector3.BACK
+	var gy: float = level.ground_at(u, lat, 100.0) if level and level.has_method("ground_at") else global_position.y
+	var k := 0
 	for part in weapon_parts:
 		if not is_instance_valid(part):
 			continue
 		var pose := part.global_transform
-		var body := RigidBody3D.new()
-		body.mass = 2.0
-		body.collision_layer = 8
-		body.collision_mask = 1
-		body.continuous_cd = true
-		level.add_child(body)
-		body.global_transform = pose
-		part.reparent(body, true)
-		var shape := CollisionShape3D.new()
-		var box := BoxShape3D.new()
-		box.size = Vector3(0.16, 1.0, 0.16)
-		shape.shape = box
-		shape.position.y = 0.5
-		body.add_child(shape)
-		body.angular_velocity = Vector3(0.7, 0.3, 0.2)
-		get_tree().create_timer(15.0).timeout.connect(body.queue_free)
+		part.reparent(level, true)
+		part.global_transform = pose
+		# lie along the tangent (weapon long axis = local +Y), flat side down, just behind the body
+		var dir := t * (1.0 if k % 2 == 0 else -1.0)
+		var up_axis := Vector3.UP
+		var x_axis := dir.cross(up_axis).normalized()
+		var rest := Basis(x_axis, dir, x_axis.cross(dir).normalized())
+		var land := global_position + dir * 0.25 - sd * (0.15 + 0.12 * k)
+		land.y = gy + 0.025
+		var tw := part.create_tween()
+		tw.tween_property(part, "global_transform", Transform3D(rest, land), 0.42).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		tw.tween_property(part, "global_position", land + Vector3.UP * 0.05, 0.08).set_ease(Tween.EASE_OUT)
+		tw.tween_property(part, "global_position", land, 0.08).set_ease(Tween.EASE_IN)
+		tw.tween_interval(14.0)
+		tw.tween_callback(part.queue_free)
+		k += 1
 	weapon_parts.clear()
 	Fx.sfx("item.weapon.drop", center())
 

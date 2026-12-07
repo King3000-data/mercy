@@ -3,6 +3,7 @@ shader_type spatial;
 // distance), clamped to a world-space maximum for close-ups; brush-like variation along the surface.
 // If the mesh carries smoothed outline normals in COLOR (rgb = n*0.5+0.5, a = width scale) set use_color_normals.
 render_mode unshaded, cull_front, depth_draw_opaque, shadows_disabled, fog_disabled, specular_disabled;
+#include "res://shaders/drawn/drawn_drape.gdshaderinc"
 
 uniform vec4 ink : source_color = vec4(0.07, 0.05, 0.07, 1.0);
 uniform float width_px = 2.6;
@@ -30,6 +31,7 @@ float vnoise(vec3 x) {
 
 void vertex() {
 	vec3 n = NORMAL;
+	drawn_drape(VERTEX, n, TIME);
 	float wscale = 1.0;
 	if (use_color_normals) {
 		n = normalize(COLOR.rgb * 2.0 - 1.0);

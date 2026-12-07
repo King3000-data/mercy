@@ -44,13 +44,17 @@ static func dress(visual: CharacterModel, kind: String) -> void:
 		# crown and brim meet at a hard angle, brim is flat-sectioned and wider than the shoulders' half).
 		var hat := MeshInstance3D.new()
 		hat.name = "KettleHat"
-		hat.mesh = kettle_hat()
+		if _hat_mesh == null:
+			_hat_mesh = kettle_hat()   # built once per run, shared (immutable geometry)
+		hat.mesh = _hat_mesh
 		hat.material_override = mat
 		hat.position.y = -0.005
 		rest.add_child(hat)
 		for m in look._cloth_mats:
 			if "gambeson" in m.resource_name:
 				m.set_shader_parameter("dye",Color("843b38") if kind != "crossbow" else Color("646c66"))
+
+static var _hat_mesh: ArrayMesh
 
 static func _horn(side: float) -> ArrayMesh:
 	var st:=SurfaceTool.new();st.begin(Mesh.PRIMITIVE_TRIANGLES)
