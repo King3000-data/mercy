@@ -171,6 +171,48 @@ Elias may receive only after confession and only at Mass. This happens at Easter
 - **They never rival God.** They can be immensely destructive within what is permitted: storms, beasts, possessions, the collapse of a nave (Job 1:16–19; Mk 5:13). They are always driven off by God's power, through angels, the saints' intercession, the Church's exorcism and prayer, and never killed by men.
 - Game implementation: 09 §12 (the Door track); boss scale: 06 §4.
 
+### 5.6 Indulgences (exact teaching and 1300 practice; binding on every text)
+
+**What an indulgence is.** The Church, by the authority Christ gave it, remits before God the **temporal punishment** still due for sins whose **guilt has already been forgiven**, in the sacrament of penance or by perfect contrition [S: the doctrine as taught by Alexander of Hales, Albert, Bonaventure, Aquinas; CCC 1471 as the modern check].
+
+**What it is not, ever:**
+- It **never forgives sin** (guilt). Forgiveness comes through contrition and absolution.
+- It is **never permission for future sin**. An indulgence "for sins to come" does not exist.
+- It is **never a ticket to heaven** and never changes the state of a soul in mortal sin.
+- It does **nothing without contrition and confession** where the grant requires them (the 1300 bull requires both). The person must be in grace when the work is completed.
+- It is **never bought**. Alms may be one of a grant's works; salvation is never for sale.
+
+**Where it comes from.** The **treasury of the Church**: the superabundant merits of Christ, and of the Virgin and the saints in Him, which the Church dispenses. The theology was taught before 1300: Alexander of Hales (*Summa* IV), Albert, Bonaventure (*In IV Sent.* d.20), Aquinas (*In IV Sent.* d.20; gathered as *ST* Suppl. q.25–27). The **papal definition** came later: Clement VI, *Unigenitus Dei Filius* (1343). **Flag it as "taught in 1300; defined 1343"** [S].
+
+**Granted by authority, with conditions.** Pope and bishops grant indulgences, and the conditions decide everything. A bishop's grant in 1300 was usually limited, after Lateran IV, to 40 days for an ordinary feast and a year for a church dedication (c.62) [S].
+
+**The 1300 Jubilee: *Antiquorum habet fida relatio* (22 February 1300)** [S: *Extravagantes communes* V.9.1; text in Thurston 1900].
+- **Grant:** to all *"vere poenitentibus et confessis"* (truly penitent and confessed) who visit the basilicas of the Apostles Peter and Paul with reverence, during 1300: *"non solum plenam et largiorem, immo plenissimam omnium suorum… veniam peccatorum"* ("not only full and ample, but the most full pardon of all their sins") [wording to be proofed against the Friedberg edition before shipping].
+- **"Venia peccatorum" means remission of the punishment due**, in the language of the time. The guilt was already forgiven by confession, which the bull requires. Game text must gloss it so a modern player does not read "sins forgiven by visiting".
+- **Days:** Romans, at least **30** days, consecutive or not, at least once a day; pilgrims and others, **15** days.
+- **For the dead: not available in 1300.** The bull grants nothing to the dead. The explicit papal teaching that indulgences can be applied to the souls in purgatory *per modum suffragii* (by way of suffrage) is later (Sixtus IV, *Salvator noster*, 1476) [S]. **The game never applies the Jubilee to the dead.** The dead are helped, as Lyon II teaches, by Masses, prayers, alms and works of piety.
+- **Hindered pilgrims:** the bull has no clause for them (09 §6). Priests in the game speak only of **hope in God's mercy**, never of a right.
+
+**Abuse is real, and the game marks it as wrong.** False pardoners, forged indulgence letters and fake relics were real. Lateran IV c.62 condemned the sale of relics, false relics and alms-collectors who deceive [S]. In MERCY they are **villains** (01 §1: the Jubilee profiteers). Every scene with one is framed as fraud, rebuked by a real priest or friar or the Penitentiary, and their letters are worthless items with the codex line *"Forged. No one can sell God's mercy."* The game **never shows salvation being bought**.
+
+**Later errors never presented as true** (they may appear only as a character's mistaken opinion, and are answered):
+- "Indulgences are meaningless"; "faith alone"; "there is no purgatory" (Reformation-era denials).
+- "A paid indulgence frees a soul" ("as soon as the coin rings…": the Tetzel jingle, 1517) and any magic-ticket thinking.
+- Superstition: carrying a letter as a charm, counting visits as a mechanical spell, buying a pardon for a sin not yet committed.
+
+**In gameplay.** The Jubilee is a **spiritual reality earned by grace and conditions**: contrition, confession, and the reverent visits. Its effect is **remission of temporal punishment**, which only affects the `temporal` value and therefore the purgatory outcome (17 §4c). **It is never a power-up**, never a stat, never a buff in combat.
+
+**Indulgence wording checklist** (every string, codex page and line of dialogue that mentions indulgences must pass):
+- [ ] Says **temporal punishment**, or glosses "pardon" as such; never "sins forgiven" by an indulgence alone.
+- [ ] States or implies the conditions: **truly penitent and confessed**, plus the works.
+- [ ] No price, sale or purchase, except in a villain's mouth framed as fraud.
+- [ ] Does not apply the Jubilee to the dead.
+- [ ] Does not promise heaven.
+- [ ] Does not imply licence for future sin.
+- [ ] Quotes the bull only from the verified text; marks paraphrase as paraphrase.
+- [ ] Flags *Unigenitus* (1343) and Sixtus IV (1476) as **after 1300** where they are mentioned.
+- [ ] Reviewed against this section before shipping.
+
 ## 6. Prayers: Latin texts for 1300
 
 | Prayer | Text and form to use | Status |
@@ -237,6 +279,7 @@ Elias may receive only after confession and only at Mass. This happens at Easter
 - Crucifix types: Giunta Pisano (Bologna, San Domenico); Coppo di Marcovaldo (San Gimignano); en.wikipedia "Crucifix (Cimabue, Arezzo)" (c.1267–71); en.wikipedia "Giotto's Crucifix at Santa Maria Novella" (crossed legs and single nail, after Nicola Pisano's Lucca lunette c.1270); travelingintuscany.com (SMN dated c.1288–89, the predecessors' two foot nails); engramma.it n.42 (the coexistence of the two types in the 13th c.).
 - Eucharist and sacrilege: Lateran IV (1215) c.1; Aquinas, *Summa theologiae* III q.76–77; II-II q.99 a.3 (newadvent.org/summa).
 - Demons: Lateran IV c.1; Aquinas *ST* I q.63–64, q.114; Job 1–2; 1 Pt 5:8; Mk 5.
+- Indulgences: Boniface VIII, *Antiquorum habet fida relatio* (1300), *Extravagantes communes* V.9.1 (Friedberg, *Corpus Iuris Canonici* II); Lateran IV c.62; Bonaventure, *In IV Sent.* d.20; Aquinas, *In IV Sent.* d.20 (*ST* Suppl. q.25–27); Clement VI, *Unigenitus* (1343); Sixtus IV, *Salvator noster* (1476); H. Thurston, *The Holy Year of Jubilee* (1900); N. Paulus, *Geschichte des Ablasses im Mittelalter* (1922–23); CCC 1471–1479.
 - Host-desecration libel: Paris (Rue des Billettes) 1290; Röttingen 1298 (see M. Rubin, *Gentile Tales*, 1999).
 - Santa Maria Assunta, Monteriggioni: it.wikipedia (church; Pieve di Marmoraia, which gives the 1296 elevation); CEI *Chiese italiane* record 5421; comune.monteriggioni.si.it (castle 1213/14–1219); museisenesi.org.
 - Fourth Lateran Council canons 20, 21, 62: Fordham Medieval Sourcebook (fordham.edu/halsall/basis/lateran4.asp); EWTN Library.

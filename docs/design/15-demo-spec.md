@@ -64,7 +64,7 @@ Codes: **[C]** combat, **[E]** exploration, **[M]** moral beat (named record), *
 
 | # | Scene | Mins | Content | Systems shown |
 |---|---|---|---|---|
-| O | **Opening: "In the Beginning Was Love"** | 4 | The Trinity and creation sequence (20), framed as Anselm teaching Mira the night before. Skippable after first viewing | Tone; theology; the stakes |
+| O | **Opening: "In the Beginning Was Love"** | 4 | The Trinity and creation sequence (20), framed as Anselm teaching Mira the night before. Skippable at any time, first play included | Tone; theology; the stakes |
 | P1 | **Card** | 0.5 | "*Thursday of the second week of Lent, the tenth day of March, in the Year of Our Lord 1300. Monteriggioni, a castle of the Commune of Siena.*" | Calendar |
 | P2 | **Compline ends** | 3 | Anselm finishes *Te lucis*. Elias asks to keep vigil before the pilgrimage. Anselm shows the locked aumbry and lamp: "Keep the lamp. It keeps watch with Him." | [L] Layout per 13. Lenten veil before the sanctuary. Cross unveiled |
 | P3 | **The vigil** | 8 | Free roam of the nave: trim candles; read the painted dedication board (fictional text: SANCTA MARIA, the year MCCXXXV, and the peace with Florence sworn in this nave [S for the 1235 peace]); the new font (1296); the new bell's date (1299, real); the gold-ground Madonna and Child enthroned (05). Mira sneaks in; a whispered talk about Mother. Tomas sits at the back and won't say why he can't sleep | [E] Tutorial movement, kneel/pray (hold), lore codex |

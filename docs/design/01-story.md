@@ -34,7 +34,7 @@ The old plan had Count Ruggero of Valcorvo, a grieving noble who sold his soul i
 - **Why it was not the Count.** The old plan had the Count seeking the Eucharist with no stated reason. Now the reason is the pact's demand for insult, and the plan's goal is public despair.
 
 ### Concept B — "The Year of Pardon"
-Jubilee profiteering is the enemy. Innkeepers, toll-lords, false pardoners and a Sienese banking house traffic pilgrims, sell forged relics and indulgence "letters", and kidnap the stranded for ransom. Mira is taken as ransom stock.
+Jubilee profiteering is the enemy. Innkeepers, toll-lords, false pardoners and a Sienese banking house traffic pilgrims, sell forged relics and fake indulgence "letters", and kidnap the stranded for ransom. **Their fraud is always shown as fraud** and is rebuked by the Church's own priests and friars (13 §5.6); the game never shows salvation being bought. Mira is taken as ransom stock.
 - *Moral question:* can grace be sold, and what do you owe people who sell it?
 - *Not cheesy because* it is mundane and was real (Villani notes the money Rome made; the Church condemned simony). *Weakness:* there is no single human face to love or hate.
 
@@ -186,7 +186,7 @@ Cards per ending, then home. Santa Maria Assunta's roof rebuilt or not; who ligh
 
 ## 8. Elias's arc (all branches)
 
-**The fallen road.** If Elias turns, the enemy does not leave him alone. It recruits him. Bernardo writes to him as a brother in grievance (Tomas's guilt is the bond), and the demon offers him the mirror of Ugolino's pact. He can become their instrument: opening a gate at Farfa, handing over the pyx, killing at the Vigil. Each stage has an off-ramp (09 §13). The only point of no return is dying unrepentant (17 §4a). The opening sequence (20) sets out what is at stake: we are made by Love, for God.
+**The fallen road.** If Elias turns, the enemy does not leave him alone. It recruits him. Bernardo writes to him as a brother in grievance (Tomas's guilt is the bond), and the demon offers him the mirror of Ugolino's pact. He can become their instrument: opening a gate at Farfa, handing over the pyx, killing at the Vigil. Each stage has an off-ramp (09 §13). The only point of no return is dying unrepentant (17 §4a). Elias can die permanently only at authored moments (17 §4b): saving others on the light path, or on the dark path in a redemption fight he won't yield, in the demons' betrayal, or in St Michael's trial at the Lateran (06 §5, 12-D), when the Church prays and God answers. In grace he goes to purgatory, helped by the prayers of those he saved (17 §4c). The opening sequence (20) sets out what is at stake: we are made by Love, for God.
 
 
 | Stage | Acts | Interior | Shown by |

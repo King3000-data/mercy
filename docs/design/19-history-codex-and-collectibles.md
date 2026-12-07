@@ -35,14 +35,14 @@ Each Real History entry is unlocked by picking up a **findable object**. The obj
 | Trade tools | A mason's square, a charcoal-burner's rake, a pilgrim's badge mould | Workshops, camps |
 | Pilgrim badges | Lead badges of St Peter's keys and the Veronica | Pilgrim graves, markets in Rome |
 
-**Rewards (small):** each pickup gives a few denari or one minor consumable. Every 10 Real History entries gives +1 inventory slot for consumables (max +5); completing a region's set gives a **title** for the journal ("Reader of Siena") and a short narrated recap. **No combat stats.** Real History counts toward 100% (07 §4): 120 entries are needed in the full game.
+**Rewards (small):** each pickup gives a few denari or one minor consumable. Every 10 Real History entries gives +1 inventory slot for consumables (max +5); completing a region's set gives a **title** for the journal ("Reader of Siena") and a short narrated recap. **No combat stats.** Real History counts toward 100% (07 §4): 125 entries are needed in the full game.
 
 ## 3. Counts
 
 | Scope | Real History entries | Lore entries |
 |---|---|---|
 | **Demo** (Prologue + Act 1) | **20** (§4) | ~25 |
-| **Full game** | **120** (§4 + §5) | ~150 |
+| **Full game** | **125** (§4 + §5; RH-121–122 are defined in 20 §7) | ~150 |
 
 ## 4. Demo entries (20): full text outline
 
@@ -69,7 +69,7 @@ Each entry: ID, title, the object that unlocks it, where, the facts the page sta
 | RH-017 | **The reserved Sacrament under lock** | Aumbry key (the church) | Lateran IV, canon 20, ordered that the Eucharist and the holy oils be kept locked in churches, so no one could take them for profane use | Lateran IV, c.20 |
 | RH-018 | **The paternoster cord** | Bone beads on a cord (Monna Lena's house) | Lay people counted repeated *Paternosters* and *Aves* on strings of beads. The full rosary of fifteen mysteries came later | Winston-Allen, *Stories of the Rose* (1997) |
 | RH-019 | **Dante's giants of Monteriggioni** — *written after 1300* | A pilgrim's later copy (bonus: given after the demo's last burial) | In *Inferno* XXXI.40–45 Dante compares the giants ringing the pit of hell to the towers crowning Monteriggioni's round wall. The *Inferno* was written after 1300 (c.1306–1314), though its story is set in Holy Week 1300 | Dante, *Inferno* XXXI.40–45; Britannica "Divine Comedy" |
-| RH-020 | **The Jubilee of 1300 announced** | Copy of a crier's notice (the abbey) | On 22 February 1300 Pope Boniface VIII issued *Antiquorum habet fida relatio*, granting full pardon of temporal punishment to pilgrims who, having confessed, visited the basilicas of St Peter and St Paul: 30 days for Romans, 15 for others | The bull (text in Thurston, *The Holy Year of Jubilee*, 1900) |
+| RH-020 | **The Jubilee of 1300 announced** | Copy of a crier's notice (the abbey) | On 22 February 1300 Pope Boniface VIII issued *Antiquorum habet fida relatio*, granting to those *"truly penitent and confessed"* who visited the basilicas of St Peter and St Paul *"the most full pardon"* (*plenissimam veniam*): in the language of the time, remission of the temporal punishment due to sins already forgiven. Romans had to visit for 30 days, others for 15. The bull grants nothing to the dead, and nothing for money | *Extravagantes communes* V.9.1; Thurston, *The Holy Year of Jubilee* (1900) |
 
 ## 5. Full game entries (RH-021 to RH-120)
 
@@ -188,7 +188,8 @@ One line each here; the shipped page is 120–250 words with the same sources.
 | 100 | Transubstantiation | Lateran IV, c.1 (1215) | Lateran IV |
 | 101 | Corpus Christi | Feast extended by Urban IV, 1264 | Bull *Transiturus* |
 | 102 | Purgatory at Lyon II | 1274 profession of faith | Lyon II (Denzinger 856–858) |
-| 103 | Indulgences | Remission of temporal punishment | Lyon II; Boniface's bull |
+| 103 | Indulgences | Remission of temporal punishment for sins already forgiven, granted by the Church on conditions; never forgiveness of guilt or licence to sin. The treasury theology was taught by Aquinas and Bonaventure; defined by Clement VI in 1343 (*After 1300* note); application to the dead taught explicitly by Sixtus IV in 1476 (*After 1300*) | Aquinas *ST* Suppl. q.25–27; *Unigenitus*; *Salvator noster*; CCC 1471 |
+| 125 | False pardoners and Lateran IV | Canon 62 (1215) forbade selling relics, showing new relics without papal approval, and deceiving alms-collectors | Lateran IV c.62 |
 | 104 | The Ave Maria in 1300 | The short, scriptural form | Thurston, "The Hail Mary" (1902) |
 | 105 | The Office of the canonical hours | Matins to Compline | *Regula Benedicti*; Durandus V |
 | 106 | Bells in Holy Week | Silent from the Gloria of Holy Thursday | Durandus |
@@ -209,6 +210,8 @@ One line each here; the shipped page is 120–250 words with the same sources.
 | 117 | Weights and measures | The Sienese *staio*, *braccio* | Bowsky |
 | 118 | Law on violence | Fines and penalties in city statutes | Constitutum 1262 |
 | 119 | Crossbows | Communal militias and the crossbow | Waley, *Siena and the Sienese* |
+| 123 | Dante's mountain of Purgatory — *After 1300* | *Purgatorio* (written c.1308–1315): a mountain in the southern sea, terraces of purgation, the earthly paradise at the top. An image, not doctrine; the doctrine is Lyon II (RH-102) | Dante, *Purgatorio* I–XXVII |
+| 124 | The Greeks and the fire of purgatory | At Lyon II (1274) and Florence (1438–39) the Greeks accepted purification after death but questioned a material fire; Lyon II's formula does not mention fire | Denzinger 856; Florence, *Laetentur caeli* |
 | 120 | Monteriggioni after 1300 — *After 1300* | Held by Siena until 1554, when it surrendered to the Medici and imperial army | comune.monteriggioni.si.it |
 
 ## 6. Lore collection (fiction)

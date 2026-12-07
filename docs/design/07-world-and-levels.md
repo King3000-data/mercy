@@ -64,7 +64,7 @@ MERCY is a **linear pilgrimage made of open hubs**. Each act centres on a hub to
 | Codex: People (named NPC entries) | ~120 |
 | Codex: Places | 60 |
 | Codex: Liber pages (texts) | 40 |
-| **Real History** collectibles (19; separate tab from Lore) | 122 |
+| **Real History** collectibles (19; separate tab from Lore) | 125 |
 | Bestiary (folklore + beasts + demons) | 35 |
 | Paternoster beads | 59 |
 | Mason's marks | 30 |

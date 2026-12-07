@@ -1,6 +1,6 @@
 # 20 — Opening: "In the Beginning Was Love" (the Trinity and creation)
 
-Status: **canon draft**. This is the game's first sequence, before the prologue card (15 beat O). Length is **about 4 minutes**. It can be skipped only after the first full viewing (16: an Options toggle, and a replay from the codex).
+Status: **canon draft**. This is the game's first sequence, before the prologue card (15 beat O). Length is **about 4 minutes**. It can be **skipped at any time, including the first play** (hold Cancel for 1 s), and replayed from the codex.
 
 **Doctrinal standard:** fully in line with Catholic teaching (13, opening definition). The texts it rests on are the Athanasian Creed (*Quicumque vult*); Lateran IV (1215), c.1 *Firmiter*; Lyon II (1274) on the procession of the Holy Spirit; and the Catechism of the Catholic Church §§232–267 (the Trinity), §§279–324 (creation), §§391–395 (the fall of the angels), §§1023–1037 (our end) as the modern check.
 
@@ -69,11 +69,12 @@ Anselm speaks in the vernacular, given in English with Tuscan colour. **Latin** 
 | Created free; the angels' refusal | Demons are fallen creatures and never God's equal (13 §5.5); St Michael's aid (06 §4a) |
 | Man's fall and the liar | The lying spirit and the Accuser; the off-ramps on the fallen road (09 §13) |
 | The Host is Jesus Himself | The stolen pyx (01 §2a); Elias's reverent carrying (03 §0.3) |
+| Mercy and its conditions | Confession, satisfaction and the Jubilee (13 §5.6): grace offered, never bought |
 | "If we let Him, we see Him face to face" | Heaven as the beatific vision; hell as a refusal, "He would not" (17 §4a) |
 | Mira at the aumbry | Mira, taken an hour later, is the person Elias crosses Italy for |
 
 ## 7. Codex unlocks
-- **Real History:** RH-100 (Transubstantiation, Lateran IV), plus two new entries: **RH-121 The Athanasian Creed** (Latin creed, 5th–6th c., recited at Prime on Sundays in the medieval Office) and **RH-122 Lateran IV, *Firmiter*** (1215: the Trinity, creation from nothing, the devil created good). The full-game total becomes 122 (19 §3).
+- **Real History:** RH-100 (Transubstantiation, Lateran IV), plus two new entries: **RH-121 The Athanasian Creed** (Latin creed, 5th–6th c., recited at Prime on Sundays in the medieval Office) and **RH-122 Lateran IV, *Firmiter*** (1215: the Trinity, creation from nothing, the devil created good). The full-game total is 125 (19 §3).
 - **Lore:** *Anselm's catechism* (the scene's text, replayable).
 
 ## 8. Production notes

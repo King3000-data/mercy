@@ -28,7 +28,7 @@ Its data matches `09-karma-and-morality.md` (soul and world model) and `godot/sc
 | `path` | `light` / `dark` / `returning` | decides enemy rosters and bosses (06 §4b) |
 | `elias_dies` | bool | Act 12 (§4a) |
 | `final_contrition` | bool (held pray while dying) | Act 12 (§4a) |
-| `temporal_debt` | `none` / `some` | restitution, penances, Jubilee visits begun (§4a) |
+| `temporal_debt` | `none` / `some` | restitution and penances outstanding; only a completed Jubilee in life clears it (13 §5.6) |
 | `vendetta.open` | list of heirs, e.g. `nuccio`, `meo` | executions without a pax |
 | `spared_redeemed` | count of spared characters whose record ends `redeemed` | 09 world layer |
 | `jubilee_begun` | bool | 09 §6 |
@@ -98,10 +98,25 @@ This comes to roughly **+15% of a single-path build**. Branching stays contained
 | 9 | **Those Who Were Spared** | `grace and mira == 'home' and spared_redeemed >= 5 and plot == 'foiled'` | Fires if not already 1–2. The people Elias spared are at the Vigil and hold the doors: Gano, Corrado, the Catalan boy, Baldo's scribe, the possessed man of Cortona. Their codex entries close. | Warm, earned. |
 | 10 | **The Penitent of Palestrina** | `mira == 'dead' and bernardo in ['reconciled','bound']` | Mira forgave Bernardo before she died (Act 10/12). Bernardo surrenders and asks Elias to be the one who brings him to the confessor. Elias does it. | Devastating and graceful. |
 
-| 11 | **Greater Love** (Jn 15:13) | `elias_dies and grace` (evaluated before 1–10) | Elias dies at the Vigil shielding Mira, or the pyx, or a stranger, by his own action. Then the particular judgment (§4a): **heaven** if `temporal_debt == 'none'`, otherwise **purgatory**. Mira's Easter is lived without him. | Grief and light. |
-| 12 | **The Instrument** | `elias_dies and not grace` (evaluated first) | Elias dies in the Remnant's line (09 §13). If he held pray at the end (`final_contrition`), the judgment is **purgatory**, the longest shown. If not, it is **hell**: the self-chosen loss of God (§4a). | The gravest ending. Never spectacle. |
+| 11 | **Greater Love** (Jn 15:13) | `elias_dies and grace` (evaluated before 1–10) | Elias dies in grace at one of the authored death points (§4b), usually shielding someone. The particular judgment (§4a) sends him to **purgatory**, always: he dies before making full satisfaction. The suffrages of the living (Masses, prayers, alms) shorten it; the Jubilee indulgence does not, because he died before completing it and it is not applied to the dead (§4c; 13 §5.6), and the scene ends with his entry into glory. Mira's Easter, if she lives, is lived without him. | Grief and light. |
+| 12 | **The Instrument** | `elias_dies and not grace` (evaluated first) | Elias dies on the fallen road (§4b: the demons' betrayal, the marshal's crossbows, St Michael's trial refused, or a redemption fight he would not yield in). If he held pray at the end (`final_contrition`), the judgment is **purgatory**, the longest shown. If not, it is **hell**: the self-chosen loss of God (§4a). | The gravest ending. Never spectacle. |
 
-**When Elias can die.** Only at the Vigil, and only by his own action: he steps into a blow that would kill Mira, a pilgrim or the priest holding the pyx, when no companion is alive to take it with him. On the fallen road he can die in the Remnant line, under the marshal's crossbows. Death elsewhere is a normal retry.
+**When Elias can die:** only at the **authored death points** in §4b. Each one leads to the judgment epilogue (§4a). **Ordinary combat deaths are always retries.**
+
+### 4b. Authored death points (permanent; each goes to the judgment)
+
+Each point is a moment the player **chooses into**: a held input, a refusal or a sacrifice. The game shows a quiet warning beat (a bell, the guardian angel's warmth, the music thinning) and a 5 s window before it becomes final. If Elias is in mortal sin, **the pray input stays live for his last breaths** (09 §13): holding it is perfect contrition and sets `final_contrition`.
+
+| # | Where | Path | What happens | Trigger |
+|---|---|---|---|---|
+| D1 | Act 4, Isola Maggiore: the burning reed-boats | Light | Elias goes back into the fire for the ferryman's children. If he has already sheltered two and Vartan is dead, the third trip kills him | Choose to go back a third time (prompted, never forced) |
+| D2 | Act 6, the Spoleto aqueduct in flood | Light | He holds the sluice chain so the pilgrim column can cross, and lets go only when the last is over | Hold the chain through the final prompt (12 s) |
+| D3 | Act 8, Farfa | Dark | He opened the postern (09 §13 Stage III). He can stand in the gate against En Berenguer's men alone to undo it; he dies there. **If he is in grace at that moment (he confessed to Dom Ilario minutes before), this is ending 11** | Choose "Hold the gate" |
+| D4 | Any redemption fight (06 §4b) | Dark | The friend stops refusing to kill only at the very end. If Elias reaches the last phase and still won't yield or listen, he forces the friend's hand, or the lawful men behind the friend shoot. He dies in the fight he would not stop | Refuse the yield and listen windows through the last phase |
+| D5 | Act 9 or 12, the demons' betrayal | Dark | When he wavers (prays, spares a man, tries to turn back) at a door-stage-4 moment, the demons turn on him (06 §4b): a demonic fight he can win, survive or die in. **Dying here while turning back, holding pray, is the clearest picture of grace at the last moment** | Die in the betrayal fight (an exception to retries: these fights are marked by a red-black frame) |
+| D6 | Act 12, the Vigil | Light | He steps into the blow that would kill Mira, a pilgrim or the priest holding the pyx | Hold guard in the blade's path |
+| D7 | Act 12, St Michael's trial (06 §5 Act 12-D) | Dark | He refuses to the end and fights until he falls | Refuse every surrender window |
+
 
 **Fallback:** if nothing matches, ending 2 or 4 is chosen by `plot`. The order is tested so that every combination reaches exactly one ending (a unit test for the godot team: enumerate the axes).
 
@@ -120,11 +135,27 @@ This comes to roughly **+15% of a single-path build**. Branching stays contained
 
 | State at death | Destination | How it is shown (no gore, no torture) |
 |---|---|---|
-| In grace, `temporal_debt == 'none'` (every restitution closed, penances done, vices low) | **Heaven** | The judgment is a look, not a trial: Elias sees his life as it was, in silence. Then light, the gold of the painted panels opening into depth, and the *Gloria Patri* in polyphony. He turns toward a Face we never see. **The beatific vision is suggested, never pictured.** Tomas and Anselm may be glimpsed in the light, with no dialogue |
-| In grace, some debt remaining, or `final_contrition` | **Purgatory** | The fire of love that burns away what is not love: Elias in a slow, warm flame on a dawn mountainside (Dante's image is literary and later; the doctrine is Lyon II). His face is at peace. **Suffrages are shown**: Mira has a Mass said for him at Santa Maria Assunta; the people he spared light candles. Each living, spared, redeemed NPC shortens the scene. The Jubilee visits he began are mentioned honestly: the bull required fifteen days of visits. Whether the unfinished visits availed is left to God's mercy [S for the bull's terms] |
+| In grace with nothing left to purify (not reachable in this story: Elias always dies before full satisfaction) | **Heaven** | The judgment is a look, not a trial: Elias sees his life as it was, in silence. Then light, the gold of the painted panels opening into depth, and the *Gloria Patri* in polyphony. He turns toward a Face we never see. **The beatific vision is suggested, never pictured.** Tomas and Anselm may be glimpsed in the light, with no dialogue |
+| In grace (always the case in ending 11; also ending 12 with `final_contrition`) | **Purgatory** (§4c) | Dante's mountain at dawn, in the sea, with a gentle fire on the high terrace (image from Dante, *Purgatorio*, written after 1300; Real History RH-123). His face is at peace. His unfinished penances and restitutions are **shown being completed and purified** (§4c). The prayers of those he helped rise as light; Mira's (if alive) last and nearest. The scene ends with his entry into glory, the gold opening into the light of the opening (20 shot 12) |
 | Mortal sin, no contrition (`not final_contrition`) | **Hell** | **The self-chosen loss of God.** Elias sees the light and turns away from it, as he did at every door. Darkness that isn't a place of hooks and devils but an absence: no music, no colour, no other face, his own voice repeating his last refusal. The one image is a door that he has closed himself. Card: *"He would not."* No demon gloats. No torment is shown |
 
 **Side characters who die** are never judged on screen. Their epilogues may hint at hope (Bernardo asking for a priest; a prayer said for him; Mira's forgiveness). The game never declares anyone damned and never assigns any real-world group to any destination.
+
+### 4c. Purgatory as the Church understood it c.1300
+
+**What Elias's purgatory scene must teach, and nothing more:**
+1. **Who goes there.** Souls who die **in charity**, truly penitent, *before they have made satisfaction* for what they did and failed to do. The Second Council of Lyon (1274), in the profession of faith of Michael Palaeologus, says they are **purged after death by purifying punishments** (*poenis purgatoriis seu catharteriis*) [S: Denzinger 856].
+2. **What is purged.** The **temporal punishment** still due to sins whose guilt is already forgiven, and the remains of disordered attachment: venial sins and the habit of sin (Aquinas, *ST* Suppl. appendix, q.2 "De purgatorio", compiled from his *In IV Sent.* d.21; Bonaventure, *In IV Sent.* d.20) [S].
+3. **The pains.** The **pain of loss**: delay of the vision of God, the greatest pain. The **pain of sense**: the Latin theologians held it was a real **fire**. The Greeks at Lyon and later at Florence questioned a material fire, and the Council's formula avoids the word "fire". **The game shows a gentle, purifying flame without insisting on its nature** and notes the dispute in the codex [S].
+4. **Joy with the pain.** The souls are **certain of salvation**, love God's will, and would not leave before they are pure (Bonaventure; Catherine of Genoa says it later, so she is not quoted). Elias is at peace in the fire.
+5. **Helped by the living.** Lyon II: the souls are relieved by *the suffrages of the living faithful: Masses, prayers, alms and other works of piety* [S]. **Indulgences are not applied to the dead in this story**: the 1300 bull grants nothing to the dead, and the explicit papal teaching on applying indulgences to them by way of suffrage dates from 1476 (13 §5.6).
+6. **Not a second chance**, not a place of conversion, and **never for the damned**. No one in mortal sin at death enters it. The story says this plainly.
+
+**What the scene shows (ending 11; ending 12 with `final_contrition`)**
+- **Unfinished penances completed:** each penance Elias left undone (09 §1) appears as a station on the mountain path and is completed in suffering that is also peace: the walk he owed to the abbey, the bread he owed to Monna Lena. Each **open restitution** appears as the thing itself, made whole and given back to its owner by other hands (the living who carried his debt, §4c.5).
+- **Suffrages:** Mira has Masses said at Santa Maria Assunta (if she is alive); each spared and redeemed NPC lights a candle; Bartolo (if alive) offers Mass for him at St Peter's. Each one is a light on the path that shortens it.
+- **The Jubilee:** if Elias made Jubilee visits before he died, they are mentioned truthfully. The bull's indulgence was for pilgrims who completed fifteen days of visits after confession; one who died before finishing did not gain it by right [S: the bull]. Whether Boniface extended it to pilgrims who died on the way is unverified [U] and is **not** claimed. **The Jubilee indulgence does not shorten his purgation** (he did not complete the conditions, and it is not applied to the dead: 13 §5.6). What shortens it is what Lyon II names: **Masses, prayers, alms and works of piety offered for him** by the living. If he completed the visits while alive (the Eastertide epilogue, 09 §6) and then died in grace, his `temporal` value is already cleared; ending 11 cannot occur after that point, so purgatory remains the outcome.
+- **Length:** 60 s at minimum; +10 s for each open restitution and undone penance; −10 s for each suffrage (spared NPCs, Mira, Bartolo), never below 60 s. **It always ends in glory.**
 
 ## 5. The path back from darkness (every dark branch)
 

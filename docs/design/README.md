@@ -9,9 +9,9 @@
 **Play.** Fast melee with weight (staff, sword and buckler from I.33, spear, bow and more), parry, poise, and big multi-phase bosses. The world is hub-based and gated: about 30 h on the main path and about 47 h for 100%.
 
 **Morality.** Humans yield. Elias spares (hold pray), binds (guard + pray) or executes (heavy). Nothing is chosen from a menu. Every named person has an authored future, and nothing is random.
-- The **soul** follows real theology: grace and mortal sin; venial sins and vices that dispose toward mortal sin; holy aid that depends on disposition; confession; satisfaction and restitution; the Jubilee indulgence.
+- The **soul** follows real theology: grace and mortal sin; venial sins and vices that dispose toward mortal sin; holy aid that depends on disposition; confession; satisfaction and restitution; the Jubilee indulgence, worded exactly per 13 §5.6 (temporal punishment only, conditions required, never sold, not applied to the dead in 1300).
 - **Reputation** is separate: what people saw, heard and feel, spread by rumour along families, guilds, parishes, factions and the pilgrim road.
-- Side characters can die for good. There are twelve endings (two in which Elias dies and is judged: heaven, purgatory or hell, 17 §4a), and a way back from every dark path until death. Repentance restores the soul, not the dead.
+- Side characters can die for good. There are twelve endings (two in which Elias dies at an authored moment and is judged: purgatory, as the Church understood it c.1300, or hell, 17 §4a–4c), and a way back from every dark path until death. Repentance restores the soul, not the dead.
 
 **Orthodoxy** (Catholic: fully in line with the Church's teaching, the Magisterium; never Eastern Orthodoxy; authorities in 13). Pre-Tridentine Roman and Tuscan practice c.1300: no pews, a locked aumbry, the short Ave Maria, paternoster beads (no rosary), Lenten veils, bells silent only from Holy Thursday's Gloria, the Mass of the Presanctified on Good Friday, and the Vigil on Holy Saturday morning.
 
@@ -40,7 +40,7 @@
 | [15-demo-spec.md](15-demo-spec.md) | The 2–3 h demo, scene by scene |
 | [16-menus-and-saves.md](16-menus-and-saves.md) | Live 3D menu, 20 slots, options, NG+ |
 | [17-endings-and-branching.md](17-endings-and-branching.md) | Permadeath table, branch map, 12 endings as data, eternal destinations, paths back |
-| [19-history-codex-and-collectibles.md](19-history-codex-and-collectibles.md) | Real History collectibles (122 cited entries, 20 in the demo), kept separate from Lore |
+| [19-history-codex-and-collectibles.md](19-history-codex-and-collectibles.md) | Real History collectibles (125 cited entries, 20 in the demo), kept separate from Lore |
 | [20-opening-creation-and-trinity.md](20-opening-creation-and-trinity.md) | The opening sequence: the Trinity, creation, the fall, the Eucharist, our end |
 | [18-time-travel-weather.md](18-time-travel-weather.md) | Real travel times (~440 km, 17 walking days), action durations, deadline and slack, canonical-hour clock with computed sun and moon for 1300, seasonal weather, NPC behaviour by season/weather/hour, the countdown tracker, time pauses in boss fights, demo scope, Godot handoff |
 
@@ -55,6 +55,6 @@ The user has not yet answered these. Every affected file marks them "*confirmed 
 | 4 | **Fra Ugolino's trial is shown on screen**, with a cut-away before any sentence is carried out | 02, 18 §7.2 |
 | 5 | **Norcia region is kept, optional,** framed as a rumour just beginning (the legend is 15th-century; the lake is snowbound in March–April) | 06 §3.6, 18 §5.2 |
 | 6 | **Church and village are real:** the pieve of Santa Maria Assunta in **Monteriggioni** itself (user decisions, confirmed). Fiction (raid, villagers, castellan Ranieri, watchman Gualtieri) is layered on the real place; "Valcorvo" is retired | 01 §6a, 07, 12, 15, 19 |
-| 7 | **Supernatural:** demons manifest and are fought at Castlevania scale (06 §4a); they do not feed but are let in by consent (the Door, 09 §12); no dark lord. The pyx with the Blessed Sacrament is stolen in the prologue for the pact's sacrilege (01 §2a). Enemy rosters depend on path (06 §4b) | 01, 06, 09, 13 |
+| 7 | **Supernatural:** demons manifest and are fought at Castlevania scale (06 §4a); they do not feed but are let in by consent (the Door, 09 §12); no dark lord. The pyx with the Blessed Sacrament is stolen in the prologue for the pact's sacrilege (01 §2a). Enemy rosters depend on path (06 §4b). The Church's prayer brings St Michael and the host: aid on the light path; an unwinnable trial on the dark path (06 §5, 12-L, 12-D). The opening (20) can be skipped on first play | 01, 06, 09, 13 |
 
 **Supersedes** the Count Ruggero plot in `docs/full-game-plan.md`. That file keeps the route and the Vigil ending, which this GDD builds on.

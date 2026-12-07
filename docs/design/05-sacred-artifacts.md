@@ -32,7 +32,7 @@ This document lists the real sacred objects along the 1300 route, each with its 
 | 5 | **San Damiano Cross** | The crucifix that "spoke" to Francis (1205/06); taken to Santa Chiara in 1257 [S] | Real, at Santa Chiara | **Assisi shrine.** Blessing: **Hope** |
 | 5 | **Tomb of St Francis** | Hidden beneath the Lower Church since 1230 [S] | Real, invisible | Kneel at the altar above; no access to the body |
 | 5 | **Upper Church frescoes** (St Francis cycle) | c.1290s; the attribution (Giotto or others) is debated [S] | Real, new | Visible; codex mentions the debate |
-| 5 | **Porziuncola** | The little church; the Pardon of Assisi (claimed 1216) [S/U on the date] | Real | Codex: the indulgence of 2 August, which is a different date from our timeline |
+| 5 | **Porziuncola** | The little church; the Pardon of Assisi (claimed 1216) [S/U on the date] | Real | Codex: the indulgence of 2 August, which is a different date from our timeline. Wording per 13 §5.6 (temporal punishment; contrition and confession) |
 | 6 | **Spoleto, cathedral** | Holds a letter in St Francis's hand to Brother Leo (in Spoleto since 1860s; **not there in 1300**) [S] | — | **Not shown** (flagged) |
 | 6 | **Monteluco hermitages** | Hermits since the 6th c.; Franciscan friary from 1218 [S] | Real | Act 6 setting |
 | 8 | **Farfa Abbey** | Imperial Benedictine abbey [S] | Real | Siege; abbey relics (unspecified, honoured) |

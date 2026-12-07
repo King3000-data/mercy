@@ -178,10 +178,10 @@ On the dark path the main opposition is **good and lawful men**, who fight to st
 | 6 | Asmodeus | **Sara di Trevi's brothers** defending their horses and their sister from a Remnant raid Elias leads (lawful; spare or kill). Azarias never comes | Asmodeus, while Azarias stands farther off |
 | 7 | The noonday devil | **Redemption fight: Corrado** at the Somma pass (if alive). The noonday devil makes the offer (09 §13 Stage II); no fight | The noonday devil, full |
 | 8 | En Berenguer | **Dom Ilario**, Farfa's lay steward, with the abbey's men at the postern Elias opened | En Berenguer, who knows Elias as a traitor |
-| 9 | The One at Palestrina; Bernardo, first duel | Bernardo embraces him; the One at Palestrina shows itself as patron (a cutscene). Boss: **the papal patrol at the ruins** [U] | The One at Palestrina; then Bernardo, hurt and furious |
+| 9 | The One at Palestrina; Bernardo, first duel | Bernardo embraces him; the One at Palestrina shows itself as patron (a cutscene). Boss: **the papal patrol at the ruins** (§5, Act 9-D), a redemption fight | The One at Palestrina; then Bernardo, hurt and furious |
 | 10 | The Accuser | **Redemption fight: Bartolo and Vartan together** (those alive) under the aqueduct. The Accuser stays silent: it does not need to accuse its own | The Accuser, reading the whole record |
 | 11 | Ugolino and the lying spirit; the pyx carry | **The friars' line** (non-combat: unarmed Dominicans and Franciscans arm in arm on the bridge; walk around or strike them). Boss: **the captain of the papal marshal's guard** | Ugolino; the pyx carry, hunted by both Remnant and demons |
-| 12 | Bernardo, final; Abaddon | **The papal marshal's men and Hospitaller knights** at the Lateran, then **the final betrayal**: when Elias wavers or the plot is spent, Abaddon turns on him. If Bernardo turned first, Elias faces a **redeemed Bernardo**, who will not kill him | Bernardo; Abaddon |
+| 12 | Bernardo, final; Abaddon, with **the Church's prayer answered: St Michael and the host** aiding Elias (§5, Act 12-L) | **The papal marshal's men and Hospitaller knights** at the Lateran, then **the final betrayal** (Abaddon turns on him if he wavers), then **St Michael's trial** (§5, Act 12-D): the dark-path finale. If Bernardo turned first, Elias faces a **redeemed Bernardo**, who will not kill him | Bernardo; Abaddon |
 
 #### Demo variant (Act 1)
 The fallen road can't begin in the demo, but the logic is shown. If Elias is in **mortal sin** at A12 (for example after executing a yielded Corrado), the larvae in the Rocca Vecchia undercroft **do not attack**. They follow him at the edge of the lantern light and whisper his own words back. If he then confesses at the abbey (A9) or banishes them, they attack at once, harder: the cost of turning back.
@@ -296,6 +296,30 @@ Format: lore · arena · phases · moves (tell → punish) · music · mercy/def
 - **Phase 3, "The Mirror":** it shows Elias himself with a list. Break the reflection without breaking the graves.
 - **Finish:** Elias cannot banish it alone. At the graves the refugee women begin the *Kyrie*; Elias holds pray; **St Michael's** sign (a sword of light, never a figure in close-up) and the storm breaks. EXPULSUS. It is not dead and the pact is not ended: Rome remains.
 - **Scale by Door:** low: 2 phases; high: 3 phases plus a collapsing nave section.
+
+### 9-D. The papal patrol at Palestrina (Act 9, dark path; a redemption fight)
+- **Who:** **Messer Pandolfo Savelli** [fictional member of a real Roman family; the Savelli were papal allies], captain of a papal patrol sent to watch the ruins, with **Fra Matteo of the Penitentiary**, a Franciscan confessor from the Cardinal Penitentiary's household, and twelve men. They have Elias's name from Siena and Perugia.
+- **Why it's memorable:** they come to **arrest him, not kill him**, and Fra Matteo walks into the fight unarmed, saying the words of absolution's preparation: "Elias, you are not theirs yet."
+- **Arena:** the ruined nave of Sant'Agapito at dusk, salted ground, the graves of the refugees. The One at Palestrina watches from the storm and **does not help Elias**.
+- **Phase 1, "The Arrest":** the soldiers' shield wall advances with nets, staffs and the flat of their blades. They are trying to take him alive. Kill counts are recorded per man (09 §2).
+- **Phase 2, "The Captain":** Pandolfo duels him with a mace, to break bones, not to kill. Between exchanges he names the dead of Farfa.
+- **Phase 3, "The Friar":** Fra Matteo kneels in Elias's path. He does nothing but pray the Confiteor aloud. Striking him is the mortal-sin beat (06 §4b). Walking past him ends the fight with Elias escaping into the storm, the Remnant cheering. **Yield** (03 §0.4) ends the fight with Elias in chains and Fra Matteo hearing his confession: `path = returning`, the Remnant learns of it, and Act 10 begins with Elias as a penitent prisoner the Penitentiary releases on Palm Sunday.
+- **Death point:** D4 (17 §4b) applies.
+
+### 12-L. The Church's prayer answered (Act 12, light path)
+- At the Vigil, when Abaddon's tide rises, Boniface, the Lateran clergy and the pilgrims begin the **Litany of the Saints**. At *Sancte Michael, ora pro nobis* **the host answers**: a column of light through the portico roof, ranks of angels shown as gold shapes and wings (never close faces), and **St Michael**, seen once, sword raised.
+- **Gameplay:** for the rest of the fight every hit Elias lands on demons is a banishing hit; the swarm is driven back wave by wave as the litany continues (each invocation ends a wave). Elias's job is to keep the crowd's way open and reach the pyx. The banishing of Abaddon belongs to St Michael: EXPULSUS.
+- **Theology:** God answers the Church's prayer; Michael acts by God's command (Rev 12:7; Jude 9). Elias is helped, not made powerful.
+
+### 12-D. St Michael's trial (Act 12, dark-path finale)
+- **Setting:** the Lateran portico at the moment of the Remnant's strike. The Church prays the Litany, with the Pope kneeling. If Elias is in the Remnant's line, carrying the pyx or a blade, **God answers the prayer**: St Michael stands between Elias and the altar.
+- **Theology (fixed):** Michael is a holy angel acting by God's command. **He is not a demon and cannot be "beaten".** The fight is **unwinnable by force**: no HP bar, no damage. It is a **trial**, not a duel.
+- **Structure (about 5 minutes, spectacular):**
+  1. **The Wall of Light.** Elias attacks; every blow stops on light that does not move. The portico shakes with each strike; nothing breaks except his weapon, which shatters on the third phase.
+  2. **The Questions.** Between assaults Michael speaks only words of Scripture and his name: *"Quis ut Deus?"* ("Who is like God?"). Each time the screen shows a person Elias wronged or spared (from the records, 09 §2).
+  3. **The Weight.** Elias's movement slows as the scene goes on, as if he were walking uphill; the guardian angel's warmth comes back at the edge of the screen.
+  4. **The End.** Two ways out only. **Surrender** (drop the weapon and hold pray, 03 §0.4): Elias falls on his face; Michael lowers his sword; a priest of the Lateran comes to him; `path = returning` even at the last (17 §5), and the endings re-evaluate. **Refuse** to the end (death point D7): Elias falls, exhausted, and dies of his wounds from the marshal's crossbows; the pray window (09 §13) still stays open. Michael never strikes him dead.
+- **Music:** the Litany, sung throughout; no boss theme.
 
 ### 9. Bernardo il Salato, first duel (Act 9, the ruined cathedral of Palestrina)
 - **Arena:** salted ground (it slows dodge recovery), tumbled columns marked by Tomas.
