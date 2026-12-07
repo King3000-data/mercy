@@ -23,8 +23,11 @@ uniform float rim_strength = 0.7;
 uniform float char_height = 1.72;  // metres, for hem-relative dirt
 uniform vec3 dirt_color : source_color = vec3(0.20, 0.17, 0.13);
 uniform vec3 blood_color : source_color = vec3(0.23, 0.06, 0.045);
+uniform float mail_rings = 0.0;   // v0.2c: 1 = riveted mail, painted interlocking rings (AA-faded)
+uniform float ring_pitch = 0.022; // metres per ring row
 
 varying vec3 obj_pos;
+varying vec3 obj_n;
 
 float hash(vec3 p) {
 	p = fract(p * 0.3183099 + vec3(0.1, 0.2, 0.3));
@@ -45,6 +48,7 @@ float fbm(vec3 p) {
 }
 
 void vertex() {
+	obj_n = NORMAL;
 	obj_pos = VERTEX; // skinned, object space: Y up, +Z forward (Godot)
 }
 
@@ -88,6 +92,22 @@ void fragment() {
 		discard;
 	}
 	col *= dye.rgb;
+	if (mail_rings > 0.0) {
+		// side-projected ring lattice: rows offset by half a ring, each ring a lit upper arc and a
+		// dark lower arc + dark hole, so it reads as interlinked metal not a grid. Fades by pixel size.
+		vec2 mp = abs(obj_n.x) > abs(obj_n.z) ? obj_pos.zy : obj_pos.xy;
+		vec2 g = mp / ring_pitch;
+		g.x += 0.5 * mod(floor(g.y), 2.0);
+		vec2 f = fract(g) - 0.5;
+		float d = length(f * vec2(1.0, 1.25));
+		float aa = clamp(fwidth(g.x) * 1.5, 0.0, 1.0);
+		float ring = smoothstep(0.42, 0.34, d) * smoothstep(0.16, 0.24, d);
+		float lit = ring * smoothstep(-0.2, 0.25, f.y);
+		float hole = smoothstep(0.2, 0.12, d) + smoothstep(0.4, 0.5, d) * 0.6;
+		float k = mail_rings * (1.0 - smoothstep(0.35, 0.8, aa));
+		col = mix(col, col * (0.55 + 0.75 * lit) * (1.0 - 0.45 * hole), k);
+		col = mix(col, col * 0.85, mail_rings * smoothstep(0.35, 0.8, aa) * 0.3);
+	}
 	ALBEDO = col;
 	// Round 2: crisp warm rim (Belmont-style cut-out against the dusk), small fill emission.
 	float rim = pow(1.0 - max(dot(NORMAL, VIEW), 0.0), 2.2);

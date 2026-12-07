@@ -1,0 +1,311 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+FEET elias    flat        idle  ik=true pen=0.0000 float=0.0000 n=88
+FEET elias    flat        walk  ik=true pen=0.0000 float=0.0000 n=258
+FEET elias    flat        run   ik=true pen=0.0002 float=0.0000 n=258
+FEET elias    flat        land  ik=true pen=0.0004 float=0.0000 n=236
+FEET elias    slope15     idle  ik=true pen=0.0000 float=0.0000 n=88
+FEET elias    slope15     walk  ik=true pen=0.0005 float=0.0011 n=252
+FEET elias    slope15     run   ik=true pen=0.0005 float=0.0003 n=78
+FEET elias    slope15     land  ik=true pen=0.0002 float=0.0000 n=226
+FEET elias    slope25     idle  ik=true pen=0.0000 float=0.0000 n=78
+FEET elias    slope25     walk  ik=true pen=0.0002 float=0.0005 n=98
+FEET elias    slope25     run   ik=true pen=0.0006 float=0.0000 n=78
+FEET elias    slope25     land  ik=true pen=0.0002 float=0.0000 n=218
+FEET elias    cross_slope idle  ik=true pen=0.0000 float=0.0001 n=98
+FEET elias    cross_slope walk  ik=true pen=0.0008 float=0.0007 n=258
+FEET elias    cross_slope run   ik=true pen=0.0006 float=0.0005 n=258
+FEET elias    cross_slope land  ik=true pen=0.0005 float=0.0001 n=236
+FEET elias    stairs      idle  ik=true pen=0.0000 float=0.0000 n=74
+FEET elias    stairs      walk  ik=true pen=0.0000 float=0.0000 n=258
+FEET elias    stairs      run   ik=true pen=0.0000 float=0.0000 n=172
+FEET elias    stairs      land  ik=true pen=0.0004 float=0.0000 n=230
+FEET elias    cobbles     idle  ik=true pen=0.0005 float=0.0002 n=98
+FEET elias    cobbles     walk  ik=true pen=0.0005 float=0.0006 n=258
+FEET elias    cobbles     run   ik=true pen=0.0006 float=0.0004 n=258
+FEET elias    cobbles     land  ik=true pen=0.0006 float=0.0006 n=236
+FEET elias    wallwalk    idle  ik=true pen=0.0004 float=0.0000 n=98
+FEET elias    wallwalk    walk  ik=true pen=0.0006 float=0.0006 n=258
+FEET elias    wallwalk    run   ik=true pen=0.0001 float=0.0001 n=258
+FEET elias    wallwalk    land  ik=true pen=0.0005 float=-0.0000 n=236
+FEET tomas    flat        idle  ik=true pen=0.0002 float=0.0000 n=88
+FEET tomas    flat        walk  ik=true pen=0.0003 float=0.0000 n=258
+FEET tomas    flat        run   ik=true pen=0.0001 float=0.0000 n=258
+FEET tomas    flat        land  ik=true pen=0.0002 float=0.0000 n=236
+FEET tomas    slope15     idle  ik=true pen=0.0002 float=0.0000 n=88
+FEET tomas    slope15     walk  ik=true pen=0.0005 float=0.0000 n=252
+FEET tomas    slope15     run   ik=true pen=0.0004 float=0.0006 n=78
+FEET tomas    slope15     land  ik=true pen=0.0003 float=0.0000 n=226
+FEET tomas    slope25     idle  ik=true pen=0.0001 float=0.0000 n=78
+FEET tomas    slope25     walk  ik=true pen=0.0001 float=0.0001 n=98
+FEET tomas    slope25     run   ik=true pen=0.0006 float=0.0000 n=78
+FEET tomas    slope25     land  ik=true pen=0.0003 float=0.0000 n=218
+FEET tomas    cross_slope idle  ik=true pen=0.0000 float=0.0004 n=98
+FEET tomas    cross_slope walk  ik=true pen=0.0005 float=0.0006 n=258
+FEET tomas    cross_slope run   ik=true pen=0.0003 float=0.0004 n=258
+FEET tomas    cross_slope land  ik=true pen=0.0004 float=0.0006 n=238
+FEET tomas    stairs      idle  ik=true pen=0.0003 float=0.0000 n=74
+FEET tomas    stairs      walk  ik=true pen=0.0003 float=0.0000 n=258
+FEET tomas    stairs      run   ik=true pen=0.0000 float=0.0000 n=172
+FEET tomas    stairs      land  ik=true pen=0.0002 float=0.0000 n=230
+FEET tomas    cobbles     idle  ik=true pen=0.0000 float=0.0000 n=98
+FEET tomas    cobbles     walk  ik=true pen=0.0005 float=0.0005 n=258
+FEET tomas    cobbles     run   ik=true pen=0.0001 float=0.0007 n=258
+FEET tomas    cobbles     land  ik=true pen=0.0005 float=0.0008 n=234
+FEET tomas    wallwalk    idle  ik=true pen=0.0000 float=0.0000 n=98
+FEET tomas    wallwalk    walk  ik=true pen=0.0006 float=0.0002 n=258
+FEET tomas    wallwalk    run   ik=true pen=0.0007 float=0.0000 n=258
+FEET tomas    wallwalk    land  ik=true pen=0.0008 float=0.0000 n=236
+FEET mira     flat        idle  ik=true pen=0.0000 float=0.0000 n=88
+FEET mira     flat        walk  ik=true pen=0.0001 float=0.0000 n=258
+FEET mira     flat        run   ik=true pen=0.0000 float=0.0000 n=258
+FEET mira     flat        land  ik=true pen=0.0001 float=0.0000 n=234
+FEET mira     slope15     idle  ik=true pen=0.0003 float=0.0000 n=88
+FEET mira     slope15     walk  ik=true pen=0.0005 float=0.0005 n=254
+FEET mira     slope15     run   ik=true pen=0.0004 float=0.0003 n=78
+FEET mira     slope15     land  ik=true pen=0.0001 float=0.0000 n=226
+FEET mira     slope25     idle  ik=true pen=0.0000 float=0.0000 n=80
+FEET mira     slope25     walk  ik=true pen=0.0001 float=0.0004 n=98
+FEET mira     slope25     run   ik=true pen=0.0004 float=0.0003 n=78
+FEET mira     slope25     land  ik=true pen=0.0001 float=0.0000 n=218
+FEET mira     cross_slope idle  ik=true pen=0.0000 float=0.0000 n=98
+FEET mira     cross_slope walk  ik=true pen=0.0005 float=0.0003 n=258
+FEET mira     cross_slope run   ik=true pen=0.0005 float=0.0005 n=258
+FEET mira     cross_slope land  ik=true pen=0.0005 float=0.0005 n=236
+FEET mira     stairs      idle  ik=true pen=0.0000 float=0.0000 n=74
+FEET mira     stairs      walk  ik=true pen=0.0003 float=0.0000 n=258
+FEET mira     stairs      run   ik=true pen=0.0000 float=0.0000 n=172
+FEET mira     stairs      land  ik=true pen=0.0001 float=0.0000 n=228
+FEET mira     cobbles     idle  ik=true pen=0.0000 float=0.0000 n=98
+FEET mira     cobbles     walk  ik=true pen=0.0004 float=0.0005 n=258
+FEET mira     cobbles     run   ik=true pen=0.0005 float=0.0003 n=258
+FEET mira     cobbles     land  ik=true pen=0.0005 float=0.0005 n=234
+FEET mira     wallwalk    idle  ik=true pen=0.0005 float=0.0000 n=98
+FEET mira     wallwalk    walk  ik=true pen=0.0005 float=0.0005 n=258
+FEET mira     wallwalk    run   ik=true pen=0.0005 float=0.0004 n=258
+FEET mira     wallwalk    land  ik=true pen=0.0005 float=0.0000 n=236
+FEET anselm   flat        idle  ik=true pen=0.0000 float=0.0000 n=88
+FEET anselm   flat        walk  ik=true pen=0.0004 float=0.0000 n=258
+FEET anselm   flat        run   ik=true pen=0.0001 float=0.0000 n=258
+FEET anselm   flat        land  ik=true pen=0.0005 float=0.0000 n=236
+FEET anselm   slope15     idle  ik=true pen=0.0000 float=0.0000 n=88
+FEET anselm   slope15     walk  ik=true pen=0.0003 float=0.0006 n=252
+FEET anselm   slope15     run   ik=true pen=0.0006 float=0.0004 n=78
+FEET anselm   slope15     land  ik=true pen=0.0006 float=0.0000 n=226
+FEET anselm   slope25     idle  ik=true pen=0.0000 float=0.0000 n=78
+FEET anselm   slope25     walk  ik=true pen=0.0001 float=0.0007 n=98
+FEET anselm   slope25     run   ik=true pen=0.0004 float=0.0001 n=78
+FEET anselm   slope25     land  ik=true pen=0.0006 float=0.0001 n=218
+FEET anselm   cross_slope idle  ik=true pen=0.0000 float=0.0000 n=98
+FEET anselm   cross_slope walk  ik=true pen=0.0002 float=0.0004 n=258
+FEET anselm   cross_slope run   ik=true pen=0.0000 float=0.0001 n=258
+FEET anselm   cross_slope land  ik=true pen=0.0000 float=0.0000 n=238
+FEET anselm   stairs      idle  ik=true pen=0.0000 float=0.0000 n=74
+FEET anselm   stairs      walk  ik=true pen=0.0003 float=0.0000 n=258
+FEET anselm   stairs      run   ik=true pen=0.0001 float=0.0000 n=172
+FEET anselm   stairs      land  ik=true pen=0.0005 float=0.0000 n=230
+FEET anselm   cobbles     idle  ik=true pen=0.0000 float=0.0000 n=98
+FEET anselm   cobbles     walk  ik=true pen=0.0005 float=0.0004 n=258
+FEET anselm   cobbles     run   ik=true pen=0.0005 float=0.0007 n=258
+FEET anselm   cobbles     land  ik=true pen=0.0005 float=0.0000 n=236
+FEET anselm   wallwalk    idle  ik=true pen=0.0004 float=0.0000 n=98
+FEET anselm   wallwalk    walk  ik=true pen=0.0007 float=0.0005 n=258
+FEET anselm   wallwalk    run   ik=true pen=0.0007 float=0.0002 n=258
+FEET anselm   wallwalk    land  ik=true pen=0.0003 float=0.0000 n=236
+FEET spearman flat        idle  ik=true pen=0.0000 float=0.0000 n=88
+FEET spearman flat        walk  ik=true pen=0.0000 float=0.0000 n=258
+FEET spearman flat        run   ik=true pen=0.0005 float=0.0000 n=258
+FEET spearman flat        land  ik=true pen=0.0000 float=0.0000 n=234
+FEET spearman slope15     idle  ik=true pen=0.0000 float=0.0000 n=88
+FEET spearman slope15     walk  ik=true pen=0.0007 float=0.0006 n=252
+FEET spearman slope15     run   ik=true pen=0.0000 float=0.0001 n=78
+FEET spearman slope15     land  ik=true pen=0.0002 float=0.0000 n=226
+FEET spearman slope25     idle  ik=true pen=0.0000 float=0.0000 n=78
+FEET spearman slope25     walk  ik=true pen=0.0005 float=0.0002 n=98
+FEET spearman slope25     run   ik=true pen=0.0000 float=0.0003 n=78
+FEET spearman slope25     land  ik=true pen=0.0002 float=0.0000 n=218
+FEET spearman cross_slope idle  ik=true pen=0.0000 float=0.0005 n=98
+FEET spearman cross_slope walk  ik=true pen=0.0008 float=0.0008 n=258
+FEET spearman cross_slope run   ik=true pen=0.0004 float=0.0004 n=258
+FEET spearman cross_slope land  ik=true pen=0.0005 float=0.0005 n=238
+FEET spearman stairs      idle  ik=true pen=0.0000 float=0.0000 n=74
+FEET spearman stairs      walk  ik=true pen=0.0000 float=0.0000 n=258
+FEET spearman stairs      run   ik=true pen=0.0000 float=0.0000 n=172
+FEET spearman stairs      land  ik=true pen=0.0004 float=0.0000 n=230
+FEET spearman cobbles     idle  ik=true pen=0.0001 float=0.0003 n=98
+FEET spearman cobbles     walk  ik=true pen=0.0006 float=0.0006 n=258
+FEET spearman cobbles     run   ik=true pen=0.0003 float=0.0000 n=258
+FEET spearman cobbles     land  ik=true pen=0.0006 float=0.0005 n=236
+FEET spearman wallwalk    idle  ik=true pen=0.0000 float=0.0000 n=98
+FEET spearman wallwalk    walk  ik=true pen=0.0007 float=0.0005 n=258
+FEET spearman wallwalk    run   ik=true pen=0.0000 float=0.0006 n=258
+FEET spearman wallwalk    land  ik=true pen=0.0007 float=0.0000 n=236
+FEET crossbow flat        idle  ik=true pen=0.0000 float=0.0000 n=88
+FEET crossbow flat        walk  ik=true pen=0.0000 float=0.0000 n=258
+FEET crossbow flat        run   ik=true pen=0.0005 float=0.0000 n=258
+FEET crossbow flat        land  ik=true pen=0.0004 float=0.0000 n=236
+FEET crossbow slope15     idle  ik=true pen=0.0000 float=0.0000 n=88
+FEET crossbow slope15     walk  ik=true pen=0.0007 float=0.0005 n=252
+FEET crossbow slope15     run   ik=true pen=0.0001 float=0.0000 n=78
+FEET crossbow slope15     land  ik=true pen=0.0002 float=0.0000 n=226
+FEET crossbow slope25     idle  ik=true pen=0.0000 float=0.0000 n=78
+FEET crossbow slope25     walk  ik=true pen=0.0003 float=0.0004 n=98
+FEET crossbow slope25     run   ik=true pen=0.0001 float=0.0004 n=78
+FEET crossbow slope25     land  ik=true pen=0.0002 float=0.0000 n=218
+FEET crossbow cross_slope idle  ik=true pen=0.0000 float=0.0005 n=98
+FEET crossbow cross_slope walk  ik=true pen=0.0007 float=0.0008 n=258
+FEET crossbow cross_slope run   ik=true pen=0.0004 float=0.0004 n=258
+FEET crossbow cross_slope land  ik=true pen=0.0005 float=0.0005 n=238
+FEET crossbow stairs      idle  ik=true pen=0.0000 float=0.0000 n=74
+FEET crossbow stairs      walk  ik=true pen=0.0000 float=0.0000 n=258
+FEET crossbow stairs      run   ik=true pen=0.0001 float=0.0000 n=172
+FEET crossbow stairs      land  ik=true pen=0.0004 float=0.0000 n=230
+FEET crossbow cobbles     idle  ik=true pen=0.0001 float=0.0003 n=98
+FEET crossbow cobbles     walk  ik=true pen=0.0006 float=0.0005 n=258
+FEET crossbow cobbles     run   ik=true pen=0.0006 float=0.0001 n=258
+FEET crossbow cobbles     land  ik=true pen=0.0006 float=0.0005 n=236
+FEET crossbow wallwalk    idle  ik=true pen=0.0000 float=0.0000 n=98
+FEET crossbow wallwalk    walk  ik=true pen=0.0007 float=0.0006 n=258
+FEET crossbow wallwalk    run   ik=true pen=0.0000 float=0.0006 n=258
+FEET crossbow wallwalk    land  ik=true pen=0.0006 float=0.0000 n=236
+FEET corrado  flat        idle  ik=true pen=0.0000 float=0.0000 n=88
+FEET corrado  flat        walk  ik=true pen=0.0000 float=0.0000 n=258
+FEET corrado  flat        run   ik=true pen=0.0005 float=0.0000 n=258
+FEET corrado  flat        land  ik=true pen=0.0005 float=0.0000 n=236
+FEET corrado  slope15     idle  ik=true pen=0.0000 float=0.0000 n=88
+FEET corrado  slope15     walk  ik=true pen=0.0007 float=0.0007 n=252
+FEET corrado  slope15     run   ik=true pen=0.0001 float=0.0002 n=78
+FEET corrado  slope15     land  ik=true pen=0.0002 float=0.0000 n=226
+FEET corrado  slope25     idle  ik=true pen=0.0000 float=0.0000 n=78
+FEET corrado  slope25     walk  ik=true pen=0.0004 float=0.0004 n=98
+FEET corrado  slope25     run   ik=true pen=0.0003 float=0.0005 n=78
+FEET corrado  slope25     land  ik=true pen=0.0002 float=0.0000 n=218
+FEET corrado  cross_slope idle  ik=true pen=0.0000 float=0.0005 n=98
+FEET corrado  cross_slope walk  ik=true pen=0.0008 float=0.0008 n=258
+FEET corrado  cross_slope run   ik=true pen=0.0004 float=0.0004 n=258
+FEET corrado  cross_slope land  ik=true pen=0.0003 float=0.0005 n=236
+FEET corrado  stairs      idle  ik=true pen=0.0000 float=0.0000 n=74
+FEET corrado  stairs      walk  ik=true pen=0.0006 float=0.0000 n=258
+FEET corrado  stairs      run   ik=true pen=0.0006 float=0.0000 n=172
+FEET corrado  stairs      land  ik=true pen=0.0005 float=0.0000 n=230
+FEET corrado  cobbles     idle  ik=true pen=0.0005 float=0.0000 n=98
+FEET corrado  cobbles     walk  ik=true pen=0.0007 float=0.0006 n=258
+FEET corrado  cobbles     run   ik=true pen=0.0007 float=0.0003 n=258
+FEET corrado  cobbles     land  ik=true pen=0.0006 float=0.0006 n=236
+FEET corrado  wallwalk    idle  ik=true pen=0.0000 float=0.0000 n=98
+FEET corrado  wallwalk    walk  ik=true pen=0.0007 float=0.0006 n=258
+FEET corrado  wallwalk    run   ik=true pen=0.0002 float=0.0006 n=258
+FEET corrado  wallwalk    land  ik=true pen=0.0006 float=0.0000 n=234
+FEET demon    flat        idle  ik=true pen=0.0002 float=0.0000 n=88
+FEET demon    flat        walk  ik=true pen=0.0000 float=0.0000 n=258
+FEET demon    flat        run   ik=true pen=0.0000 float=0.0000 n=258
+FEET demon    flat        land  ik=true pen=0.0006 float=0.0000 n=236
+FEET demon    slope15     idle  ik=true pen=0.0003 float=0.0000 n=88
+FEET demon    slope15     walk  ik=true pen=0.0009 float=0.0012 n=252
+FEET demon    slope15     run   ik=true pen=0.0007 float=0.0007 n=78
+FEET demon    slope15     land  ik=true pen=0.0002 float=0.0000 n=226
+FEET demon    slope25     idle  ik=true pen=0.0002 float=0.0000 n=78
+FEET demon    slope25     walk  ik=true pen=0.0007 float=0.0001 n=98
+FEET demon    slope25     run   ik=true pen=0.0000 float=0.0001 n=78
+FEET demon    slope25     land  ik=true pen=0.0002 float=0.0000 n=218
+FEET demon    cross_slope idle  ik=true pen=0.0000 float=0.0001 n=98
+FEET demon    cross_slope walk  ik=true pen=0.0000 float=0.0009 n=258
+FEET demon    cross_slope run   ik=true pen=0.0009 float=0.0005 n=258
+FEET demon    cross_slope land  ik=true pen=0.0000 float=0.0009 n=238
+FEET demon    stairs      idle  ik=true pen=0.0002 float=0.0000 n=74
+FEET demon    stairs      walk  ik=true pen=0.0000 float=0.0000 n=258
+FEET demon    stairs      run   ik=true pen=0.0000 float=0.0000 n=172
+FEET demon    stairs      land  ik=true pen=0.0002 float=0.0000 n=228
+FEET demon    cobbles     idle  ik=true pen=0.0005 float=0.0000 n=98
+FEET demon    cobbles     walk  ik=true pen=0.0009 float=0.0008 n=258
+FEET demon    cobbles     run   ik=true pen=0.0008 float=0.0004 n=258
+FEET demon    cobbles     land  ik=true pen=0.0008 float=0.0004 n=236
+FEET demon    wallwalk    idle  ik=true pen=0.0000 float=0.0000 n=98
+FEET demon    wallwalk    walk  ik=true pen=0.0009 float=0.0008 n=258
+FEET demon    wallwalk    run   ik=true pen=0.0005 float=0.0006 n=258
+FEET demon    wallwalk    land  ik=true pen=0.0006 float=0.0000 n=236
+ERROR: Parse JSON failed. Error at line 0: Expected key
+   at: parse_string (core/io/json.cpp:629)
+   GDScript backtrace (most recent call first):
+       [0] read_doc (res://scripts/autoload/save_system.gd:201)
+       [1] load_slot (res://scripts/autoload/save_system.gd:208)
+       [2] test_backup_and_corruption_fallback (res://tests/test_save_system.gd:67)
+       [3] _ready (res://tests/runner.gd:38)
+  SfxAudit: 587 files, 11.7 MiB, 0 problems
+WARNING: StoryState: condition failed 'this is ((not valid': Invalid named index 'this' for base type Object
+   at: push_warning (core/variant/variant_utility.cpp:1033)
+   GDScript backtrace (most recent call first):
+       [0] check (res://scripts/autoload/story_state.gd:430)
+       [1] test_flags_and_conditions (res://tests/test_story_state.gd:18)
+       [2] _ready (res://tests/runner.gd:38)
+  ok   test_actor_world.gd::test_swept_capsule_steps_and_cannot_cross_wall (3)
+  ok   test_appearance.gd::test_appearance_hook_exists (1)
+  ok   test_appearance.gd::test_moral_appearance_and_serialization (7)
+  ok   test_appearance.gd::test_clock_pauses_in_dialogue (1)
+  ok   test_dialogue.gd::test_stable_ids_are_unique (31)
+  ok   test_dialogue.gd::test_voice_convention (1)
+  ok   test_dialogue.gd::test_text_fallback (1)
+  ok   test_finisher.gd::test_combo_tail_cannot_execute_yielded_man (1)
+  ok   test_finisher.gd::test_strike_lock_hold_and_release (7)
+  ok   test_foot_contact.gd::test_feet_never_sink_or_float (672)
+  ok   test_justice.gd::test_all_eleven_classes_first_match_wins (13)
+  ok   test_justice.gd::test_witnesses_and_soul_are_separate (6)
+  ok   test_physics_contract.gd::test_actor_is_collision_body (1)
+  ok   test_physics_contract.gd::test_real_scale_gravity (1)
+  ok   test_reputation.gd::test_event_applies_temperament_gains (4)
+  ok   test_reputation.gd::test_community_standing (3)
+  ok   test_reputation.gd::test_forgiveness_by_temperament (6)
+  ok   test_reputation.gd::test_resentment_cools_over_time (1)
+  ok   test_reputation.gd::test_rumour_spreads_with_delay_and_falloff (9)
+  ok   test_reputation.gd::test_rumour_distortion (3)
+  ok   test_reputation.gd::test_rumours_deterministic_with_seed (1)
+  ok   test_reputation.gd::test_conditions_multi_arg_and_quoting (2)
+  ok   test_reputation.gd::test_serialization_including_pending (4)
+  ok   test_save_system.gd::test_slot_paths (2)
+  ok   test_save_system.gd::test_save_load_roundtrip_with_meta_and_thumb (12)
+  ok   test_save_system.gd::test_backup_and_corruption_fallback (3)
+  ok   test_save_system.gd::test_latest_and_delete (3)
+  ok   test_save_system.gd::test_checkpoint_autosaves (3)
+  ok   test_save_system.gd::test_migration_v1 (3)
+  ok   test_save_system.gd::test_ngplus_carry (7)
+  ok   test_save_system.gd::test_settings_store (1)
+  ok   test_sfx.gd::test_bank_loads (43)
+  ok   test_sfx.gd::test_every_ground_and_gait (24)
+  ok   test_sfx.gd::test_every_target_material_and_intensity (34)
+  ok   test_sfx.gd::test_enemy_type_barks (20)
+  ok   test_sfx.gd::test_structural_audit (1)
+  ok   test_sfx.gd::test_no_immediate_repeat (40)
+  ok   test_sfx.gd::test_landing_intensity_scales (3)
+  ok   test_sfx.gd::test_voice_limit (1)
+  ok   test_sfx.gd::test_audio_quality_gate (0)
+  ok   test_slice_compile.gd::test_slice_scripts_compile_with_real_autoloads (5)
+  ok   test_slice_compile.gd::test_finisher_input_has_distinct_binding (3)
+  ok   test_story_state.gd::test_flags_and_conditions (6)
+  ok   test_story_state.gd::test_permadeath_and_log (6)
+  ok   test_story_state.gd::test_karma_condition_example (4)
+  ok   test_story_state.gd::test_execution_of_named_character_kills (2)
+  ok   test_story_state.gd::test_factions (1)
+  ok   test_story_state.gd::test_variants (3)
+  ok   test_story_state.gd::test_endings (3)
+  ok   test_story_state.gd::test_soul_grace_and_holy_aid (7)
+  ok   test_story_state.gd::test_vice_temptation_resistance (4)
+  ok   test_story_state.gd::test_meter_direction (3)
+  ok   test_story_state.gd::test_amends_ledger (8)
+  ok   test_story_state.gd::test_serialization_roundtrip (8)
+  ok   test_style_camera.gd::test_side_on_curves_keep_low_eye_and_actor_scale (29)
+  ok   test_style_cast.gd::test_remnant_uses_modular_period_character (8)
+  ok   test_style_cast.gd::test_full_override_replaces_surface_overrides (2)
+  ok   test_style_coif.gd::test_coif_stays_inside_human_scale (2)
+  ok   test_style_environment.gd::test_painted_environment_stays_free_of_volume_and_ssil (3)
+  ok   test_style_fade.gd::test_piazza_and_verges_are_not_occluders (1)
+  ok   test_style_fade.gd::test_painted_occluders_fade_without_losing_shader (3)
+  ok   test_style_fork.gd::test_wallwalk_branches_without_a_spawn_gap (54)
+  ok   test_ui_presentation.gd::test_portrait_prefers_illustrated_set_over_legacy_expression (36)
+  ok   test_ui_presentation.gd::test_live_hud_builds_tutorial_and_area (3)
+  ok   test_ui_presentation.gd::test_polygon_sanitizer_zero_reveal_and_duplicates (3)
+  ok   test_ui_presentation.gd::test_prompt_maps_all_live_devices (33)
+  ok   test_ui_presentation.gd::test_damage_drain_then_heal (4)
+  ok   test_ui_presentation.gd::test_dialogue_skip_requires_second_advance (6)
+  ok   test_ui_presentation.gd::test_dialogue_punctuation_pauses (4)
+  ok   test_ui_presentation.gd::test_menu_contract_and_tabs (7)
+RESULT 70 tests, 0 failed, 1240 asserts, 527.4 s

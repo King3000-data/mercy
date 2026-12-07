@@ -28,6 +28,7 @@ const TOMAS_U := 70.0
 const END_U := 217.0
 
 var rail: Rail
+var ambient: Node3D
 var env: Node3D
 var player: Player
 var cam: Camera3D
@@ -124,6 +125,10 @@ func _build_world() -> void:
 	style_fork = preload("res://scripts/level/style_fork.gd").new()
 	env.add_child(style_fork)
 	style_fork.build(self)
+	# Round 3: wind, drifting motes/petals/leaves, perched birds, flowing water, flicker
+	ambient = preload("res://scripts/world/ambient_life.gd").new()
+	env.add_child(ambient)
+	ambient.setup(self, rail, lay)
 	# lighting
 	world_env = WorldEnvironment.new()
 	var e := Environment.new()
@@ -138,7 +143,7 @@ func _build_world() -> void:
 	e.ambient_light_sky_contribution = 0.15
 	e.tonemap_mode = Environment.TONE_MAPPER_ACES
 	e.tonemap_white = 6.0
-	e.tonemap_exposure = 0.84
+	e.tonemap_exposure = 0.76   # Round 3: highlights down (no near-white plaster)
 	e.ssao_enabled = false
 	e.ssil_enabled = false
 	e.volumetric_fog_enabled = false
@@ -218,6 +223,9 @@ func _build_player() -> void:
 	Game.player = player
 	cam_u = player.u
 	_strong_rim(player)
+	var fig := preload("res://scripts/actors/style_figure.gd")
+	fig.dye_elias(player)
+	fig.outline(player, 0.012)
 
 
 ## Elias carries the strongest warm rim so he cuts out of every background (Belmont-style read).
@@ -228,8 +236,13 @@ func _strong_rim(root: Node) -> void:
 		for i in mi.get_surface_override_material_count():
 			mats.append(mi.get_surface_override_material(i))
 		for m in mats:
-			if m is ShaderMaterial and m.shader and "rim_strength" in str(m.shader.code):
-				m.set_shader_parameter("rim_strength", 1.6)
+			if m is ShaderMaterial and m.shader:
+				var names := (m.shader as Shader).get_shader_uniform_list(true).map(func(u): return u.name)
+				if "rim_strength" in names:
+					m.set_shader_parameter("rim_strength", 1.6)
+				if "rim_scale" in names:   # Round 3: painted_common rim (via #include)
+					m.set_shader_parameter("rim_scale", 2.6)
+					m.set_shader_parameter("rim_power", 2.2)
 
 
 func _build_camera() -> void:
@@ -287,6 +300,7 @@ func _make_wayside_cross() -> Node3D:
 	arm.position.y = 2.3
 	root.add_child(arm)
 	var lamp := OmniLight3D.new()
+	lamp.add_to_group("flicker")
 	lamp.light_color = Color(1.0, 0.7, 0.4)
 	lamp.light_energy = 1.2
 	lamp.omni_range = 5.0
@@ -315,6 +329,7 @@ func _build_tomas() -> void:
 	for mi in tomas.meshes:materials._convert_materials(mi)
 	materials.free()
 	tomas.global_position = rail.pos(tomas_u, 0.0)
+	tomas.snap_to_ground.call_deferred()
 	var t := rail.tangent(tomas_u) * -1.0
 	tomas.rotation.y = atan2(t.x, t.z)
 	tomas.play("Idle")
@@ -371,6 +386,7 @@ func _physics_process(delta: float) -> void:
 	if style_fork.active:
 		return
 	_beats()
+	_area_titles()
 	_music()
 	_shrine_check(delta)
 	enemies = enemies.filter(func(x): return is_instance_valid(x) and x.state != "gone")
@@ -407,6 +423,9 @@ func _process(delta: float) -> void:
 	if _fps_t >= 1.0:
 		_fps_t = 0.0
 		fps_log.append(Engine.get_frames_per_second())
+		if args.has("autotest"):
+			# perf diagnosis: u, nodes, draws, primitives per second (accumulation vs location vs thermal)
+			print("PERFTICK u=%.0f fps=%d nodes=%d draws=%d prims=%d" % [player.u if player else -1.0, Engine.get_frames_per_second(), Performance.get_monitor(Performance.OBJECT_NODE_COUNT), Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)])
 	if Input.is_action_just_pressed("pause") and not busy and not ended:
 		hud.toggle_pause()
 
@@ -434,6 +453,62 @@ func _music() -> void:
 		Music.request("boss" if ENCOUNTERS[active_enc].id == "corrado" else "combat", m)
 	if player.dead:
 		Music.request("death", "requiem")
+
+
+# ------------------------------------------------------------------ area titles
+# v0.2c: real world triggers for the HUD area banner. Each place is located from the OSM layout
+# (gate / church positions) and projected onto the street rail; the banner fires once when the
+# player first crosses it moving forward and the place is genuinely beside the route (< 14 m).
+
+var _areas: Array = []
+var _areas_built := false
+
+func _build_areas() -> void:
+	_areas_built = true
+	if rail == null:
+		return
+	var d = JSON.parse_string(FileAccess.get_file_as_string(LAYOUT))
+	if typeof(d) != TYPE_DICTIONARY:
+		return
+	var places: Array = []
+	var gates: Dictionary = d.get("gates", {})
+	if gates.has("porta_franca_romea"):
+		var g: Array = gates.porta_franca_romea
+		places.append(["Porta Franca", "the Romea gate, facing Siena", Vector3(g[0], g[1], g[2])])
+	if d.has("church"):
+		var c: Array = d.church.centroid_local
+		places.append(["Santa Maria Assunta", "the pieve on the piazza", Vector3(c[0], 0.0, c[1])])
+	if gates.has("porta_fiorentina_san_giovanni"):
+		var g: Array = gates.porta_fiorentina_san_giovanni
+		places.append(["Porta Fiorentina", "the San Giovanni gate, facing Florence", Vector3(g[0], g[1], g[2])])
+	for p in places:
+		var best_u := 0.0
+		var best_d := INF
+		var u := 0.0
+		while u <= rail.length:
+			var cu := rail.closest_u(p[2], u)
+			var q := rail.pos(cu)
+			var dd := Vector2(q.x - p[2].x, q.z - p[2].z).length()
+			if dd < best_d:
+				best_d = dd
+				best_u = cu
+			u += 10.0
+		if best_d < 14.0:
+			_areas.append({"title": p[0], "sub": p[1], "u": maxf(best_u - 4.0, 0.5), "done": false})
+
+
+func _area_titles() -> void:
+	if not _areas_built:
+		_build_areas()
+	if busy or ended or player.dead or hud == null or not hud.has_method("show_area"):
+		return
+	for a in _areas:
+		if not a.done and player.u >= float(a.u) and player.u < float(a.u) + 12.0:
+			a.done = true
+			hud.show_area(a.title, a.sub, 2.6)
+			print("AREA ", a.title, " u=", snappedf(player.u, 0.1))
+		elif not a.done and player.u >= float(a.u) + 12.0:
+			a.done = true   # skipped past (respawn/teleport): never pop a stale banner
 
 
 # ------------------------------------------------------------------ beats

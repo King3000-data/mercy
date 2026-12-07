@@ -110,3 +110,114 @@ Iterations: gate a→f (6), piazza a→d, street b→c, combat a→b, wall a→b
 - The vista has no far towns or towers, and the wall-walk shot is mostly a single sandstone value.
 - Characters, the demon, animation impact and portraits are unchanged from v0.2.
 - Frame time got worse, with a p99 of about 35 ms in combat.
+
+## Round 3 (v0.2c) — work log (checkpointed)
+
+Lead review of r2: replace the stepped orange lip; smooth cypress / non-white canopies; layered valley + distant towns; coursed-stone towers/walls; building depth; dark frame edges; lower highlights / less sky; stronger characters + demon; perf avg <= 16.6 ms, p95 < 18 ms.
+
+Checkpoint 1 (code in place, editor captures in `docs/shots/r3/`):
+- Camera (`side_on_frame.gd`, TDD): DIST 11 -> 9.6 (Elias ~24-25 % of frame height), SHIFT 0.1027 -> 0.0785 (horizon lower, less sky). `test_style_camera` now asserts 24.5-28 % projected height (RED at DIST 11, GREEN at 9.6).
+- Lip (`style_r3.gd lip()` + `silhouette_mass.gdshader`): one continuous strip mesh per 24 m following the rail's height profile every 0.2 m (no boxes, no steps): rounded kerb-stone humps alternating with low dry-stone wall runs, banked earth down to the lens, dark grass-blade tufts, tree roots outside the walls. Deep shadow value with a faint warm catch-light on tops.
+- Frame edges (`frame_edges()`): dark stone loggia piers with arches springing out of frame inside the town, trunks with hanging holm-oak boughs outside; they dissolve while crossing the centre 40 % of the frame so actors are never hidden. Eave runs lowered into the top ~10 %.
+- Vista (`vista()` + `vista_layer.gdshader`): DEM horizon ring and the old landmark set hidden; 5 ridge layers (0.4-14 km) whose crest shapes come from the SRTM horizon bands, each lighter/hazier, rising from the valley floor so fields foreshorten along contours (bands parallel to the ridge, no hex/cell tiling), hedges, cypress lines, holm-oak woods. Full 360 deg ring (wall-walk sees north). Towns: San Gimignano tower cluster, Siena with cathedral and dome (no Torre del Mangia: 1338+), Castel Pietraio tower-house; directions true, distances compressed onto the far layers so they appear in the SSW-facing view (documented compromise).
+- Trees: cypress is a lathed smooth flame with clump swells (no faceted cones); olive silver-green, holm oak dark green; foliage shader gets leaf dabs and dark gaps, green-shifted shadow tint, light wrap reduced (no white tops).
+- Masonry (`painted_core`): new `coursed()` stone — lifts of 3-5 courses of differing height, block lengths 0.35-1.5 m (some head joints merged), rounded dressed arrises, pinning stones, recessed mortar, ochre/grey block variation; town wall adds macro weathering, repairs, iron stains, lichen, string course, dark damp base. Brick facade style replaced by stone (Monteriggioni is stone).
+- Buildings (`style_dressing.gd`): 0.95 m eaves with planking, coppi bed and alternating coppi row ends, rafters, slight sag; windows and doors get proud stone jambs + dark inner reveals; door arches are 11 wedge voussoirs with keystone.
+- Light/grade: key energy ~-15 %, warmer plum shadows (`colour_script.gd`), exposure 0.84 -> 0.76, plaster pigments lowered.
+- Characters (`style_figure.gd`): ink hull outline on large surfaces (Elias + Remnant), Elias's cloak/hood dyed dark undyed-wool brown, run lean; demon: opaque ink-black body 1.3x tall, hunched, long horns, 4 long claws per hand, ragged shroud flaring like torn wings, ember eyes, soft round smoke puffs.
+- Suite after these edits: 61 tests, 0 failed, 472 asserts (`docs/r3-suite.log`).
+- Perf note: captures between gate_g and demon_f ran on battery (BatteryStatus=1); those frame times (~34 ms) are invalid. All perf numbers below are on AC power only.
+
+Checkpoint 2 (AC power, BatteryStatus=2): iterations gate g-j (bough canopy over the top-left, arching grass blades instead of spiky rosettes, narrower cypress, greyer wall stone), street a-c (eave height tested low at 2.3 m — too heavy, reverted to 2.75-2.95), piazza a-c, wall-walk a-c (full 360 deg vista ring, smaller-scale wall coursing), combat a-c, demon a-f (opaque ink-black, hunched, shroud kept behind the body, ember eyes, soft smoke). Plaster albedo lowered again (lit peak ~237/164/122 sRGB in piazza_c). Editor captures on AC: gate 13.1 ms p50, street 14.0, piazza 14.4, wall 14.4, combat 14.2 (p99 20.6).
+
+Checkpoint 3 (perf root cause): first v0.2c native walkthrough (AC, BatteryStatus=2) gave avg 18.62 / p95 34.12 ms. Per-second PERFTICK logging (u, fps, nodes, draws, prims; added to the autotest) showed node count flat (no accumulation) and the slowdown pinned to u 215-219, the Porta Romea: the gate occluder faded with alpha blending covered ~60 % of the screen (28 ms editor capture, plus a ghosted double image of the vista through the stone). Fix: `painted_world_fade.gdshader` is now opaque with a 4x4 Bayer screen-door discard, and `occluder_fade.gd` fades to 0 (BC-style cut-away) — 28.0 -> 13.6 ms at that spot, image clean (`docs/shots/r3/gate2_a..c`).
+
+### Checkpoint 4 — trees, living backdrop, ambient motion (Jared's new BC refs; refs kept in scratch, never in repo)
+- **Painted trees** (`scripts/world/painted_trees.gd`, `shaders/style/foliage_card.gdshader`): trunks/limbs are smooth swept,
+  wandering, tapering tubes with dark bark; canopies are many camera-facing leaf-clump cards cut procedurally into
+  lobed, jagged-toothed silhouettes with painted holes, 3 flat value bands (dark underside / mid / lit top) and an ink rim;
+  clumps cluster at branch tips so limbs and sky show through. Species for March 1300: holm oak (hero), olive (silver,
+  split twisted trunk), cypress (near-black flame of narrow clumps), almond in white blossom, bare chestnut (twig
+  silhouette). Half-density `_far` LOD beyond 58 m. One **hero oak per outdoor area** (u 9/31/97/146/188) framing the
+  shot; dark **foreground silhouette trees** at the frame edges dissolve while crossing frame centre; top-edge boughs
+  rebuilt from the same clumps. Shots `docs/shots/r3/trees_a..c`, `bd_a..b`.
+- **Living backdrop** (`style_r3.gd: living_backdrop`, `sky_ribbon.gdshader`, `birds.gdshader`): 3 depths of painted
+  wind-streaked cloud ribbons (crisp edges, lit belly toward the sun, drifting 9/14/20 m/s), 2 drifting valley-haze
+  bands, 14 farm casa-torri on the ridges with 9 rising, wind-leaning hearth smoke columns, 3 wheeling flocks
+  (36 birds), San Gimignano now ~44 towers incl. the Torre Grossa stump, Staggia stream with flowing water.
+- **Ambient motion** (`scripts/world/ambient_life.gd`, `shaders/style/wind.gdshaderinc`, globals `mercy_wind`/`mercy_wet`):
+  travelling gust fronts drive trunk lean + per-clump flutter (all trees incl. distant), lip grass whip, laundry flutter,
+  canopy family-5 sway; wet weather raises wind. Drifting petals/motes + tumbling leaves (GPU particles near the lane),
+  10 perched rooks that take off when Elias comes within 6 m, well water ripple/glint, torch flames (`flame.gdshader`)
+  lick and lean with the wind and their lights flicker.
+- **Proof**: `amb_a` 8-frame sequence (0.25 s): 6.7–7.9 % of pixels change per step; the motion mask shows canopy,
+  cypress, groves, grass, clouds, smoke and birds all moving. Editor p50 15.2 ms — **measured on BATTERY
+  (BatteryStatus=1)**, so not valid perf evidence; re-measure on AC.
+- Blocker noted: the UI agent's in-progress `scripts/ui/button_glyph.gd:45` currently fails to parse (type inference),
+  which logs SCRIPT ERRORs at boot; not my file (see `docs/ui-handoff.md`).
+
+### Checkpoint 5 — character animation layer
+- `scripts/actors/anim_layer.gd` (SkeletonModifier3D under every CharacterModel skeleton, after the UAL clips):
+  breathing (chest/clavicles/head; faster after exertion), run weight (pelvis drop/roll, spine counter-twist, head
+  stabilised), attack arc (70/110 ms coil-back anticipation -> snap overshoot -> held follow-through settle), damped hit
+  springs (spine/neck kicked away from the blow), secondary lag (head/hood/sleeves trail body acceleration), demon
+  "menace" profile (slow heaving breath, raised shoulders, sudden head twitches). Wired in player (attack, hurt, motion)
+  and enemy (windup->attack, stagger, parry, approach motion); enemy deaths now hold a beat then sink and darken
+  instead of popping. Evidence: `docs/shots/r3/anim_combat_sheet.png` (8 frames, 0.25 s).
+- Suite: RESULT 61 tests, 0 failed, 472 asserts — but `tests/test_dialogue.gd` cannot load because of the UI agent's
+  `button_glyph.gd:45` parse error (logged in `docs/ui-handoff.md`); the release gate (no SCRIPT ERROR lines) cannot pass
+  until UI fixes it.
+- Power: BatteryStatus=1 (battery) since ~08:45 — all perf numbers after Checkpoint 3 are battery numbers; export +
+  native autotest postponed until AC.
+- Ambient proof (Jared's acceptance item): `docs/shots/r3/anim_ambient_frames.png` (gate, gameplay camera, 8 frames
+  0.25 s apart; 6.1–7.4 % of pixels change per step; motion mask `anim_ambient_frames_motionmask.png`). Petals/leaves
+  are now small oval cut-outs at lane depth (square-quad bug fixed). Editor timing on BATTERY: p50 15.3 / p99 17.8 ms.
+- Still TODO for v0.2c: AC-power native perf (avg ≤16.6 / p95 <18), re-export, README (Siena + trees/ambient),
+  native r3 shots, trees panel in `build_style_report_r3.py`, zip + sha256, `docs/style-v02c-evidence.json`;
+  remaining ambient items not yet built: laundry/banner placement audit, rain runoff in gutters, piazza well capture.
+
+### Checkpoint 6 — lead review fixes (anim_ambient_frames) + v0.2c re-export (2026-12-07 09:32)
+1. Hero oak: new painted-bark family 13 (wandering fissure ridges, warm plates, knots with healed ring + dark eye,
+   moss on the low shaded side, ink contour on turning edges); trunk sweeps flare into a sunk base with 3-5 buttress
+   roots and knotted limb stubs; clumps vary 0.35-1.3x in size and aspect, lit tops gold-green, undersides near-black,
+   more painted holes, per-clump hue drift.
+2. Road: lower eye (EYE_H 1.12) foreshortens the band; painted earth with tonal patches, verge darkening, deep ruts
+   with lit lips, stones with shadow crescents, grass creeping in from the verges; lip tufts get ink-dark roots,
+   varied heights/tints and counts.
+3. Town wall: wandering hand-laid courses, bigger blocks, rubble-infill patches, strong stone-to-stone value scatter,
+   darker damp base (brick-wallpaper read gone).
+4. Valley: white roads with cypress avenues, scattered olive/oak crowns in the fields, stronger crest light, layers
+   less hazed (0.15/0.28/0.44), feet dissolving into valley haze.
+5. Elias: woad-blue cloak/hood (flat colour, 6 materials), stronger rim (rim_scale 2.6 via painted_common uniforms),
+   camera DIST 9.15 -> projected 0.273 of frame (test band 24.5-28 %).
+6. Motion amplitude: trunk lean ~1.8x, clump flutter ~1.8x + clump rotation wobble, cloud decks drift 70/110/160 m/s
+   at 9-16 km radius (visible arc motion) and slowly morph. Sheet `docs/shots/r3/anim_ambient_frames.png` (7.0-7.3 %
+   px change per 0.25 s); frame-edge trees pushed out and lightened.
+- Suite: RESULT 66 tests, 0 failed, 525 asserts. Log still has 1 UI `SCRIPT ERROR` (manuscript_menu.gd:301).
+- Export: `builds/windows-v0.2c/MERCY.exe` + `.pck` re-exported 09:32, export log 0 errors. README fixed (no Siena).
+- Native smoke (BATTERY, not valid perf): avg 17.36 / p95 19.11 ms; 14 shots `docs/shots/v02c-native/`; 14
+  `canvas_item_add_polygon` triangulation errors from the UI dialogue box (reported in ui-handoff.md).
+- NOT DONE: AC-power perf run (BatteryStatus=1, 49 % at 09:32), zip + sha256, evidence JSON, report panels — stopped
+  per lead instruction rather than report battery numbers.
+
+
+## FIX v0.2c checkpoint (Agent FIX, 7 Dec 2026, AC power)
+Full detail in `docs/FIX-V02C-REPORT.md`. State at this checkpoint:
+- Feet: root cause = retarget pelvis-ratio bake sank MPFB/UE feet up to ~11 cm (worst on the planted foot),
+  plus stair ramps the capsule rides being ~20 cm off the visible treads. Fixed in `retarget.gd` (ankle-clearance
+  mapping) + new skeleton-generic `scripts/actors/foot_ik.gd` (sole sampling from skinned meshes, heel/toe rays,
+  pelvis drop, analytic two-bone legs, slope tilt, stair-edge resolve) + exact tread collision (layer 32) vs
+  capsule-only ramps (layer 64). Test `tests/test_foot_contact.gd`: 8 characters x 7 terrains x 4 states = 224
+  cases PASS, worst penetration 1.0 mm, worst planted float 3.9 mm (limits 15 / 20 mm). Shots
+  `docs/shots/release-v02c/feet_before_after.png`.
+- Critiques: frame-edge tree thinner/translucent + silhouette edge band 14 %; wall courses warped/lift-seeded (less
+  tiling); kettle hat = lathed cappello di ferro (pointed-round crown, comb, riveted band, 18 deg broad brim);
+  Remnant wear SURCOAT (long sleeveless); mail ring lattice in `mercy_cloth_state`; demon hint now a glyph plaque.
+- World area banners (Porta Franca / Santa Maria Assunta / Porta Fiorentina) from OSM positions on the rail.
+- Leaks: Retarget off-tree source freed after bake; foot test orphan env fixed.
+- Drawn conversion (Jared steer): queued AFTER v0.2c packaging; waits for DRAW's `drawn-style-bible.md`.
+- v0.2c PACKAGED: `builds/MERCY-windows-v0.2c.zip` sha256 `15f9c352…3bd1b8`; 70/0/1240 tests;
+  native AC (PowerLineStatus Online) p50 16.6 ms / avg 18.1 ms / p95 21.8 ms. Opening frame: the
+  `lip_canopy` boughs were the black lid; they are now raised, smaller and sparser (style_dressing).
+- Phase 2 started: `assets/environment/drawn/tools/paint_world.py` (3 rounds). Shader hook parked;
+  see FIX-V02C-REPORT §6.

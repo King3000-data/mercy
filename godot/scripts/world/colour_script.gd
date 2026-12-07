@@ -2,15 +2,16 @@ class_name ColourScript
 extends RefCounted
 ## Per-area dusk colour script for the v0.1 slice (Round 2). Each key is the start of an area in
 ## rail metres; palettes blend over 12 m. Lit faces stay warm gold, shadows deep blue-violet.
+## Round 3: key energy down ~15 % (no near-white plaster) and warmer, plum-leaning mid/shadow tones.
 const AREAS := [
 	# u, sun tint, sun energy, ambient (shadow) colour, sky mid colour
-	[0.0,   Color(1.00, 0.70, 0.42), 1.55, Color(0.30, 0.30, 0.44), Color("b98a80")], # gate road: low gold sun
-	[38.0,  Color(1.00, 0.73, 0.48), 1.55, Color(0.31, 0.30, 0.43), Color("b08a8e")], # via: honeyed stone
-	[92.0,  Color(1.00, 0.66, 0.44), 1.5, Color(0.33, 0.29, 0.43), Color("a87e8c")], # piazza: rose-gold
-	[160.0, Color(0.96, 0.58, 0.40), 1.35, Color(0.25, 0.25, 0.42), Color("8f7a98")], # lane: deeper dusk
-	[200.0, Color(0.90, 0.52, 0.42), 1.45, Color(0.21, 0.22, 0.40), Color("6f6a92")], # Corrado: blue hour
+	[0.0,   Color(1.00, 0.70, 0.42), 1.32, Color(0.35, 0.30, 0.40), Color("b98a80")], # gate road: low gold sun
+	[38.0,  Color(1.00, 0.72, 0.46), 1.30, Color(0.36, 0.30, 0.39), Color("b08a8e")], # via: honeyed stone
+	[92.0,  Color(1.00, 0.66, 0.44), 1.26, Color(0.37, 0.29, 0.39), Color("a87e8c")], # piazza: rose-gold
+	[160.0, Color(0.96, 0.58, 0.40), 1.2, Color(0.29, 0.25, 0.39), Color("8f7a98")], # lane: deeper dusk
+	[200.0, Color(0.90, 0.52, 0.42), 1.25, Color(0.24, 0.22, 0.37), Color("6f6a92")], # Corrado: blue hour
 ]
-const WALL := [0.0, Color(1.00, 0.72, 0.42), 1.6, Color(0.30, 0.31, 0.46), Color("bf9282")]
+const WALL := [0.0, Color(1.00, 0.72, 0.42), 1.38, Color(0.35, 0.31, 0.42), Color("bf9282")]
 
 static func at(u: float, on_wall := false) -> Dictionary:
 	if on_wall:

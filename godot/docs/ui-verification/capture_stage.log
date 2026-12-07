@@ -1,0 +1,35 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.323 - Forward+ - Using Device #0: Intel - Intel(R) Iris(R) Xe Graphics
+
+UI_RECTS root=[P: (0.0, 0.0), S: (1920.0, 1080.0)] panel=[P: (260.0, 822.0), S: (1060.0, 206.0)] portrait=[P: (1172.2, 260.0), S: (647.8, 790.0)]
+UI_CAPTURE hud result=0
+UI_CAPTURE tutorial result=0
+UI_CAPTURE hud_damage result=0
+UI_CAPTURE hud_heal result=0
+UI_CAPTURE banner result=0
+UI_CAPTURE banner_gate result=0
+UI_CAPTURE banner_church result=0
+UI_CAPTURE mercy_choices result=0
+UI_CAPTURE anim_00 result=0
+UI_CAPTURE anim_01 result=0
+UI_CAPTURE anim_02 result=0
+UI_CAPTURE anim_03 result=0
+UI_CAPTURE anim_04 result=0
+UI_CAPTURE anim_05 result=0
+UI_CAPTURE anim_06 result=0
+UI_CAPTURE anim_07 result=0
+UI_CAPTURE dialogue result=0
+UI_RECTS active panel=[P: (260.0, 822.0), S: (1060.0, 206.0)] portrait=[P: (1172.2, 260.0), S: (647.8, 790.0)]
+UI_CAPTURE menu_00_map result=0
+UI_CAPTURE menu_01_equipment result=0
+UI_CAPTURE menu_02_relics result=0
+UI_CAPTURE menu_03_real_history result=0
+UI_CAPTURE menu_04_lore result=0
+UI_CAPTURE menu_05_system result=0
+UI_CAPTURE portrait_elias result=0
+UI_CAPTURE portrait_tomas result=0
+UI_CAPTURE portrait_mira result=0
+UI_CAPTURE portrait_anselm result=0
+UI_CAPTURE portrait_corrado result=0
+UI_CAPTURE portrait_remnant result=0
+UI_QA_DONE

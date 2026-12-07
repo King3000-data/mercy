@@ -1,0 +1,349 @@
+"""MERCY drawn world painter (Belmont's Curse method, see godot/docs/drawn-style-bible.md).
+
+Paints TILEABLE hand-drawn textures for the environment: flat palette base -> cel value shapes with
+dry-brush edges -> broken ink joints / cracks -> edge wear -> streaks -> paper grain. The script is the
+source; never retouch the PNGs by hand.
+
+    py -3.12 paint_world.py [--res 1024] [--only wall,ground,cobble] [--out <dir>]
+
+Free tools only (numpy + OpenCV + Pillow). Everything is periodic so the textures tile seamlessly.
+"""
+import argparse
+import os
+
+import cv2
+import numpy as np
+from PIL import Image
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+OUT = os.path.normpath(os.path.join(HERE, ".."))
+
+
+def hexc(h):
+    h = h.lstrip("#")
+    return np.array([int(h[i:i + 2], 16) / 255.0 for i in (0, 2, 4)], np.float32)
+
+
+# style bible palette (Monteriggioni walls, day). base / shadow / deep / light
+PAL = {
+    "stone": [hexc("#b9a07c"), hexc("#8a7358"), hexc("#5c4b3c"), hexc("#dcc7a0")],
+    "stone_grey": [hexc("#a89f8c"), hexc("#7d7566"), hexc("#504a40"), hexc("#cfc6b0")],
+    "earth": [hexc("#8c7a5a"), hexc("#6c5c42"), hexc("#4a3e2e"), hexc("#b09c74")],
+    "grass": [hexc("#6f8050"), hexc("#55663c"), hexc("#3a4a2a"), hexc("#8ea060")],
+    "cobble": [hexc("#9c8b6e"), hexc("#7a6a52"), hexc("#4e4234"), hexc("#c6b28c")],
+    "lichen": [hexc("#8a8a62"), hexc("#6a6c4a")],
+}
+INK = hexc("#120d12")
+
+
+class Painter:
+    """Periodic canvas helpers. Coordinates are pixels on an R x R torus."""
+
+    def __init__(self, res, seed):
+        self.R = res
+        self.rng = np.random.default_rng(seed)
+        self.img = np.zeros((res, res, 3), np.float32)
+        yy, xx = np.mgrid[0:res, 0:res].astype(np.float32)
+        self.X, self.Y = xx, yy
+
+    # periodic value noise: lattice of `cells` per side, bicubic-smoothed, wraps exactly
+    def noise(self, cells, seed=0):
+        r = np.random.default_rng(seed + 7919 * cells)
+        g = r.random((cells, cells)).astype(np.float32)
+        big = np.tile(g, (3, 3))
+        up = cv2.resize(big, (self.R * 3, self.R * 3), interpolation=cv2.INTER_CUBIC)
+        return np.clip(up[self.R:2 * self.R, self.R:2 * self.R], 0, 1)
+
+    def fbm(self, cells, seed=0, octaves=4):
+        s, a, tot = 0.0, 0.5, 0.0
+        for o in range(octaves):
+            s = s + a * self.noise(cells * (2 ** o), seed + o * 31)
+            tot += a
+            a *= 0.5
+        return s / tot
+
+    # dry-brush threshold: hard edge with a wobbling, broken boundary
+    def brushy(self, field, thr, seed=0, wobble=0.08, cells=24):
+        w = (self.fbm(cells, seed) - 0.5) * 2.0 * wobble
+        return (field + w > thr).astype(np.float32)
+
+    def lay(self, mask, col, amount=1.0):
+        m = np.clip(mask * amount, 0, 1)[..., None]
+        self.img = self.img * (1 - m) + col[None, None, :] * m
+
+    def mul(self, mask, k):
+        self.img *= (1 - mask[..., None] * (1 - k))
+
+    def wrap_poly(self, canvas, pts, color, thickness):
+        """draw a polyline on a uint8 canvas at the 9 torus offsets (so strokes wrap)."""
+        R = self.R
+        for ox in (-R, 0, R):
+            for oy in (-R, 0, R):
+                p = (pts + np.array([ox, oy])).astype(np.int32)
+                cv2.polylines(canvas, [p], False, color, int(thickness), cv2.LINE_AA)
+
+    def wrap_fill(self, canvas, pts, color):
+        R = self.R
+        for ox in (-R, 0, R):
+            for oy in (-R, 0, R):
+                cv2.fillPoly(canvas, [(pts + np.array([ox, oy])).astype(np.int32)], color, cv2.LINE_AA)
+
+    def grain(self, amount=0.025):
+        g = self.rng.random((self.R, self.R)).astype(np.float32)
+        g = cv2.GaussianBlur(g, (0, 0), 0.7)
+        self.img *= (1.0 - amount) + 2.0 * amount * g[..., None]
+
+    def streaks(self, amount, seed, vertical=True, cells=(96, 3)):
+        # long directional strokes: stretched periodic noise
+        n = self.noise(cells[0], seed)
+        k = max(3, self.R // cells[1]) | 1
+        n = cv2.blur(np.tile(n, (3, 1) if vertical else (1, 3)), (1, k) if vertical else (k, 1))
+        n = n[self.R:2 * self.R] if vertical else n[:, self.R:2 * self.R]
+        s = np.clip((n - 0.5) * 3.0, 0, 1)
+        self.mul(s, 1.0 - amount)
+
+    def ink_lines(self, mask_u8, ink=INK, amount=1.0):
+        m = (mask_u8.astype(np.float32) / 255.0) * amount
+        self.lay(m, ink)
+
+    def save(self, name, out):
+        a = (np.clip(self.img, 0, 1) * 255 + 0.5).astype(np.uint8)
+        p = os.path.join(out, name)
+        Image.fromarray(a).save(p)
+        print("PAINTED", p, a.shape)
+
+
+# ---------------------------------------------------------------- masonry
+def paint_wall(res, out, name="drawn_wall_pietra.png", pal_key="stone", seed=11, tile_m=3.0):
+    """Coursed pietra-forte rubble/ashlar: 3 m tile. Courses 18-36 cm, blocks 30-95 cm."""
+    P = Painter(res, seed)
+    r = P.rng
+    pxm = res / tile_m
+    pal, grey = PAL[pal_key], PAL["stone_grey"]
+    base, shadow, deep, light = pal
+    P.img[:] = deep  # mortar / gaps
+    block_id = np.full((res, res), -1, np.int32)
+    joints = np.zeros((res, res), np.uint8)
+    chips_ink = np.zeros((res, res), np.uint8)
+    # course heights that sum exactly to res
+    hs = []
+    while sum(hs) < res:
+        hs.append(int(r.uniform(0.28, 0.55) * pxm))   # r2: big hand-cut courses, not brick
+    hs[-1] -= sum(hs) - res
+    if hs[-1] < 0.12 * pxm:
+        hs[-2] += hs[-1]
+        hs.pop()
+    y0 = 0
+    bid = 0
+    blocks = []
+    for h in hs:
+        x = r.uniform(0, res)
+        x_end = x + res
+        while x < x_end - 1:
+            L = r.uniform(0.45, 1.30) * pxm
+            if x + L > x_end - 0.22 * pxm:
+                L = x_end - x
+            gap = r.uniform(3.0, 6.0) * res / 1024
+            # irregular, slightly rounded block (hand-cut stone)
+            jit = lambda: r.uniform(-0.06, 0.06) * pxm
+            x0, x1 = x + gap * 0.5, x + L - gap * 0.5
+            yt, yb = y0 + gap * 0.5, y0 + h - gap * 0.5
+            poly = np.array([
+                [x0 + jit(), yt + jit() * 0.5], [(x0 + x1) / 2 + jit(), yt + jit() * 0.4], [x1 + jit(), yt + jit() * 0.5],
+                [x1 + jit() * 0.7, (yt + yb) / 2], [x1 + jit(), yb + jit() * 0.4], [(x0 + x1) / 2 + jit(), yb + jit() * 0.3],
+                [x0 + jit(), yb + jit() * 0.4], [x0 + jit() * 0.7, (yt + yb) / 2]], np.float32)
+            m = np.zeros((res, res), np.uint8)
+            P.wrap_fill(m, poly, 255)
+            block_id[m > 127] = bid
+            blocks.append((poly, m > 127))
+            # joint ink: broken (not every joint), 2-4 mm => 1-2 px at 3 mm/px
+            if r.random() < 0.8:
+                seg = poly.copy()
+                # bottom and right edges only get the heavier ink (shadow side), top/left are lighter or absent
+                lower = np.array([poly[3], poly[4], poly[5], poly[6]])
+                P.wrap_poly(joints, lower, 255, max(2, round(res / 340)))
+                P.wrap_poly(joints, np.array([poly[2], poly[3], poly[4]]), 255, max(1, round(res / 500)))
+                if r.random() < 0.35:
+                    upper = np.array([poly[7], poly[0], poly[1], poly[2]])
+                    P.wrap_poly(joints, upper, 150, 1)
+            # chips at a corner: notch + ink on its shadow side
+            if r.random() < 0.3:
+                cx, cy = (poly[4] if r.random() < 0.5 else poly[2])
+                rr = r.uniform(0.03, 0.07) * pxm
+                ang = np.linspace(0, np.pi * 2, 9)
+                chip = np.stack([cx + np.cos(ang) * rr * r.uniform(0.6, 1.2, 9), cy + np.sin(ang) * rr * r.uniform(0.6, 1.2, 9)], 1)
+                cm = np.zeros((res, res), np.uint8)
+                P.wrap_fill(cm, chip, 255)
+                blocks.append((None, cm > 127))
+                P.wrap_poly(chips_ink, chip[4:8], 255, 1)
+            bid += 1
+            x += L
+        y0 += h
+    # per-block flat tone (cel): base / light-ish / greyer repair / darker
+    for i, (poly, m) in enumerate(blocks):
+        if poly is None:
+            P.lay(m.astype(np.float32), deep * 0.95 + shadow * 0.05)
+            continue
+        t = r.random()
+        if t < 0.18:
+            col = grey[0]
+        elif t < 0.30:
+            col = shadow * 0.55 + base * 0.45
+        elif t < 0.55:
+            col = base * 0.8 + light * 0.2
+        else:
+            col = base * (0.92 + 0.12 * r.random())
+        P.lay(m.astype(np.float32), col)
+    inside = (block_id >= 0).astype(np.float32)
+    # lit shapes on the up/left planes of each stone: distance from block bottom-right, dry-brush edge
+    dist = cv2.distanceTransform((inside * 255).astype(np.uint8), cv2.DIST_L2, 5)
+    # direction cue: shift the distance field toward top-left
+    shifted = np.roll(np.roll(dist, -int(0.03 * pxm), 0), -int(0.03 * pxm), 1)
+    # r3: one clean lit plane per stone (BC: flat planes, no mottling); wobble only at the shape edge
+    lit = P.brushy(shifted / (0.12 * pxm), 0.45, seed + 1, wobble=0.16, cells=14) * inside
+    lit *= P.brushy(P.fbm(4, seed + 2), 0.30, seed + 3, wobble=0.05)  # a few stones stay unlit
+    P.lay(lit, light, 0.75)
+    # bevel shadow: thin band along each stone's bottom/right edge
+    edge_sh = ((dist > 0) & (dist < 0.05 * pxm)).astype(np.float32)
+    br = (np.roll(np.roll(dist, int(0.02 * pxm), 0), int(0.02 * pxm), 1) < dist).astype(np.float32)
+    P.lay(edge_sh * br * inside, shadow, 0.8)
+    # edge wear: broken lighter rubbed arris on the top edges
+    top_edge = ((dist > 0.006 * pxm) & (dist < 0.016 * pxm)).astype(np.float32) * (1 - br)
+    P.lay(top_edge * P.brushy(P.noise(64, seed + 4), 0.55, seed + 5, 0.15), light, 0.7)
+    # pitting / tooling marks: small dark dabs inside stones
+    dabs = P.brushy(P.noise(48, seed + 6), 0.86, seed + 7, 0.05) * inside   # r2: sparse pits, no speckle
+    P.lay(dabs, shadow, 0.5)
+    # lichen and iron-stain shapes (cel, not gradients)
+    lich = P.brushy(P.fbm(6, seed + 8), 0.76, seed + 9, 0.12, 40) * inside
+    P.lay(lich, PAL["lichen"][0], 0.35)
+    stain = P.brushy(P.fbm(5, seed + 10), 0.78, seed + 11, 0.1, 30) * inside
+    P.lay(stain, np.array([0.62, 0.45, 0.28], np.float32), 0.25)
+    # inks
+    P.ink_lines(joints, amount=0.92)
+    P.ink_lines(chips_ink, amount=0.85)
+    P.streaks(0.10, seed + 12, vertical=True, cells=(128, 4))
+    P.grain(0.025)
+    P.save(name, out)
+
+
+# ---------------------------------------------------------------- ground
+def paint_ground(res, out, name="drawn_ground_earth.png", seed=21, tile_m=4.0):
+    """Packed earth road/track with grass shapes, pebbles (ink underside) and tapered cracks: 4 m tile."""
+    P = Painter(res, seed)
+    r = P.rng
+    pxm = res / tile_m
+    e, g = PAL["earth"], PAL["grass"]
+    P.img[:] = e[0]
+    # value shapes on the earth: worn lighter ruts, darker damp hollows
+    P.lay(P.brushy(P.fbm(6, seed + 1), 0.62, seed + 2, 0.08, 24), e[3], 0.35)
+    P.lay(P.brushy(P.fbm(7, seed + 3), 0.66, seed + 4, 0.08, 24), e[1], 0.45)
+    # grass clumps: cel patches with darker underside and a few blade ticks
+    gm = P.brushy(P.fbm(6, seed + 5), 0.70, seed + 6, 0.12, 32)   # r2: broken tufts, no camo blobs
+    P.lay(gm, g[0])
+    P.lay(gm * P.brushy(P.fbm(12, seed + 7), 0.55, seed + 8, 0.2, 48), g[3], 0.7)
+    ticks = np.zeros((res, res), np.uint8)
+    for _ in range(int(900 * (res / 1024) ** 2)):
+        x, y = r.uniform(0, res, 2)
+        if gm[int(y) % res, int(x) % res] < 0.5:
+            continue
+        L = r.uniform(4, 11) * res / 1024
+        a = -np.pi / 2 + r.uniform(-0.5, 0.5)
+        P.wrap_poly(ticks, np.array([[x, y], [x + np.cos(a) * L, y + np.sin(a) * L]], np.float32), 255, 1)
+    P.lay(ticks.astype(np.float32) / 255.0, g[2], 0.8)
+    # pebbles: light top shape + ink on the lower edge
+    ink = np.zeros((res, res), np.uint8)
+    for _ in range(int(520 * (res / 1024) ** 2)):
+        x, y = r.uniform(0, res, 2)
+        rr = r.uniform(0.02, 0.06) * pxm
+        ang = np.linspace(0, np.pi * 2, 10, endpoint=False)
+        pts = np.stack([x + np.cos(ang) * rr * r.uniform(0.7, 1.2, 10), y + np.sin(ang) * rr * 0.7 * r.uniform(0.7, 1.2, 10)], 1)
+        m = np.zeros((res, res), np.uint8)
+        P.wrap_fill(m, pts, 255)
+        P.lay(m.astype(np.float32) / 255.0, e[3] if r.random() < 0.6 else PAL["stone_grey"][0])
+        P.wrap_poly(ink, pts[1:5], 255, 1)
+    # tapered cracks: thin at the ends, thickest mid-length
+    for _ in range(int(14 * (res / 1024) ** 2)):
+        x, y = r.uniform(0, res, 2)
+        a = r.uniform(0, np.pi * 2)
+        n = int(r.integers(5, 10))
+        for k in range(n):
+            a += r.uniform(-0.6, 0.6)
+            L = r.uniform(0.04, 0.12) * pxm
+            x2, y2 = x + np.cos(a) * L, y + np.sin(a) * L
+            th = 1 + int(2 * np.sin(np.pi * (k + 0.5) / n) * res / 1024)
+            P.wrap_poly(ink, np.array([[x, y], [x2, y2]], np.float32), 200, th)
+            x, y = x2, y2
+    P.ink_lines(ink, amount=0.8)
+    P.streaks(0.05, seed + 9, vertical=False, cells=(64, 3))
+    P.grain(0.03)
+    P.save(name, out)
+
+
+def paint_cobble(res, out, name="drawn_ground_cobble.png", seed=31, tile_m=2.0):
+    """Piazza cobbles / setts: rounded stones in loose rows, deep gaps, ink on lower edges: 2 m tile."""
+    P = Painter(res, seed)
+    r = P.rng
+    pxm = res / tile_m
+    c = PAL["cobble"]
+    P.img[:] = c[2] * 0.6 + PAL["earth"][1] * 0.4
+    # earth between stones shows through in places
+    P.lay(P.brushy(P.fbm(6, seed + 1), 0.55, seed + 2, 0.15), PAL["earth"][1], 0.8)
+    ink = np.zeros((res, res), np.uint8)
+    rows = []
+    while sum(rows) < res:
+        rows.append(int(r.uniform(0.13, 0.22) * pxm))
+    rows[-1] -= sum(rows) - res
+    y0 = 0
+    for h in rows:
+        x = r.uniform(0, res)
+        x_end = x + res
+        while x < x_end - 1:
+            L = min(r.uniform(0.13, 0.30) * pxm, x_end - x)
+            cx, cy = x + L / 2, y0 + h / 2 + r.uniform(-0.12, 0.12) * h
+            ang = np.linspace(0, np.pi * 2, 12, endpoint=False)
+            rx, ry = L * 0.47, h * 0.46
+            rot = r.uniform(-0.35, 0.35)
+            pr = r.uniform(0.78, 1.08, 12)
+            ex, ey = np.cos(ang) * rx * pr, np.sin(ang) * ry * pr
+            pts = np.stack([cx + ex * np.cos(rot) - ey * np.sin(rot), cy + ex * np.sin(rot) + ey * np.cos(rot)], 1)
+            m = np.zeros((res, res), np.uint8)
+            P.wrap_fill(m, pts, 255)
+            mf = m.astype(np.float32) / 255.0
+            t = r.random()
+            col = c[0] * (0.9 + 0.15 * r.random()) if t > 0.2 else PAL["stone_grey"][0]
+            P.lay(mf, col)
+            # polished lit top-left crown (cel shape)
+            top = np.stack([cx - rx * 0.25 + np.cos(ang) * rx * 0.55, cy - ry * 0.25 + np.sin(ang) * ry * 0.5], 1)
+            tm = np.zeros((res, res), np.uint8)
+            P.wrap_fill(tm, top, 255)
+            P.lay(tm.astype(np.float32) / 255.0 * mf, c[3], 0.65)
+            # shadow side crescent + ink on the lower edge only
+            P.wrap_poly(ink, pts[1:6], 255, max(1, round(res / 600)))
+            x += L
+        y0 += h
+    P.ink_lines(ink, amount=0.85)
+    P.grain(0.03)
+    P.save(name, out)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--res", type=int, default=1024)
+    ap.add_argument("--only", default="wall,tower,ground,cobble")
+    ap.add_argument("--out", default=OUT)
+    a = ap.parse_args()
+    os.makedirs(a.out, exist_ok=True)
+    only = a.only.split(",")
+    if "wall" in only:
+        paint_wall(a.res, a.out)
+    if "tower" in only:
+        # towers / town wall: greyer travertine-limestone mix, bigger courses
+        paint_wall(a.res, a.out, "drawn_wall_town.png", "stone", seed=13, tile_m=3.6)
+    if "ground" in only:
+        paint_ground(a.res, a.out)
+    if "cobble" in only:
+        paint_cobble(a.res, a.out)
+
+
+if __name__ == "__main__":
+    main()

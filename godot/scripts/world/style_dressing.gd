@@ -20,6 +20,9 @@ var mats := {}
 var lights_placed := 0
 var stats := {"trees": 0, "facades": 0, "hidden": 0, "lip": 0}
 var _rp := PackedVector2Array()
+var r3: RefCounted
+var pt: RefCounted   # Round 3 painted trees (painted_trees.gd)
+const TREE_KEYS := ["olive", "oak", "cypress", "almond", "chestnut"]
 
 func build(lvl: Node, layout: Dictionary) -> void:
 	name = "PaintedDressing"
@@ -34,14 +37,18 @@ func build(lvl: Node, layout: Dictionary) -> void:
 	_make_meshes()
 	_cut_corridor()
 	_trees(layout)
-	_lip()
+	_hero_trees()
+	r3 = preload("res://scripts/world/style_r3.gd").new(self)
+	r3.lip()
+	r3.frame_edges()
+	r3.vista()
 	_verges()
 	_facades()
 	_props()
 	_wayside_cross(18.0)
 	_overhead()
 	_flush()
-	print("STYLE_DRESSING trees=%d facades=%d hidden=%d lip=%d batches=%d lights=%d" % [stats.trees, stats.facades, stats.hidden, stats.lip, batches.size(), lights_placed])
+	print("STYLE_DRESSING trees=%d facades=%d hidden=%d lip=%d batches=%d lights=%d r3=%s" % [stats.trees, stats.facades, stats.hidden, stats.lip, batches.size(), lights_placed, str(r3.stats)])
 
 # ------------------------------------------------------------------ materials / meshes
 func _mat(key: String, label: String, col: Color, family := -1) -> ShaderMaterial:
@@ -55,8 +62,19 @@ func _mat(key: String, label: String, col: Color, family := -1) -> ShaderMateria
 func _make_materials() -> void:
 	_mat("leaf", "foliage", Color(1, 1, 1))
 	_mat("leaf_dark", "foliage", Color(0.42, 0.40, 0.46))
-	_mat("bark", "bark", Color("5a4a3c"))
-	_mat("olive_bark", "bark", Color("6e6a60"))
+	_mat("bark", "bark", Color("4f463d"), 13)      # Round 3: painted bark (fissures, knots, ink)
+	_mat("olive_bark", "bark", Color("6a645a"), 13) # olive: grey, fissured
+	for k in ["bark", "olive_bark"]:
+		(mats[k] as ShaderMaterial).set_shader_parameter("sway", 1.0)
+	_mat("cypress_core", "foliage", Color(0.06, 0.09, 0.06))
+	var mass := preload("res://shaders/style/silhouette_mass.gdshader")
+	for k in ["sil_bark", "sil_bark_fade"]:
+		var sm := ShaderMaterial.new()
+		sm.shader = mass
+		sm.set_shader_parameter("pigment", Color(0.045, 0.04, 0.04))
+		sm.set_shader_parameter("catch_amt", 0.12)
+		sm.set_shader_parameter("edge_fade", 1.0 if k.ends_with("fade") else 0.0)
+		mats[k] = sm
 	_mat("lip", "lip", Color("6a5646"), 11)
 	_mat("lip_bank", "lip_bank", Color("2e2a22"), 12)
 	_mat("hole", "hole", Color("2a1c16"), 10)
@@ -67,7 +85,12 @@ func _make_materials() -> void:
 	_mat("linen", "plaster_linen", Color("d8cdb4"), 4)
 	_mat("linen_red", "plaster_madder", Color("9a3b2c"), 4)
 	_mat("linen_blue", "plaster_woad", Color("4b5f86"), 4)
+	for k in ["linen", "linen_red", "linen_blue"]:
+		(mats[k] as ShaderMaterial).set_shader_parameter("flutter", 1.0)
 	_mat("wicker", "wood_wicker", Color("8c6a3e"))
+	_mat("coppi", "roof_coppi", Color("8e4c36"), 3)
+	_mat("coppi_end", "roof_coppi_end", Color("5a2e22"), 10)
+	_mat("reveal", "reveal", Color("2e2420"), 10)
 	var glow := StandardMaterial3D.new()
 	glow.albedo_color = Color(1.0, 0.7, 0.35)
 	glow.emission_enabled = true
@@ -75,6 +98,9 @@ func _make_materials() -> void:
 	glow.emission_energy_multiplier = 3.0
 	glow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mats["glow"] = glow
+	var flame := ShaderMaterial.new()   # Round 3: animated torch flame
+	flame.shader = preload("res://shaders/style/flame.gdshader")
+	mats["glow"] = flame
 
 func _make_meshes() -> void:
 	var box := BoxMesh.new()
@@ -87,10 +113,16 @@ func _make_meshes() -> void:
 	cyl.radial_segments = 8
 	cyl.rings = 1
 	meshes["cyl"] = cyl
+	# Round 3: painted-card trees (swept trunks, jagged banded leaf clumps); *_far = LOD
+	pt = preload("res://scripts/world/painted_trees.gd").new(self)
 	for v in 3:
-		meshes["olive%d" % v] = _tree_mesh("olive", v)
-		meshes["holm_oak%d" % v] = _tree_mesh("holm_oak", v)
-		meshes["cypress%d" % v] = _tree_mesh("cypress", v)
+		for sp in ["olive", "holm_oak", "cypress", "almond"]:
+			meshes["%s%d" % [sp, v]] = pt.tree_mesh(sp, v)
+			meshes["%s%d_far" % [sp, v]] = pt.tree_mesh(sp, v, true)
+	for v in 2:
+		meshes["hero_oak%d" % v] = pt.tree_mesh("hero_oak", v)
+		meshes["chestnut%d" % v] = pt.tree_mesh("chestnut", v)
+		meshes["chestnut%d_far" % v] = pt.tree_mesh("chestnut", v, true)
 	meshes["shrub"] = _tree_mesh("shrub", 0)
 	meshes["shrub_dark"] = _tree_mesh("shrub_dark", 1)
 	meshes["grass"] = _grass_mesh(Color(0.14, 0.19, 0.09), Color(0.38, 0.46, 0.20), mats.leaf)
@@ -99,8 +131,8 @@ func _make_meshes() -> void:
 
 ## Append a displaced low-poly blob to SurfaceTool with vertex colour shading.
 func _blob(st: SurfaceTool, c: Vector3, r: Vector3, col_lo: Color, col_hi: Color, h0: float, h1: float, center: Vector3, seed_i: int) -> void:
-	var rings := 4
-	var segs := 7
+	var rings := 5
+	var segs := 9
 	var pts := []
 	for i in rings + 1:
 		var row := []
@@ -151,7 +183,7 @@ func _tree_mesh(kind: String, variant: int) -> ArrayMesh:
 	var lo: Color
 	var hi: Color
 	if kind == "olive":
-		lo = Color(0.20, 0.25, 0.21); hi = Color(0.50, 0.56, 0.46)
+		lo = Color(0.17, 0.21, 0.18); hi = Color(0.40, 0.45, 0.37)   # silver-green, never white
 		# twisted, split trunk
 		var base := Vector3.ZERO
 		for k in 2 + variant % 2:
@@ -165,7 +197,7 @@ func _tree_mesh(kind: String, variant: int) -> ArrayMesh:
 			var lobe := Vector3(r.randf_range(-2.3, 2.3), r.randf_range(-0.5, 0.9), r.randf_range(-1.6, 1.6))
 			_blob(leaves, center + lobe, Vector3(1, 0.62, 1) * r.randf_range(0.55, 0.95), lo, hi, 1.8, 3.9, center, b + variant * 40)
 	elif kind == "holm_oak":
-		lo = Color(0.10, 0.15, 0.10); hi = Color(0.34, 0.42, 0.24)
+		lo = Color(0.06, 0.10, 0.07); hi = Color(0.20, 0.27, 0.15)   # dark holm-oak green
 		_limb(wood, Vector3.ZERO, Vector3(0.1, 2.2, 0), 0.32, 0.22)
 		_limb(wood, Vector3(0.1, 1.9, 0), Vector3(1.1, 3.0, 0.3), 0.15, 0.08)
 		_limb(wood, Vector3(0.1, 2.0, 0), Vector3(-0.9, 3.2, -0.4), 0.15, 0.08)
@@ -175,15 +207,38 @@ func _tree_mesh(kind: String, variant: int) -> ArrayMesh:
 			var dir := Vector3(r.randf_range(-1, 1), r.randf_range(-0.6, 1), r.randf_range(-1, 1)).normalized()
 			_blob(leaves, center + dir * Vector3(2.3, 1.7 * h, 2.1) * r.randf_range(0.4, 1.0), Vector3.ONE * r.randf_range(0.75, 1.15), lo, hi, 2.4, 6.2, center, b + variant * 50)
 	elif kind == "cypress":
-		lo = Color(0.04, 0.07, 0.05); hi = Color(0.13, 0.20, 0.10)
-		_limb(wood, Vector3.ZERO, Vector3(0, 1.2, 0), 0.22, 0.18)
+		# smooth flame silhouette: a lathed body whose radius swells in painted foliage clumps,
+		# widest a third of the way up and drawn to a soft point (no faceted cones)
+		lo = Color(0.05, 0.08, 0.05); hi = Color(0.17, 0.24, 0.11)
+		_limb(wood, Vector3.ZERO, Vector3(0, 1.0, 0), 0.2, 0.16)
 		var height := 9.0 + variant * 1.4
-		var bend := r.randf_range(-0.25, 0.25)
-		for b in 20:
-			var t := float(b) / 19.0
-			var radius := lerpf(0.95, 0.12, pow(t, 1.25)) * (1.0 if t > 0.08 else 0.8)
-			var p := Vector3(sin(t * 3.0) * bend + r.randf_range(-0.12, 0.12), 0.9 + t * height, r.randf_range(-0.12, 0.12))
-			_blob(leaves, p, Vector3(radius, radius * 1.9, radius) * r.randf_range(0.9, 1.1), lo, hi, 0.5, height, Vector3(0, p.y, 0), b + variant * 60)
+		var rmax := 0.68 + variant * 0.06
+		var bend := r.randf_range(-0.2, 0.2)
+		var rings := 30
+		var segs := 14
+		var ph := r.randf() * TAU
+		var grid: Array = []
+		for i in rings + 1:
+			var t := float(i) / rings
+			var prof := sqrt(t / 0.3) if t < 0.3 else pow((1.0 - t) / 0.7, 0.85)
+			var row: Array = []
+			for j in segs:
+				var a := TAU * float(j) / segs
+				var clump := 0.86 + 0.2 * absf(sin(t * height * 1.15 + a * 2.0 + ph)) + 0.06 * sin(a * 3.0 + t * 20.0)
+				var rad := rmax * prof * clump
+				var cpos := Vector3(sin(t * 2.6) * bend, 0.6 + t * height, 0)
+				var dir := Vector3(cos(a), 0, sin(a))
+				var nrm := (dir + Vector3.UP * (0.25 if t > 0.3 else -0.1)).normalized()
+				var shade := clampf(0.35 + 0.45 * (clump - 0.86) / 0.26 + 0.25 * t, 0.0, 1.0)
+				row.append([cpos + dir * rad, nrm, lo.lerp(hi, shade)])
+			grid.append(row)
+		for i in rings:
+			for j in segs:
+				var q := [grid[i][j], grid[i + 1][j], grid[i + 1][(j + 1) % segs], grid[i][j], grid[i + 1][(j + 1) % segs], grid[i][(j + 1) % segs]]
+				for v in q:
+					leaves.set_color(v[2])
+					leaves.set_normal(v[1])
+					leaves.add_vertex(v[0])
 	else:
 		lo = Color(0.10, 0.14, 0.10) if kind == "shrub" else Color(0.06, 0.06, 0.07)
 		hi = Color(0.33, 0.40, 0.24) if kind == "shrub" else Color(0.16, 0.15, 0.16)
@@ -204,17 +259,20 @@ func _grass_mesh(base_col: Color, tip_col: Color, m: Material) -> ArrayMesh:
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var r := RandomNumberGenerator.new()
 	r.seed = base_col.to_rgba32()
-	for j in 30:
+	for j in r.randi_range(22, 40):
 		var a := r.randf() * TAU
-		var root := Vector3(cos(a), 0, sin(a)) * r.randf_range(0.0, 0.14)
-		var lean := Vector3(cos(a), 0, sin(a)) * r.randf_range(0.08, 0.3)
-		var h := r.randf_range(0.18, 0.42)
+		var root := Vector3(cos(a), 0, sin(a)) * r.randf_range(0.0, 0.18)
+		var lean := Vector3(cos(a), 0, sin(a)) * r.randf_range(0.08, 0.34)
+		var h := r.randf_range(0.12, 0.5) * (1.0 - root.length() * 2.0)
 		var w := Vector3(-sin(a), 0, cos(a)) * 0.035
 		var mid := root + lean * 0.4 + Vector3.UP * h * 0.6
 		var tip := root + lean + Vector3.UP * h
+		var tint := r.randf_range(0.8, 1.15)
 		for tri in [[root - w, root + w, mid + w * 0.6], [root - w, mid + w * 0.6, mid - w * 0.6], [mid - w * 0.6, mid + w * 0.6, tip]]:
 			for p in tri:
-				st.set_color(base_col.lerp(tip_col, clampf(p.y / h, 0.0, 1.0)))
+				# Round 3c: ink-dark roots melt into the ground; lit tips vary per blade
+				var k := clampf(p.y / maxf(h, 0.01), 0.0, 1.0)
+				st.set_color((base_col * 0.35).lerp(base_col, smoothstep(0.0, 0.35, k)).lerp(tip_col * tint, smoothstep(0.4, 1.0, k)))
 				st.set_normal(Vector3.UP)
 				st.add_vertex(p)
 	var mesh := st.commit()
@@ -284,9 +342,32 @@ func _flush() -> void:
 		n.multimesh = mm
 		if k.contains("lip"):
 			n.name = "lip_" + n.name
-		n.visibility_range_end = 170.0 if (k.contains("olive") or k.contains("oak") or k.contains("cypress")) else 70.0
-		n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if (k.contains("oak") or k.contains("cypress") or k.contains("olive")) else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var is_tree := TREE_KEYS.any(func(s): return k.begins_with(s) or k.begins_with("holm_" + s) or k.begins_with("hero_" + s))
+		n.visibility_range_end = 170.0 if is_tree else 70.0
+		n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if is_tree else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if is_tree:
+			n.extra_cull_margin = 3.0   # clump cards are re-oriented in the vertex shader
 		add_child(n)
+		# LOD: half-density clumps beyond 55 m (same transforms)
+		if is_tree and meshes.has(k + "_far"):
+			n.visibility_range_end = 58.0
+			n.visibility_range_end_margin = 3.0
+			n.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
+			var f := MultiMeshInstance3D.new()
+			var fm := MultiMesh.new()
+			fm.transform_format = MultiMesh.TRANSFORM_3D
+			fm.mesh = meshes[k + "_far"]
+			fm.instance_count = mm.instance_count
+			for i in mm.instance_count:
+				fm.set_instance_transform(i, mm.get_instance_transform(i))
+			f.multimesh = fm
+			f.name = n.name + "_far"
+			f.visibility_range_begin = 58.0
+			f.visibility_range_begin_margin = 3.0
+			f.visibility_range_end = 170.0
+			f.extra_cull_margin = 3.0
+			f.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			add_child(f)
 
 # ------------------------------------------------------------------ helpers
 func _nearest(p: Vector3) -> float:
@@ -378,8 +459,27 @@ func _trees(layout: Dictionary) -> void:
 			if _lateral(gp).y < -3.0:
 				_tree(gp, "olive", 0.9)
 
+## Round 3: one big characterful hero tree per outdoor area, just behind the lane so its trunk,
+## limbs and clumps dominate and frame the shot (BC method). u = rail distance.
+const HERO_TREES := [[9.0, -5.2], [31.0, -6.0], [97.0, -6.5], [146.0, -5.8], [188.0, -6.2]]
+func _hero_trees() -> void:
+	for i in HERO_TREES.size():
+		var h: Array = HERO_TREES[i]
+		var p := rail.pos(float(h[0]), float(h[1]))
+		p.y = _ground(p) - 0.15
+		_put("hero_oak%d" % (i % 2), p, Vector3.ONE * rng.randf_range(0.95, 1.08), rng.randf_range(-0.4, 0.4) + PI * 0.5, 48.0)
+		stats.trees += 1
+
 func _tree(p: Vector3, species: String, s: float) -> void:
 	var v := rng.randi() % 3
+	# March 1300: some orchard olives are almonds in white blossom; some far holm oaks are
+	# chestnuts still bare (fine twig silhouettes)
+	var roll := rng.randf()
+	if species == "olive" and roll < 0.14:
+		species = "almond"
+	elif species == "holm_oak" and roll < 0.12:
+		species = "chestnut"
+		v = v % 2
 	var sc := s * rng.randf_range(0.85, 1.15)
 	p.y = _ground(p)
 	_put("%s%d" % [species, v], p, Vector3.ONE * sc, rng.randf() * TAU, 48.0)
@@ -490,12 +590,24 @@ func _dress_house(n: Node3D, u: float) -> void:
 	var at := func(x: float, y: float, z: float) -> Vector3:
 		return origin + along * x + Vector3.UP * y + nrm * z
 	var floors := clampi(int((eave - 0.4) / 3.1), 1, 4)
-	# eaves: projecting rafter ends and a dark soffit band (sporto)
-	_part("wood_dark", at.call(0, eave - 0.10, 0.42), Vector3(width + 1.0, 0.10, 0.85), fb)
-	var x := -width * 0.5 + 0.3
+	# Round 3 eaves (sporto): a deep roof edge, 0.95 m out, with tile bedding, a row of coppi ends
+	# (alternating channel and cover tiles), rafter ends under it and its cast shadow on the wall.
+	var ov := 0.95
+	var tilt := r.randf_range(-0.012, 0.012)                  # slight sag: nothing is laser straight
+	var efb := fb.rotated(fb.z, tilt)
+	_part("wood_dark", at.call(0, eave - 0.06, ov * 0.5), Vector3(width + 1.2, 0.07, ov), efb)       # planking
+	_part("coppi", at.call(0, eave + 0.04, ov * 0.5 + 0.02), Vector3(width + 1.25, 0.12, ov + 0.06), efb.rotated(efb.x, 0.05))
+	var x := -width * 0.5 - 0.55
+	var alt := 0
+	while x < width * 0.5 + 0.55:
+		var cover := alt % 2 == 1
+		_part("coppi_end", at.call(x, eave + (0.10 if cover else 0.04), ov + 0.04), Vector3(0.17 if cover else 0.2, 0.1, 0.13) , efb.rotated(efb.x, PI * 0.5), "cyl")
+		x += 0.12
+		alt += 1
+	x = -width * 0.5 + 0.25
 	while x < width * 0.5:
-		_part("wood_dark", at.call(x, eave - 0.24, 0.32), Vector3(0.12, 0.14, 0.70), fb)
-		x += 0.55
+		_part("wood_dark", at.call(x, eave - 0.17, ov * 0.45), Vector3(0.13, 0.15, ov * 0.95), fb.rotated(fb.x, 0.06))
+		x += r.randf_range(0.5, 0.62)
 	# floor lines: beam ends (and putlog holes in the masonry)
 	for f in range(1, floors):
 		var fy := 0.4 + f * 3.1
@@ -548,7 +660,11 @@ func _dress_house(n: Node3D, u: float) -> void:
 func _window(at: Callable, fb: Basis, x: float, y: float, w: float, arched: bool, r: RandomNumberGenerator) -> void:
 	var h := w * 1.5
 	_part("hole", at.call(x, y + h * 0.5, 0.02), Vector3(w, h, 0.05), fb)
-	_part("stone", at.call(x, y - 0.05, 0.08), Vector3(w + 0.24, 0.10, 0.18), fb)   # sill
+	# deep reveal: 0.2 m stone jambs stand proud of the wall, so the opening reads as a cut
+	for s in [-1.0, 1.0]:
+		_part("stone", at.call(x + s * (w * 0.5 + 0.07), y + h * 0.5, 0.1), Vector3(0.14, h + 0.05, 0.2), fb)
+		_part("reveal", at.call(x + s * (w * 0.5 - 0.02), y + h * 0.5, 0.06), Vector3(0.04, h, 0.12), fb)
+	_part("stone", at.call(x, y - 0.05, 0.12), Vector3(w + 0.3, 0.10, 0.26), fb)   # sill
 	if arched:
 		for k in 7:
 			var a := PI * k / 6.0
@@ -565,12 +681,18 @@ func _doorway(at: Callable, fb: Basis, x: float, r: RandomNumberGenerator) -> vo
 	var w := r.randf_range(1.1, 1.6)
 	var h := r.randf_range(2.0, 2.4)
 	_part("hole", at.call(x, h * 0.5, 0.02), Vector3(w, h, 0.05), fb)
-	_part("wood_dark", at.call(x - w * 0.25, h * 0.45, 0.05), Vector3(w * 0.48, h * 0.9, 0.05), fb)  # leaf ajar
-	for k in 9:
-		var a := PI * k / 8.0
-		_part("stone", at.call(x + cos(a) * (w * 0.5 + 0.12), h + sin(a) * (w * 0.42 + 0.1), 0.06), Vector3(0.24, 0.30, 0.14), fb.rotated(fb.z, a - PI * 0.5))
+	_part("wood_dark", at.call(x - w * 0.25, h * 0.45, 0.03), Vector3(w * 0.48, h * 0.9, 0.05), fb)  # leaf ajar
+	# round arch of wedge voussoirs (radial joints) with a taller keystone, deep jambs
+	var n_v := 11
+	var rad := w * 0.5 + 0.14
+	for k in n_v:
+		var a := PI * (float(k) + 0.5) / n_v
+		var key := k == n_v / 2
+		var len := 0.42 if key else (0.34 + 0.06 * (k % 2))
+		_part("stone", at.call(x + cos(a) * rad, h + sin(a) * rad * 0.92, 0.1), Vector3(PI * rad / n_v - 0.025, len, 0.22), fb.rotated(fb.z, a - PI * 0.5))
 	for s in [-1, 1]:
-		_part("stone", at.call(x + s * (w * 0.5 + 0.12), h * 0.5, 0.06), Vector3(0.24, h, 0.14), fb)
+		_part("stone", at.call(x + s * (w * 0.5 + 0.13), h * 0.5, 0.1), Vector3(0.26, h, 0.22), fb)
+		_part("reveal", at.call(x + s * (w * 0.5 - 0.02), h * 0.5, 0.06), Vector3(0.04, h, 0.12), fb)
 	_part("stone", at.call(x, 0.08, 0.45), Vector3(w + 0.5, 0.16, 0.7), fb)   # threshold step
 
 func _ballatoio(at: Callable, fb: Basis, width: float, y: float, r: RandomNumberGenerator) -> void:
@@ -640,6 +762,7 @@ func _lantern(p: Vector3, fb: Basis) -> void:
 	_part("iron", p - Vector3.UP * 0.15, Vector3(0.2, 0.04, 0.2), fb)
 	if lights_placed < 14:
 		var l := OmniLight3D.new()
+		l.add_to_group("flicker")
 		l.light_color = Color(1.0, 0.62, 0.30)
 		l.light_energy = 1.6
 		l.omni_range = 5.5
@@ -709,7 +832,7 @@ func _overhead() -> void:
 			u += run * 0.6 + rng.randf_range(5.0, 9.0)
 
 func _eave_run(u0: float, u1: float) -> void:
-	var h := rng.randf_range(3.55, 3.9)
+	var h := rng.randf_range(2.75, 2.95)   # Round 3: closer lens, eave underside inside the top ~15 %
 	var y := maxf(rail.ground(u0), rail.ground(u1)) + h   # one level per eave: no stepping
 	var u := u0
 	while u < u1:
@@ -724,16 +847,18 @@ func _bough_run(u0: float, u1: float) -> void:
 	var u := u0
 	while u < u1:
 		var p := rail.pos(u, rng.randf_range(4.8, 6.2))
-		p.y = rail.ground(u) + rng.randf_range(4.3, 5.4)
-		_put("lip_canopy", p, Vector3(rng.randf_range(1.4, 2.2), rng.randf_range(0.8, 1.1), rng.randf_range(1.4, 2.0)), rng.randf() * TAU, 8.0)
-		u += rng.randf_range(0.9, 1.6)
-	meshes["lip_canopy"] = meshes["shrub_dark"]
+		# v0.2c (critique #2): boughs sit higher, smaller and sparser so they fringe only the top
+		# ~10 % of the frame; at 2.75-3.05 m and 1.4 m spacing they read as a black lid over half the sky.
+		p.y = rail.ground(u) + rng.randf_range(3.45, 3.75)
+		_put("lip_canopy", p, Vector3.ONE * rng.randf_range(0.65, 0.95), rng.randf() * TAU, 8.0)
+		u += rng.randf_range(3.0, 4.5)
+	meshes["lip_canopy"] = pt.bough_mesh()
 
 func _laundry_line(u: float) -> void:
 	var a := rail.pos(u, -4.6)
-	a.y = rail.ground(u) + 4.6
-	var b := rail.pos(u + 0.4, 6.5)
-	b.y = rail.ground(u) + 4.4
+	a.y = rail.ground(u) + 3.9
+	var b := rail.pos(u + 0.4, 5.6)
+	b.y = rail.ground(u) + 3.05
 	var d := b - a
 	var segs := 8
 	for k in segs:

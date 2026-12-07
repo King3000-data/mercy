@@ -67,6 +67,8 @@ func setup_enemy(lvl: Node, k: String, at_u: float, at_lat := 0.0) -> Enemy:
 	add_child(visual)
 	visual.setup(MODELS[k])
 	preload("res://scripts/actors/style_cast.gd").dress(visual,k)
+	if k != "larva":
+		preload("res://scripts/actors/style_figure.gd").outline(visual, 0.012)
 	match k:
 		"spearman":
 			max_hp = 4.0
@@ -86,6 +88,8 @@ func setup_enemy(lvl: Node, k: String, at_u: float, at_lat := 0.0) -> Enemy:
 			can_yield = false
 			aggro = 13.0
 			_make_demon_look()
+			if visual.layer:
+				visual.layer.profile = "demon"
 		"corrado":
 			max_hp = 30.0
 			mass = 90.0
@@ -133,18 +137,19 @@ func _make_aim_line() -> void:
 
 
 func _make_demon_look() -> void:
-	# A body of shadow and air (Aquinas: assumed bodies). Dark translucent shell, ember eyes, smoke.
+	# A body of shadow and air (Aquinas: assumed bodies). Round 3: an opaque ink-black mass (reads
+	# as one menacing silhouette, no sorting artefacts) with an ember rim, ember eyes and smoke.
 	var m := StandardMaterial3D.new()
-	m.albedo_color = Color(0.015, 0.012, 0.02, 0.9)
-	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.albedo_color = Color(0.012, 0.01, 0.016)
 	m.roughness = 1.0
 	m.rim_enabled = true
-	m.rim = 1.0
+	m.rim = 0.7
 	m.rim_tint = 0.0
 	m.emission_enabled = true
-	m.emission = Color(0.12, 0.02, 0.03)
+	m.emission = Color(0.07, 0.012, 0.012)
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
 	visual.set_override(m)
-	visual.scale = Vector3(1.05, 1.12, 1.05)
+	preload("res://scripts/actors/style_figure.gd").demon(visual, m)
 	smoke = CPUParticles3D.new()
 	smoke.amount = 28
 	smoke.lifetime = 1.4
@@ -164,6 +169,18 @@ func _make_demon_look() -> void:
 	sm.vertex_color_use_as_albedo = true
 	var tex_path := "res://assets/textures/fire_smoke/smoke_flipbook/smoke_flipbook.tres"
 	sm.albedo_color = Color(0.03, 0.02, 0.03, 0.55)
+	# soft round puff (the quads were drawn as hard squares before)
+	var puff := GradientTexture2D.new()
+	puff.fill = GradientTexture2D.FILL_RADIAL
+	puff.fill_from = Vector2(0.5, 0.5)
+	puff.fill_to = Vector2(1.0, 0.5)
+	var pg := Gradient.new()
+	pg.set_color(0, Color(1, 1, 1, 1))
+	pg.set_color(1, Color(1, 1, 1, 0))
+	puff.gradient = pg
+	puff.width = 64
+	puff.height = 64
+	sm.albedo_texture = puff
 	q.material = sm
 	smoke.mesh = q
 	var g := Gradient.new()
@@ -248,7 +265,8 @@ func _physics_process(delta: float) -> void:
 		bob += delta * 3.0
 	physics_step(delta)
 	if is_demon():
-		visual.position.y = 0.15 + sin(bob) * 0.08
+		# Manifestation motion belongs to torso/smoke; raising the entire rig breaks sole contact.
+		visual.position.y = 0.0
 		if eye_light:
 			eye_light.light_energy = 0.8 + (3.0 if state == "windup" else 0.0)
 
@@ -259,6 +277,8 @@ func _face(du: float) -> void:
 
 
 func _ai_approach(p: Player, du: float, dist: float, lane_ok: bool, delta: float) -> void:
+	if visual and visual.layer:
+		visual.layer.set_motion(vu, 4.0)
 	if p.dead:
 		vu = move_toward(vu, 0.0, 20.0 * delta)
 		visual.play("Idle", 0.2)
@@ -363,6 +383,8 @@ func _windup(p: Player, du: float, _delta: float) -> void:
 		st_t = 0.0
 		var clip: String = atk.clip
 		visual.play(clip, 0.04, 1.6, true)
+		if visual.layer:
+			visual.layer.attack(is_demon() or kind == "corrado")
 		if visual.has_clip(clip):
 			visual.anim.seek(0.25 * visual.anim.get_animation(clip).length, true)
 		if kind == "crossbow":
@@ -398,6 +420,8 @@ func parried() -> void:
 		st_t = 0.0
 		atk["stagger_t"] = 1.1
 		visual.play("Hit_Head", 0.05, 0.8, true)
+		if visual.layer:
+			visual.layer.kick(Vector2(0.0, 1.6), 1.6)
 		vu = -facing * 3.0
 		_release()
 
@@ -432,6 +456,8 @@ func take_damage(dmg: float, from_dir: float, knock: float, heavy: bool, holy :=
 			atk["stagger_t"] = 0.32 if kind != "corrado" else 0.2
 			_release()
 			visual.play("Hit_Chest", 0.03, 1.4, true)
+	if visual.layer:
+		visual.layer.kick(Vector2(-from_dir * 0.6, 1.0), 1.6 if heavy else 1.0)
 	if kind == "corrado":
 		if phase == 1 and hp <= max_hp * 0.6:
 			phase = 2
@@ -545,9 +571,11 @@ func _fall() -> void:
 	_release()
 	visual.play("Death01", 0.08)
 	defeated.emit(self, "fell")
+	# Round 3: the body stays a beat, then sinks and fades into the ground (no pop)
 	var tw := create_tween()
-	tw.tween_interval(1.6)
-	tw.tween_property(visual, "scale", Vector3(1, 0.001, 1), 0.01)
+	tw.tween_interval(1.8)
+	tw.tween_method(func(a: float): visual.set_tint(Color(0.05, 0.04, 0.05), a), 0.0, 0.85, 0.5)
+	tw.parallel().tween_property(visual, "position:y", visual.position.y - 0.35, 0.5).set_ease(Tween.EASE_IN)
 	tw.tween_callback(queue_free)
 
 

@@ -1,0 +1,157 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.323 - Forward+ - Using Device #0: Intel - Intel(R) Iris(R) Xe Graphics
+
+ENV_STATS { "meshes": 93, "instances": 2051 } missing=[]
+STYLE_DRESSING trees=242 facades=41 hidden=9 lip=0 batches=474 lights=14 r3={ "lip_chunks": 10, "frame": 11, "vista_layers": 5, "towers": 51, "hidden_backdrop": 6, "sky_ribbons": 3, "farms": 14 }
+STYLE_DYE cloak materials=6
+AUTOTEST start u=3.0
+PERFTICK u=3 fps=19 nodes=3454 draws=328 prims=593196
+PERFTICK u=3 fps=64 nodes=3454 draws=328 prims=593196
+PERFTICK u=3 fps=64 nodes=3454 draws=328 prims=593196
+PERFTICK u=3 fps=63 nodes=3454 draws=328 prims=593196
+PERFTICK u=3 fps=63 nodes=3454 draws=328 prims=593196
+PERFTICK u=3 fps=64 nodes=3454 draws=327 prims=593028
+SHOT C:/Projects/Personal/Games/mercy/godot/docs/shots/v02c-native/slice_01_porta_franca.png
+PERFTICK u=8 fps=51 nodes=3455 draws=341 prims=598071
+PERFTICK u=21 fps=48 nodes=3455 draws=458 prims=612122
+PERFTICK u=34 fps=54 nodes=3455 draws=573 prims=601269
+PERFTICK u=41 fps=62 nodes=3457 draws=591 prims=596705
+PERFTICK u=47 fps=56 nodes=3457 draws=663 prims=603725
+PERFTICK u=54 fps=61 nodes=3456 draws=694 prims=618277
+PERFTICK u=60 fps=62 nodes=3456 draws=677 prims=617995
+PERFTICK u=66 fps=61 nodes=3456 draws=645 prims=606945
+TOMAS reached=true u=70.0287864777993
+PERFTICK u=70 fps=63 nodes=3456 draws=663 prims=643215
+PERFTICK u=70 fps=57 nodes=3457 draws=662 prims=643193
+PERFTICK u=70 fps=61 nodes=3457 draws=662 prims=643193
+PERFTICK u=70 fps=63 nodes=3457 draws=662 prims=643193
+SHOT C:/Projects/Personal/Games/mercy/godot/docs/shots/v02c-native/slice_02_tomas_dialogue.png
+PERFTICK u=70 fps=32 nodes=3457 draws=662 prims=643193
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+PERFTICK u=70 fps=62 nodes=3457 draws=662 prims=643193
+PERFTICK u=70 fps=53 nodes=3457 draws=662 prims=643193
+SHOT C:/Projects/Personal/Games/mercy/godot/docs/shots/v02c-native/slice_03_tomas_portrait2.png
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+PERFTICK u=70 fps=59 nodes=3457 draws=662 prims=643193
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+PERFTICK u=70 fps=39 nodes=3457 draws=662 prims=643193
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+PERFTICK u=70 fps=60 nodes=3457 draws=662 prims=643193
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+PERFTICK u=70 fps=52 nodes=3457 draws=662 prims=643193
+PERFTICK u=70 fps=53 nodes=3461 draws=673 prims=652439
+SHOT C:/Projects/Personal/Games/mercy/godot/docs/shots/v02c-native/slice_04_sword_card.png
+PERFTICK u=71 fps=54 nodes=3461 draws=673 prims=652439
+PERFTICK u=77 fps=42 nodes=3461 draws=633 prims=613250
+PERFTICK u=83 fps=64 nodes=3461 draws=558 prims=641992
+PERFTICK u=89 fps=64 nodes=3461 draws=553 prims=640938
+ENC1 started=true u=90.1248514955717
+PERFTICK u=91 fps=59 nodes=3670 draws=608 prims=739375
+PERFTICK u=91 fps=58 nodes=3673 draws=612 prims=722886
+PERFTICK u=95 fps=62 nodes=3672 draws=612 prims=739275
+PERFTICK u=101 fps=60 nodes=3672 draws=588 prims=680992
+PERFTICK u=107 fps=63 nodes=3594 draws=584 prims=665332
+PERFTICK u=113 fps=63 nodes=3594 draws=597 prims=737891
+SHOT C:/Projects/Personal/Games/mercy/godot/docs/shots/v02c-native/slice_05_remnant_fight.png
+PERFTICK u=116 fps=58 nodes=3597 draws=599 prims=778865
+PERFTICK u=117 fps=42 nodes=3599 draws=602 prims=774145
+PERFTICK u=120 fps=62 nodes=3599 draws=622 prims=830623
+PERFTICK u=122 fps=61 nodes=3600 draws=676 prims=873662
+PERFTICK u=125 fps=57 nodes=3528 draws=607 prims=769436
+PERFTICK u=126 fps=61 nodes=3526 draws=592 prims=769610
+FIGHT done active_enc=-1 t=11.6 hp=6.0
+PERFTICK u=126 fps=62 nodes=3526 draws=590 prims=769362
+PERFTICK u=132 fps=60 nodes=3526 draws=631 prims=776340
+PERFTICK u=133 fps=62 nodes=3451 draws=591 prims=692013
+SHOT C:/Projects/Personal/Games/mercy/godot/docs/shots/v02c-native/slice_06_shrine_save.png
+SHRINE saved checkpoint={ "level": "monteriggioni_slice", "branch": "main", "s": 134.0, "name": "Cross by the cistern" }
+PERFTICK u=133 fps=42 nodes=3452 draws=591 prims=692081
+PERFTICK u=140 fps=53 nodes=3451 draws=554 prims=685869
+PERFTICK u=146 fps=59 nodes=3451 draws=574 prims=691541
+PERFTICK u=152 fps=63 nodes=3451 draws=572 prims=703845
+ENC2 (manifestation) started=true
+PERFTICK u=156 fps=59 nodes=3541 draws=530 prims=685646
+PERFTICK u=156 fps=65 nodes=3541 draws=525 prims=672275
+SHOT C:/Projects/Personal/Games/mercy/godot/docs/shots/v02c-native/slice_07_demon_manifestation.png
+PERFTICK u=162 fps=38 nodes=3536 draws=531 prims=695267
+PERFTICK u=168 fps=62 nodes=3536 draws=591 prims=808433
+PERFTICK u=171 fps=61 nodes=3538 draws=594 prims=806563
+SHOT C:/Projects/Personal/Games/mercy/godot/docs/shots/v02c-native/slice_08_demon_broken.png
+PERFTICK u=171 fps=53 nodes=3537 draws=596 prims=804073
+FIGHT done active_enc=-1 t=4.4 hp=6.0
+SHOT C:/Projects/Personal/Games/mercy/godot/docs/shots/v02c-native/slice_09_expulsus.png
+PERFTICK u=172 fps=43 nodes=3442 draws=547 prims=705643
+PERFTICK u=178 fps=63 nodes=3441 draws=539 prims=683729
+PERFTICK u=184 fps=63 nodes=3441 draws=537 prims=688999
+PERFTICK u=191 fps=61 nodes=3441 draws=537 prims=674947
+ENC3 started=true
+PERFTICK u=197 fps=58 nodes=3598 draws=536 prims=677071
+PERFTICK u=203 fps=61 nodes=3598 draws=521 prims=670530
+PERFTICK u=208 fps=63 nodes=3598 draws=563 prims=699562
+SHOT C:/Projects/Personal/Games/mercy/godot/docs/shots/v02c-native/slice_10_remnant_lane.png
+PERFTICK u=206 fps=35 nodes=3599 draws=569 prims=746162
+PERFTICK u=200 fps=59 nodes=3598 draws=569 prims=725800
+PERFTICK u=200 fps=62 nodes=3599 draws=568 prims=748338
+PERFTICK u=204 fps=62 nodes=3598 draws=573 prims=751882
+PERFTICK u=209 fps=61 nodes=3599 draws=575 prims=729574
+PERFTICK u=213 fps=60 nodes=3520 draws=536 prims=676646
+PERFTICK u=215 fps=61 nodes=3524 draws=542 prims=667166
+PERFTICK u=215 fps=62 nodes=3522 draws=533 prims=665646
+PERFTICK u=215 fps=63 nodes=3447 draws=478 prims=540752
+PERFTICK u=215 fps=64 nodes=3531 draws=570 prims=641396
+FIGHT done active_enc=3 t=12.3 hp=6.0
+BOSS started=true
+PERFTICK u=215 fps=53 nodes=3531 draws=570 prims=641396
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+PERFTICK u=215 fps=60 nodes=3531 draws=568 prims=641360
+PERFTICK u=213 fps=59 nodes=3531 draws=579 prims=644538
+PERFTICK u=209 fps=58 nodes=3530 draws=596 prims=691566
+SHOT C:/Projects/Personal/Games/mercy/godot/docs/shots/v02c-native/slice_11_corrado.png
+PERFTICK u=210 fps=32 nodes=3531 draws=582 prims=656644
+PERFTICK u=208 fps=58 nodes=3531 draws=591 prims=674430
+PERFTICK u=205 fps=61 nodes=3531 draws=610 prims=723138
+PERFTICK u=204 fps=61 nodes=3531 draws=609 prims=729640
+PERFTICK u=204 fps=59 nodes=3530 draws=620 prims=733792
+PERFTICK u=199 fps=59 nodes=3531 draws=616 prims=728874
+PERFTICK u=199 fps=60 nodes=3532 draws=602 prims=720448
+PERFTICK u=199 fps=60 nodes=3526 draws=617 prims=724368
+PERFTICK u=199 fps=59 nodes=3527 draws=616 prims=732030
+PERFTICK u=200 fps=61 nodes=3525 draws=613 prims=731046
+PERFTICK u=199 fps=59 nodes=3528 draws=617 prims=734166
+PERFTICK u=199 fps=60 nodes=3530 draws=625 prims=730794
+PERFTICK u=199 fps=60 nodes=3531 draws=619 prims=775212
+FIGHT done active_enc=-1 t=14.5 hp=6.0
+BOSS flags spared=true executed=false
+SHOT C:/Projects/Personal/Games/mercy/godot/docs/shots/v02c-native/slice_12_after_boss.png
+PERFTICK u=204 fps=41 nodes=3531 draws=606 prims=771094
+PERFTICK u=211 fps=62 nodes=3455 draws=500 prims=606226
+PERFTICK u=217 fps=59 nodes=3455 draws=484 prims=592706
+PERFTICK u=217 fps=61 nodes=3455 draws=460 prims=580939
+PERFTICK u=217 fps=62 nodes=3455 draws=460 prims=580939
+SHOT C:/Projects/Personal/Games/mercy/godot/docs/shots/v02c-native/slice_13_end_card.png
+PERF frames=5724 avg_ms=17.36 p50=16.00 p95=19.11 p99=35.09 max=456.07 fps_log=[19.0, 64.0, 64.0, 63.0, 63.0, 64.0, 51.0, 48.0, 54.0, 62.0, 56.0, 61.0, 62.0, 61.0, 63.0, 57.0, 61.0, 63.0, 32.0, 62.0, 53.0, 59.0, 39.0, 60.0, 52.0, 53.0, 54.0, 42.0, 64.0, 64.0, 59.0, 58.0, 62.0, 60.0, 63.0, 63.0, 58.0, 42.0, 62.0, 61.0, 57.0, 61.0, 62.0, 60.0, 62.0, 42.0, 53.0, 59.0, 63.0, 59.0, 65.0, 38.0, 62.0, 61.0, 53.0, 43.0, 63.0, 63.0, 61.0, 58.0, 61.0, 63.0, 35.0, 59.0, 62.0, 62.0, 61.0, 60.0, 61.0, 62.0, 63.0, 64.0, 53.0, 60.0, 59.0, 58.0, 32.0, 58.0, 61.0, 61.0, 59.0, 59.0, 60.0, 60.0, 59.0, 61.0, 59.0, 60.0, 60.0, 41.0, 62.0, 59.0, 61.0, 62.0]
+PHYSICS checks=619 penetrations=0; OCCLUSION checks=636 opaque_failures=0
+COMPLETE=true boss=true
+KARMA { "mercy": 3, "exec": 1 } meter=-0.37785714285714 aid=0.332

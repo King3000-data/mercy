@@ -23,7 +23,7 @@ var placed := false
 
 func _ready() -> void:
 	collision_layer = 2 if self is Player else 4
-	collision_mask = 1
+	collision_mask = 1 | 64   # world + capsule-only movement proxies (smooth stair ramps)
 	safe_margin = 0.008
 	floor_snap_length = 0.45
 	floor_max_angle = deg_to_rad(48.0)
@@ -71,6 +71,8 @@ func physics_step(delta: float) -> void:
 	u = r.closest_u(global_position, u)
 	lat = (global_position - r.pos(u)).dot(r.side(u))
 	y = global_position.y
+	if visual and visual.foot:
+		visual.foot.grounded = on_ground and not dead and visual.current not in ["Roll", "Death01", "Fixing_Kneeling", "Sitting_Idle"]
 	_face_visual()
 
 func _step_up(motion: Vector3) -> void:
@@ -104,6 +106,8 @@ func _face_visual() -> void:
 	if visual:
 		var dir := rail().tangent(u) * facing
 		visual.rotation.y = lerp_angle(visual.rotation.y, atan2(dir.x, dir.z), 0.35)
+		# Round 3 posture: pitch into the run so the silhouette reads as motion, not a mannequin
+		visual.rotation.x = lerpf(visual.rotation.x, float(visual.get_meta("hunch", 0.0)) + (clampf(absf(vu) / 5.0, 0.0, 1.2) * 0.13 if on_ground else 0.0), 0.2)
 
 func world_dir() -> Vector3:
 	return rail().tangent(u) * facing

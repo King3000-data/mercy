@@ -3,10 +3,10 @@ extends RefCounted
 ## The eye sits EYE_H above the walking surface, and the vista is raised by an off-axis lens
 ## shift (tan units), so verticals stay vertical, the lane's near edge falls into the bottom
 ## ~15 % of the frame (covered by a foreground lip), and the horizon sits ~35 % up the frame.
-const EYE_H := 1.3
-const DIST := 11.0
+const EYE_H := 1.12   # Round 3c: lower eye -> road band foreshortened, lane lip low in frame
+const DIST := 9.15   # Round 3c: Elias ~25% of frame height (projected 0.273)
 const FOV := 38.0
-const SHIFT := 0.1027
+const SHIFT := 0.0785  # Round 3: horizon ~39% up, less sky
 
 static func solve(rail: Rail, u: float, y: float, lateral: float) -> Dictionary:
 	var focus := rail.pos(u, lateral, y + EYE_H)

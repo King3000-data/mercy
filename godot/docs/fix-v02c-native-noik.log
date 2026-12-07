@@ -1,0 +1,126 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.323 - Forward+ - Using Device #0: Intel - Intel(R) Iris(R) Xe Graphics
+
+ENV_STATS { "meshes": 93, "instances": 2051 } missing=[]
+STYLE_DRESSING trees=242 facades=41 hidden=9 lip=0 batches=474 lights=14 r3={ "lip_chunks": 10, "frame": 11, "vista_layers": 5, "towers": 51, "hidden_backdrop": 6, "sky_ribbons": 3, "farms": 14 }
+STYLE_DYE cloak materials=6
+AUTOTEST start u=3.0
+PERFTICK u=3 fps=31 nodes=3570 draws=328 prims=593182
+PERFTICK u=3 fps=46 nodes=3570 draws=328 prims=593182
+PERFTICK u=3 fps=51 nodes=3570 draws=328 prims=593182
+PERFTICK u=3 fps=51 nodes=3570 draws=328 prims=593182
+PERFTICK u=3 fps=54 nodes=3570 draws=328 prims=593182
+PERFTICK u=3 fps=54 nodes=3578 draws=334 prims=592842
+SHOT C:/Users/Jared King/AppData/Local/hermes/cache/scratch/fix/noik_shots/slice_01_porta_franca.png
+PERFTICK u=8 fps=40 nodes=3582 draws=532 prims=608297
+PERFTICK u=21 fps=42 nodes=3579 draws=642 prims=621616
+PERFTICK u=34 fps=50 nodes=3579 draws=758 prims=610988
+AREA Porta Franca u=35.8
+PERFTICK u=41 fps=50 nodes=3581 draws=778 prims=606591
+PERFTICK u=47 fps=45 nodes=3581 draws=826 prims=611713
+PERFTICK u=54 fps=48 nodes=3580 draws=857 prims=626265
+PERFTICK u=60 fps=46 nodes=3580 draws=840 prims=625983
+PERFTICK u=66 fps=43 nodes=3580 draws=644 prims=606933
+TOMAS reached=true u=70.0287864777993
+PERFTICK u=70 fps=47 nodes=3580 draws=913 prims=659503
+PERFTICK u=70 fps=46 nodes=3581 draws=908 prims=659087
+PERFTICK u=70 fps=59 nodes=3581 draws=908 prims=659243
+PERFTICK u=70 fps=59 nodes=3581 draws=908 prims=659381
+SHOT C:/Users/Jared King/AppData/Local/hermes/cache/scratch/fix/noik_shots/slice_02_tomas_dialogue.png
+PERFTICK u=70 fps=56 nodes=3581 draws=914 prims=660138
+PERFTICK u=70 fps=36 nodes=3581 draws=907 prims=659021
+PERFTICK u=70 fps=51 nodes=3581 draws=908 prims=659201
+SHOT C:/Users/Jared King/AppData/Local/hermes/cache/scratch/fix/noik_shots/slice_03_tomas_portrait2.png
+PERFTICK u=70 fps=34 nodes=3581 draws=914 prims=660030
+PERFTICK u=70 fps=54 nodes=3581 draws=914 prims=659808
+PERFTICK u=70 fps=52 nodes=3581 draws=907 prims=659015
+PERFTICK u=70 fps=51 nodes=3581 draws=914 prims=659586
+PERFTICK u=70 fps=52 nodes=3581 draws=566 prims=639095
+PERFTICK u=70 fps=49 nodes=3585 draws=673 prims=652439
+SHOT C:/Users/Jared King/AppData/Local/hermes/cache/scratch/fix/noik_shots/slice_04_sword_card.png
+PERFTICK u=74 fps=31 nodes=3585 draws=642 prims=635233
+PERFTICK u=81 fps=49 nodes=3585 draws=574 prims=641608
+AREA Santa Maria Assunta u=86.8
+PERFTICK u=87 fps=54 nodes=3585 draws=589 prims=649484
+ENC1 started=true u=90.1248514955717
+PERFTICK u=90 fps=52 nodes=3817 draws=759 prims=722455
+PERFTICK u=91 fps=42 nodes=3793 draws=776 prims=733678
+PERFTICK u=92 fps=48 nodes=3792 draws=769 prims=749819
+PERFTICK u=99 fps=52 nodes=3792 draws=727 prims=691016
+PERFTICK u=105 fps=51 nodes=3715 draws=552 prims=660144
+PERFTICK u=111 fps=53 nodes=3715 draws=570 prims=665747
+SHOT C:/Users/Jared King/AppData/Local/hermes/cache/scratch/fix/noik_shots/slice_05_remnant_fight.png
+PERFTICK u=116 fps=54 nodes=3716 draws=600 prims=772677
+PERFTICK u=116 fps=47 nodes=3718 draws=598 prims=771601
+PERFTICK u=117 fps=48 nodes=3717 draws=600 prims=772745
+PERFTICK u=122 fps=49 nodes=3718 draws=654 prims=842174
+PERFTICK u=125 fps=53 nodes=3642 draws=616 prims=779585
+FIGHT done active_enc=-1 t=10.3 hp=6.0
+PERFTICK u=126 fps=55 nodes=3640 draws=580 prims=768590
+PERFTICK u=132 fps=53 nodes=3640 draws=617 prims=770308
+PERFTICK u=133 fps=53 nodes=3566 draws=583 prims=688975
+SHOT C:/Users/Jared King/AppData/Local/hermes/cache/scratch/fix/noik_shots/slice_06_shrine_save.png
+SHRINE saved checkpoint={ "level": "monteriggioni_slice", "branch": "main", "s": 134.0, "name": "Cross by the cistern" }
+PERFTICK u=134 fps=52 nodes=3567 draws=579 prims=693651
+PERFTICK u=140 fps=40 nodes=3563 draws=542 prims=682477
+PERFTICK u=146 fps=55 nodes=3563 draws=560 prims=688005
+PERFTICK u=153 fps=56 nodes=3563 draws=553 prims=698757
+ENC2 (manifestation) started=true
+PERFTICK u=156 fps=58 nodes=3653 draws=519 prims=682622
+PERFTICK u=156 fps=54 nodes=3653 draws=515 prims=669527
+SHOT C:/Users/Jared King/AppData/Local/hermes/cache/scratch/fix/noik_shots/slice_07_demon_manifestation.png
+PERFTICK u=162 fps=42 nodes=3653 draws=521 prims=692519
+PERFTICK u=168 fps=53 nodes=3653 draws=581 prims=805685
+PERFTICK u=170 fps=54 nodes=3658 draws=589 prims=800085
+SHOT C:/Users/Jared King/AppData/Local/hermes/cache/scratch/fix/noik_shots/slice_08_demon_broken.png
+PERFTICK u=171 fps=35 nodes=3652 draws=596 prims=802656
+FIGHT done active_enc=-1 t=4.5 hp=6.0
+SHOT C:/Users/Jared King/AppData/Local/hermes/cache/scratch/fix/noik_shots/slice_09_expulsus.png
+PERFTICK u=172 fps=46 nodes=3562 draws=559 prims=709822
+PERFTICK u=178 fps=31 nodes=3562 draws=553 prims=684731
+PERFTICK u=184 fps=51 nodes=3561 draws=550 prims=692059
+PERFTICK u=190 fps=51 nodes=3561 draws=537 prims=674947
+ENC3 started=true
+PERFTICK u=197 fps=47 nodes=3716 draws=536 prims=679129
+PERFTICK u=203 fps=47 nodes=3716 draws=521 prims=670530
+SHOT C:/Users/Jared King/AppData/Local/hermes/cache/scratch/fix/noik_shots/slice_10_remnant_lane.png
+PERFTICK u=208 fps=45 nodes=3717 draws=574 prims=728458
+PERFTICK u=208 fps=24 nodes=3719 draws=572 prims=686038
+PERFTICK u=208 fps=47 nodes=3718 draws=546 prims=687000
+PERFTICK u=208 fps=49 nodes=3644 draws=483 prims=558238
+PERFTICK u=211 fps=53 nodes=3644 draws=485 prims=555512
+PERFTICK u=213 fps=55 nodes=3645 draws=528 prims=621534
+PERFTICK u=219 fps=52 nodes=3645 draws=504 prims=617109
+PERFTICK u=219 fps=54 nodes=3647 draws=526 prims=620267
+PERFTICK u=219 fps=52 nodes=3646 draws=528 prims=620279
+PERFTICK u=219 fps=55 nodes=3572 draws=448 prims=535993
+FIGHT done active_enc=3 t=12.0 hp=6.0
+BOSS started=true
+PERFTICK u=219 fps=51 nodes=3655 draws=778 prims=656200
+PERFTICK u=219 fps=44 nodes=3655 draws=789 prims=656424
+PERFTICK u=219 fps=52 nodes=3655 draws=537 prims=639969
+PERFTICK u=219 fps=49 nodes=3657 draws=557 prims=644864
+PERFTICK u=219 fps=42 nodes=3657 draws=561 prims=647504
+SHOT C:/Users/Jared King/AppData/Local/hermes/cache/scratch/fix/noik_shots/slice_11_corrado.png
+PERFTICK u=219 fps=20 nodes=3657 draws=558 prims=652588
+PERFTICK u=214 fps=43 nodes=3651 draws=547 prims=621474
+PERFTICK u=217 fps=44 nodes=3653 draws=555 prims=643700
+PERFTICK u=218 fps=34 nodes=3651 draws=527 prims=608461
+PERFTICK u=214 fps=45 nodes=3652 draws=571 prims=653930
+PERFTICK u=214 fps=50 nodes=3653 draws=565 prims=647024
+PERFTICK u=215 fps=52 nodes=3653 draws=566 prims=647840
+PERFTICK u=216 fps=54 nodes=3647 draws=533 prims=612008
+PERFTICK u=215 fps=53 nodes=3647 draws=565 prims=655554
+PERFTICK u=216 fps=52 nodes=3652 draws=583 prims=644566
+PERFTICK u=216 fps=48 nodes=3650 draws=577 prims=641882
+FIGHT done active_enc=-1 t=13.3 hp=6.0
+BOSS flags spared=true executed=false
+SHOT C:/Users/Jared King/AppData/Local/hermes/cache/scratch/fix/noik_shots/slice_12_after_boss.png
+PERFTICK u=217 fps=49 nodes=3650 draws=537 prims=640969
+PERFTICK u=217 fps=30 nodes=3650 draws=537 prims=641345
+PERFTICK u=217 fps=48 nodes=3575 draws=459 prims=545221
+SHOT C:/Users/Jared King/AppData/Local/hermes/cache/scratch/fix/noik_shots/slice_13_end_card.png
+PERF frames=4501 avg_ms=20.84 p50=19.29 p95=24.37 p99=38.54 max=480.89 fps_log=[31.0, 46.0, 51.0, 51.0, 54.0, 54.0, 40.0, 42.0, 50.0, 50.0, 45.0, 48.0, 46.0, 43.0, 47.0, 46.0, 59.0, 59.0, 56.0, 36.0, 51.0, 34.0, 54.0, 52.0, 51.0, 52.0, 49.0, 31.0, 49.0, 54.0, 52.0, 42.0, 48.0, 52.0, 51.0, 53.0, 54.0, 47.0, 48.0, 49.0, 53.0, 55.0, 53.0, 53.0, 52.0, 40.0, 55.0, 56.0, 58.0, 54.0, 42.0, 53.0, 54.0, 35.0, 46.0, 31.0, 51.0, 51.0, 47.0, 47.0, 45.0, 24.0, 47.0, 49.0, 53.0, 55.0, 52.0, 54.0, 52.0, 55.0, 51.0, 44.0, 52.0, 49.0, 42.0, 20.0, 43.0, 44.0, 34.0, 45.0, 50.0, 52.0, 54.0, 53.0, 52.0, 48.0, 49.0, 30.0, 48.0]
+PHYSICS checks=578 penetrations=0; OCCLUSION checks=582 opaque_failures=0
+COMPLETE=true boss=true
+KARMA { "mercy": 1, "exec": 2 } meter=-0.73142857142857 aid=0.3095

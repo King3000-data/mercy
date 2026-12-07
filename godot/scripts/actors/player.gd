@@ -133,6 +133,8 @@ func _physics_process(delta: float) -> void:
 
 
 func _free_move(ix: float, delta: float) -> void:
+	if visual and visual.layer:
+		visual.layer.set_motion(vu, RUN)
 	var acc := ACCEL if on_ground else AIR_ACCEL
 	vu = move_toward(vu, ix * RUN, acc * delta)
 	if ix != 0.0:
@@ -266,6 +268,8 @@ func _start_attack(heavy: bool, chained := false) -> void:
 	if visual.has_clip(clip):
 		clip_len = visual.anim.get_animation(clip).length
 	visual.play(clip, 0.06, clampf(clip_len * (1.0 - float(move_data[1])) / dur * 0.85, 0.6, 4.0), true)
+	if visual.layer:
+		visual.layer.attack(heavy)
 	if visual.has_clip(clip):
 		visual.anim.seek(float(move_data[1]) * clip_len, true)
 	Fx.sfx(("swing.heavy" if heavy else "swing.medium") if has_sword else "swing.staff", global_position)
@@ -360,6 +364,8 @@ func take_hit(dmg: float, from_u: float, attacker: Node = null, unblockable := f
 	vy = 3.0
 	on_ground = false
 	visual.play("Hit_Chest", 0.04, 1.3, true)
+	if visual.layer:
+		visual.layer.kick(Vector2(from_dir * facing, 1.0), 1.0)
 	Game.hitstop(0.07)
 	Game.shake(0.35)
 	Devices.rumble(0.4, 0.8, 0.2)

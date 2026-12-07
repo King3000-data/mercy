@@ -1,0 +1,18 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.323 - Forward+ - Using Device #0: Intel - Intel(R) Iris(R) Xe Graphics
+
+ENV_STATS { "meshes": 93, "instances": 2051 } missing=[]
+STYLE_DRESSING trees=242 facades=41 hidden=9 lip=0 batches=479 lights=14 r3={ "lip_chunks": 10, "frame": 11, "vista_layers": 5, "towers": 51, "hidden_backdrop": 6, "sky_ribbons": 3, "farms": 14 }
+STYLE_DYE cloak materials=6
+UI_CAPTURE hud_world result=0
+TUTORIAL alpha=(1.0, 1.0, 1.0, 1.0) row=(1.0, 1.0, 1.0, 1.0) elapsed=0.238813 scale=1.0
+UI_CAPTURE tutorial_world result=0
+NAME alpha=(1.0, 1.0, 1.0, 1.0) ribbon=(1.0, 1.0, 1.0, 1.0) ink=1.0 panel=(1.0, 1.0, 1.0, 1.0)
+UI_CAPTURE tomas_dialogue_world result=0
+UI_CAPTURE map_world result=0
+UI_CAPTURE after_dialogue_world result=0
+UI_LIVE_DONE
+WARNING: 33 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 30 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

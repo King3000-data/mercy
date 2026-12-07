@@ -26,6 +26,8 @@ const HUMANOID := {"Hips": "pelvis", "Spine": "spine_01", "Chest": "spine_02", "
 	"RightRingProximal": "ring_01_r", "RightRingIntermediate": "ring_02_r", "RightRingDistal": "ring_03_r",
 	"RightLittleProximal": "pinky_01_r", "RightLittleIntermediate": "pinky_02_r", "RightLittleDistal": "pinky_03_r"}
 
+## Dev/QA only: false reproduces the pre-v0.2c bake (pelvis ratio without ankle-clearance mapping).
+static var contact_fix := true
 static var _cache := {}
 
 
@@ -116,6 +118,12 @@ static func library_for(root: Node, skel: Skeleton3D, names: PackedStringArray =
 		if dp >= 0:
 			pos_t = da.add_track(Animation.TYPE_POSITION_3D)
 			da.track_set_path(pos_t, "%s:%s" % [skel_path, skel.get_bone_name(dp)])
+		# v0.2c ground contact: map the source's lowest-ankle clearance onto the target, so a planted
+		# source foot stays planted on the floor whatever the leg-length/pelvis ratio (this pelvis
+		# ratio alone sank MPFB feet ~11 cm into the ground in Idle).
+		var s_ank: Array[int] = [src_skel.find_bone("foot_l"), src_skel.find_bone("foot_r")]
+		var d_ank: Array[int] = [find_bone(skel, "foot_l"), find_bone(skel, "foot_r")]
+		var contact: bool = contact_fix and s_ank[0] >= 0 and s_ank[1] >= 0 and d_ank[0] >= 0 and d_ank[1] >= 0 and dp >= 0 and sp >= 0
 		var frames := maxi(2, int(ceil(sa.length * FPS)) + 1)
 		for f in frames:
 			var time := minf(f / FPS, sa.length)
@@ -138,6 +146,8 @@ static func library_for(root: Node, skel: Skeleton3D, names: PackedStringArray =
 			# target globals
 			var dg: Array[Transform3D] = []
 			dg.resize(skel.get_bone_count())
+			var pelvis_pg := Transform3D.IDENTITY
+			var pelvis_want := Vector3.ZERO
 			for b in skel.get_bone_count():
 				var par := skel.get_bone_parent(b)
 				var pg: Transform3D = dg[par] if par >= 0 else dst_model
@@ -157,12 +167,25 @@ static func library_for(root: Node, skel: Skeleton3D, names: PackedStringArray =
 					delta.z = 0.0
 					var want := dst_rest_g[dp].origin + delta
 					local_pos = pg.affine_inverse() * want
-					da.position_track_insert_key(pos_t, time, local_pos)
+					pelvis_pg = pg
+					pelvis_want = want
 				dg[b] = pg * Transform3D(local_basis, local_pos)
 				if rot_t.has(b):
 					da.rotation_track_insert_key(rot_t[b], time, local_basis.get_rotation_quaternion())
+			if pos_t >= 0 and sp >= 0:
+				if contact:
+					var s_rest := minf(src_rest_g[s_ank[0]].origin.y, src_rest_g[s_ank[1]].origin.y)
+					var d_rest := minf(dst_rest_g[d_ank[0]].origin.y, dst_rest_g[d_ank[1]].origin.y)
+					var s_low := minf(sg[s_ank[0]].origin.y, sg[s_ank[1]].origin.y)
+					var d_low := minf(dg[d_ank[0]].origin.y, dg[d_ank[1]].origin.y)
+					pelvis_want.y += d_rest + (s_low - s_rest) * ratio - d_low
+				da.position_track_insert_key(pos_t, time, pelvis_pg.affine_inverse() * pelvis_want)
 		lib.add_animation(an, da)
 	_cache[key] = lib
+	# The off-tree source instance is only needed while baking. It is not SceneTree-owned;
+	# retaining it in a static field leaked its nodes, mesh and ~30 resources on normal exit.
+	_src_scene.free()
+	_src_scene = null
 	return lib
 
 

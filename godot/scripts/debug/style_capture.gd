@@ -21,6 +21,13 @@ func run() -> void:
 	if not level.args.has("combat"):
 		level.player.visual.hold(level.args.get("pose", "Jog_Fwd"), 0.25)
 	level.cam_u = u
+	if level.args.has("spawn"):
+		# style QA: place one actor of the given kind in front of Elias (e.g. spawn=larva)
+		var e := Enemy.new()
+		level.add_child(e)
+		e.setup_enemy(level, str(level.args.spawn), u + 2.6)
+		e.passive = true
+		e.facing = -1.0
 	if level.args.has("combat"):
 		# Real encounter: release control so the trigger fires and the Remnant engage, then freeze
 		# the moment with Elias on guard.
@@ -52,9 +59,21 @@ func run() -> void:
 		samples.append((now-last)/1000.0)
 		last = now
 	await RenderingServer.frame_post_draw
+	if level.args.has("dbgfam"):
+		RenderingServer.global_shader_parameter_set("mercy_debug", 1.0)
+		await RenderingServer.frame_post_draw
+		await RenderingServer.frame_post_draw
 	var image := get_viewport().get_texture().get_image()
 	var path: String = level.args.get("styleout", "res://docs/shots/style_probe.png")
 	image.save_png(ProjectSettings.globalize_path(path))
+	# Round 3: ambient-motion proof -- N extra frames 0.25 s apart (path_f0..f7.png)
+	if level.args.has("seqframes"):
+		for f in int(level.args.seqframes):
+			await get_tree().create_timer(0.25).timeout
+			await RenderingServer.frame_post_draw
+			var fi := get_viewport().get_texture().get_image()
+			fi.save_png(ProjectSettings.globalize_path(path.get_basename() + "_f%d.png" % f))
+		print("STYLE_SEQ frames=", level.args.seqframes)
 	samples.sort()
 	print("STYLE_CAPTURE ",path," size=",image.get_size()," p50_ms=",samples[90]," p90_ms=",samples[162]," p99_ms=",samples[178]," draws=",Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)," prims=",Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME))
 	get_tree().quit()

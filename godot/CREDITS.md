@@ -529,6 +529,13 @@ All files in `assets/audio/sfx/<group>/` were edited, layered and loudness-norma
 Legacy files kept in `assets/audio/sfx/*.ogg` (bell.ogg = church-bell by qubodup, CC BY-SA 3.0; fire_roar.ogg = fire-loop by qubodup, CC BY 3.0; crickets.ogg = dklon, CC BY 3.0; fire_loop (pagdev), pops, snap1-4, creak1-2, collapse, wind, crows = CC0, see game/audio/sfx/CREDITS.md) are unchanged.
 <!-- SFX-CREDITS-END -->
 
+## v0.2c manuscript UI and portrait presentation
+
+- **Alegreya** and **Alegreya SC**, Copyright 2011 The Alegreya Project Authors / Huerta Tipográfica: SIL Open Font License 1.1. Unmodified Google Fonts binaries in `assets/fonts/Alegreya*`; licenses `OFL-Alegreya.txt` and `OFL-AlegreyaSC.txt`. Sources: https://github.com/huertatipografica/Alegreya and https://github.com/google/fonts/tree/main/ofl/alegreyasc.
+- **UnifrakturMaguntia**, Copyright 2010 j. 'mach' wust, Copyright 2009 Peter Wiegel: SIL OFL 1.1; unmodified `UnifrakturMaguntia-Book.ttf`, license `OFL-UnifrakturMaguntia.txt`. Source: https://github.com/google/fonts/tree/main/ofl/unifrakturmaguntia. This is a modern blackletter display interpretation, **not an authentic Sienese 1300 hand**.
+- Six cast portrait sets in `assets/portraits/` derive exclusively from the project's credited MakeHuman/MPFB/Blender character models (credits above). All six: Blender renders of the MPFB portrait source bodies (Corrado on the Tomas body, Remnant on the Elias body) with procedurally built period garments, at 1000×1250. Reduced to 800×1000 with cel lighting in `assets/portraits/tools/render_portraits_cel.py` and a deterministic ink/Kuwahara/hatching paint pass in `assets/portraits/tools/paint_cel.py`. No generative-AI images. Original model, skin and hair attributions above continue to apply to the derived portraits.
+- UI frames, ribbons, bar decoration, cross emblem, button glyph geometry and map styling are original MERCY code. The map uses the existing OSM-derived level survey (ODbL attribution above); the UI explicitly labels it a schematic rather than a medieval map.
+
 ## v0.2 side-on painted-style pass
 
 - Grenze Gotisch: Copyright 2020 The Grenze Gotisch Project Authors; SIL Open Font License 1.1. Source: https://github.com/Omnibus-Type/Grenze-Gotisch (distributed via Google Fonts). Unmodified variable font in `assets/fonts/title.ttf`; license in `assets/fonts/OFL-GrenzeGotisch.txt`.

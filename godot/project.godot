@@ -74,6 +74,18 @@ common/physics_interpolation=true
 
 [shader_globals]
 
+mercy_wind={
+"type": "vec4",
+"value": Vector4(0.8, 0.6, 0.5, 9.0)
+}
+mercy_debug={
+"type": "float",
+"value": 0.0
+}
+mercy_wet={
+"type": "float",
+"value": 0.0
+}
 mercy_shader_tier={
 "type": "int",
 "value": 2

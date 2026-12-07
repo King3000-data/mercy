@@ -4,7 +4,7 @@ static func dress(visual: CharacterModel, kind: String) -> void:
 	var look := EliasLook.new()
 	look.character = visual.model
 	look.armour = EliasLook.Armour.MAIL if kind == "corrado" else EliasLook.Armour.GAMBESON
-	look.over = EliasLook.Over.CLOAK if kind == "larva" else EliasLook.Over.NONE
+	look.over = EliasLook.Over.CLOAK if kind == "larva" else EliasLook.Over.SURCOAT   # v0.2c: long sleeveless surcoat
 	look.coif = kind != "larva"
 	look.hood = false
 	look.boots = true
@@ -12,7 +12,15 @@ static func dress(visual: CharacterModel, kind: String) -> void:
 	look.blood_override = 0.0
 	look.sword_belt = kind == "corrado"
 	visual.add_child(look)
-	look._show(["paternoster", "badge", "cross", "satchel", "satchel_strap"], false)
+	look._show(["paternoster", "badge", "cross", "surcoat_cross", "satchel", "satchel_strap"], false)
+	# mail meshes (mail, mail_skirt, *_surcoated, coif) get the painted ring lattice
+	for n in look._meshes:
+		if (str(n).begins_with("mail") or str(n) == "coif") and look._meshes[n] is MeshInstance3D:
+			var mi: MeshInstance3D = look._meshes[n]
+			for si in mi.get_surface_override_material_count():
+				var sm := mi.get_surface_override_material(si) as ShaderMaterial
+				if sm and sm.shader and "mail_rings" in str(sm.shader.code):
+					sm.set_shader_parameter("mail_rings", 1.0)
 	var head := visual._socket("head", "Head")
 	if head == null:return
 	var rest := Node3D.new()
@@ -31,14 +39,15 @@ static func dress(visual: CharacterModel, kind: String) -> void:
 			horn.material_override = mat
 			rest.add_child(horn)
 	else:
-		var cap := SphereMesh.new()
-		cap.radius = 0.15;cap.height = 0.15;cap.is_hemisphere = true
-		cap.radial_segments = 20;cap.rings = 8;cap.material = mat
-		var n := MeshInstance3D.new();n.mesh=cap;n.position.y=0.015;rest.add_child(n)
-		var brim := CylinderMesh.new()
-		brim.top_radius=0.24;brim.bottom_radius=0.255;brim.height=0.025
-		brim.radial_segments=24;brim.material=mat
-		var b:=MeshInstance3D.new();b.mesh=brim;b.position.y=0.01;rest.add_child(b)
+		# v0.2c cappello di ferro: lathed, slightly pointed rounded crown with a raised comb ridge,
+		# a riveted brow band, and a BROAD brim sloping down and out at ~18 deg (not a pith helmet:
+		# crown and brim meet at a hard angle, brim is flat-sectioned and wider than the shoulders' half).
+		var hat := MeshInstance3D.new()
+		hat.name = "KettleHat"
+		hat.mesh = kettle_hat()
+		hat.material_override = mat
+		hat.position.y = -0.005
+		rest.add_child(hat)
 		for m in look._cloth_mats:
 			if "gambeson" in m.resource_name:
 				m.set_shader_parameter("dye",Color("843b38") if kind != "crossbow" else Color("646c66"))
@@ -48,12 +57,68 @@ static func _horn(side: float) -> ArrayMesh:
 	for j in 8:
 		var t0:=float(j)/8.0;var t1:=float(j+1)/8.0
 		var centers: Array[Vector3]=[]
-		for t in [t0,t1]:centers.append(Vector3(side*(0.1+sin(t*2.1)*0.23),0.1+t*0.43,-0.05-t*t*0.15))
+		for t in [t0,t1]:centers.append(Vector3(side*(0.1+sin(t*2.1)*0.3),0.1+t*0.62,-0.05-t*t*0.3))
 		for k in 8:
 			var vs: Array[Vector3]=[]
 			for q in [[0,k],[0,k+1],[1,k+1],[1,k]]:
 				var t:=t0 if q[0]==0 else t1
 				var angle:=float(q[1])*TAU/8.0
-				vs.append(centers[q[0]]+Vector3(cos(angle),0,sin(angle))*0.07*(1.0-t))
+				vs.append(centers[q[0]]+Vector3(cos(angle),0,sin(angle))*0.085*(1.0-t))
 			for idx in [0,1,2,0,2,3]:st.add_vertex(vs[idx])
 	st.generate_normals();return st.commit()
+
+
+## Profile (radius, height) revolved around Y; metres in head-socket space (0.78 scaled).
+static func kettle_hat() -> ArrayMesh:
+	var prof: Array[Vector2] = []
+	# crown: from brow band up to a blunt point (gothic-arch section)
+	for i in 9:
+		var t := float(i) / 8.0
+		var a := t * PI * 0.5
+		prof.append(Vector2(0.142 * cos(a) * (1.0 - 0.12 * t), 0.02 + 0.17 * sin(a) + 0.03 * t * t))
+	prof.reverse()   # apex first
+	var crown := prof.duplicate()
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var seg := 28
+	var lathe := func(pts: Array, comb: bool) -> void:
+		for j in pts.size() - 1:
+			for k in seg:
+				var a0 := TAU * k / seg
+				var a1 := TAU * (k + 1) / seg
+				var quad: Array[Vector3] = []
+				for q in [[j, a0], [j, a1], [j + 1, a1], [j + 1, a0]]:
+					var p: Vector2 = pts[q[0]]
+					var ang: float = q[1]
+					var r := p.x
+					var h := p.y
+					if comb:
+						# raised comb ridge front-to-back over the crown
+						var ridge := pow(absf(sin(ang)), 24.0)
+						h += 0.012 * ridge * smoothstep(0.03, 0.14, p.y)
+					quad.append(Vector3(cos(ang) * r, h, sin(ang) * r))
+				for idx in [0, 2, 1, 0, 3, 2]:
+					st.add_vertex(quad[idx])
+	lathe.call(crown, true)
+	# riveted brow band (slightly proud of the crown)
+	lathe.call([Vector2(0.147, 0.045), Vector2(0.149, 0.02), Vector2(0.142, 0.018)], false)
+	# broad brim: top and underside, sloping down 18 deg, rolled edge
+	var dz := tan(deg_to_rad(18.0))
+	var r_out := 0.275
+	var top_b := [Vector2(0.142, 0.02), Vector2(r_out, 0.02 - (r_out - 0.142) * dz), Vector2(r_out + 0.006, 0.012 - (r_out - 0.142) * dz)]
+	lathe.call(top_b, false)
+	var under := [Vector2(r_out + 0.006, 0.012 - (r_out - 0.142) * dz), Vector2(r_out, 0.004 - (r_out - 0.142) * dz), Vector2(0.142, 0.008)]
+	lathe.call(under, false)
+	# rivets on the band
+	for k in 12:
+		var ang := TAU * k / 12.0
+		var c := Vector3(cos(ang) * 0.151, 0.032, sin(ang) * 0.151)
+		var sm := SphereMesh.new()
+		sm.radius = 0.006; sm.height = 0.012; sm.radial_segments = 6; sm.rings = 3
+		var arr := sm.get_mesh_arrays()
+		var verts: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+		var ids: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
+		for i in ids:
+			st.add_vertex(verts[i] + c)
+	st.generate_normals()
+	return st.commit()

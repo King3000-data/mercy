@@ -19,6 +19,8 @@ var hand_l: BoneAttachment3D
 var back: BoneAttachment3D
 var hip_l: BoneAttachment3D
 var meshes: Array = []
+var layer: AnimLayer   # Round 3 procedural breathing/weight/attack arc/hit spring/secondary motion
+var foot: FootIK      # v0.2c ground contact: sole tracking, pelvis + two-bone leg IK (after layer)
 
 
 func setup(path: String, clips: Array = CLIPS) -> CharacterModel:
@@ -52,6 +54,16 @@ func setup(path: String, clips: Array = CLIPS) -> CharacterModel:
 		hand_l = _socket("hand_l", "LeftHand")
 		back = _socket("spine_03", "UpperChest")
 		hip_l = _socket("pelvis", "Hips")
+	if skel:
+		layer = AnimLayer.new()
+		layer.name = "AnimLayer"
+		skel.add_child(layer)
+		layer.setup(skel)
+		if not ("nofootik" in OS.get_cmdline_user_args()):   # dev A/B flag for perf measurement only
+			foot = FootIK.new()
+			foot.name = "FootIK"
+			skel.add_child(foot)
+			foot.setup(skel)
 	play("Idle")
 	return self
 
@@ -113,3 +125,14 @@ func set_override(mat: Material) -> void:
 		for surface in m.get_surface_override_material_count():
 			m.set_surface_override_material(surface, null)
 		(m as MeshInstance3D).material_override = mat
+
+
+## Puts a non-physics character (NPC) on the real collision floor under it (layer 1).
+func snap_to_ground(up := 1.0, down := 3.0) -> void:
+	if not is_inside_tree():
+		return
+	var p := global_position
+	var q := PhysicsRayQueryParameters3D.create(p + Vector3.UP * up, p + Vector3.DOWN * down, 1)
+	var hit := get_world_3d().direct_space_state.intersect_ray(q)
+	if not hit.is_empty():
+		global_position.y = (hit.position as Vector3).y

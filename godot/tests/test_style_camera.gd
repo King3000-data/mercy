@@ -15,7 +15,7 @@ func test_side_on_curves_keep_low_eye_and_actor_scale() -> void:
 		check(absf(rad_to_deg(atan2(sight.y, Vector2(sight.x, sight.z).length()))) <= 1.0, "near-zero tilt")
 		check(frame.has("shift") and float(frame.get("shift", 0.0)) > 0.0, "vista raised by lens shift, not tilt")
 		var fraction: float = 1.72 / (2.0 * sight.length() * tan(deg_to_rad(frame.fov * 0.5)))
-		check(fraction >= 0.20 and fraction <= 0.26, "Elias occupies 20-26% of height")
+		check(fraction >= 0.245 and fraction <= 0.28, "Round 3: Elias projected 24.5-28%% of height (~22-25%% on screen) (got %.3f)" % fraction)
 		if not frame.has("shift"):
 			continue
 		var edge := _bottom_fraction(frame, rail.pos(u, 1.6, 0.0))

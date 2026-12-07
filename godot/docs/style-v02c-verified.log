@@ -1,0 +1,129 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.323 - Forward+ - Using Device #0: Intel - Intel(R) Iris(R) Xe Graphics
+
+ENV_STATS { "meshes": 93, "instances": 2051 } missing=[]
+STYLE_DRESSING trees=237 facades=41 hidden=9 lip=0 batches=446 lights=14 r3={ "lip_chunks": 10, "frame": 11, "vista_layers": 5, "towers": 22, "hidden_backdrop": 6 }
+AUTOTEST start u=3.0
+PERFTICK u=3 fps=11 nodes=3302 draws=306 prims=667886
+PERFTICK u=3 fps=74 nodes=3302 draws=306 prims=667886
+PERFTICK u=3 fps=75 nodes=3302 draws=306 prims=667886
+PERFTICK u=3 fps=75 nodes=3302 draws=306 prims=667886
+PERFTICK u=3 fps=75 nodes=3302 draws=306 prims=667886
+PERFTICK u=3 fps=74 nodes=3302 draws=304 prims=667718
+SHOT C:/Projects/Personal/Games/mercy/godot/docs/shots/v02c-native/slice_01_porta_franca.png
+PERFTICK u=8 fps=66 nodes=3303 draws=308 prims=666076
+PERFTICK u=21 fps=56 nodes=3303 draws=444 prims=682452
+PERFTICK u=34 fps=73 nodes=3303 draws=544 prims=632686
+PERFTICK u=41 fps=74 nodes=3305 draws=591 prims=642476
+PERFTICK u=47 fps=69 nodes=3305 draws=665 prims=663678
+PERFTICK u=54 fps=70 nodes=3304 draws=694 prims=684814
+PERFTICK u=60 fps=70 nodes=3304 draws=678 prims=652880
+PERFTICK u=66 fps=69 nodes=3304 draws=658 prims=672474
+TOMAS reached=true u=70.0287864777993
+PERFTICK u=70 fps=69 nodes=3305 draws=686 prims=709768
+PERFTICK u=70 fps=70 nodes=3305 draws=685 prims=709846
+PERFTICK u=70 fps=70 nodes=3305 draws=687 prims=709936
+PERFTICK u=70 fps=70 nodes=3305 draws=687 prims=709936
+SHOT C:/Projects/Personal/Games/mercy/godot/docs/shots/v02c-native/slice_02_tomas_dialogue.png
+PERFTICK u=70 fps=51 nodes=3305 draws=684 prims=709770
+PERFTICK u=70 fps=70 nodes=3305 draws=681 prims=709750
+PERFTICK u=70 fps=70 nodes=3305 draws=687 prims=709840
+SHOT C:/Projects/Personal/Games/mercy/godot/docs/shots/v02c-native/slice_03_tomas_portrait2.png
+PERFTICK u=70 fps=58 nodes=3305 draws=681 prims=709730
+PERFTICK u=70 fps=65 nodes=3305 draws=685 prims=709772
+PERFTICK u=70 fps=69 nodes=3305 draws=682 prims=709728
+PERFTICK u=70 fps=71 nodes=3309 draws=687 prims=718586
+PERFTICK u=70 fps=68 nodes=3309 draws=687 prims=718586
+SHOT C:/Projects/Personal/Games/mercy/godot/docs/shots/v02c-native/slice_04_sword_card.png
+PERFTICK u=76 fps=50 nodes=3309 draws=659 prims=696668
+PERFTICK u=82 fps=70 nodes=3309 draws=586 prims=658546
+PERFTICK u=88 fps=71 nodes=3309 draws=554 prims=666714
+ENC1 started=true u=90.1248514955717
+PERFTICK u=91 fps=71 nodes=3516 draws=620 prims=763292
+PERFTICK u=91 fps=66 nodes=3519 draws=624 prims=747252
+PERFTICK u=92 fps=66 nodes=3518 draws=622 prims=747172
+SHOT C:/Projects/Personal/Games/mercy/godot/docs/shots/v02c-native/slice_05_remnant_fight.png
+PERFTICK u=91 fps=70 nodes=3518 draws=622 prims=747140
+PERFTICK u=97 fps=52 nodes=3517 draws=615 prims=715660
+PERFTICK u=104 fps=72 nodes=3440 draws=570 prims=649692
+PERFTICK u=110 fps=69 nodes=3440 draws=623 prims=671966
+PERFTICK u=116 fps=66 nodes=3441 draws=600 prims=769114
+PERFTICK u=118 fps=66 nodes=3442 draws=591 prims=819206
+PERFTICK u=117 fps=64 nodes=3443 draws=590 prims=774694
+PERFTICK u=123 fps=65 nodes=3444 draws=662 prims=861804
+PERFTICK u=125 fps=64 nodes=3366 draws=613 prims=773662
+PERFTICK u=126 fps=66 nodes=3367 draws=594 prims=770632
+PERFTICK u=126 fps=67 nodes=3367 draws=600 prims=772690
+FIGHT done active_enc=-1 t=13.4 hp=6.0
+PERFTICK u=126 fps=67 nodes=3367 draws=608 prims=775190
+PERFTICK u=133 fps=67 nodes=3367 draws=630 prims=773438
+PERFTICK u=133 fps=65 nodes=3293 draws=575 prims=699318
+SHOT C:/Projects/Personal/Games/mercy/godot/docs/shots/v02c-native/slice_06_shrine_save.png
+SHRINE saved checkpoint={ "level": "monteriggioni_slice", "branch": "main", "s": 134.0, "name": "Cross by the cistern" }
+PERFTICK u=134 fps=55 nodes=3294 draws=577 prims=699410
+PERFTICK u=141 fps=54 nodes=3293 draws=567 prims=693242
+PERFTICK u=147 fps=65 nodes=3293 draws=563 prims=688528
+PERFTICK u=153 fps=67 nodes=3293 draws=554 prims=701660
+ENC2 (manifestation) started=true
+PERFTICK u=156 fps=65 nodes=3382 draws=542 prims=690158
+SHOT C:/Projects/Personal/Games/mercy/godot/docs/shots/v02c-native/slice_07_demon_manifestation.png
+PERFTICK u=157 fps=58 nodes=3382 draws=525 prims=676406
+PERFTICK u=163 fps=43 nodes=3382 draws=524 prims=704684
+PERFTICK u=169 fps=66 nodes=3383 draws=587 prims=809666
+PERFTICK u=170 fps=67 nodes=3386 draws=587 prims=801794
+SHOT C:/Projects/Personal/Games/mercy/godot/docs/shots/v02c-native/slice_08_demon_broken.png
+PERFTICK u=172 fps=62 nodes=3385 draws=575 prims=800590
+FIGHT done active_enc=-1 t=4.6 hp=6.0
+SHOT C:/Projects/Personal/Games/mercy/godot/docs/shots/v02c-native/slice_09_expulsus.png
+PERFTICK u=173 fps=56 nodes=3291 draws=527 prims=705032
+PERFTICK u=179 fps=51 nodes=3291 draws=538 prims=674398
+PERFTICK u=185 fps=68 nodes=3290 draws=536 prims=677996
+PERFTICK u=192 fps=66 nodes=3290 draws=535 prims=676008
+ENC3 started=true
+PERFTICK u=198 fps=67 nodes=3445 draws=529 prims=665818
+PERFTICK u=204 fps=69 nodes=3445 draws=517 prims=658088
+SHOT C:/Projects/Personal/Games/mercy/godot/docs/shots/v02c-native/slice_10_remnant_lane.png
+PERFTICK u=208 fps=69 nodes=3445 draws=559 prims=704322
+PERFTICK u=204 fps=42 nodes=3447 draws=576 prims=740036
+PERFTICK u=204 fps=69 nodes=3447 draws=586 prims=744572
+PERFTICK u=204 fps=67 nodes=3447 draws=587 prims=744608
+PERFTICK u=204 fps=69 nodes=3373 draws=530 prims=619642
+PERFTICK u=204 fps=71 nodes=3375 draws=531 prims=619642
+PERFTICK u=210 fps=72 nodes=3373 draws=502 prims=587026
+PERFTICK u=216 fps=70 nodes=3373 draws=539 prims=611760
+PERFTICK u=216 fps=69 nodes=3375 draws=532 prims=629122
+PERFTICK u=217 fps=68 nodes=3374 draws=520 prims=602586
+PERFTICK u=217 fps=68 nodes=3375 draws=523 prims=602874
+PERFTICK u=217 fps=64 nodes=3375 draws=523 prims=602874
+PERFTICK u=217 fps=67 nodes=3301 draws=469 prims=547078
+FIGHT done active_enc=3 t=15.2 hp=6.0
+BOSS started=true
+PERFTICK u=217 fps=70 nodes=3384 draws=579 prims=648258
+PERFTICK u=217 fps=64 nodes=3384 draws=559 prims=647686
+PERFTICK u=218 fps=67 nodes=3386 draws=564 prims=649974
+PERFTICK u=218 fps=65 nodes=3384 draws=575 prims=658354
+PERFTICK u=214 fps=68 nodes=3378 draws=570 prims=651478
+SHOT C:/Projects/Personal/Games/mercy/godot/docs/shots/v02c-native/slice_11_corrado.png
+PERFTICK u=217 fps=54 nodes=3380 draws=559 prims=646942
+PERFTICK u=218 fps=64 nodes=3380 draws=558 prims=646584
+PERFTICK u=218 fps=64 nodes=3378 draws=541 prims=617036
+PERFTICK u=219 fps=65 nodes=3380 draws=550 prims=644078
+PERFTICK u=219 fps=66 nodes=3378 draws=567 prims=647890
+PERFTICK u=214 fps=64 nodes=3379 draws=573 prims=653724
+PERFTICK u=214 fps=67 nodes=3380 draws=568 prims=646450
+PERFTICK u=213 fps=56 nodes=3374 draws=572 prims=653878
+PERFTICK u=215 fps=52 nodes=3374 draws=571 prims=651808
+PERFTICK u=215 fps=51 nodes=3374 draws=565 prims=652446
+PERFTICK u=218 fps=46 nodes=3374 draws=565 prims=652414
+PERFTICK u=216 fps=48 nodes=3378 draws=561 prims=626932
+PERFTICK u=216 fps=61 nodes=3377 draws=554 prims=623186
+FIGHT done active_enc=-1 t=15.6 hp=6.0
+BOSS flags spared=true executed=false
+SHOT C:/Projects/Personal/Games/mercy/godot/docs/shots/v02c-native/slice_12_after_boss.png
+PERFTICK u=217 fps=44 nodes=3378 draws=539 prims=617570
+PERFTICK u=217 fps=61 nodes=3304 draws=479 prims=558082
+SHOT C:/Projects/Personal/Games/mercy/godot/docs/shots/v02c-native/slice_13_end_card.png
+PERF frames=6412 avg_ms=15.51 p50=14.51 p95=18.26 p99=27.22 max=360.75 fps_log=[11.0, 74.0, 75.0, 75.0, 75.0, 74.0, 66.0, 56.0, 73.0, 74.0, 69.0, 70.0, 70.0, 69.0, 69.0, 70.0, 70.0, 70.0, 51.0, 70.0, 70.0, 58.0, 65.0, 69.0, 71.0, 68.0, 50.0, 70.0, 71.0, 71.0, 66.0, 66.0, 70.0, 52.0, 72.0, 69.0, 66.0, 66.0, 64.0, 65.0, 64.0, 66.0, 67.0, 67.0, 67.0, 65.0, 55.0, 54.0, 65.0, 67.0, 65.0, 58.0, 43.0, 66.0, 67.0, 62.0, 56.0, 51.0, 68.0, 66.0, 67.0, 69.0, 69.0, 42.0, 69.0, 67.0, 69.0, 71.0, 72.0, 70.0, 69.0, 68.0, 68.0, 64.0, 67.0, 70.0, 64.0, 67.0, 65.0, 68.0, 54.0, 64.0, 64.0, 65.0, 66.0, 64.0, 67.0, 56.0, 52.0, 51.0, 46.0, 48.0, 61.0, 44.0, 61.0]
+PHYSICS checks=656 penetrations=0; OCCLUSION checks=652 opaque_failures=0
+COMPLETE=true boss=true
+KARMA { "mercy": 2, "exec": 2 } meter=-0.68714285714286 aid=0.31025

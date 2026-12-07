@@ -60,7 +60,7 @@ func _process(delta: float) -> void:
 			for p in points:
 				# Broad phase includes roofs/edges, so telegraphs are never narrowly missed by one ray.
 				if e.box.grow(0.35).intersects_segment(camera.global_position, p) != null:
-					e.target = 0.12
+					e.target = 0.0   # Round 3: screen-door cut-away (BC-style), no dotted veil
 					break
 	for e in entries:
 		if is_equal_approx(e.alpha, e.target):
@@ -76,6 +76,20 @@ func _process(delta: float) -> void:
 			else:
 				m.albedo_color.a = e.alpha * float(m.get_meta("base_alpha", 1.0))
 				m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA if e.alpha < 0.999 else int(m.get_meta("base_transparency", BaseMaterial3D.TRANSPARENCY_DISABLED))
+		# Fully cut away: draw shadows only (keeps the cast shadow on the lane, skips shading a
+		# half-screen of discarded fragments).
+		var gi: GeometryInstance3D = e.node
+		if e.alpha <= 0.001:
+			if not e.has("cast"):
+				e["cast"] = gi.cast_shadow
+			if gi.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
+				gi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+			else:
+				gi.visible = false
+		elif e.has("cast"):
+			gi.cast_shadow = e["cast"]
+			gi.visible = true
+			e.erase("cast")
 
 func _make_local_materials(e: Dictionary) -> void:
 	var n: GeometryInstance3D = e.node

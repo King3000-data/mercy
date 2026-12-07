@@ -28,15 +28,22 @@ var perf_lbl: Label
 var hint_lbl: Label
 var font: Font
 var vitals: ManuscriptVitals
+var area_banner: AreaBanner
+var mercy_choices: MercyChoicePrompt
+var prompt_row: PromptRow
+var _prompt_seen := ""
+var tutorial: TutorialPlaque
+
 
 
 func _init() -> void:
 	layer = 10
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	add_to_group("mercy_huds")
 
 
 func _ready() -> void:
-	font = load("res://assets/fonts/title.ttf") if ResourceLoader.exists("res://assets/fonts/title.ttf") else null
+	font = MercyUI.font("sc_medium")
 	if font == null:
 		var serif := SystemFont.new()
 		serif.font_names = PackedStringArray(["Palatino Linotype", "Georgia", "DejaVu Serif"])
@@ -139,6 +146,26 @@ func _ready() -> void:
 	perf_lbl.position = Vector2(28, 1010)
 	perf_lbl.visible = OS.is_debug_build() and false
 	root.add_child(perf_lbl)
+	area_banner = AreaBanner.new()
+	root.add_child(area_banner)
+	area_banner.anchor_left = 0.5
+	area_banner.anchor_right = 0.5
+	area_banner.position = Vector2(380, 115)
+	mercy_choices = MercyChoicePrompt.new()
+	root.add_child(mercy_choices)
+	mercy_choices.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	mercy_choices.position = Vector2(500, 900)
+	mercy_choices.size = Vector2(920, 70)
+	prompt_row = PromptRow.new()
+	root.add_child(prompt_row)
+	prompt_row.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	prompt_row.position = Vector2(380, 840)
+	prompt_row.size = Vector2(1160, 50)
+	prompt_lbl.visible = false # Kept as a compatibility sink for style_fork's direct assignment.
+	tutorial = TutorialPlaque.new()
+	root.add_child(tutorial)
+	tutorial.position = Vector2(410, 740)
+	tutorial.size = Vector2(1100, 90)
 	_build_pause(root)
 	Game.toast.connect(_on_toast)
 
@@ -187,6 +214,9 @@ func _label(t: String, size: int, c: Color) -> Label:
 
 
 func _process(delta: float) -> void:
+	if prompt_row and prompt_lbl.text != _prompt_seen:
+		_prompt_seen = prompt_lbl.text
+		prompt_row.set_text(_prompt_seen)
 	if level == null or level.player == null:
 		return
 	var p: Player = level.player
@@ -213,6 +243,9 @@ func _process(delta: float) -> void:
 
 
 func _on_toast(text: String, seconds: float) -> void:
+	if "[" in text or "{" in text:
+		tutorial.present(text, seconds)
+		return
 	toast_lbl.text = text
 	toast_lbl.modulate.a = 1.0
 	toast_t = seconds
@@ -222,13 +255,30 @@ func prompt(t: String) -> void:
 	prompt_lbl.text = t
 
 
+var _demon_hint := false
+
 func mercy_hint(on: bool, demon := false) -> void:
-	if demon:
-		hint_lbl.text = Devices.hint("Hold {pray} beside it   ·   or {holy_water}")
-	elif on:
-		hint_lbl.text = Devices.hint("Spare · hold {pray}     Bind · hold {interact} (cord)     Strike · hold {heavy}")
-	else:
-		hint_lbl.text = ""
+	mercy_choices.present(on and not demon)
+	# v0.2c: no raw keyboard text over the sky; the banish hint uses the styled glyph plaque
+	hint_lbl.text = ""
+	var want := demon
+	if want and not _demon_hint:
+		tutorial.present("Hold {pray} beside it  ·  or {holy_water}", 4.0)
+	_demon_hint = want
+
+
+## Hook for world triggers; caller supplies the real area boundary.
+func set_cinematic(on: bool) -> void:
+	vitals.visible = not on
+	toast_lbl.visible = not on
+	prompt_row.visible = not on
+	if on:
+		tutorial.hide()
+		mercy_choices.hide()
+
+
+func show_area(title: String, subtitle := "", seconds := 2.6) -> void:
+	area_banner.show_area(title, subtitle, seconds)
 
 
 func show_boss(n: String, sub: String) -> void:
@@ -267,6 +317,8 @@ func title_card(title: String, sub: String, hold: float, keep_black := false) ->
 		tw.tween_property(black, "color:a", 0.0, 0.8)
 	await tw.finished
 	card_title.add_theme_font_size_override("font_size", 84)
+	if not keep_black and title.begins_with("Monteriggioni"):
+		show_area("Monteriggioni", "Castle of the Commune of Siena")
 
 
 func cutaway(t: float) -> void:
@@ -296,45 +348,23 @@ func death_screen() -> void:
 # ---------------------------------------------------------------- pause
 
 func _build_pause(root: Control) -> void:
-	pause_root = ColorRect.new()
-	(pause_root as ColorRect).color = Color(0, 0, 0, 0.6)
-	pause_root.set_anchors_preset(Control.PRESET_FULL_RECT)
-	pause_root.visible = false
-	root.add_child(pause_root)
-	var v := VBoxContainer.new()
-	v.set_anchors_preset(Control.PRESET_CENTER)
-	v.position = Vector2(-220, -200)
-	v.custom_minimum_size = Vector2(440, 400)
-	v.add_theme_constant_override("separation", 14)
-	pause_root.add_child(v)
-	var t := _label("Paused", 54, GOLD)
-	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	v.add_child(t)
-	for pair in [["Resume", func(): toggle_pause()], ["Controls", func(): _show_controls()], ["Quit to title", func(): _quit_title()], ["Quit game", func(): get_tree().quit()]]:
-		var b := Button.new()
-		b.text = pair[0]
-		b.add_theme_font_size_override("font_size", 28)
-		b.custom_minimum_size = Vector2(440, 54)
-		b.pressed.connect(pair[1])
-		v.add_child(b)
-	var c := _label("", 20, Color(0.9, 0.86, 0.78))
-	c.name = "Controls"
-	c.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	c.custom_minimum_size = Vector2(440, 0)
-	v.add_child(c)
+	var menu := ManuscriptMenu.new()
+	pause_root = menu
+	root.add_child(menu)
+	menu.resume_requested.connect(func(): Game.set_paused(false))
+	menu.title_requested.connect(_quit_title)
 
 
 func toggle_pause() -> void:
-	var on := not pause_root.visible
-	pause_root.visible = on
-	Game.set_paused(on)
-	if on:
-		(pause_root.get_child(0).get_child(1) as Button).grab_focus()
+	if pause_root.visible:
+		(pause_root as ManuscriptMenu).dismiss()
+	else:
+		Game.set_paused(true)
+		(pause_root as ManuscriptMenu).present(level)
 
 
 func _show_controls() -> void:
-	var c: Label = pause_root.get_child(0).get_node("Controls")
-	c.text = controls_text()
+	(pause_root as ManuscriptMenu).select_tab(5)
 
 
 static func controls_text() -> String:

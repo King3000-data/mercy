@@ -17,7 +17,10 @@ func build(lvl: Node) -> void:
 	var masonry:=Style.material("city_wall_masonry")
 	for i in wall.pts.size()-1:
 		var a:=wall.pts[i];var b:=wall.pts[i+1]
-		var body:=StaticBody3D.new();body.collision_layer=1;body.collision_mask=0
+		var body:=StaticBody3D.new();body.collision_mask=0
+		# v0.2c: a stair's smooth ramp is a capsule-only proxy (layer 64); the visible treads get exact
+		# collision on the feet-only layer 32, so foot IK stands on the real treads (no sinking).
+		body.collision_layer=64 if b.y-a.y>2.0 else 1
 		add_child(body)
 		body.position=(a+b)*0.5-Vector3.UP*0.12
 		body.basis=Basis.looking_at((b-a).normalized(),Vector3.UP)
@@ -71,6 +74,10 @@ func _stair(a:Vector3,b:Vector3,wood:Material) -> void:
 		bm.size=Vector3(1.9,0.08,0.42);bm.material=wood;tread.mesh=bm
 		add_child(tread);tread.position=a.lerp(b,float(j)/steps)
 		tread.rotation.y=yaw
+		var tb:=StaticBody3D.new();tb.collision_layer=32;tb.collision_mask=0
+		var ts:=BoxShape3D.new();ts.size=bm.size
+		var tc:=CollisionShape3D.new();tc.shape=ts;tb.add_child(tc)
+		add_child(tb);tb.transform=tread.transform
 	var dir:=(b-a).normalized();var side:=Vector3(dir.x,0,dir.z).normalized().cross(Vector3.UP).normalized()
 	for s: float in [-1.0,1.0]:
 		_box((a+b)*0.5+side*s*1.0-Vector3.UP*0.12,Vector3(0.12,0.32,a.distance_to(b)),Basis.looking_at(dir,Vector3.UP),wood)

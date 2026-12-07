@@ -12,12 +12,19 @@ var sockets := {}
 var parts := {}
 var revision := ""
 var artist_look: Node
+var drawn_look: DrawnLook   # DRAW: hand-painted cel look on the same rig (--elias=drawn)
 
-func setup(model: CharacterModel) -> void:
+## drawn: -1 = follow the --elias=drawn|model user arg, 0 = 3-D model look, 1 = drawn look.
+func setup(model: CharacterModel, drawn := -1) -> void:
 	visual = model
 	var look_script := load("res://assets/characters/elias/elias_look.gd")
 	artist_look = look_script.new()
 	visual.model.add_child(artist_look)
+	if drawn == 1 or (drawn == -1 and DrawnLook.enabled()):
+		drawn_look = DrawnLook.new()
+		drawn_look.name = "DrawnLook"
+		visual.model.add_child(drawn_look)
+		drawn_look.apply(visual.model)
 	for id in SOCKETS:
 		var bone := Retarget.find_bone(model.skel, SOCKETS[id])
 		if bone < 0:
