@@ -142,6 +142,7 @@ Codes: **[C]** combat, **[E]** exploration, **[M]** moral beat (named record), *
 7. Three bosses with distinct music themes.
 8. Autosave and manual saves using the 20-slot UI (16), with the date stamp "11 March 1300" and the canonical hour.
 10. The opening sequence (20) at 60 fps, skippable on replay; at least 15 Real History collectibles (19 §4) and their codex pages, kept separate from Lore.
+13. Permadeath changes the demo cast: if Corrado is killed at A6, the A13 Hound fight has no Corrado assist and Nuccio's watching beat appears; if Pietro dies, Giacomina leaves the abbey; if Dom Pagano dies (the warning ignored), the prior Dom Feo performs the A13 exorcism and the abbey hub is ash; if Gualtieri is hanged, his widow appears at the A14 burial. Every demo boss fight (Legion, Corrado, the Hound) is a full fight on every path.
 12. Path-dependent demons: in mortal sin at A12 the larvae follow and whisper instead of attacking, and attack harder once he confesses or banishes them (06 §4b).
 11. Demons manifest and are fought (Legion, larvae, the Hound) with EXPULSUS finishes and the banish input (06 §4a).
 9. A live day/night cycle with canonical-hour bells, a rain night and a fog dawn, NPCs changing schedule for rain and Lenten meals, a countdown event that fires on schedule whether or not Elias is there, and boss fights that do not advance the clock (18 §9). This must run at 60 fps on the phone tier.

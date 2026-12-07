@@ -306,6 +306,15 @@ Format: lore · arena · phases · moves (tell → punish) · music · mercy/def
 - **Phase 3, "The Friar":** Fra Matteo kneels in Elias's path. He does nothing but pray the Confiteor aloud. Striking him is the mortal-sin beat (06 §4b). Walking past him ends the fight with Elias escaping into the storm, the Remnant cheering. **Yield** (03 §0.4) ends the fight with Elias in chains and Fra Matteo hearing his confession: `path = returning`, the Remnant learns of it, and Act 10 begins with Elias as a penitent prisoner the Penitentiary releases on Palm Sunday.
 - **Death point:** D4 (17 §4b) applies.
 
+### 12-M. The Marshal's Line (Act 12, dark path; the dark route's human final boss)
+- **Who:** the **captain of the papal marshal's guard** (Messer **Pandolfo Savelli** if he survived Act 9; if Elias killed him, his brother **Messer Luca Savelli**, sworn to avenge him) with two champions: **Fra Ottone**, a Templar knight of the order's house on the Aventine [S/U: the Aventine priory of Santa Maria passed from the Templars to the Hospitallers in 1312], and **Fra Guglielmo**, the Hospitaller serving brother (if Elias killed him in Act 5, a Hospitaller knight, **Fra Rinaldo da Siena**, takes his place).
+- **Arena:** the Lateran portico and the steps of the baptistery while the Litany is sung inside. Pilgrims flee through the arena.
+- **Phase 1, "The Shield Wall":** the guard's line with spears and pavises. Break the line by flanking (pillars), never by killing pilgrims.
+- **Phase 2, "The Champions":** Templar (mace and kite shield; heavy, slow, unbreakable guard from the front) and Hospitaller (sword and buckler; fast, parries). Fought together; each falling champion yields and can be spared or killed (09 §2).
+- **Phase 3, "The Captain":** a duel on the baptistery steps with the captain's poleaxe. He wants Elias alive: his finishers are takedowns. **Yield** ends the fight as a redemption (`path = returning`).
+- **Difficulty:** the hardest human fight in the game (tuned above Bernardo's final duel).
+
+
 ### 12-L. The Church's prayer answered (Act 12, light path)
 - At the Vigil, when Abaddon's tide rises, Boniface, the Lateran clergy and the pilgrims begin the **Litany of the Saints**. At *Sancte Michael, ora pro nobis* **the host answers**: a column of light through the portico roof, ranks of angels shown as gold shapes and wings (never close faces), and **St Michael**, seen once, sword raised.
 - **Gameplay:** for the rest of the fight every hit Elias lands on demons is a banishing hit; the swarm is driven back wave by wave as the litany continues (each invocation ends a wave). Elias's job is to keep the crowd's way open and reach the pyx. The banishing of Abaddon belongs to St Michael: EXPULSUS.
@@ -315,9 +324,9 @@ Format: lore · arena · phases · moves (tell → punish) · music · mercy/def
 - **Setting:** the Lateran portico at the moment of the Remnant's strike. The Church prays the Litany, with the Pope kneeling. If Elias is in the Remnant's line, carrying the pyx or a blade, **God answers the prayer**: St Michael stands between Elias and the altar.
 - **Theology (fixed):** Michael is a holy angel acting by God's command. **He is not a demon and cannot be "beaten".** The fight is **unwinnable by force**: no HP bar, no damage. It is a **trial**, not a duel.
 - **Structure (about 5 minutes, spectacular):**
-  1. **The Wall of Light.** Elias attacks; every blow stops on light that does not move. The portico shakes with each strike; nothing breaks except his weapon, which shatters on the third phase.
+  1. **The Wall of Light.** A real fight: Elias's attacks **connect** (sparks, recoil, impact frames), Michael parries, answers with the flat of the sword and knocks him across the portico; Elias must dodge, guard and read telegraphs as in any boss. But no attack harms him: there is no HP bar on Michael. The portico shakes with each strike; nothing breaks except his weapon, which shatters on the third phase.
   2. **The Questions.** Between assaults Michael speaks only words of Scripture and his name: *"Quis ut Deus?"* ("Who is like God?"). Each time the screen shows a person Elias wronged or spared (from the records, 09 §2).
-  3. **The Weight.** Elias's movement slows as the scene goes on, as if he were walking uphill; the guardian angel's warmth comes back at the edge of the screen.
+  3. **The Weight.** The phases escalate: the arena fills with light, Michael's strikes become faster and wider (still never lethal: they drain stamina and Recollection and throw him down), and Elias's movement slows, as if he were walking uphill; the guardian angel's warmth comes back at the edge of the screen.
   4. **The End.** Two ways out only. **Surrender** (drop the weapon and hold pray, 03 §0.4): Elias falls on his face; Michael lowers his sword; a priest of the Lateran comes to him; `path = returning` even at the last (17 §5), and the endings re-evaluate. **Refuse** to the end (death point D7): Elias falls, exhausted, and dies of his wounds from the marshal's crossbows; the pray window (09 §13) still stays open. Michael never strikes him dead.
 - **Music:** the Litany, sung throughout; no boss theme.
 
@@ -345,6 +354,7 @@ Format: lore · arena · phases · moves (tell → punish) · music · mercy/def
 - **Phase 1, Portico:** spear and the Remnant line. Protect the deacon carrying the triple candle.
 - **Phase 2, Nave:** sword. Abaddon's swarm falls on the crowd; split attention.
 - **Phase 3, Font:** Bernardo tired, the list in his hand. **Mira** enters (scripted by state). He yields, or not, according to his record (`bernardo.trust`, `mira.trust`, Corrado alive).
+- **If Ugolino died in Act 11**, the human boss is **Lapo and the Remnant's last men** (Lapo with a crossbow company and a burning-pitch cart; two phases). If Bernardo is reconciled, he fights beside Elias.
 - **Abaddon** is driven off as the Litany begins: *"Sancte Michael, ora pro nobis"*. Elias never "kills" it. **Scale by Door (09 §12):** a tide of locust-shapes filling the nave's air, 2 phases at low Door, 3 at mid, 4 at high (the roof of the portico burns; named NPCs in the crowd can die, 17 §2). Elias fights the swarm with steel and holy water to keep the crowd's way open; the banishing belongs to St Michael and the liturgy.
 - **Variant if Bernardo died at Palestrina:** Ugolino and Lapo, two humans (a zealot and a coward), plus Abaddon.
 - **Music:** *boss_bernardo_II*, the same theme as Act 9, in full. At the Gloria all music stops, the bells sound, and the chant Gloria plays (a chant moment).

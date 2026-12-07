@@ -77,6 +77,35 @@ Proportions follow `character-turnaround-briefs.md`: adults 7–7.5 heads tall, 
 | **Baldo the Collector** | Lapo's enforcer | Cruelty and pay | Yes |
 | **En Berenguer de Rocafort** (fictional; not the historical Almogavar) | Catalan crossbow captain | Pay | Yes, for ransom |
 
+## 1a. Permadeath cast matrix (who fills each role; with 17 §2)
+
+**Rule: every boss, companion and quest slot always resolves to someone sensible.** If the first choice is dead, the next one in the chain takes the role. Deaths and reputation also **flip** people between ally and foe.
+
+| Character | Can die (17 §2) | Roles while alive | If dead: who takes over | Ally ↔ foe flips |
+|---|---|---|---|---|
+| **Mira** | Act 10, Act 12 | The goal; Act 12 rescue | — (ending 7); the Act 12 objective becomes the pyx and the crowd | — |
+| **Bernardo** | Act 9 (by Elias), Act 12 | Act 9 and Act 12 boss; Act 12 redeemable | Act 12 human boss: **Ugolino and Lapo** → **Lapo and the last men** | Reconciled (Mira's forgiveness and Elias's spare): fights **beside** Elias in Act 12 |
+| **Fra Ugolino** | Act 11 (if Elias kills him instead of binding him) | Act 11 boss; Remnant leader in Act 12 if Bernardo dies | Act 12: **Lapo** | Never flips (the pact) |
+| **Lapo** (profiteer) | Act 5 (if killed at the hoard), Act 12 | Mammon's patron; Act 12 fallback boss | Act 12 fallback: the **Remnant's captain of crossbowmen, Ser Mugnaio** (new, minor) | — |
+| **Fra Bartolo** | Act 8 | Companion; Act 3 and Act 10 redemption fights (dark); confessor | Confessor role: **Fra Matteo of the Penitentiary** (if not struck in Act 9) → a parish priest of Rome. Act 10 redemption fight: Vartan alone → **Fra Matteo** → **Sergeant Arrigo** of Monteriggioni | Killing him is the worst act in the game (06 §4b) |
+| **Vartan** | Act 9 | Companion; Act 4 and Act 10 redemption fights (dark) | Act 10: Bartolo alone → Fra Matteo → Arrigo. Act 11 Armenian beat: Elias carries his petition | If Elias abandoned him (vengeance at the fork) and he survives wounded (a variant at the fork), he refuses to fight beside Elias again until confession |
+| **Corrado** | Act 1, 7, 12 | Act 1 boss; potential companion; Act 7 redemption fight (dark) | Act 7 redemption fight: **Gano** (if spared and redeemed) → **Nuccio** as a **vengeance** fight, not a redemption fight | Killed by Elias: **Nuccio** hunts Elias (Acts 9 and 12) |
+| **Nuccio** (Corrado's son) | Act 9, Act 12 | Remnant boy; can be redeemed | — | Hostile if Corrado was killed by Elias; ally (holds the Lateran doors) if Corrado lives and Elias spared him |
+| **Gano** | Act 1 (by Elias) | Spared bandit; Act 7 fallback; epilogue | — | Killed: **Meo** (his cousin) hunts Elias in Act 2 and Act 12 (vendetta, 17 §2) |
+| **Pietro / Giacomina** | Act 1 / Act 2 | Quest-givers; Act 10 turning point | Act 10 turning point: Giacomina → **Monna Lena** (from Monteriggioni, now a pilgrim in Rome) | — |
+| **Monna Tessa** | Act 2 | Siena inn | Her daughter **Lisa** (Rome) | — |
+| **Dom Pagano** (abbot) | Act 1 | Abbey hub, demo exorcism of the Hound | Exorcism and blessing: **Dom Ilario** is far away, so **the prior of Isola, Dom Feo** (survives the burning) | — |
+| **Messer Ranieri** (castellan) | Cannot die in the main story (off-screen in Siena) | Act 1 authority; Act 11 testimony | — | Testifies for or against Elias (09 §10) |
+| **Gualtieri** (watchman) | Act 1 (hanged, if Elias's testimony condemns him) | Demo record; Act 12 penitent pilgrim | — | Saved by Elias: he holds a Lateran door (epilogue layer) |
+| **Sergeant Arrigo** | Act 2 (dark), Act 12 | Lawful pursuer (dark Act 2); fallback redemption opponent | — | — |
+| **Pandolfo Savelli** | Act 9 (dark) | Act 9 boss; Act 12 Marshal's captain | **Luca Savelli** (his brother), with a personal oath | Killed: the Savelli bounty doubles; Rome's gates shut to Elias (18 hours lost) |
+| **Fra Matteo** | Act 9 (if struck) | Act 9 redemption figure; Rome confessor | Confessor role: a parish priest of Rome | Struck: the Penitentiary will not hear Elias until Bartolo or a priest intercedes |
+| **Fra Guglielmo** (Hospitaller) | Act 5 (dark) | Act 5 lawful boss; Act 12 champion | **Fra Rinaldo da Siena** | — |
+| **Sara di Trevi and brothers** | Act 6 (dark) | Act 6 quest line | — | Brothers killed: Sara's curse becomes a rumour that shuts Spoleto valley inns (09 §10) |
+| **Azarias**, **the Pope** | Cannot die | — | — | — |
+
+**Kin and vendetta:** any named man Elias kills who has kin in the records (Gano → Meo; Corrado → Nuccio; Pandolfo → Luca; Sara's brothers → Sara's cousins in Act 7) produces a hunter who appears at a set later beat and can be spared, fought or reconciled (pax).
+
 ## 2. NPCs by act (with temperament, 09 §10)
 
 | Act | NPC | Role | Temperament | Notes |
