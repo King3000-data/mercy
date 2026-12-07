@@ -25,7 +25,7 @@ Related docs: equipment in 04, sacred objects in 05, the soul and virtues in 09,
 **Round-4 feedback requirement:** every input shown in the controls screen must have a working action. Ticket for godot: an input-map test that fails when a listed action has no handler (this doc does not run it).
 
 ### 0.2 Why stamina
-Stamina is kept but generous (base 80, regen 30/s after 0.6 s). It makes a 16-year-old in wool feel mortal and makes armour weight matter (04 §3). It also gives the parry–riposte loop a rhythm. **Stamina is light and spent only on roll, backdash, guard and heavy** (*default, pending user confirmation*):
+Stamina is kept but generous (base 80, regen 30/s after 0.6 s). It makes a 16-year-old in wool feel mortal and makes armour weight matter (04 §3). It also gives the parry–riposte loop a rhythm. **Stamina is light and spent only on roll, backdash, guard and heavy** (*confirmed by user 2026-12-06*):
 
 - **Light attacks, aerials and plunges are free.**
 - Heavy attacks and thrusts cost 18.

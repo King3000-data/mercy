@@ -42,8 +42,8 @@
 | [17-endings-and-branching.md](17-endings-and-branching.md) | Permadeath table, branch map, 10 endings as data, paths back |
 | [18-time-travel-weather.md](18-time-travel-weather.md) | Real travel times (~440 km, 17 walking days), action durations, deadline and slack, canonical-hour clock with computed sun and moon for 1300, seasonal weather, NPC behaviour by season/weather/hour, the countdown tracker, time pauses in boss fights, demo scope, Godot handoff |
 
-## Defaults in force (default, pending user confirmation)
-The user has not yet answered these. Every affected file marks them "*default, pending user confirmation*".
+## Defaults in force (confirmed by user 2026-12-06)
+The user has not yet answered these. Every affected file marks them "*confirmed by user 2026-12-06*".
 
 | # | Default | Where |
 |---|---|---|

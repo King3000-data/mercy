@@ -73,7 +73,7 @@ Proportions follow `character-turnaround-briefs.md`: adults 7–7.5 heads tall, 
 | Name | Who | Motive | Yields? |
 |---|---|---|---|
 | **Ser Lapo Bonsignori** (fictional cadet of the real house) | A ruined Sienese factor | Money; to rebuild his name. He funds the Remnant for plunder of the papal palace | Yes, instantly (a coward) |
-| **Fra Ugolino** | An apostate Apostolic preacher (Segarelli movement) | Real belief that Boniface is no pope, plus vanity. He supplies the curse | Yes, eventually. Bound, he faces a heresy trial at the Lateran court (opens Easter Monday, 11 Apr, Eastertide; 18 §7.2). **The hearing is shown on screen; the game cuts away before any sentence is carried out** (*default, pending user confirmation*). The stakes are shown honestly: Segarelli was burned on 18 Jul 1300 |
+| **Fra Ugolino** | An apostate Apostolic preacher (Segarelli movement) | Real belief that Boniface is no pope, plus vanity. He supplies the curse | Yes, eventually. Bound, he faces a heresy trial at the Lateran court (opens Easter Monday, 11 Apr, Eastertide; 18 §7.2). **The hearing is shown on screen; the game cuts away before any sentence is carried out** (*confirmed by user 2026-12-06*). The stakes are shown honestly: Segarelli was burned on 18 Jul 1300 |
 | **Baldo the Collector** | Lapo's enforcer | Cruelty and pay | Yes |
 | **En Berenguer de Rocafort** (fictional; not the historical Almogavar) | Catalan crossbow captain | Pay | Yes, for ransom |
 

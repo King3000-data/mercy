@@ -107,7 +107,7 @@ The incongruity is used on purpose: the Church sings "*Haec nox est*" in sunligh
 |---|---|---|
 | Matins/Lauds (night) | 02:00–05:00 | In Holy Week, anticipated the evening before as **Tenebrae** (Wed/Thu/Fri evenings); the candles of the hearse are put out one by one |
 | Prime | sunrise (~06:05 on 11 Mar; ~05:16 on 9 Apr) | Shrines open; pilgrims set out |
-| Terce | ~09:00 (computed ~08:40 on 9 Apr in Rome; 18 §4.2) | Holy Saturday Vigil begins (decision above; *default, pending user confirmation*) |
+| Terce | ~09:00 (computed ~08:40 on 9 Apr in Rome; 18 §4.2) | Holy Saturday Vigil begins (decision above; *confirmed by user 2026-12-06*) |
 | Sext | ~12:00 | The noonday devil (Act 7) |
 | None | ~15:00 | Hour of Christ's death; Good Friday reflection |
 | Vespers | ~17:30 | |
