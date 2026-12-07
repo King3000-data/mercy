@@ -59,6 +59,11 @@ None of these can kill Elias outside combat, and sleep, a fire or a meal clears 
 - Guard turns his body to shelter it; a guard break never makes him drop it (he falls with it held).
 - Demons will not approach; only men attack. There is no aura, damage or button. Reverence is the whole mechanic.
 
+### 0.5 The finisher prompt: Spare / Bind / Strike (09 §2a)
+- On a **yielded** or **downed** enemy: **Spare** (hold Pray), **Bind** (hold Interact; needs rope), **Strike** (Heavy).
+- Heavy is locked for 0.4 s after a yield begins, and Strike on a yielded man needs the button held 0.3 s: **never an accidental execution** from a combo tail.
+- Killing **attacking** enemies in ordinary combat is self-defence and costs nothing (09 §2a, class 10).
+
 ### 0.4 Yield (redemption fights, 06 §4b)
 - Drop guard and hold Pray with no target for 2 s: Elias lowers his weapon and kneels. It works only in redemption fights; anywhere else it is a normal prayer.
 

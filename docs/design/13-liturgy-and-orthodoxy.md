@@ -213,6 +213,14 @@ Elias may receive only after confession and only at Mass. This happens at Easter
 - [ ] Flags *Unigenitus* (1343) and Sixtus IV (1476) as **after 1300** where they are mentioned.
 - [ ] Reviewed against this section before shipping.
 
+### 5.7 Killing, defence and justice (moral theology the game obeys)
+- **Self-defence is lawful** with proportionate force; the death of the aggressor is not intended as an end (double effect: Aquinas, *ST* II-II q.64 a.7) [S].
+- **Defending the innocent** is an act of charity, and a duty for those charged with them [S: *ST* II-II q.31 a.3; q.188 a.3].
+- **Punishment by death belongs to public authority alone**, never to a private man (q.64 a.3). War requires authority, just cause and right intention (q.40 a.1) [S].
+- **Killing one who has yielded, is disarmed or helpless, or the innocent, is murder** (q.64 a.6) [S].
+- **Vengeance from hatred is sin**; anger proportioned to injustice is not (q.108; q.158) [S].
+- The game's data model: 09 §2a. (The modern Catechism, CCC 2263–2265, confirms legitimate defence; its later teaching on the death penalty (CCC 2267, 2018) is **not** used to judge 1300 public justice, and Elias never executes anyway.)
+
 ## 6. Prayers: Latin texts for 1300
 
 | Prayer | Text and form to use | Status |

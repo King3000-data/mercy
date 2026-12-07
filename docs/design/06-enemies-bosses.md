@@ -122,6 +122,8 @@ Holy water and the sign of the cross affect demons **only**, scaled by Elias's d
 | **IV. Greater manifestations** (elites) | Large single shapes with names in the codex only by what they do | *The Gaoler* (chains from the vault), *The Mocking Choir* (a ring of mouths that sing the Office wrong), *The Harrower* (ploughs salted fire, Palestrina) | Stage 2+; 1 per region at mid, 2–3 at high | Broken, then **banished** (required). If not banished, it returns at the next infested site |
 | **V. Named demons** (bosses) | Demons named in Scripture or tradition (§4) and the One at Palestrina | Legion, the lying spirit, Mammon, Asmodeus, the noonday devil, the One at Palestrina, the Accuser, Abaddon | Authored | Driven off by God's power in an authored finish: an exorcism, an angel, a saint's intercession, the Church's liturgy |
 
+Moral weight per 09 §2a: banishing a manifestation is good; a **possessed man is a victim**: restrain, bind and bring a priest; killing him is grave unless there is truly no other way to save an innocent (class 2).
+
 #### How Elias fights them
 
 1. **Steel and strength matter.** Swords, staffs and hammers break an assumed shape: its **Manifestation** bar works like HP and poise. Strength scaling applies. This is the Castlevania core of the fight.

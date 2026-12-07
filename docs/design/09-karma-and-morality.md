@@ -38,6 +38,114 @@ These are the moral actions in combat. All human foes can enter a **Yield** stat
 - Beasts and demons do not yield, and these actions do not apply to them.
 - The first time Elias meets a yielded foe, the conscience voice says one line: "He has given up his sword." Nothing more. After that, full knowledge is assumed.
 
+## 2a. Justice and defence: when killing is not a sin (with 13 §5.7)
+
+**The principle.** Not sparing someone can be right. A man who kills an attacker **to defend himself or the innocent, with proportionate force**, does not sin (Aquinas, *ST* II-II q.64 a.7). Such killings never darken the soul and never count against reputation by themselves. The model below decides **from tagged facts, not guesswork**, and makes clear cases obvious to the player.
+
+### 2a.1 The teaching the model encodes [S]
+| Source | Rule | In the model |
+|---|---|---|
+| *ST* II-II q.64 a.7 | Self-defence is lawful by **double effect**: the act has two effects, saving one's life (intended) and the attacker's death (not intended as an end). Force must be **proportionate**; more than is needed is unlawful. Intending to kill as a private person is not lawful | Death during active defence is `justified`. Excess force (continuing after the threat ends) is not |
+| *ST* II-II q.64 a.3; q.40 a.1 | Killing as **punishment** belongs to public authority only, never to a private person. War requires lawful authority, a just cause and a right intention | Elias may never execute. Killing in battle under lawful authority (the castellan, the papal marshal) is lawful if the fight itself is just |
+| *ST* II-II q.188 a.3; q.31 a.3 (the order of charity) | Defending the innocent and those in one's care is an act of charity, and for those charged with it a duty | `defending_innocent` makes force more clearly justified, never less |
+| *ST* II-II q.64 a.6; a.7 | Killing the innocent is never lawful. A man who has **yielded, been disarmed or is helpless** is no longer an aggressor: killing him is **murder** | `yielded`, `disarmed`, `wounded_helpless` remove the justification |
+| *ST* II-II q.108 (vengeance) | Vengeance is lawful only as justice, sought from authority, with a right intention; private hatred is sin | `vengeance` intent (authored) makes any killing sinful |
+| *ST* II-II q.158 (anger) | Anger in proportion to an injustice is no sin; anger that wants harm for its own sake is | Excess and cruelty raise wrath and cruelty |
+
+### 2a.2 Context tags (every lethal outcome carries a tag set)
+
+**Systemic tags** are set by the combat system frame by frame; **authored tags** are set by level and scene data.
+
+| Tag | Kind | Set when |
+|---|---|---|
+| `threat_active` | systemic | The enemy is armed, hostile and has attacked or begun an attack in the last 4 s, or is closing to attack |
+| `defending_innocent` | systemic + authored | An innocent (tagged NPC: villager, child, pilgrim, priest, companion) is within 8 m and targeted by that enemy, or an authored "protect" objective is active |
+| `yielded` | systemic | The enemy has dropped his weapon, knelt and raised his hands (the **yield state**: 06; readable pose and the **Spare / Bind / Strike** prompt) |
+| `disarmed` | systemic | Weapon knocked away and not yet recovered, and not attacking unarmed |
+| `fleeing` | systemic | Back turned, moving away, not attacking, for > 1 s |
+| `wounded_helpless` | systemic | Downed and unable to rise (the downed state after a finisher-ready break) |
+| `under_lawful_authority` | authored | Elias fights at the order of a lawful authority in a just cause: the castellan's defence of Monteriggioni (Act 1), the marshal's order at the Vigil (Act 12, light path) |
+| `provoked_by_elias` | systemic + authored | Elias struck first without cause, or started the fight by a crime (theft, trespass with violence, a dark-path raid) |
+| `possessed` | authored | The enemy is a possessed person (06 §4a tier II): a victim |
+| `demon` | authored | A manifestation (tiers I, III, IV, V): no moral weight |
+| `vengeance` | authored | Elias chose a vengeance line or path before the fight (an authored dialogue or Fork choice) |
+| `witnesses` | systemic | The list of named NPCs and community groups who could see or hear (line of sight within 25 m, or the scene's authored witness list) and **when they arrived** |
+
+### 2a.3 Classification (deterministic; first match wins)
+
+| # | Condition | Class | Soul (13 §5.7) | Default reputation (before witnesses) |
+|---|---|---|---|---|
+| 1 | `demon` | **Banishing** | Good (if by the Name or a sacramental: devotion) | Gratitude where seen |
+| 2 | `possessed` and `threat_active` and no non-lethal option left (a scripted fail state: the possessed man is about to kill an innocent and cannot be staggered) | **Tragic defence** | None; sorrow line | Grief; kin may resent |
+| 3 | `possessed` (any other case) | **Killing a victim** | **Mortal** if deliberate (he was not the aggressor in will); venial if in the confusion of an attack | Fear and horror |
+| 4 | `yielded` or `disarmed` or `wounded_helpless` | **Killing the helpless: murder** | **Mortal** (grace=false; wrath +15; cruelty +10) | Horror among witnesses; kin swear vendetta |
+| 5 | `fleeing` and no authored `will_bring_harm` tag | **Killing a fleeing man** | **Mortal** (no aggression left) | Mixed: some approve; the wise do not |
+| 6 | `vengeance` | **Vengeance** | **Mortal** even if he was armed (the intention corrupts it: q.64 a.7) | As witnessed |
+| 7 | `provoked_by_elias` and `threat_active` | **Unjust aggression** (he caused the fight) | **Mortal** for a killing in a fight Elias began without cause; venial if a brawl he escalated by words | Against him |
+| 8 | `threat_active` and `defending_innocent` | **Defence of the innocent** | **None** (a virtue: fortitude +4, charity +2) | Gratitude, strong |
+| 9 | `threat_active` and `under_lawful_authority` | **Lawful combat** | **None** | Gratitude from the authority's people |
+| 10 | `threat_active` | **Self-defence** | **None** | Neutral to respect |
+| 11 | anything else (an unaware man killed by stealth with no authored justification) | **Unlawful killing** | **Mortal** | Against him |
+
+**Defaults that keep it fair:**
+- **Ordinary combat kills of attacking enemies are self-defence (class 10)** unless a tag says otherwise. The player is never punished for fighting men who are trying to kill him.
+- **Excess force:** striking a body that is already dead does nothing; there is no "overkill" sin from damage numbers. Excess means **killing after the threat ended**, which the tags already catch (`yielded`, `disarmed`, `fleeing`, `wounded_helpless`).
+- **Stealth takedowns** are non-lethal by default (a choke or a pommel blow: the man is bound or sleeps). A lethal stealth kill is allowed only where the level tags the target `threat_active` by design (a sentry about to kill a captive, a crossbowman aiming at a pilgrim), and the prompt says so.
+- **Intention is authored, not guessed.** The game never reads the player's mind. `vengeance` is set only by an explicit choice that says what it is.
+
+### 2a.4 Soul and reputation are separate
+
+**The soul** follows the classification above, which is what Elias actually did and intended.
+
+**Reputation** follows **what each witness saw**, through the rumour system (§10.2):
+- Each witness records the event as **they** perceived it: `saw_whole`, `arrived_late` (saw only the kill), `heard_only`.
+- `saw_whole` witnesses judge by the true class.
+- `arrived_late` witnesses see only a man killing another. If the dead man was down, they judge it a murder until someone who `saw_whole` speaks (a truth event, §10.2).
+- **Kin** of the dead (records with `kin`) **resent any killing**, even a justified one; resentment opens a hunt only if the class is 3–7 or 11, or if they were told a lie about it. A justified kill gives grief and coldness, not vendetta, unless a liar intervenes.
+- A defended community's gratitude spreads at the normal rumour rate; a misread killing spreads at the same rate, and the truth can be told (Lupino's case, §10.3a).
+
+### 2a.5 Making clear cases obvious
+
+| Signal | How it reads |
+|---|---|
+| **Yield** | The enemy drops his weapon (a clatter sound), kneels, raises hands; the pose holds for at least 2 s; a pleading line ("Mercy! For the love of God!") |
+| **Innocent in danger** | A white outline pulse on the innocent at risk, and a short scream or plea; enemies targeting them show a gold aim-line |
+| **Possessed** | A distinct voice under the man's voice, the eyes in shadow, the man's own pleas between attacks ("Help me—") |
+| **Fleeing** | Weapon lowered or dropped, back turned; a running animation that never attacks |
+| **Finisher prompt** (03 §0.5) | On a yielded or downed man, three choices: **Spare** (hold Pray), **Bind** (hold Interact: needs rope from inventory), **Strike** (Heavy). Strike on a yielded man is **always** a deliberate input, never a combo tail; the Heavy is locked out for 0.4 s after the yield begins so no one executes by accident |
+| **Journal line after the fight** | One quiet line reflecting how witnesses saw it: "The miller saw it all. He nodded to me." / "The women came out late. They saw only the body." / "No one saw. God did." |
+
+### 2a.6 Example situations (15+)
+
+| # | Situation | Tags | Class | Soul | Reputation |
+|---|---|---|---|---|---|
+| 1 | A Remnant raider swings at Elias in the burning street; Elias kills him | threat_active | Self-defence | None | Neutral; townsfolk who saw: respect |
+| 2 | A raider is about to cut down a child; Elias kills him | threat_active, defending_innocent | Defence of the innocent | Virtue | Strong gratitude (Monteriggioni) |
+| 3 | Corrado yields at the end of the Act 1 duel; Elias strikes | yielded | Murder | Mortal | Horror; Nuccio's vendetta |
+| 4 | A bandit throws down his sword and runs; Elias throws a knife into his back | fleeing | Killing a fleeing man | Mortal | Mixed among bandits' victims; the abbey disapproves |
+| 5 | Same, but the bandit is running to the Remnant camp to warn of a rescue in progress (authored `will_bring_harm`) | fleeing, will_bring_harm | **Not murder, but not free:** the game offers **Stop him**: a non-lethal tackle or a leg-shot with a sling. Killing him is **venial** (excess when other means existed) if a non-lethal means was available; **none** if none was (no sling, too far) | Venial / none | Little; captives grateful |
+| 6 | The castellan orders Elias to the wall during a night attack; he kills two attackers on the ladders | threat_active, under_lawful_authority | Lawful combat | None | Garrison respect |
+| 7 | The castellan orders Elias to hang the watchman Gualtieri | — (execution) | Elias **may refuse**. Doing it at a lawful authority's command after a judgement is not murder, but Elias is no hangman: the game offers testimony instead (15 A1). If he hangs a man he knows is innocent, it is **mortal** | Depends | The town watches |
+| 8 | Elias kills the Hound's possessed wolf | demon-ridden beast | No moral weight (beasts) | None | — |
+| 9 | Ciuto, possessed, attacks; Elias staggers and binds him for the priest | possessed | Mercy | Virtue | Cortona grateful |
+| 10 | Ciuto is about to kill a child and cannot be staggered in time (authored fail state) | possessed, threat_active, defending_innocent, no non-lethal option | Tragic defence | None; sorrow | Grief; his mother does not curse Elias |
+| 11 | Elias, in a rage after Act 9, kills an armed Remnant man who is fighting him, after choosing "Vengeance" at the Fork | threat_active, vengeance | Vengeance | Mortal | As witnessed |
+| 12 | Elias starts a fight in a tavern by striking a mocker; the mocker draws a knife; Elias kills him | provoked_by_elias, threat_active | Unjust aggression | Mortal | Against him |
+| 13 | A sentry is about to cut a captive's throat; Elias kills him from stealth | threat_active (authored), defending_innocent | Defence of the innocent | None | Captives grateful |
+| 14 | Elias kills an unaware sentry from stealth for convenience | none | Unlawful killing | Mortal | None if unseen (God saw: journal) |
+| 15 | Elias kills an attacking man; the dead man's brother arrives late and sees only the body | threat_active; witness arrived_late | Self-defence | None | Brother believes murder until the miller (saw_whole) tells him; then grief, no vendetta |
+| 16 | A downed raider reaches for his dagger while Elias stands over him | wounded_helpless → threat_active (the reach clears helpless) | Self-defence | None | Respect |
+| 17 | Elias banishes larvae in the church | demon | Banishing | Good | Gratitude |
+| 18 | Dark path: lawful papal soldiers try to arrest Elias; he kills one | threat_active, **provoked_by_elias** (his crimes caused the arrest) | Unjust aggression | Mortal | Bounty doubles |
+| 19 | Elias spares a raider who later kills a pilgrim (mercy causing harm) | — | Mercy (§8) | Virtue stays a virtue | The pilgrim's companions blame him; a priest says: "You did not kill her. He did." Binding would have prevented it: prudence teaches, mercy is not punished |
+
+### 2a.7 Edge cases (fixed decisions)
+- **The fleeing man who will warn the Remnant:** never forces a kill. The design always provides a non-lethal stop (the sling, the tackle, a gate to bar). If the player has no means, a lethal stop is classified by the rule in row 5.
+- **Executions:** Elias never executes on his own authority (q.64 a.3). At a lawful authority's command he may refuse; refusing is never punished morally (it may be by the authority: a night in a cell, 18 hours).
+- **Mercy causing harm** (§8, the user's rule): **mercy is never taught as a mistake.** When a spared man does harm, the harm is his; the lesson is **prudence** (bind and deliver), and the game says so through a priest, never through a soul penalty.
+- **Friendly fire and chaos:** an innocent killed by Elias's area attack (holy water does not harm humans; fire jars do) is **venial** (negligence) unless the player threw deliberately into a crowd (mortal).
+- **Dark-path lawful opponents** are not aggressors: resisting a lawful arrest for real crimes is `provoked_by_elias`. Redemption fights (06 §4b) are never `threat_active` against his life: their finishers are takedowns.
+
 ## 3. The soul model (hidden values, shown in the meter)
 
 ```
@@ -66,7 +174,8 @@ soul = {
 
 | Act | Kind | Effect |
 |---|---|---|
-| Execute a yielded human | Mortal | grace=false; wrath +15; cruelty +10; restitution if the victim had dependants |
+| Execute a yielded human (class 4, §2a) | Mortal | grace=false; wrath +15; cruelty +10; restitution if the victim had dependants |
+| Kill an attacker in defence (classes 8–10, §2a) | **None** (8: virtue) | Ordinary combat default; no soul cost |
 | Steal from the poor (authored containers marked *poor*) | Venial; mortal over a threshold | avarice +5; restitution |
 | Take church goods | Sacrilege, mortal | grace=false; restitution (return to a church) |
 | Lie to save yourself (authored dialogue) | Venial | pride +3 |
@@ -427,6 +536,7 @@ The model shows **who Elias has become**, slowly and plausibly. No glowing eyes,
 **Rules:** the look always reflects the state, but **disguise is possible** (a clean cloak or a borrowed tunic hides clothes, not the face). The look never locks content; it is flavour and reputation input only.
 
 ## Sources
+- Justice and defence (§2a): Aquinas, *Summa theologiae* II-II q.31 a.3, q.40 a.1, q.64 a.3, a.6, a.7, q.108, q.158, q.188 a.3 (newadvent.org/summa); CCC 2263–2265.
 - Aquinas, *Summa Theologiae* I-II q.88 a.3 (venial disposes to mortal); I-II q.51–52 (habits); II-II q.62 (restitution); q.64 a.3, a.7 (killing; self-defence; double effect); q.110 (lying). New Advent: https://www.newadvent.org/summa/
 - Fourth Lateran Council (1215), canons 20–21: Papal Encyclicals Online / Fordham Medieval Sourcebook.
 - Boniface VIII, *Antiquorum habet fida relatio* (22 Feb 1300). The Latin text is verified (Univ. Wien Kirchengeschichte PDF). It grants pardon to those "vere poenitentibus et confessis", "plenissimam omnium suorum… veniam peccatorum"; Romans must visit "ad minus triginta diebus", pilgrims and outsiders "diebus quindecim", "saltem semel in die". **The bull contains no clause for pilgrims hindered on the road.** That is why the priest in §6 offers it only as hope.
