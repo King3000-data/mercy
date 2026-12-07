@@ -312,7 +312,7 @@ An event creates a **report** with a type (witness or hearsay) and an accuracy (
 | Testimony | At the Act 11 hearing before the papal marshal, people testify for him and he is released quickly | Testimony against him; jailed for a day, which loses a Jubilee visit |
 | Crowds | Townsfolk make way; children follow him | Muttering, stones thrown; children hide |
 | Side quests | Open (help with the harvest, the mill wheel, the bell rope) | Closed, or offered only through an intermediary |
-| Epilogue | Per community: "In Valcorvo they still tell how…" / "In Valcorvo his name is not said." | |
+| Epilogue | Per community: "In Monteriggioni they still tell how…" / "In Monteriggioni his name is not said." | |
 
 **Mercy can be resented, and the game says so honestly.** Meo the miller has lost his granary to Gano's scouts. If Elias spared Gano, Meo blames *him*: "You let him go and he came back for my grain." That is a real feeling. The codex records it without endorsing it.
 
@@ -326,7 +326,7 @@ Superstition moves through the same channels as rumour (06 §3).
 ### 10.4 UI: no omniscient numbers
 - **Behaviour first.** Posture, distance, doors, what people say, whether they sell.
 - **The Journal (codex: "People")** shows each named person's portrait and **what Elias knows or has heard**, written in Elias's voice: "Bice will not look at me." "The carters in Siena have heard I killed three men. It was one." There are no bars.
-- **Communities page.** Each community gets a one-line impression that changes with standing: "Valcorvo: grateful, wary." The page also lists the rumours Elias has heard about himself.
+- **Communities page.** Each community gets a one-line impression that changes with standing: "Monteriggioni: grateful, wary." The page also lists the rumours Elias has heard about himself.
 - **No popups** of the "+5 Trust" kind. In accessibility mode an optional subtle icon appears on dialogue portraits (open hand, closed hand, lowered eyes) for players who need explicit cues (08).
 
 ## 11. Time and morality (with 18)
@@ -341,6 +341,90 @@ The world clock (18) makes time a real resource. These rules keep it from becomi
 4. **Events that fire without Elias** (18 §7) use the same deterministic consequence scripts as everything else. A death that happens because Elias was elsewhere is **never** recorded as his sin. It is recorded as a fact ("Monna Tessa's inn closed. I was in Cortona."). It can still change **reputation**: the people who needed him may resent his absence (temperament rules, §10).
 5. **Restitution travel costs real days.** Before Easter it spends slack; after Easter it is done in Eastertide (18 §3.5). Absolution is never delayed by the clock. Only the restitution quest takes time.
 6. **Confession costs time** (20–40 min, plus a queue in Rome). It is never blocked by the deadline: a confessor is always reachable before the Vigil (Bartolo travels with Elias from Act 3; the abbey in the demo).
+
+## 12. The Door: how far evil is let in (with 01 §3, 13 §5.5)
+
+Demons do not grow stronger. They are **let in further**. The Door is a hidden **story track** for how far God permits the demons' reach on the route, given what men have consented to. It is never shown as a number. It is shown in the world.
+
+### 12.1 Stages (authored; each has a minimum act)
+
+| Stage | Name | Earliest | What changes in the world |
+|---|---|---|---|
+| 0 | Shut | before the prologue | Ordinary Lent |
+| 1 | **Infestation** | Prologue (fixed: the stolen Sacrament) | Places marked: Santa Maria Assunta after the curse, the Rocca Vecchia. Signs: dogs silent, candles that won't stay lit, birds avoiding a roof, cold air in one corner. Legion; the Hound |
+| 2 | **Oppression** | Act 3 | Whisperers (§3) appear for everyone, not only at high vice. Nightmares on rest (a dream card). Possessed beasts in packs |
+| 3 | **Possession spreading** | Act 4 | Ciuto is no longer alone: two or three possessed in later towns. The lying spirit takes crowds. False and cursed relics circulate (Act 5) |
+| 4 | **Permitted command of weather and beasts** | Act 7 | Authored storms out of season, the noonday heat, wolves by day, a flood at the Tiber. The One at Palestrina is seen |
+| 5 | **The Vigil** | Act 12 | Abaddon's tide over the Lateran crowd |
+
+### 12.2 What opens and narrows it
+
+`door` is an integer 0–20. The stage shown is `max(act_minimum, stage_of(door))`, so the story always escalates. **How bad** each stage is depends on `door`.
+
+| Opens (+) | Amount |
+|---|---|
+| A Remnant sacrilege or murder that Elias could not prevent (authored, per act) | +1 to +2 |
+| A Remnant crime Elias could have prevented and didn't (an ignored warning, a skipped event in 18 §7) | +1 |
+| A community left in despair (unburied dead; an innocent accused and lynched, 09 §10.3a) | +1 |
+| Elias's own sacrilege, murder of a yielded man, or despairing oath | +2 |
+| Elias acting as the Remnant's instrument (§13) | +3 each |
+
+| Narrows (−) | Amount |
+|---|---|
+| A spared man whose record ends `redeemed` | −1 |
+| A truth told that breaks a lie (Lupino defended, the lying spirit's crowd freed) | −1 |
+| Elias's confession after mortal sin | −1 |
+| Each restitution closed | −1 (max −3 per act) |
+| Helping a community refuse despair: burying the dead, the warning delivered, the abbey saved | −1 |
+| The pyx brought safe to a priest (Act 11) | −3 |
+
+### 12.3 What it decides
+
+- **Density** of demonic encounters and possessed humans per region (`low` 0–6 / `mid` 7–13 / `high` 14–20).
+- **Act 12:** Abaddon's tide has 2 phases at low, 3 at mid and 4 at high. At high, named NPCs in the crowd can die (17 §2).
+- **Endings:** `door` feeds `plot` (17 §1). The Ninth Hour (ending 4) needs `door >= 14` or the letter undelivered.
+- **The journal's "Signs" page** lists in words what Elias has seen ("At Spello the dogs would not go into the church."), never a value.
+- **Never:** the Door does not touch shrine blessings, confession or the guardian angel. God's help is not rationed by the enemy.
+
+## 13. The fallen road: Elias as the enemy's instrument
+
+If Elias turns, he is **courted and used**. Bernardo sees himself in him, and the demon sees a second, younger Bernardo. Every stage below follows from what Elias has already done. **Every stage has an off-ramp**, and grace keeps calling at each one (§4).
+
+| Stage | Trigger (deterministic) | What happens | Off-ramp (always reachable) |
+|---|---|---|---|
+| I. **Grievance** | Act 2–4 end with `not grace` and wrath or vengeance ≥ 50 | Notes left at his lodging in Bernardo's hand: "We both know what your father did. We both know what Rome does." Nuccio watches him from rooftops | Bartolo (Act 3), the Remnant boy's burial (17 §5) |
+| II. **The offer** | Act 7 crossroads, in mortal sin | The noonday devil offers the mirror of Ugolino's pact: "Bernardo had a list. Make yours. I will open every door." Accepting is an action: Elias writes a name in the dust with the chisel. **Mortal; a despairing oath; `door` +3** | Corrado (if alive) scuffs the name out and walks with him; Azarias's memory |
+| III. **Doors** | Act 8, Stage II taken | At Farfa Elias opens the postern for En Berenguer's men. The monks he could have warned die by their records | The Catalan boy he once spared (if he did) refuses to go in; Bartolo shrives the dying in front of him |
+| IV. **The pyx** | Act 11, Stage III taken | Elias holds the recovered pyx and gives it to Ugolino knowingly. **The gravest act in the game; `door` +3** | The real priest at St Peter's calls him by name; Mira's voice in the crowd |
+| V. **The Vigil** | Act 12, Stage IV taken | Elias stands in the Remnant line and kills those the plot needs dead (the deacon with the triple candle, the marshal's men). He is never asked to harm the Pope (history requires Boniface to live) | The priest at the Lateran side door; **Bernardo himself**, who may turn before Elias does (a mirror reversed); Mira |
+
+**The point of no return is death in final impenitence, and nothing else.** No stage locks redemption while Elias lives. At the Vigil, if Elias is dying (17 §4a), the **pray** input stays live for his last breaths. The guardian angel's warmth is there; a single bell sounds. Holding pray is an act of contrition, and it is enough (09 §1: perfect contrition with the intention to confess). Doing nothing is the choice the game respects.
+
+**Who opposes him on it:** good and lawful men and his own former friends, in **redemption fights** where they refuse to kill him (06 §4b). Demons walk beside him and turn on him only when he wavers or turns back, which is the cost of returning; at the end comes their betrayal.
+
+**What the fallen road gives:** nothing worth having. There are no power-ups, no dark abilities and no shortcuts. The Remnant feeds him and calls him brother; that is all. 100% never requires it (07 §4).
+
+## 14. How Elias looks: the visible soul (with 04, Appearance)
+
+The model shows **who Elias has become**, slowly and plausibly. No glowing eyes, veins, horns or cartoon corruption: only what a medieval eye would read in a man.
+
+| State (derived; never a number) | Clothes and gear | Face and body | Posture and animation |
+|---|---|---|---|
+| **Light path** (`path == light`, in grace most of the time) | Tunic and cloak mended and brushed; the **paternoster cord** at the belt; pilgrim badges on the hat; Anselm's small crucifix on a thong | Clean-shaven or trimmed; washed when water is near | Upright; nods at shrines; crosses himself at church doors |
+| **Neutral / struggling** | Worn but kept | Stubble; tired eyes | Default |
+| **Dark path** (`path == dark`, or `fallen_stage` ≥ II) | Unmended tears, wine and blood **stains** (brown, not gore), mud left on; the paternoster cord gone (sold or thrown away, an authored beat); badges torn off; Remnant salt-cord at the wrist from Stage III | Unwashed; beard grown ragged; a harder jaw set; eyes that don't settle on faces | Shoulders forward; hand rests on the weapon in towns; walks past shrines; never crosses himself |
+| **Penitent / returning** (`path == returning` after confession) | **Plain undyed penitent's tunic** (a real period custom for public penitents), rope belt, bare head in churches; ashes on the forehead on the day of confession; the paternoster cord back | **Scars kept**: every wound taken on the dark road stays on the model; hair cropped short | Slower; kneels longer; eyes lowered before priests, steady before enemies |
+
+**Thresholds:** the state layer updates only at rest points (sleep, confession, act transitions), never mid-scene, with a fade of 2–3 steps per change so that the change reads as time passing.
+
+**Reputation and the look (09 §10):**
+| Look | NPC reaction |
+|---|---|
+| Light | Children approach; innkeepers offer the near table; priests greet him by "pilgrim" |
+| Dark | Mothers pull children in; gates question him longer (+1 hour wait, 18); a friar stops him to ask if he wants confession; Remnant men nod to him |
+| Penitent | Pilgrims share bread; some mock; priests treat him gently; former victims recognise him and may speak (09 §10.4) |
+
+**Rules:** the look always reflects the state, but **disguise is possible** (a clean cloak or a borrowed tunic hides clothes, not the face). The look never locks content; it is flavour and reputation input only.
 
 ## Sources
 - Aquinas, *Summa Theologiae* I-II q.88 a.3 (venial disposes to mortal); I-II q.51–52 (habits); II-II q.62 (restitution); q.64 a.3, a.7 (killing; self-defence; double effect); q.110 (lying). New Advent: https://www.newadvent.org/summa/

@@ -5,7 +5,7 @@ Proportions follow `character-turnaround-briefs.md`: adults 7–7.5 heads tall, 
 ## 1. Principal characters
 
 ### Elias di Tomas — protagonist
-- **Age 16.** Born Feb 1284 [U]. He is an apprentice stonemason at Valcorvo and is around 1.70 m tall, lean, with a mason's forearms and dark hair cut short. Mason's scars mark his left thumb.
+- **Age 16.** Born Feb 1284 [U]. He is an apprentice stonemason at Monteriggioni, where his father's crew keeps the walls and towers in repair for Siena [U: the arrangement is fiction on a real duty] and is around 1.70 m tall, lean, with a mason's forearms and dark hair cut short. Mason's scars mark his left thumb.
 - **Dress:**
   - linen shirt, wool tunic (undyed brown), hose, turnshoes
   - pilgrim's mantle; scrip and staff, blessed before departure
@@ -32,7 +32,7 @@ Proportions follow `character-turnaround-briefs.md`: adults 7–7.5 heads tall, 
 ### Father Anselm — pievano of Santa Maria Assunta (dies in the Prologue)
 - **Age about 60.** A secular priest, thin and stooped, with a tonsure. In choir he wears a surplice and black cappa.
 - **Character:** patient, dry humour, deeply prayerful. He taught Elias his letters.
-- He carries the **letter** to the Cardinal Penitentiary (01 §5). He consumes the Hosts to protect them, absolves Tomas, and dies making an act of contrition.
+- He carries the **letter** to the Cardinal Penitentiary (01 §5). He is struck down trying to consume the Hosts before they can be taken, holds the pyx until it is cut from his hands, absolves Tomas, and dies making an act of contrition.
 
 ### Bernardo di Pietro, "il Salato" — antagonist
 - **Age 44.** A former militia captain of Palestrina, tall and gaunt, with grey stubble and a burnt left hand (he dug out his house).
@@ -112,7 +112,7 @@ Proportions follow `character-turnaround-briefs.md`: adults 7–7.5 heads tall, 
 
 | Community | Members | Default channels | Example arcs |
 |---|---|---|---|
-| **Valcorvo** | Survivors, the miller's family, charcoal-burners | Family, parish | Gratitude for burials. Mercy resented by Meo. Bice's unbreakable grudge. Nanni's fear |
+| **Monteriggioni** | Townsfolk inside the walls, the farms on the terraces, the miller's family, charcoal-burners, the castellan and garrison | Family, parish | Gratitude for burials. Mercy resented by Meo. Bice's unbreakable grudge. Nanni's fear |
 | **Abbadia a Isola** | Monks, refugees | Parish, pilgrim road | Trust grows with confession and warnings. Burnt abbey if not warned → those who survive are bitter |
 | **Siena** | Inn, hospital, Lapo's house, the Commune | Guild, faction | Carters exaggerate rumours. Lapo's men hunt Elias if Baldo dies |
 | **Cortona / Chiana** | Friars, peasants | Parish | Ciuto's family: love if Ciuto lives |

@@ -13,7 +13,7 @@
 | `boss` (boss_malacoda) | **Retire "malacoda"** (01 §2). Per-boss themes below |
 | `ave` (church) | Church ambience. A sung Ave only at the prologue vigil (Ave without *Sancta Maria*) |
 | `valley` (road) | Act 1 road theme |
-| `village` (orchard) | Valcorvo hub |
+| `village` (orchard) | Monteriggioni hub |
 | `rosary` (shrine) | **Rename `shrine`** (no rosary in 1300; 13 §6) |
 
 ### Per act
@@ -49,14 +49,14 @@ Themes as in 06: `boss_legion`, `boss_corrado`, `boss_hound`, `boss_baldo`, `bos
   - No glowing eyes on humans (eyeshine on animals comes from reflected light only).
   - Elias wears mail, gambeson and kettle hat.
   - Adults 7–7.5 heads tall; Mira about 5.5.
-  - Crucifixes: *christus patiens*, 3 nails right over left, no crown of thorns, side wound on the right, titulus *HIC EST IHESVS NAZARENVS REX IVDEORVM*. The Cimabue-type painted cross keeps 4 nails.
+  - Crucifixes (13 §2.7): **painted crosses** use the older 4-nail type (Giunta Pisano, Cimabue's Arezzo cross); **carved corpora** use 3 nails, right foot over left. *Christus patiens*, no crown of thorns, side wound on the right, titulus *HIC EST IHESVS NAZARENVS REX IVDEORVM*. The Cimabue-type painted cross keeps 4 nails.
   - No pews, no altar tabernacle.
 - **Pipeline:** Godot 4.7, Blender + MPFB for characters, painted textures; 2.5D lanes. 60 fps on all platforms (LODs, baked lighting where possible).
 
 ### Palettes by region
 | Region | Palette | Light | Reference |
 |---|---|---|---|
-| Montagnola / Valcorvo | Ochre stone, burnt umber, smoke grey, ember orange | Fire at night; pale March dawn | Monteriggioni; Ambrogio Lorenzetti's countryside (1338–39; later, used as reference only) |
+| Montagnola / Monteriggioni | Ochre stone, burnt umber, smoke grey, ember orange | Fire at night; pale March dawn | Monteriggioni; Ambrogio Lorenzetti's countryside (1338–39; later, used as reference only) |
 | Siena | Burnt sienna, black-and-white *balzana*, terracotta | Narrow streets, shafts of light | Siena cathedral striping; Palazzo Pubblico (begun 1297) under construction [S] |
 | Chiana / Cortona | Grey-green marsh, olive, damp ochre | Fog, low sun | — |
 | Trasimeno / Perugia | Silver water, slate, rose stone | Fog then bright | Fontana Maggiore |

@@ -20,7 +20,7 @@ Assumption: **one creator plus AI helpers** (code agents, art and audio tools, w
 1. Combat feel at 60 fps with real telegraphs and working inputs (the round-4 feedback).
 2. Spare, bind and execute by action, with authored payoffs visible inside an hour.
 3. Confession that reads the real sin records.
-4. Reputation shown through behaviour (Valcorvo arcs).
+4. Reputation shown through behaviour (Monteriggioni arcs).
 5. Liturgical correctness that the user and a priest-reviewer accept.
 6. A boss pipeline: one human, one beast, one demon.
 7. The save system (20 slots), the menu with a live 3D scene, options.

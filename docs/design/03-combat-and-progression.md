@@ -54,6 +54,14 @@ None of these can kill Elias outside combat, and sleep, a fire or a meal clears 
 - **No red flashes and no glowing eyes on humans.** A subtle white edge-glint on the weapon marks an unblockable attack.
 - Difficulty changes tell length (08), not visibility.
 
+### 0.3 Carrying the pyx (Act 11; 13 §5.3)
+- Elias carries the closed pyx wrapped against his chest with his left arm. One-handed weapons only. No buckler, bow, two-handed weapon, plunge or wall-climb.
+- Guard turns his body to shelter it; a guard break never makes him drop it (he falls with it held).
+- Demons will not approach; only men attack. There is no aura, damage or button. Reverence is the whole mechanic.
+
+### 0.4 Yield (redemption fights, 06 §4b)
+- Drop guard and hold Pray with no target for 2 s: Elias lowers his weapon and kneels. It works only in redemption fights; anywhere else it is a normal prayer.
+
 ## 1. Philosophy
 - **Level is training. Virtue is character. Gear is labour.** These are separate tracks.
   - **Experience** comes from fighting, travelling and the mason's work. It raises **stats**.

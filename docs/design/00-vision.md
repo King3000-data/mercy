@@ -43,7 +43,7 @@ A 2.5D gothic action game set on the road from Tuscany to Rome in Lent of 1300. 
 | A demon boss talking about "my dark master" | Legion says almost nothing; the Accuser uses your own record |
 | Gold glow on everything sacred | Gold only on holy objects, under candlelight |
 | Swelling choir on every death | No music over deaths. Wind, footsteps, a single viola later |
-| Ending card that says "You are a hero" | "In Valcorvo they still tell how he dug the graves." |
+| Ending card that says "You are a hero" | "In Monteriggioni they still tell how he dug the graves." |
 
 ## Comparable games: what we take
 | Game | Take | Leave |

@@ -6,7 +6,7 @@ This document follows the moral rules in 09 (yield, spare, bind, execute), the t
 
 - **Humans** have names, factions and motives, either individually or per squad. Every human can **yield**. Their behaviour after you spare, bind or kill them is written into their record (09 §7).
 - **Beasts** (wolves, boars, dogs, a bear) are animals. They never yield and carry no moral weight. Animals touched by a demon behave wrongly (Mk 5:13 is the pattern) but stay animals.
-- **Demons** come only from Scripture and tradition (01 §3). Their shapes are lies. They cannot be killed: they are *driven off*.
+- **Demons** come only from Scripture and tradition (01 §3). They **manifest** and are fought in combat (§4a). Their shapes are lies. They cannot be killed: they are *driven off*, banished and bound by God's power.
 - **Folklore beings are never real pagan powers.** Each one is one of three things: (a) a demon wearing a feared shape, (b) a natural animal or a human feared through superstition, or (c) a superstition the Church warned against (§3).
 
 ## 2. Human factions (roster)
@@ -35,7 +35,7 @@ This document follows the moral rules in 09 (yield, spare, bind, execute), the t
 
 Every entry gives: **attestation** (source and date, flagged if later than 1300), **what locals believed**, the **game's treatment** (a, b or c above) and its **use** (side quest or reputation hook).
 
-### 3.1 Montagnola Senese and Valcorvo (Act 1, the demo)
+### 3.1 Montagnola Senese and Monteriggioni (Act 1, the demo)
 | Belief | Attestation | Locals believe | Treatment | Use |
 |---|---|---|---|---|
 | **Lupo mannaro** (werewolf) | Medieval Latin and Romance belief. Gervase of Tilbury, *Otia Imperialia* (c.1214), gives named cases and lunar change. The Italian term *lupo mannaro* comes from *lupus hominarius*. Attestation of the Tuscan word itself by 1300 is [U] | A man who turns wolf at the dark of the moon | **(b) A man feared.** **Lupino** is a hermit charcoal-burner, half-mad since the winter of the Hound. Villagers say he is the wolf | **Side quest "The Charcoal-Burner":** the village wants him driven off after the Hound kills sheep. Elias can find the truth (the Hound's tracks, demonic; Lupino's innocence) and defend him before the village. Reputation: fearful villagers resent being corrected; devout ones trust Elias more. If the false accusation stands, Lupino is beaten and leaves, and the Act 1 secret path he knew is lost |
@@ -106,12 +106,103 @@ Every entry gives: **attestation** (source and date, flagged if later than 1300)
 
 Holy water and the sign of the cross affect demons **only**, scaled by Elias's disposition (09 §4). Against humans they do nothing.
 
+### 4a. Demons manifest, and Elias fights them (Castlevania scale)
+
+**The rule.** Demons are real and they **show themselves**. Wherever consent has opened a door (09 §12), they take bodies of air and shadow and attack. They are not only voices behind men. Aquinas teaches that angels, good and fallen, can **assume bodies** formed from the elements, which are not living bodies and are not the spirit itself (*ST* I q.51 a.2–3) [S]. The game builds on that: **every demonic enemy is a manifestation**, an assumed shape that can be struck, broken and scattered.
+
+**Spectacle.** These are the game's largest and most destructive fights: vaults coming down, a nave of eyes, a storm walking across a ridge, a tide of locusts over a crowd. Big silhouettes, screen-filling phases, arena destruction. **Destruction stays within God's permission (Job 1–2)**, and every fight ends with God's power, never with a demon's death.
+
+#### Tiers
+
+| Tier | What it is | Examples | Where (Door, 09 §12) | How it ends |
+|---|---|---|---|---|
+| **I. Larvae** (lesser manifestations; *larva*, the medieval Latin word for a spectre or demonic mask) | Small assumed shapes, in packs | Crawling eye-clusters, smoke-dogs, birds that fly wrong, a child's shape with no face, hands from a well | Infested ground; from stage 1. 0–2 per encounter at low Door, packs of 6–8 at high | Broken by blows; they scatter and re-form after 20 s unless the ground is cleansed or Elias **banishes** them (below) |
+| **II. The possessed** | **Men and beasts** inhabited against their will. **The person is not the enemy** | The Hound, Ciuto, crowd members at Trasimeno, a Remnant crossbowman at Farfa | Stage 3+: 1–3 per region, 4–6 at high Door | Subdue (non-lethal: stagger, bind) and bring a priest for exorcism. Killing a possessed **human** is recorded by his record as a killing (defence only if he was trying to kill) (09 §2). Beasts carry no moral weight |
+| **III. Infested places and objects** | Hazards that spawn tier I and damage the soul's calm (Recollection drain) | The cursed nave of Santa Maria Assunta, the Rocca Vecchia undercroft, Rinaldo's false relics, Ugolino's "relic of Celestine", the Palestrina ruins | Fixed by story; strength by Door | Suppressed for a time by holy water and prayer. **Cleansed only by a priest** (blessing or exorcism) or by bringing a cursed object to one. False relics are burned by a priest's order |
+| **IV. Greater manifestations** (elites) | Large single shapes with names in the codex only by what they do | *The Gaoler* (chains from the vault), *The Mocking Choir* (a ring of mouths that sing the Office wrong), *The Harrower* (ploughs salted fire, Palestrina) | Stage 2+; 1 per region at mid, 2–3 at high | Broken, then **banished** (required). If not banished, it returns at the next infested site |
+| **V. Named demons** (bosses) | Demons named in Scripture or tradition (§4) and the One at Palestrina | Legion, the lying spirit, Mammon, Asmodeus, the noonday devil, the One at Palestrina, the Accuser, Abaddon | Authored | Driven off by God's power in an authored finish: an exorcism, an angel, a saint's intercession, the Church's liturgy |
+
+#### How Elias fights them
+
+1. **Steel and strength matter.** Swords, staffs and hammers break an assumed shape: its **Manifestation** bar works like HP and poise. Strength scaling applies. This is the Castlevania core of the fight.
+2. **Breaking is not winning.** At 0 Manifestation the shape **scatters** into smoke and ash with a cry, and it re-forms unless it is **banished**.
+3. **Banishing (hold Pray over the scattered shape, 1.2 s).** Elias says the **Name of Jesus** (*"In nomine Iesu Christi, recede"*, a lay deprecative prayer, not an exorcism). The shape is driven out of that place in a white flash. For bosses, the authored finish (a priest's exorcism, St Michael, Raphael, the liturgy) does this instead. **The Name works because of Whose Name it is, not because Elias is strong** (Lk 10:17; Mk 16:17).
+4. **Sacramentals and aids** add effect against manifestations only, never against humans:
+
+| Aid | Effect | Gated by soul (09 §4) |
+|---|---|---|
+| Holy water (flask, refilled at fonts by a priest's blessing) | Thrown: heavy Manifestation damage over an area; cleanses tier III for 60 s | Yes |
+| Sign of the cross | A ward: tier I cannot touch Elias for 3 s | Yes |
+| The Name of Jesus (banish) | Ends a scattered shape | **Always works if said in faith.** In mortal sin it is slower (2.4 s) but never silent: the Name is not Elias's |
+| Relic shrines' blessings (05) | Passive resistances | Yes |
+| *Sancte Michael* invocation (full Recollection) | St Michael's aid: for 8 s every blow is a banishing blow and the arena's demons are held | In grace only |
+| The pyx (Act 11) | **Not a weapon.** Demons will not come near Elias while he carries it, so the Remnant sends men instead | — |
+
+5. **What defeat means.** A demon **cannot be killed**. It is a pure spirit; it is driven out, banished or bound by God's power, and it goes on existing. The game says so every time: no death animation, no corpse, no "slain" text. The finisher card reads **EXPULSUS** (driven out), never SLAIN. The codex records: *"Driven from Monteriggioni. It is not dead. It does not die."*
+
+#### The first manifestation (prologue)
+At the curse, every candle dies except the sanctuary lamp. In the dark above the tramezzo something **arrives**. Eyes open along the timber beams, dozens of them and then hundreds, with the sound of a crowd breathing. Limbs that belong to no one fall from the roof and fuse on the floor. This is **Legion**, the first enemy Elias fights with his staff (§5 P), and the game's statement of scale. The fight wrecks the nave: a truss falls, the font cracks, the windows go.
+
+
+
+### 4b. Path-dependent opposition: who fights Elias depends on who he is
+
+**The logic.** Demons do not attack their own instruments. On the **dark path** (09 §13, `fallen_stage` ≥ I) they stop treating Elias as a foe. They **accompany** him: shapes at the edge of the light, voices that flatter and demand more. They never serve him. They **turn on him** the moment he wavers: when he prays, shows mercy, spares a man or tries to turn back. That is when the demonic fights return, as the **cost of turning back**. At the end comes **the final betrayal**: demons hate even those who serve them.
+
+On the dark path the main opposition is **good and lawful men**, who fight to stop him or to **redeem** him.
+
+| Path | `path` value (17 §1) | Who fights Elias |
+|---|---|---|
+| **Light** | `light` | The Remnant, beasts, demonic manifestations (§4a) |
+| **Dark** | `dark` (fallen stage ≥ I) | Lawful and good men; former friends in **redemption fights**; demons only as companions |
+| **Returning** | `returning` (left the fallen road by an off-ramp) | The Remnant, who now want him dead as a traitor; demons, **harder** than on the light path (+1 tier density, 09 §12); the lawful still hunt him until his bounty is lifted by confession and restitution |
+
+#### Redemption fights (a new boss type)
+- **The opponent refuses to kill Elias.** Their attacks disarm, stagger, pin and knock down. They talk throughout: they beg, remind, accuse, plead.
+- **Victory is yielding or listening, not killing.** There are three ways out:
+  1. **Yield:** drop guard and hold Pray with no target for 2 s (03 §0.4). Elias kneels. This is an off-ramp: `path = returning`.
+  2. **Listen:** stop attacking for the length of their plea (5–8 s, a visible breath, no UI). The fight ends in a conversation and the off-ramp is offered again at the next church.
+  3. **Overcome:** beat them down non-lethally (spare) or **murder** them (execute). **Murdering a good man who is trying to save you is a mortal-sin beat**: `door` +2, permadeath, catastrophic reputation, and a named entry the Accuser will read in Act 10.
+- **Music:** the opponent's own theme (the companion's leitmotif), never a boss theme.
+
+#### Boss lists by path (full game)
+
+| Act | Light path | Dark path | Returning path |
+|---|---|---|---|
+| P | Legion | Legion (fixed: before any choice) | — |
+| 1 | Corrado; the Hound | Same (Act 1 is before the fallen road); demo variant below | — |
+| 2 | Baldo the Collector | **Sergeant Arrigo** and the castellan's men from Monteriggioni, with a Sienese warrant for the killings (lawful; spare or kill) | Baldo, plus larvae in the Bottini on the way to confession |
+| 3 | Ciuto, possessed | **Redemption fight: Fra Bartolo** at Cortona. He won't join; he follows Elias and stands in his road with only a staff. The demon in Ciuto greets Elias as kin: no fight | Ciuto, with the demon's full fury |
+| 4 | The lying spirit | **Redemption fight: Vartan** on Isola Maggiore (he shoots to wound the legs), with the Perugian militia escorting pilgrims; and the **Templar** brothers of San Bevignate, Perugia, guarding the road | The lying spirit, turned on him |
+| 5 | Mammon | **Fra Guglielmo**, a Hospitaller serving brother guarding the Jubilee alms convoy the Remnant sends Elias to rob (lawful; spare or kill). Mammon flatters; no fight | Mammon |
+| 6 | Asmodeus | **Sara di Trevi's brothers** defending their horses and their sister from a Remnant raid Elias leads (lawful; spare or kill). Azarias never comes | Asmodeus, while Azarias stands farther off |
+| 7 | The noonday devil | **Redemption fight: Corrado** at the Somma pass (if alive). The noonday devil makes the offer (09 §13 Stage II); no fight | The noonday devil, full |
+| 8 | En Berenguer | **Dom Ilario**, Farfa's lay steward, with the abbey's men at the postern Elias opened | En Berenguer, who knows Elias as a traitor |
+| 9 | The One at Palestrina; Bernardo, first duel | Bernardo embraces him; the One at Palestrina shows itself as patron (a cutscene). Boss: **the papal patrol at the ruins** [U] | The One at Palestrina; then Bernardo, hurt and furious |
+| 10 | The Accuser | **Redemption fight: Bartolo and Vartan together** (those alive) under the aqueduct. The Accuser stays silent: it does not need to accuse its own | The Accuser, reading the whole record |
+| 11 | Ugolino and the lying spirit; the pyx carry | **The friars' line** (non-combat: unarmed Dominicans and Franciscans arm in arm on the bridge; walk around or strike them). Boss: **the captain of the papal marshal's guard** | Ugolino; the pyx carry, hunted by both Remnant and demons |
+| 12 | Bernardo, final; Abaddon | **The papal marshal's men and Hospitaller knights** at the Lateran, then **the final betrayal**: when Elias wavers or the plot is spent, Abaddon turns on him. If Bernardo turned first, Elias faces a **redeemed Bernardo**, who will not kill him | Bernardo; Abaddon |
+
+#### Demo variant (Act 1)
+The fallen road can't begin in the demo, but the logic is shown. If Elias is in **mortal sin** at A12 (for example after executing a yielded Corrado), the larvae in the Rocca Vecchia undercroft **do not attack**. They follow him at the edge of the lantern light and whisper his own words back. If he then confesses at the abbey (A9) or banishes them, they attack at once, harder: the cost of turning back.
+
+#### Non-combat obstacles on the dark path
+| Obstacle | How it works |
+|---|---|
+| Gates shut | Town gates refuse him by reputation (09 §10.3); he must climb, bribe or go around (18: hours lost) |
+| Refused shelter | Inns and hospices turn him away: rain nights outside (03 §0.2 wet and cold) |
+| Bounties | Sienese, Perugian and papal warrants: lawful patrols on the travel map (18 §1) |
+| Hunger | Shops won't sell to him; the Lenten meal is what he can find (18 §6.2) |
+| Betrayal by the Remnant | They use him, then leave him to the marshal in Act 12 if he hesitates |
+| Conscience | The conscience voice, rare and quiet (09 §4), and the guardian angel's warmth at every church door. They are never removed |
+
+
 ## 5. Bosses (fully specified)
 
 Format: lore · arena · phases · moves (tell → punish) · music · mercy/defeat · difficulty scaling. Frame counts are at 60 fps. "Punish" is the window in which the boss is open to attack after the move.
 
 ### P. Legion (Prologue, the nave of Santa Maria Assunta)
-- **Lore:** consent and sacrilege open the door (01 §6).
+- **Lore:** consent and sacrilege open the door (01 §6): the watchman's betrayal, Ugolino's curse and the theft of the Blessed Sacrament. The first manifestation (§4a). **Scale:** it fills the nave; the fight brings down a roof truss and cracks the font.
 - **Arena:** the nave between the font and the tramezzo. Candles are light sources; if they go out, the dark spreads. Benches do not exist.
 - **Phase 1, "Many":** eye-clusters crawl along the vaults.
   - *Gaze:* a beam from the eyes, telegraphed by a 30f iris-dilate → dodge sideways, punish 40f.
@@ -144,7 +235,7 @@ Format: lore · arena · phases · moves (tell → punish) · music · mercy/def
 - **Music:** *boss_corrado*, a minor-mode viella-and-drum dance. It slows when he yields.
 - **Scaling:** Penitent removes the feint tell flash.
 
-### 1b. The Hound of Valcorvo (Act 1 boss, the gorge below Valcorvo)
+### 1b. The Hound of the Montagnola (Act 1 boss, the gorge on the Montagnola)
 - **Lore:** a starving she-wolf into which part of Legion passed. It is an animal acting against its nature: it does not tire and does not fear fire.
 - **Arena:** a narrow gorge with a stream; the burnt chestnut-drying huts (metati).
 - **Phases:**
@@ -180,7 +271,7 @@ Format: lore · arena · phases · moves (tell → punish) · music · mercy/def
 - **Music:** *boss_lying*, a beautiful melody that goes subtly out of tune.
 
 ### 5. Mammon (Act 5, a cellar under an Assisi inn)
-- A coin-cage giant. Its attacks rain gold that slows Elias if he picks it up (auto-pickup is off in this fight). Dropping the *pyx of Santa Maria Assunta* at the arena's altar niche (restitution) breaks phase 2.
+- A coin-cage giant. Its attacks rain gold that slows Elias if he picks it up (auto-pickup is off in this fight). Laying the *chalice and paten of Santa Maria Assunta* in the arena's altar niche, in their cloth (restitution), breaks phase 2.
 - **Music:** *boss_mammon*, a slow, heavy organum on brass (no chant text).
 
 ### 6. Asmodeus (Act 6, Monteluco hermitage terraces)
@@ -196,6 +287,15 @@ Format: lore · arena · phases · moves (tell → punish) · music · mercy/def
 - **Siege boss.** Volleys keep a fixed cadence. Climb the scaffolds (Elias the mason). Cut ladders; shield monks.
 - **Phases:** walls → courtyard duel (sword and buckler, Catalan style) → he yields and offers ransom. If he is bound, the abbey trades him to the papal marshal; his testimony helps in Act 11.
 - **Music:** *boss_berenguer*, Iberian modal rhythm with drums.
+
+### 9a. The One at Palestrina (Act 9, the ridge over the ruins, in a storm)
+- **Lore:** the fallen angel of Ugolino's pact (01 §2a). It never speaks its name. It is a creature, permitted for this hour, and the fight shows it: it cannot cross the line of graves where the refugees prayed.
+- **Arena:** the salted ridge above Sant'Agapito in a permitted storm (Door stage 4): lightning, falling masonry, wind that changes the jump arcs.
+- **Phase 1, "The Storm":** a shape of black cloud the height of the cathedral. Lightning strikes are telegraphed by 40f of hair-raise static on the ground → move. Tier I larvae ride the wind.
+- **Phase 2, "The Salt":** it ploughs fire through the ruins in furrows (*The Harrower*, the Remnant's own image turned on them). Break its "hands", two tier IV shapes.
+- **Phase 3, "The Mirror":** it shows Elias himself with a list. Break the reflection without breaking the graves.
+- **Finish:** Elias cannot banish it alone. At the graves the refugee women begin the *Kyrie*; Elias holds pray; **St Michael's** sign (a sword of light, never a figure in close-up) and the storm breaks. EXPULSUS. It is not dead and the pact is not ended: Rome remains.
+- **Scale by Door:** low: 2 phases; high: 3 phases plus a collapsing nave section.
 
 ### 9. Bernardo il Salato, first duel (Act 9, the ruined cathedral of Palestrina)
 - **Arena:** salted ground (it slows dodge recovery), tumbled columns marked by Tomas.
@@ -221,7 +321,7 @@ Format: lore · arena · phases · moves (tell → punish) · music · mercy/def
 - **Phase 1, Portico:** spear and the Remnant line. Protect the deacon carrying the triple candle.
 - **Phase 2, Nave:** sword. Abaddon's swarm falls on the crowd; split attention.
 - **Phase 3, Font:** Bernardo tired, the list in his hand. **Mira** enters (scripted by state). He yields, or not, according to his record (`bernardo.trust`, `mira.trust`, Corrado alive).
-- **Abaddon** is driven off as the Litany begins: *"Sancte Michael, ora pro nobis"*. Elias never "kills" it.
+- **Abaddon** is driven off as the Litany begins: *"Sancte Michael, ora pro nobis"*. Elias never "kills" it. **Scale by Door (09 §12):** a tide of locust-shapes filling the nave's air, 2 phases at low Door, 3 at mid, 4 at high (the roof of the portico burns; named NPCs in the crowd can die, 17 §2). Elias fights the swarm with steel and holy water to keep the crowd's way open; the banishing belongs to St Michael and the liturgy.
 - **Variant if Bernardo died at Palestrina:** Ugolino and Lapo, two humans (a zealot and a coward), plus Abaddon.
 - **Music:** *boss_bernardo_II*, the same theme as Act 9, in full. At the Gloria all music stops, the bells sound, and the chant Gloria plays (a chant moment).
 
@@ -236,6 +336,8 @@ Format: lore · arena · phases · moves (tell → punish) · music · mercy/def
 | NG+: "Legion, Again" | Prologue NG+2 | Remix (16) |
 
 ## Sources
+- Templars at San Bevignate, Perugia (13th c.) and the Hospitallers in Italy before 1312: it.wikipedia "Chiesa di San Bevignate"; Britannica "Templars" (suppressed 1312) [U for any specific house on the route besides San Bevignate].
+- Angels assuming bodies: Aquinas, *ST* I q.51 a.2–3; demons' power under God's permission: *ST* I q.114; Job 1–2. The Name of Jesus: Lk 10:17; Mk 16:17; Acts 16:18.
 - Gervase of Tilbury, *Otia Imperialia* (c.1214), ed. Banks and Binns (Oxford 2002); Medievalists.net, "Werewolves are a thing".
 - *Canon Episcopi*: Regino of Prüm (c.906); Wikipedia; Muse article on Regino.
 - Matteuccia di Francesco, Todi 1428, and the Benevento walnut: Smithsonian; Springer *The Italian Quattrocento*; Wikipedia "Witches of Benevento".

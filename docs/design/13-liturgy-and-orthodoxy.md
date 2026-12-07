@@ -1,4 +1,6 @@
-# 13 — Liturgy and Orthodoxy Reference (1300, Tuscany and Rome)
+# 13 — Liturgy and Catholic Orthodoxy Reference (1300, Tuscany and Rome)
+
+**Orthodoxy in MERCY means Catholic orthodoxy: fully in line with the teaching of the Catholic Church (the Magisterium).** It never means Eastern Orthodoxy. The authorities are Scripture; Tradition; the councils (including Lateran IV, 1215, and Lyon II, 1274); the Catechism of the Catholic Church as the modern check on doctrine; and period sources (c.1300) for practice.
 
 **This document is the authority for every agent.** It covers church layout, prayers, actions, clergy, sacraments and sacramentals. If a scene, model, line or animation contradicts it, the scene is wrong.
 
@@ -9,7 +11,7 @@
 ## 1. Principles
 
 1. **No anachronism after 1300.** None of the following existed: the Tridentine missal (1570), the Rituale Romanum (1614), confessional boxes (after Borromeo, 1570s), pews, altar tabernacles of the Tridentine kind, the fifteen-decade rosary in its later form, or the second half of the Hail Mary. [S]
-2. **Only clergy touch the Host and the sacred vessels** (chalice, paten, pyx). A layman, Elias included, may never carry the Host, except in the extreme case of saving It from profanation. The game never puts him in that position: Anselm consumes the Hosts himself (§5.3). [S/U]
+2. **Only clergy touch the Host and the sacred vessels** (chalice, paten, pyx). A layman, Elias included, never touches the Host. The one exception the story uses is the extreme case of **saving the Blessed Sacrament from profanation**: Elias carries the **closed** pyx, wrapped, never opens it, never touches the species, and brings it to a priest as fast as he can (§5.3). [S for the rule; U for the exact 13th-c. canon on lay rescue]
 3. **Power belongs to God.** Prayer asks for help; it does not command. Sacramentals act through the Church's prayer and the disposition of the user. Relics are honoured, not used. Saints intercede and angels are sent. Demons are driven off by God's power, through exorcism by a priest and through the prayers of the faithful. [S]
 4. **Reverence in gameplay.** Elias never fights on an altar, never stands on one, and never uses sacred objects as weapons. A church interior is sanctuary: combat there happens only when it is forced on him (the prologue). [U, design rule]
 
@@ -17,7 +19,7 @@
 
 ### 2.1 Orientation and plan
 - The church is **oriented**: the apse and altar face east and the façade faces west. Most medieval Tuscan churches follow this, though there are many exceptions forced by the terrain. [S]
-- **Santa Maria Assunta** (the real church of Monteriggioni, placed in Valcorvo pending the village decision) [S unless marked]:
+- **Santa Maria Assunta** (the real church of Monteriggioni, where the prologue is set) [S unless marked]:
   - **Date and site:** begun with the castle, which Siena founded in March 1213; standing by 10 June 1235, when the delegates of Siena and Poggibonsi accepted peace with Florence inside it. It faces the main square, Piazza Roma (also called Piazza Dante Alighieri). It was used for civil assemblies as well as worship until the early 1300s.
   - **Plan:** Romanesque-Gothic, a **single rectangular nave** ending in a **square scarsella** (the chancel) under a cross vault. The nave's present vaults are 19th-century, so in 1300 the nave probably had an **open timber roof** [U].
   - **Façade:** a plain gabled front of golden **travertine** in regular courses. One portal under a slightly pointed arch, and above it an **oculus** framed in carved terracotta. The flanks have double-splayed single-light windows with brick arches, a second portal on the north side, and terracotta corbels carved with small human heads under the eaves. The large window in the scarsella and the two niches beside it date to the late 13th-century works, so they are **new in 1300**.
@@ -61,13 +63,29 @@
 ### 2.6 Images in a Tuscan church of 1300
 | Allowed | Notes |
 |---|---|
-| Painted cross, *Christus patiens* | The Cimabue type: 4 nails [S] |
-| Carved crucifix corpora | 3 nails, feet right over left. No crown of thorns. Side wound on the right. Titulus *HIC EST IHESVS NAZARENVS REX IVDEORVM* (per `church-accuracy.md`) |
+| Painted cross, *Christus patiens* | See §2.7: the older 4-nail type for every painted cross on the route [S] |
+| Carved crucifix corpora | See §2.7: 3 nails, feet crossed right over left, one nail. No crown of thorns. Side wound on the right. Titulus *HIC EST IHESVS NAZARENVS REX IVDEORVM* (per `church-accuracy.md`) |
 | Panel Madonna (Maestà type) | Coppo, Duccio, Cimabue style |
 | Fresco cycles | Saints' lives, Last Judgement on the west wall |
 | The titular image at Santa Maria Assunta | Madonna and Child enthroned, Sienese type c.1270–90. Panels of the Assumption itself are rarer before 1300 [U] |
 | Wayside crosses and tabernacoli | Small roadside shrines |
 | **Not allowed** | Sacred Heart imagery, the later Pietà type (northern, c.1300+; avoid in Tuscany [U]), stations of the cross (later), the rosary, Lourdes/Fatima/Miraculous Medal iconography, haloes on non-saints (Margaret of Cortona gets no halo on a church image) |
+
+### 2.7 Crucifix rule: which type, object by object
+In Tuscany c.1300 **both types existed at once** [S]:
+- **The older type: four nails, feet side by side.** The suffering Christ (*Christus patiens*) with the body swung in a long curve. Models: Giunta Pisano's crosses (San Domenico, Bologna, c.1250–54); Coppo di Marcovaldo (San Gimignano, c.1261); **Cimabue, San Domenico, Arezzo (c.1267–71)**, which still has the two feet nailed separately.
+- **The newer type: three nails, legs crossed, one nail through both feet.** It came into Tuscan **sculpture** first: Nicola Pisano's Pisa Baptistery pulpit (1260) and his Deposition lunette at Lucca Cathedral (c.1270). **Giotto's crucifix for Santa Maria Novella, Florence (c.1288–95)** brought it into a painted cross. Giotto's own later crosses and his followers' crosses spread it after 1300, and it then became the norm in Western images.
+
+**MERCY's rule: the type follows the medium and the date of the object.**
+
+| Object | Type | Why |
+|---|---|---|
+| The painted cross of Santa Maria Assunta (prologue; the demo uses Cimabue's Arezzo image, per `church-accuracy.md`) | **4 nails** | A parish cross painted for a Sienese castle church c.1260–80 would be of the older type. In 1300 the Giotto formula was a few years old and Florentine; it spread only in the 14th century |
+| Every other painted cross on the route (Siena, Cortona, Assisi, Spoleto, Farfa, Rome) | **4 nails** | Same reason. One rule keeps painted crosses consistent. A Giotto-type painted cross may appear only if a later doc names a specific recent commission, cited |
+| Carved corpora: the high-altar cross, all wayside crosses, Anselm's small crucifix that Elias carries, processional crosses | **3 nails, right foot over left, one nail** | Tuscan sculpture had used the crossed feet since Nicola Pisano (1260, c.1270), so a carved figure made c.1280–1300 fits it. The foot order is a design choice [U: both orders occur] |
+| The San Damiano cross (Assisi, Act 5) | **4 nails** (it is real and older: 12th c.) | A real object, shown as it is |
+
+Never: a crown of thorns on any crucifix in 1300 Tuscany; a Baroque or 19th-c. corpus.
 
 ## 3. Clergy and dress
 - **Priest at Mass:** amice, alb, girdle, maniple, stole crossed over the breast, chasuble (full, conical or bell-shaped, *not* the later fiddleback). Lenten colour is **violet**. [S]
@@ -127,15 +145,31 @@ The Vigil follows the medieval Roman order (12 §6) [S/U]:
 
 ### 5.2 Last rites (what Anselm can and cannot do in the prologue)
 - The order of the sacraments of the dying varied. In many medieval rites it was **penance, then extreme unction, then viaticum**; the later 1614 order is penance, viaticum, unction. [U]
-- Anselm, wounded, **absolves Tomas**. He cannot give viaticum because he has consumed the Hosts. He has no oil of the sick at hand, because the oils are locked in the aumbry and the sacristy is burning. He may anoint conditionally if the oils are reached [U, design: not reached].
+- Anselm, wounded, **absolves Tomas**. He cannot give viaticum because the pyx has been torn from him. He has no oil of the sick at hand, because the oils are locked in the aumbry and the sacristy is burning. He may anoint conditionally if the oils are reached [U, design: not reached].
 - Anselm himself has **no priest**. He dies making an act of contrition, which Elias hears.
 - **Commendation of the soul:** *"Proficiscere, anima christiana, de hoc mundo…"* is an old prayer, found in medieval sacramentaries and *ordines*. Laity may pray it. [S: the prayer's antiquity; the exact 1300 wording U]
 
 ### 5.3 Protecting the Host from profanation
-- When there is imminent danger of profanation, a priest may **consume** the reserved species. This is long-standing canonical practice; a precise 13th-c. canon has not been located [U]. Anselm does this in the prologue, then the empty pyx is stolen. Its later return (Act 5) is restitution of a sacred vessel, carried in a cloth to a priest.
+- When there is imminent danger of profanation, a priest may **consume** the reserved species. This is long-standing practice; a precise 13th-c. canon has not been located [U]. **In the prologue Anselm tries and is struck down first.** He holds the pyx against his chest until Ugolino's men cut it from his hands. He dies of that wound. The Remnant leaves with the consecrated Hosts (01 §6).
+- **What the Host is.** Christ Himself, Body, Blood, soul and divinity, under the appearance of bread (Lateran IV, c.1, 1215: *transsubstantiatis*) [S]. Christ, now glorified, cannot suffer: profanation **cannot harm Him in His substance**. If the species were destroyed, His presence would simply cease with them [S: Aquinas, *ST* III q.76–77]. The sacrilege damages the **sinner**, gravely, and wounds those who see it. It never damages God.
+- **Why the Remnant wants it.** Not as a power source. **The Host is never a source of power for demons**, never an ingredient, never a key to any rite. Demons hate It and cannot touch It. The pact (01 §2a) demands the **gravest sacrilege** as the proof of apostasy and as mockery of God. Aquinas ranks sacrilege against the sacraments, and chiefly against the Eucharist, as the gravest kind (*ST* II-II q.99 a.3) [S]. The plan ends in public profanation at the Pope's Easter Vigil, in the Jubilee crowd, to drive Christendom to despair.
+- **Elias and the pyx (Act 11).** When Elias recovers it he carries it **closed**, wrapped in linen inside his cloak, against his chest. He never opens it or touches the Hosts, and he brings it at once to a priest. Gameplay limits (03 §0.3): one arm only, so he can use a one-handed weapon but no buckler, bow, heavy two-handed weapon or plunge. When he guards, he turns his body to shelter it. **Its presence is not a weapon.** Demons will not come near it, so they send men. There is no aura damage and no button. Holding the vessel reverently is the whole mechanic.
+- **The restitution thread** moves to the church's **chalice and paten**, stolen silver sold to Lapo's agent (Act 5). Elias carries them in a cloth to a priest; they are not consecrated species, but they are consecrated vessels.
+
+### 5.3a Never: the host-desecration accusation
+Medieval Europe falsely accused Jews of stealing and torturing Hosts (from Paris, 1290, onward). The accusations led to massacres. **MERCY never depicts, alludes to or echoes this libel**, nor the blood libel. No Jewish character is suspected, accused or shown near the stolen pyx, and no rumour in the reputation system (09 §10.2) carries such an accusation. The perpetrators are **the Remnant and their pact only**, baptised Christians who chose apostasy. [Design rule; S for the history of the libel]
 
 ### 5.4 Communion for Elias
 Elias may receive only after confession and only at Mass. This happens at Easter (epilogue) if he is in grace. The camera stays on the people kneeling, not on the Host.
+
+### 5.5 Demons and their reach (theology the game obeys)
+- Demons are **fallen angels**: pure spirits, intelligent, created good and fallen by their own choice (Lateran IV c.1: *the devil and the other demons were created by God good by nature, but became evil by themselves*) [S].
+- **They do not feed.** Fear, souls and suffering give them no strength. Their natural power is an angel's and stays the same. God's permission limits what they may do with it (Job 1:12; 2:6) [S: Aquinas *ST* I q.64, q.114].
+- **What widens their reach is human consent**: sin, pacts, despair, sacrilege, curses accepted, occult practice. Each consent opens a door. The stages are tradition's own: **infestation** of places and things, **oppression** of persons from outside, and rarely **possession** [S for the distinction in later manuals; U for its exact 1300 vocabulary].
+- **Fear is a road, not a food.** Fear matters because it leads people to despair, to consent and to false accusation.
+- **Their goal** is the damnation of souls and the despair of Christendom (1 Pt 5:8), not energy, not a ritual, not a gate to open.
+- **They never rival God.** They can be immensely destructive within what is permitted: storms, beasts, possessions, the collapse of a nave (Job 1:16–19; Mk 5:13). They are always driven off by God's power, through angels, the saints' intercession, the Church's exorcism and prayer, and never killed by men.
+- Game implementation: 09 §12 (the Door track); boss scale: 06 §4.
 
 ## 6. Prayers: Latin texts for 1300
 
@@ -191,13 +225,19 @@ Elias may receive only after confession and only at Mass. This happens at Easter
 - No pews. No altar tabernacle (Tridentine type). No six candles. No confessional box.
 - No "Sancta Maria, Mater Dei". No rosary (cord only). No Anima Christi. No Leonine St Michael prayer.
 - Bells are not silent in Lent before Holy Thursday.
-- No layman touching the Host or chalice. No player-priest.
+- No layman touching the Host or chalice. No player-priest. Elias carries the pyx closed only to save It (§5.3).
+- No host-desecration or blood-libel accusation against Jews, ever (§5.3a).
+- The Host is never a power source, ingredient, weapon, aura or ritual key. Demons do not feed on fear or souls (§5.5).
 - No crusader cross on Elias.
 - "Saint" only for those canonised by 1300: Francis (1228), Clare (1255), Dominic (1234), Anthony of Padua (1232), Peter Martyr (1253). **Not** Aquinas (1323), Celestine V (1313), Margaret of Cortona (1728) or Bonaventure (1482). Bonaventure is "Brother", **Cardinal** Bonaventure, d. 1274.
 - No Malacoda (Dante) as a real demon.
 - No Corpus Christi procession as universal yet. The feast was instituted by Urban IV in 1264 but generally kept only after 1317 [S].
 
 ## Sources
+- Crucifix types: Giunta Pisano (Bologna, San Domenico); Coppo di Marcovaldo (San Gimignano); en.wikipedia "Crucifix (Cimabue, Arezzo)" (c.1267–71); en.wikipedia "Giotto's Crucifix at Santa Maria Novella" (crossed legs and single nail, after Nicola Pisano's Lucca lunette c.1270); travelingintuscany.com (SMN dated c.1288–89, the predecessors' two foot nails); engramma.it n.42 (the coexistence of the two types in the 13th c.).
+- Eucharist and sacrilege: Lateran IV (1215) c.1; Aquinas, *Summa theologiae* III q.76–77; II-II q.99 a.3 (newadvent.org/summa).
+- Demons: Lateran IV c.1; Aquinas *ST* I q.63–64, q.114; Job 1–2; 1 Pt 5:8; Mk 5.
+- Host-desecration libel: Paris (Rue des Billettes) 1290; Röttingen 1298 (see M. Rubin, *Gentile Tales*, 1999).
 - Santa Maria Assunta, Monteriggioni: it.wikipedia (church; Pieve di Marmoraia, which gives the 1296 elevation); CEI *Chiese italiane* record 5421; comune.monteriggioni.si.it (castle 1213/14–1219); museisenesi.org.
 - Fourth Lateran Council canons 20, 21, 62: Fordham Medieval Sourcebook (fordham.edu/halsall/basis/lateran4.asp); EWTN Library.
 - C. Folsom OSB, "A Short History of Reservation of the Eucharist", *Sacred Architecture* 22 (2012), citing Righetti.

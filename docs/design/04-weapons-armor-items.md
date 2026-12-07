@@ -72,8 +72,24 @@ Damage values are at +0 with base stats. Scaling grades run A–E.
 | Small bronze crucifix | Anselm's token; the night prayer animation |
 | **Tomas's chisel** | Breaks mortar (gates); restitution rebuilding |
 | **Mira's ribbon** | The Act 10 trail |
-| **The pyx of Santa Maria Assunta** (empty) | Restitution (Act 5). Carried wrapped, never "used" |
+| **The chalice and paten of Santa Maria Assunta** | Restitution (Act 5). Carried in a cloth to a priest, never "used" |
+| **The pyx of Santa Maria Assunta** (with the Blessed Sacrament) | Act 11 only: carried closed and wrapped to a priest (03 §0.3; 13 §5.3). Never opened, never a weapon |
 | Pax instrument | Notarised peace (Act 2; restitutions) |
+
+## Appearance: what Elias wears and what he has become (with 09 §14)
+
+**Everything equipped is visible on the model.** Weapon in hand or on his back or hip; buckler on the forearm; every armour piece (cap or helm, gambeson or mail, gloves, leg wraps or chausses, boots, cloak) is its own mesh. A spare weapon hangs at the belt. Consumables show as gear: holy-water flask, scrip, purse, bread wrapped in cloth. The pilgrim staff and scrip, once blessed (Act 2), stay on the back unless replaced.
+
+**Layered rule:** equipment sits on top of a **state layer** (09 §14), which changes cloth condition, grooming, face and posture. Equipment never hides the state layer completely: the face and hands always show it.
+
+| Slot | Shown | Period note |
+|---|---|---|
+| Head | Coif, felt pilgrim hat, kettle hat, cervellière | No great helms on a mason's son |
+| Body | Tunic, gambeson, mail shirt, Vartan's lamellar (if given) | Mail is costly and rare; worn over the gambeson |
+| Hands | Bare, work gloves, mail mittens | — |
+| Legs | Hose, leg wraps, chausses | — |
+| Cloak | Pilgrim's cloak, Lenten grey, wet and muddy in rain (18) | — |
+| Insignia | Pilgrim badges sewn to the hat or scrip (earned: 19 §2) | Lead badges of Rome are only gained in Act 10+ |
 
 ## Sources
 - Oakeshott typology; Royal Armouries Ms. I.33 (c.1300): Wikipedia.

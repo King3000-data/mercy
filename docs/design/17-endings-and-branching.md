@@ -2,7 +2,7 @@
 
 This document covers four things:
 
-- the ten endings
+- the twelve endings (11–12: Elias dies; §4a)
 - which side characters can die permanently, and how each death changes the game
 - the bounded branch map
 - the way back from darkness on every branch
@@ -22,6 +22,13 @@ Its data matches `09-karma-and-morality.md` (soul and world model) and `godot/sc
 | `plot` | `foiled` / `partial` / `succeeded` | the letter delivered by Thursday + Act 12 defence |
 | `letter` | `delivered` / `lost` / `withheld` | Acts 1–11 |
 | `companions` | alive set ⊆ {bartolo, vartan, corrado} | see §2 |
+| `door` | 0–20, story track | 09 §12 |
+| `pyx` | `held` / `safe` / `retaken` / `given` (fallen road) | Act 11 |
+| `fallen_stage` | 0–5 | 09 §13 |
+| `path` | `light` / `dark` / `returning` | decides enemy rosters and bosses (06 §4b) |
+| `elias_dies` | bool | Act 12 (§4a) |
+| `final_contrition` | bool (held pray while dying) | Act 12 (§4a) |
+| `temporal_debt` | `none` / `some` | restitution, penances, Jubilee visits begun (§4a) |
 | `vendetta.open` | list of heirs, e.g. `nuccio`, `meo` | executions without a pax |
 | `spared_redeemed` | count of spared characters whose record ends `redeemed` | 09 world layer |
 | `jubilee_begun` | bool | 09 §6 |
@@ -74,7 +81,7 @@ There are three world axes. Each act loads **modular scene variants** by conditi
 
 This comes to roughly **+15% of a single-path build**. Branching stays contained by funnelling every path through the same places on the same dates.
 
-## 4. The ten endings (evaluation order = priority; first match wins)
+## 4. The twelve endings (evaluation order = priority; first match wins; 12 then 11 are checked first)
 
 `endings.json` uses the expression syntax from `story_state.gd`.
 
@@ -82,18 +89,42 @@ This comes to roughly **+15% of a single-path build**. Branching stays contained
 |---|---|---|---|---|
 | 1 | **Haec Nox Est** | `grace and meter >= 60 and mira == 'home' and plot == 'foiled' and bernardo in ['reconciled','bound'] and restitution_done >= 0.75 and not dead(nuccio)` | Mira forgives Bernardo aloud; he yields at the font during the Litany and is given to the papal marshal; he asks for a priest. Elias kneels for the Gloria as every bell rings. Survivors walk home. Elias rebuilds Santa Maria Assunta's burnt roof, and Bartolo (if alive) relights the lamp before the restored aumbry. Card: Bernardo hanged at Easter, reconciled; or (if Corrado alive) his sentence commuted to exile on Corrado's testimony. | Hope that cost something. **Doesn't need perfection:** companions may be dead and a few sins confessed. |
 | 2 | **Lumen Christi** | `grace and mira == 'home' and plot == 'foiled' and bernardo == 'dead_other'` | Bernardo was spared by Elias but killed by Ugolino's men, or by the marshal's crossbows in the crush, and dies without the priest. Mira prays for him at the Vigil. Elias never knows if he repented. | Bittersweet. |
-| 3 | **The Long Penance** | `grace and returned_from_dark and mira == 'home' and restitution_done < 0.75` | Elias stays in Rome to finish his Jubilee visits and his restitutions, working on the walls of the Santo Spirito hospital. Mira goes home with the surviving companion or the Valcorvo survivors. A late card: the pax with Nuccio, sworn (if `meter >= 50`) or refused. | Hard-won hope. |
+| 3 | **The Long Penance** | `grace and returned_from_dark and mira == 'home' and restitution_done < 0.75` | Elias stays in Rome to finish his Jubilee visits and his restitutions, working on the walls of the Santo Spirito hospital. Mira goes home with the surviving companion or the Monteriggioni survivors. A late card: the pax with Nuccio, sworn (if `meter >= 50`) or refused. | Hard-won hope. |
 | 4 | **The Ninth Hour** | `grace and mira == 'home' and plot in ['partial','succeeded']` | The letter never reached the Penitentiary. Fire in the Lateran portico; a crush at the doors; dozens dead. Elias carried Mira out. The Pope lives (as history requires); the cardinals' palace burns. The game shows the dead laid in the nave of St John's. | Tragic. |
 | 5 | **Blood for Blood** | `not grace and bernardo == 'dead_by_elias' and mira == 'home'` | Elias brings Mira home. She will not take his hand. On Easter morning he stands at the Lateran door while the Gloria sounds, and does not go in. The door stays open. | Tragic; the door is not shut. |
-| 6 | **The Heir** | `mira == 'home' and len(vendetta.open) > 0 and not pax(nuccio)` | Any soul state. Epilogue years later: a young man (Nuccio or Meo) stands at Valcorvo's gate with a list. Elias, now a master mason, puts down his chisel and goes out to meet him. Cut. | Unresolved, grave. |
+| 6 | **The Heir** | `mira == 'home' and len(vendetta.open) > 0 and not pax(nuccio)` | Any soul state. Epilogue years later: a young man (Nuccio or Meo) stands at the Porta Romea of Monteriggioni with a list. Elias, now a master mason, puts down his chisel and goes out to meet him. Cut. | Unresolved, grave. |
 | 7 | **Salt on the Earth** | `mira == 'dead' and grace` | Elias carries his sister home. At Santa Maria Assunta he forgives the men who killed her (shown in one line at the grave), and the village sees it. He becomes a lay brother at Abbadia a Isola. | Tragic; not despair. |
 | 8 | **The Door Left Open** | `not grace and meter < 25` | Elias refused every turning point. He sits in the Campagna on Easter morning. The bells of Rome carry across the plain. A figure (Azarias, if met) sits beside him and says nothing. The game ends without telling us more. | Bleak, never damned on screen (no one may presume to judge a soul). |
 | 9 | **Those Who Were Spared** | `grace and mira == 'home' and spared_redeemed >= 5 and plot == 'foiled'` | Fires if not already 1–2. The people Elias spared are at the Vigil and hold the doors: Gano, Corrado, the Catalan boy, Baldo's scribe, the possessed man of Cortona. Their codex entries close. | Warm, earned. |
 | 10 | **The Penitent of Palestrina** | `mira == 'dead' and bernardo in ['reconciled','bound']` | Mira forgave Bernardo before she died (Act 10/12). Bernardo surrenders and asks Elias to be the one who brings him to the confessor. Elias does it. | Devastating and graceful. |
 
+| 11 | **Greater Love** (Jn 15:13) | `elias_dies and grace` (evaluated before 1–10) | Elias dies at the Vigil shielding Mira, or the pyx, or a stranger, by his own action. Then the particular judgment (§4a): **heaven** if `temporal_debt == 'none'`, otherwise **purgatory**. Mira's Easter is lived without him. | Grief and light. |
+| 12 | **The Instrument** | `elias_dies and not grace` (evaluated first) | Elias dies in the Remnant's line (09 §13). If he held pray at the end (`final_contrition`), the judgment is **purgatory**, the longest shown. If not, it is **hell**: the self-chosen loss of God (§4a). | The gravest ending. Never spectacle. |
+
+**When Elias can die.** Only at the Vigil, and only by his own action: he steps into a blow that would kill Mira, a pilgrim or the priest holding the pyx, when no companion is alive to take it with him. On the fallen road he can die in the Remnant line, under the marshal's crossbows. Death elsewhere is a normal retry.
+
 **Fallback:** if nothing matches, ending 2 or 4 is chosen by `plot`. The order is tested so that every combination reaches exactly one ending (a unit test for the godot team: enumerate the axes).
 
 **Not "evil for fun".** No ending rewards cruelty with power. The darkest ending is a person refusing a door that stays open.
+
+## 4a. Eternal destinations: the particular judgment (endings 11–12)
+
+**Frame.** Before the judgment scene a card reads: *"This is the story of one invented soul. The Church judges no real person's eternal state, and neither does this game."* The scene is shown only when Elias himself dies.
+
+**The doctrine in force in 1300** [S]: the Second Council of Lyon (1274), in Michael Palaeologus' profession of faith, teaches the following.
+- Souls who die in charity, with satisfaction not yet made, are purified after death by purgatorial pains. They are helped by the suffrages of the living: Masses, prayers, alms and other works of piety.
+- Souls with nothing to purify are received at once into heaven.
+- Souls who die in mortal sin go down at once to hell.
+
+(The 1336 constitution *Benedictus Deus* defined the immediate vision later. The game shows only what Lyon II teaches.)
+
+| State at death | Destination | How it is shown (no gore, no torture) |
+|---|---|---|
+| In grace, `temporal_debt == 'none'` (every restitution closed, penances done, vices low) | **Heaven** | The judgment is a look, not a trial: Elias sees his life as it was, in silence. Then light, the gold of the painted panels opening into depth, and the *Gloria Patri* in polyphony. He turns toward a Face we never see. **The beatific vision is suggested, never pictured.** Tomas and Anselm may be glimpsed in the light, with no dialogue |
+| In grace, some debt remaining, or `final_contrition` | **Purgatory** | The fire of love that burns away what is not love: Elias in a slow, warm flame on a dawn mountainside (Dante's image is literary and later; the doctrine is Lyon II). His face is at peace. **Suffrages are shown**: Mira has a Mass said for him at Santa Maria Assunta; the people he spared light candles. Each living, spared, redeemed NPC shortens the scene. The Jubilee visits he began are mentioned honestly: the bull required fifteen days of visits. Whether the unfinished visits availed is left to God's mercy [S for the bull's terms] |
+| Mortal sin, no contrition (`not final_contrition`) | **Hell** | **The self-chosen loss of God.** Elias sees the light and turns away from it, as he did at every door. Darkness that isn't a place of hooks and devils but an absence: no music, no colour, no other face, his own voice repeating his last refusal. The one image is a door that he has closed himself. Card: *"He would not."* No demon gloats. No torment is shown |
+
+**Side characters who die** are never judged on screen. Their epilogues may hint at hope (Bernardo asking for a priest; a prayer said for him; Mira's forgiveness). The game never declares anyone damned and never assigns any real-world group to any destination.
 
 ## 5. The path back from darkness (every dark branch)
 
@@ -106,6 +137,7 @@ The rule: **repentance restores the soul, not the dead.** Each turning point com
 | **Vengeance:** killed Bernardo at Palestrina | **Act 10:** the refugees under the aqueduct (Pietro or Giacomina); **the Accuser scene** itself, where Elias can answer with the Miserere; Mira's ribbon on the trail | Make the act of perfect contrition **alone** at night (playable: kneel, three attempts of the Miserere verses; not timed). Follow the cart, not the hunt. Confess at St Peter's. Seek a pax with Bernardo's surviving sister at Palestrina (late card, or the NG+ codex). |
 | **Despair:** gave in at the Accuser | **Act 11:** the Veronica (*Vultus*) is not shown that day, but a pilgrim woman describes it; Mira's voice in the crowd; Vartan's petition | Enter St Peter's. Ask a confessor. The game shows that hope is a decision, made by walking in. |
 | **Sacrilege:** robbed a church or desecrated | Any priest; the penance is heavier | Return the goods; a public penance (stand at the church door with a candle on a feast). The game holds there. |
+| **The fallen road** (09 §13): Elias as the Remnant's instrument | Each stage's off-ramp (09 §13); at last, the pray input while dying | Leave the Remnant by action: walk out of their line, return the pyx to a priest, confess. Even at Stage V |
 | **Companions dead, alone** | The guardian angel's warmth at every church door; Azarias's road (Act 6, if he was met, Elias remembers him) | The same steps. A church door is never locked to him. |
 
 **Timing:**

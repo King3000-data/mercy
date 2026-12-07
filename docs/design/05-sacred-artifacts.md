@@ -6,7 +6,7 @@ This document lists the real sacred objects along the 1300 route, each with its 
 
 1. **Real objects, real places, real dates.** If an object did not exist by March 1300, or was not in that place yet, it is not shown there. Anything uncertain is flagged [U].
 2. **Interaction is veneration, not use.** Elias may kneel, pray, light a candle, kiss a reliquary when it is offered, and leave alms. Doing this at a **shrine** gives a **Pilgrim's Rest**: a checkpoint, a level-up, full Recollection, and possibly a **blessing** (§3). The blessing is presented as an answered prayer in which God acts, mediated by a saint's intercession. It is never a power the object has in itself.
-3. **No relic leaves its church in Elias's hands.** Exception: restitution of a stolen sacred vessel (the pyx), carried in a cloth to a priest.
+3. **No relic leaves its church in Elias's hands.** Exceptions: restitution of the stolen chalice and paten (Act 5), and the rescue of the pyx with the Blessed Sacrament (Act 11), carried closed to a priest (13 §5.3).
 4. **Fakes exist.** Lateran IV c.62 condemned relic fraud. The game has a fraud quest (Rinaldo, Act 5), and its codex distinguishes between what is *venerated by tradition* and what is *authenticated*.
 5. **In mortal sin**, shrines still give rest and saving but no new blessing (09 §4).
 
@@ -14,8 +14,8 @@ This document lists the real sacred objects along the 1300 route, each with its 
 
 | Act | Object | What it is (verified) | Status 1300 | Game use |
 |---|---|---|---|---|
-| P | **Santa Maria Assunta's painted cross** (fictional, Cimabue/Coppo type) | *Christus patiens*, 4 nails per the painted-cross type | Fiction in a real style | Prologue centrepiece; seen veiled again in Act 11 |
-| P | **Aumbry, lamp, pyx** (fictional) | Reservation per Lateran IV c.20 | — | 13 §2.4; the stolen pyx is the restitution thread |
+| P | **Santa Maria Assunta's painted cross** (fictional, Cimabue/Coppo type) | *Christus patiens*, 4 nails: the older painted-cross type (Giunta Pisano, Coppo, Cimabue's Arezzo cross), per 13 §2.7 | Fiction in a real style | Prologue centrepiece; seen veiled again in Act 11 |
+| P | **Aumbry, lamp, pyx** (fictional) | Reservation per Lateran IV c.20 | — | 13 §2.4; the pyx and the Hosts are stolen in the prologue (01 §2a) |
 | P | **The Madonna of Santa Maria Assunta** (fictional panel) | Madonna and Child enthroned, Sienese type c.1270–90 (the manner of Guido da Siena and Dietisalvi di Speme), gold ground. The Virgin holds the Child on her left knee; the Child blesses | Fiction in a real style | The church's titular image. Codex: on the eve of Montaperti (Sept 1260) the syndic Buonaguida Lucari gave the keys of Siena to the Virgin in the cathedral, before the *Madonna dagli occhi grossi* [S]. Afterwards Siena's coins and seals proclaimed it the city of the Virgin. A Sienese fortress church dedicated to her is a matter of course. The Assumption (15 Aug) was a universal feast and a commonly held belief, but **not yet a defined dogma** (1950) [S]. The **Lippo Vanni Madonna** now in the real church is mid-14th c. and is excluded |
 | 1 | **Abbadia a Isola** abbey church | Romanesque abbey founded 1001 on the Francigena [S] | Real | Hub; confession; Mass for the dead |
 | P–1 | **Santa Maria Assunta, Monteriggioni** | The prologue church itself (01 §6; 13 §2.1). Castle founded by Siena in March 1213 [S]; church built by 10 June 1235, when the Siena–Poggibonsi peace with Florence was accepted inside it [S]; a pieve from 1296 [S]; a new bell in 1299, still in place today [S] | Real | Prologue; Act 1 shrine at the scorched door |

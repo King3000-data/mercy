@@ -3,7 +3,7 @@
 ## 1. Title menu
 - **A live 3D scene behind the menu,** not a static image. It changes with the furthest progress on the profile:
   - New profile: the nave of Santa Maria Assunta at night, one lamp burning before the aumbry, snow-light through the windows (March), the veil before the sanctuary.
-  - After Act 1: the burning valley at dawn, seen from the Valcorvo walls.
+  - After Act 1: the burning valley at dawn, seen from the walls of Monteriggioni.
   - After any ending: Rome at Easter morning from the Gianicolo; bells far off.
   - The camera drifts slowly. No characters pose for it.
 - **Items:** Continue (the latest save on the last slot) · New Pilgrimage · Load · New Game+ (after one ending) · Options · Codex (profile-wide: endings seen, bestiary, NG+ memories) · Credits · Quit.
@@ -17,7 +17,7 @@
 | Autosave triggers | Shrine rest; act start; before each boss; after major story choices (after the consequence is recorded, so it can't be "scummed" past); quit |
 | Manual save | At any shrine (Pilgrim/Wayfarer also anywhere outside combat). Martyr's Road: shrines only |
 | Checkpoints | **Shrines and wayside crosses** (rest, level, travel, save). Death returns to the last checkpoint or the pre-boss autosave |
-| **Slot card metadata** | Chapter (act name), location, **1300 date** ("Friday, 11 March 1300"), playtime, difficulty, NG+ tier, a **soul-and-world summary in words** ("In grace · Valcorvo grateful, wary · Mira: taken"), thumbnail (screenshot at save) |
+| **Slot card metadata** | Chapter (act name), location, **1300 date** ("Friday, 11 March 1300"), playtime, difficulty, NG+ tier, a **soul-and-world summary in words** ("In grace · Monteriggioni grateful, wary · Mira: taken"), thumbnail (screenshot at save) |
 | No consequence-free resets | Manual saves exist (for life and bugs), but saving is disabled for 10 s after a recorded moral act, and the autosave records it at once. Loading an older save is allowed. The game doesn't punish that, but it won't create save points *inside* a moral choice. **The only full reset of the world is NG+** |
 | Backends | `godot/scripts/save/save_backend.gd` (local, Steam Cloud, console). State: `SaveSystem.state.story` holds StoryState, soul and reputation (09, 17) |
 

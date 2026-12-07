@@ -24,7 +24,7 @@ All dates use the **Julian calendar**, which Italy used in 1300. Modern equivale
 | Fridays and solemn feasts | — | The Veronica is shown at St Peter's. Villani reports about 200,000 pilgrims in Rome at a time. | Villani, *Cronica* VIII.36; vatican.va Jubilee 2000 history page |
 | 1300 | — | Two-way traffic on the Ponte Sant'Angelo for the crowds (Dante, *Inf.* XVIII 28–33, describing the 1300 Jubilee). | Princeton Dante Project commentary |
 
-**Story consequence (keep):** Tomas planned the trip so the family would arrive by Passion Sunday eve and finish their **15 days of visits** by the Easter Vigil. Leaving Valcorvo on Friday 11 March gets them to Rome on about 26 March by the Via Francigena (about 290 km, 14 walking days). That is why they leave in early Lent, not in Holy Week.
+**Story consequence (keep):** Tomas planned the trip so the family would arrive by Passion Sunday eve and finish their **15 days of visits** by the Easter Vigil. Leaving Monteriggioni on Friday 11 March gets them to Rome on about 26 March by the Via Francigena (about 290 km, 14 walking days). That is why they leave in early Lent, not in Holy Week.
 
 ## 3. Lent and Eastertide, 1300
 
@@ -55,7 +55,7 @@ Weekdays were computed from Julian Day Numbers and cross-checked: 22 Feb 1300 = 
 | | |
 |---|---|
 | Liturgical day | Thursday in the second week of Lent (a Lenten feria) |
-| Place | Pieve of Santa Maria Assunta: the real church of Monteriggioni, set for now in Valcorvo (the fictional *castello* modelled on Monteriggioni; whether the village becomes Monteriggioni itself is *pending*, README). The patronal feast, the Assumption on 15 Aug, falls outside the game's calendar |
+| Place | Pieve of Santa Maria Assunta, Monteriggioni: the real church of Siena's walled castle (13 §2.1). The patronal feast, the Assumption on 15 Aug, falls outside the game's calendar |
 | Approx. sunset | ~18:15 local solar time (equinox fell about 12 March Julian; approximate, not astronomically verified) |
 | Compline | Sung by Anselm at nightfall. The church is then left to Elias, who has asked to keep a night of prayer before the journey. |
 | The attack | About the third hour of the night (~21:00) |
@@ -75,8 +75,8 @@ Route lengths are modern path or road figures. The Siena–Rome stages come from
 | Act | Dates (1300) | Days | Leg walked | km (approx.) | Per walking day |
 |---|---|---|---|---|---|
 | Prologue — The Vigil | Thu 10 Mar, night | — | — | — | — |
-| 1 — The Burning Valley | Fri 11 – Sat 12 Mar | 2 | Valcorvo, the Montagnola, Abbadia a Isola, Monteriggioni | ~15 (local) | — |
-| 2 — The Broken Table | Sun 13 – Tue 15 Mar | 3 | Valcorvo → Siena | 22 | 22 |
+| 1 — The Burning Valley | Fri 11 – Sat 12 Mar | 2 | Monteriggioni, the Montagnola, Abbadia a Isola | ~15 (local) | — |
+| 2 — The Broken Table | Sun 13 – Tue 15 Mar | 3 | Monteriggioni → Siena | 20 | 20 |
 | 3 — The Penitent's Town | Wed 16 – Sat 19 Mar | 4 | Siena → Asciano → Sinalunga → Cortona (Val di Chiana marsh) | ~75 | 25 (3 days) |
 | 4 — The Lake | Sun 20 (*Laetare*) – Tue 22 Mar | 3 | Cortona → Trasimeno (north shore, boat to Isola Maggiore) → Perugia | ~55 | 27.5 |
 | 5 — The Little Poor Man | Wed 23 – Fri 25 Mar (Annunciation) | 3 | Perugia → Assisi | 25 | 25 |

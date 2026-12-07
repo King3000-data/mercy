@@ -25,7 +25,7 @@ MERCY is a **linear pilgrimage made of open hubs**. Each act centres on a hub to
 
 | Act | Region (real) | Hub | Areas | Gate abilities introduced | Key secrets |
 |---|---|---|---|---|---|
-| P–1 | Montagnola Senese | **Valcorvo** (modelled on Monteriggioni) and **Abbadia a Isola** | Pieve, burnt village, mill, charcoal woods, gorge, Rocca Vecchia | Chisel, staff vault, mason's grip | The crypt passage, Tomas's forge (hammer), the bear den |
+| P–1 | Montagnola Senese | **Monteriggioni** (the real castle, inside and outside the walls) and **Abbadia a Isola** | Pieve, burnt village, mill, charcoal woods, gorge, Rocca Vecchia | Chisel, staff vault, mason's grip | The crypt passage, Tomas's forge (hammer), the bear den |
 | 2 | Siena | **Santa Maria della Scala** | Campo, cathedral precinct, Fontebranda, the *bottini* (tunnels), Lapo's counting-house | Buckler bind (opens mantlet routes) | The *Diana* tunnel; Duccio's workshop |
 | 3 | Val di Chiana, Cortona | **Le Celle** | Marsh causeways, Sinalunga, Cortona's terraces | Sling (switches at range); restrain | Margherita's cell; drowned chapel |
 | 4 | Trasimeno, Perugia | **San Matteo degli Armeni** | Lake shore, Isola Maggiore, Perugia's Etruscan arch and lanes | Boat; bow (targets) | Isola fog paths; the Fontana Maggiore relief puzzle (mason's eye) |
@@ -64,6 +64,7 @@ MERCY is a **linear pilgrimage made of open hubs**. Each act centres on a hub to
 | Codex: People (named NPC entries) | ~120 |
 | Codex: Places | 60 |
 | Codex: Liber pages (texts) | 40 |
+| **Real History** collectibles (19; separate tab from Lore) | 122 |
 | Bestiary (folklore + beasts + demons) | 35 |
 | Paternoster beads | 59 |
 | Mason's marks | 30 |

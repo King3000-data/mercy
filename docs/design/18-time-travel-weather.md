@@ -48,7 +48,7 @@ The distances come from 12 §5, checked against Via Francigena and Via di France
 
 | Leg | km | Walking days (par) | Terrain and hazards | Stops available |
 |---|---|---|---|---|
-| Valcorvo → Siena | 22 | 1 | Hills; Francigena | Abbadia a Isola, Monteriggioni, Siena (Santa Maria della Scala) |
+| Monteriggioni → Siena | 20 | 1 | Hills; Francigena | Out by the Porta Romea; Siena (Santa Maria della Scala) |
 | Siena → Asciano → Sinalunga → Cortona | ~75 | 3 | Crete clay (mud in rain ×0.65); the Chiana marsh | Asciano pieve, a Sinalunga inn, Le Celle |
 | Cortona → Trasimeno → Perugia | ~55 | 2 | Lakeshore fog at dawn; boat | Tuoro, Isola Maggiore (friars), Perugia (San Matteo degli Armeni [U dating]) |
 | Perugia → Assisi | 25 | 1 | Tiber plain; the Chiascio ford (swells in rain) | Assisi hospices |
@@ -190,13 +190,13 @@ Each act's **main story beat is pinned to Elias's arrival within a window**, bec
 ## 4. Day and night
 
 ### 4.1 The sun in March–April 1300 (computed)
-Computed with the standard low-precision solar formulas (NOAA/Meeus-style), Julian dates, for **Valcorvo (43.40° N)** and **Rome (41.90° N)**. Times are **local mean solar time** (there were no time zones). Precision is ±2 min [S: method].
+Computed with the standard low-precision solar formulas (NOAA/Meeus-style), Julian dates, for **Monteriggioni (43.39° N)** and **Rome (41.90° N)**. Times are **local mean solar time** (there were no time zones). Precision is ±2 min [S: method].
 
 | Date (1300) | Event | Civil dawn | Sunrise | Solar noon | Sunset | Civil dusk | Daylight |
 |---|---|---|---|---|---|---|---|
-| Thu 10 Mar | Prologue (Valcorvo) | 05:39 | 06:07 | 12:08 | 18:10 | 18:38 | 12 h 02 m |
+| Thu 10 Mar | Prologue (Monteriggioni) | 05:39 | 06:07 | 12:08 | 18:10 | 18:38 | 12 h 02 m |
 | Fri 11 Mar | Act 1 | 05:37 | 06:05 | 12:08 | 18:11 | 18:39 | 12 h 05 m |
-| Fri 25 Mar | Annunciation (Assisi ≈ Valcorvo) | 05:11 | 05:40 | 12:03 | 18:27 | 18:56 | 12 h 47 m |
+| Fri 25 Mar | Annunciation (Assisi ≈ Monteriggioni) | 05:11 | 05:40 | 12:03 | 18:27 | 18:56 | 12 h 47 m |
 | Sun 3 Apr | Palm Sunday (Tivoli ≈ Rome) | 04:57 | 05:26 | 12:01 | 18:36 | 19:04 | 13 h 10 m |
 | Thu 7 Apr | Holy Thursday (Rome) | 04:50 | 05:19 | 12:00 | 18:40 | 19:09 | 13 h 20 m |
 | Sat 9 Apr | **Vigil (Rome)** | 04:47 | 05:16 | 11:59 | 18:42 | 19:11 | 13 h 26 m |
@@ -209,7 +209,7 @@ Computed with the standard low-precision solar formulas (NOAA/Meeus-style), Juli
 - **The HUD clock is a ring of the hours**, not a modern dial: Matins · Lauds · Prime · Terce · Sext · None · Vespers · Compline. A small sun or moon moves around it, and a bell sounds at each hour where a church is near.
 - **Temporal (unequal) hours:** the day from sunrise to sunset is divided into 12 hours, so a daylight "hour" lasts about 60 min on 10 March and about 67 min on 9 April. That is how medieval people reckoned time [S]. The game maps the hours to the computed sun:
 
-| Hour | Rule | ~11 Mar (Valcorvo) | ~9 Apr (Rome) |
+| Hour | Rule | ~11 Mar (Monteriggioni) | ~9 Apr (Rome) |
 |---|---|---|---|
 | Matins | Night, ~8th hour of night [U, monastic use varied] | ~02:00 | ~02:00 |
 | Lauds | Before dawn | ~05:15 | ~04:30 |
@@ -327,7 +327,7 @@ Moonlight sets night visibility (§4.4): full moon 40% of day visibility, quarte
 ### 6.1 Seasonal work, March–April
 | Work | When (central Italy) | In game |
 |---|---|---|
-| **Pruning and tying vines** | March | Vineyard NPCs on terraces at Valcorvo, Trevi, Montepulciano. Pietro de' Crescenzi's *Ruralia commoda* (c.1304–09) has a month-by-month task calendar in Book XII; vine-dressing is a March task in medieval labours of the months [S] |
+| **Pruning and tying vines** | March | Vineyard NPCs on the terraces below Monteriggioni, Trevi, Montepulciano. Pietro de' Crescenzi's *Ruralia commoda* (c.1304–09) has a month-by-month task calendar in Book XII; vine-dressing is a March task in medieval labours of the months [S] |
 | **Olive pruning** | March–April | Trevi and Spoleto terraces |
 | **Spring sowing** (millet, panic, legumes, flax) | March | Fields in the Chiana and Tiber plains; birds and boys with slings |
 | **Lambing** | Late winter to March | Shepherds out at night with lanterns (they see things: rumours) |
@@ -463,12 +463,12 @@ A page in the journal, and a strip on the travel map, listing **upcoming events 
 |---|---|---|
 | Calendar | **Thu 10 Mar (Compline) → Sat 12 Mar** (the Hound at the fog dawn, the burial by None), then the travel leg to Siena and a teaser card for **Sun 13 Mar, dawn**. About 2.5 game days | Matches 15 and 12 §5 (Act 1 = Fri 11 – Sat 12) |
 | Day and night | **Full cycle:** prologue night; Fri dawn → day → dusk → **rain night**; Sat fog dawn → morning → afternoon (the Siena leg is a time jump) | Computed sun for 43.4° N; waning gibbous moon rising late |
-| Canonical-hour clock and bells | Yes (the abbey rings the hours; Valcorvo's bell is silent: its frame burned, though the 1299 bell survives; a story beat) | — |
+| Canonical-hour clock and bells | Yes (the abbey rings the hours; Santa Maria Assunta's bell is silent: its frame burned, though the 1299 bell survives; a story beat) | — |
 | Weather | Tramontana clear night (P), cloudy day, **all-night rain** (Fri), **dawn fog** (Sat) | Authored; seeded variation off in the demo for reproducibility |
 | Weather effects | Rain puts out the farm fires; the stream ford floods (closed Fri night to Sat Sext: use the mill bridge instead); mud; cold and shelter | — |
-| Travel map | **One leg** at the end: Valcorvo → Siena preview (the Act 2 teaser; the leg is shown but not played) | Proves the UI |
-| Time costs | The burial (2–3 h), sleep, smith, a shrine rest, waiting for the Monteriggioni gate at dawn | — |
-| NPC schedules | Valcorvo survivors and Abbadia a Isola monks (work, meal after None, Vespers, sleep; rain shelter) | — |
+| Travel map | **One leg** at the end: Monteriggioni → Siena preview (the Act 2 teaser; the leg is shown but not played) | Proves the UI |
+| Time costs | The burial (2–3 h), sleep, smith, a shrine rest, waiting outside the shut Porta Romea until Prime | — |
+| NPC schedules | Monteriggioni townsfolk and garrison, terrace farmers, and Abbadia a Isola monks (work, meal after None, Vespers, sleep; rain shelter) | — |
 | Countdown page | 3 events: "The Remnant leaves the Rocca Vecchia" (range 1–3 days → narrows), "Tonight: the cave" (if learned), and "The Vigil at the Lateran: in 29 days (known)" | — |
 | Boss pause | Legion, Corrado, the Hound, all paused with frozen lighting | — |
 | Fatigue, hunger | Light; shown once in a tooltip | — |
