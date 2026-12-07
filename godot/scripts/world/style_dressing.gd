@@ -56,6 +56,7 @@ func _mat(key: String, label: String, col: Color, family := -1) -> ShaderMateria
 	m.set_shader_parameter("pigment", col)
 	if family >= 0:
 		m.set_shader_parameter("family", family)
+		Style._drawn(m, family, label)
 	mats[key] = m
 	return m
 
@@ -314,10 +315,27 @@ func _flower_mesh() -> ArrayMesh:
 func _put(key: String, p: Vector3, scale: Vector3, yaw: float, span := 32.0, basis_override = null) -> void:
 	var chunk := Vector2i(floori(p.x / span), floori(p.z / span))
 	var id := key + str(chunk)
+	# v0.3 perf: trees farther than SHADOW_TREE_DIST from the lane go into separate batches that do
+	# not cast shadows (their shadows land on vista ground nobody reads; the leaf cards' discard made
+	# the shadow pass one of the biggest GPU costs on the target iGPU).
+	if _is_tree_key(key) and _rail_dist(p) > SHADOW_TREE_DIST:
+		id += "|nsh"
 	if not batches.has(id):
-		batches[id] = {"key": key, "transforms": []}
+		batches[id] = {"key": key, "transforms": [], "noshadow": id.ends_with("|nsh")}
 	var b: Basis = basis_override if basis_override != null else Basis(Vector3.UP, yaw).scaled(scale)
 	batches[id].transforms.append(Transform3D(b, p))
+
+const SHADOW_TREE_DIST := 13.0
+
+func _is_tree_key(k: String) -> bool:
+	return TREE_KEYS.any(func(s): return k.begins_with(s) or k.begins_with("holm_" + s) or k.begins_with("hero_" + s))
+
+func _rail_dist(p: Vector3) -> float:
+	var pp := Vector2(p.x, p.z)
+	var d := INF
+	for i in range(0, _rp.size(), 2):
+		d = minf(d, pp.distance_squared_to(_rp[i]))
+	return sqrt(d)
 
 ## A box with its own material, batched by material key (scale = size).
 ## Unit voussoir: a trapezoid prism (inner face narrower by `ratio`), centred, y = radial, z = depth.
@@ -364,7 +382,7 @@ func _flush() -> void:
 			n.name = "lip_" + n.name
 		var is_tree := TREE_KEYS.any(func(s): return k.begins_with(s) or k.begins_with("holm_" + s) or k.begins_with("hero_" + s))
 		n.visibility_range_end = 170.0 if is_tree else 70.0
-		n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if is_tree else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if is_tree and not b.get("noshadow", false) else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		if is_tree:
 			n.extra_cull_margin = 3.0   # clump cards are re-oriented in the vertex shader
 		add_child(n)
@@ -866,6 +884,11 @@ func _eave_run(u0: float, u1: float) -> void:
 		var p := rail.pos(u + 0.5, 5.4)
 		var b := Basis.looking_at(rail.tangent(u), Vector3.UP)
 		_part("lip_bank", Vector3(p.x, y + 0.5, p.z), Vector3(2.6, 0.22, 1.06), b)       # roof boards
+		# v0.3: the near building's jettied upper storey continues up past the frame top, so the eave
+		# reads as part of a house cut by the frame, not a plank floating in the sky when the fight
+		# camera pulls back (release-v02c slice_05 critique).
+		var q := rail.pos(u + 0.5, 5.95)
+		_part("lip_bank", Vector3(q.x, y + 2.1, q.z), Vector3(2.62, 3.2, 0.3), b)
 		_part("wood_dark", rail.pos(u + 0.5, 4.3, y + 0.2), Vector3(0.14, 0.16, 1.06), b)  # fascia beam
 		_part("wood_dark", rail.pos(u + 0.25, 4.6, y + 0.32), Vector3(1.6, 0.13, 0.13), b)  # rafter end
 		u += 1.0
@@ -901,9 +924,11 @@ func _laundry_line(u: float) -> void:
 		var p1 := a + d * t1 - Vector3.UP * sin(t1 * PI) * 0.22
 		_part("wood_dark", (p0 + p1) * 0.5, Vector3(0.025, 0.025, p0.distance_to(p1)), Basis.looking_at((p1 - p0).normalized(), Vector3.UP))
 		if k > 0 and k < segs - 1 and rng.randf() < 0.7:
-			var cloth: String = ["linen", "linen", "linen_red", "linen_blue"][rng.randi() % 4]
-			var cw := rng.randf_range(0.5, 0.9)
-			var ch := rng.randf_range(0.5, 1.0)
+			# small separate pieces in alternating colours with gaps (segment is 0.45 m) so they read as
+			# washing on a line, not one big floating sheet
+			var cloth: String = ["linen", "linen_red", "linen", "linen_blue"][k % 4]
+			var cw := rng.randf_range(0.26, 0.38)
+			var ch := rng.randf_range(0.35, 0.6)
 			var mid := (p0 + p1) * 0.5
 			var cb := Basis.looking_at(rail.side(u), Vector3.UP)   # cloth faces the camera
 			_part(cloth, mid - Vector3.UP * ch * 0.5, Vector3(cw, ch, 0.02), cb)

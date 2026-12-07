@@ -28,7 +28,38 @@ static func material(label: String) -> ShaderMaterial:
   family=6;col=Color("3e4048")
  m.set_shader_parameter("family",family)
  m.set_shader_parameter("pigment",col)
+ _drawn(m,family,label)
  return m
+
+## Drawn world (bible §6): bind the scripted, hand-painted tileable texture for this family. The look is
+## switched by the global `mercy_drawn_world` (default on since v0.3; launch arg `world=painted` turns it
+## off), so both looks share one material. Call again after overriding `family` (style_dressing._mat).
+const DRAWN_DIR:="res://assets/environment/drawn/"
+const DRAWN_SKIP:=["linen","madder","woad","bark","lip","hole","leaf","foliage","wicker","iron","metal","glow","flame","cloth","banner","sil_"]
+static var _tex_cache:={}
+static func _drawn(m: ShaderMaterial, family: int, label: String) -> void:
+ m.set_shader_parameter("drawn_on",0.0)
+ for k in DRAWN_SKIP:
+  if k in label:return
+ var tex:=""
+ var tile:=3.0
+ var dirt:=1.0
+ match family:
+  0: tex="drawn_wall_pietra.png"
+  9: tex="drawn_wall_town.png";tile=3.6
+  4, 7: tex="drawn_ground_earth.png";tile=4.0;dirt=0.0
+  8: tex="drawn_ground_cobble.png";tile=2.0;dirt=0.0
+  1: tex="drawn_plaster.png";tile=3.0
+  2: tex="drawn_wood.png";tile=1.6;dirt=0.0
+  3: tex="drawn_roof_coppi.png";tile=2.0;dirt=0.0
+ if tex=="":return
+ if not _tex_cache.has(tex):
+  _tex_cache[tex]=load(DRAWN_DIR+tex) if ResourceLoader.exists(DRAWN_DIR+tex) else null
+ if _tex_cache[tex]==null:return
+ m.set_shader_parameter("drawn_paint",_tex_cache[tex])
+ m.set_shader_parameter("drawn_on",1.0)
+ m.set_shader_parameter("drawn_tile",tile)
+ m.set_shader_parameter("drawn_base_dirt",dirt)
 
 static func apply(root: Node) -> void:
  var cache: Dictionary={}

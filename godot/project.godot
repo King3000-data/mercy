@@ -78,6 +78,10 @@ mercy_wind={
 "type": "vec4",
 "value": Vector4(0.8, 0.6, 0.5, 9.0)
 }
+mercy_drawn_world={
+"type": "float",
+"value": 1.0
+}
 mercy_debug={
 "type": "float",
 "value": 0.0

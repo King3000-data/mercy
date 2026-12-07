@@ -3,7 +3,7 @@ extends Node
 ## Drawn-look Elias (Belmont's Curse method): re-skins the SAME elias_modular.glb instance with hand-painted
 ## albedo textures, the drawn_cel 3-band ramp + coloured rim, and an inverted-hull ink outline.
 ## Skeleton, animations, spring cloth, sockets and FootIK are untouched (materials only).
-## Toggle: user arg  --elias=drawn | --elias=model   (default: model).  See docs/drawn-elias-handoff.md.
+## Toggle: user arg  --elias=drawn | --elias=model   (default: drawn since round 3).  See docs/drawn-elias-handoff.md.
 
 const TEX_DIR := "res://assets/characters/elias_drawn/textures/"
 const CEL := preload("res://shaders/drawn/drawn_cel.gdshader")
@@ -38,7 +38,7 @@ static func mode_from_args() -> String:
 		var s := String(a).trim_prefix("--")
 		if s.begins_with("elias="):
 			return s.get_slice("=", 1)
-	return "model"
+	return "drawn"   # round 3: drawn is the shipped default; --elias=model restores the 3-D look
 
 
 static func enabled() -> bool:
@@ -134,7 +134,14 @@ func _add_pose() -> void:
 	var aps := root.find_children("*", "AnimationPlayer", true, false)
 	if not aps.is_empty():
 		pose.anim = aps.front()
-	(sks.front() as Skeleton3D).add_child(pose)
+	var sk := sks.front() as Skeleton3D
+	sk.add_child(pose)
+	# modifiers run in child order: the contrapposto must run BEFORE FootIK so the feet are re-planted after it
+	# (round 3: with drawn as the default, running after FootIK floated the planted foot 5-9 cm)
+	for c in sk.get_children():
+		if c is FootIK:
+			sk.move_child(pose, c.get_index())
+			break
 
 
 func _skin(mi: MeshInstance3D) -> void:
@@ -169,12 +176,16 @@ func _skin(mi: MeshInstance3D) -> void:
 				sm.set_shader_parameter("shadow_hue", 0.0)
 				sm.set_shader_parameter("rim_amount", 0.6)
 		if short == "body":
-			# skin: one soft step only - a clean painted face, not a patchwork of bands on the facial planes
+			# skin: soft painted steps - a clean face, not a patchwork of bands on the facial planes. Round 3: the lit
+			# band blew out to a flat white patch, so the lit value is held below paper white and a narrow mid band
+			# turns the form between light and shadow.
 			sm.set_shader_parameter("shadow_hue", 0.35)    # skin keeps warm shadows
-			sm.set_shader_parameter("mid_value", 0.9)
-			sm.set_shader_parameter("shadow_value", 0.72)
-			sm.set_shader_parameter("band_lit", 0.55)
-			sm.set_shader_parameter("band_mid", -0.35)
+			sm.set_shader_parameter("mid_value", 0.84)
+			sm.set_shader_parameter("shadow_value", 0.68)
+			sm.set_shader_parameter("band_lit", 0.42)
+			sm.set_shader_parameter("band_mid", -0.2)
+			sm.set_shader_parameter("band_soft", 0.06)
+			sm.set_shader_parameter("lit_boost", 0.9)
 			sm.set_shader_parameter("rim_amount", 0.5)
 			_body_mat = sm
 		if short.begins_with("cloak") or short == "hood":

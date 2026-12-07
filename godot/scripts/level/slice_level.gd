@@ -119,6 +119,8 @@ func _build_world() -> void:
 	if args.get("veg", "0") == "0":
 		env.set("build_vegetation", false)
 	add_child(env)
+	# v0.3: the drawn (Belmont's Curse) world look is the default; `world=painted` shows the v0.2 look
+	RenderingServer.global_shader_parameter_set("mercy_drawn_world", 0.0 if args.get("world", "drawn") == "painted" else 1.0)
 	preload("res://scripts/world/style_world.gd").apply(env)
 	if env.has_method("height_at"):
 		rail.sample_heights(Callable(env, "height_at"), 2)
@@ -175,6 +177,9 @@ func _build_world() -> void:
 	if Engine.has_singleton("Settings") or get_node_or_null("/root/Settings"):
 		Settings.apply_environment(e)
 		Settings.apply_light(sun)
+	# v0.3 perf: the slice wants no volumetric fog (line above sets density ~0); the quality preset
+	# re-enabled it, which cost 1.3-1.6 ms GPU per frame on the target iGPU for an invisible effect.
+	e.volumetric_fog_enabled = false
 	clock = GameClock.new()
 	clock.name = "GameClock"
 	add_child(clock)
@@ -206,7 +211,9 @@ func _build_world() -> void:
 	key_light = DirectionalLight3D.new()
 	key_light.name = "KeyLight"
 	key_light.shadow_enabled = true
-	key_light.directional_shadow_max_distance = 60.0
+	# v0.3 perf: 40 m covers everything the side-on camera frames with readable cast shadows and
+	# gives the two splits ~1.5x the texel density of the old 60 m.
+	key_light.directional_shadow_max_distance = 40.0
 	key_light.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 	key_light.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_ONLY
 	if Settings.has_method("apply_light"):
@@ -415,6 +422,48 @@ func set_audio_space(space: String) -> void:
 	var bed := "amb.church" if space == "church" else ("amb.village" if space == "street" else "amb.wind")
 	ambience_handle = s.play(bed)
 
+# v0.3 perf: dynamic 3D resolution for the FSR presets (Low/Medium). The GPU time of the main viewport
+# is measured every frame; when the 1 s average goes over the budget the internal render scale steps
+# down (to at most 0.12 under the preset), and climbs back when there is headroom. Light scenes keep
+# the preset's full quality; only the heaviest encounters drop a few percent of internal pixels.
+const DYNRES_HIGH_MS := 13.6
+const DYNRES_LOW_MS := 11.4
+var _dyn_acc := 0.0
+var _dyn_n := 0
+var _dyn_t := 0.0
+var _dyn_base := -1.0
+
+func _dynres(delta: float) -> void:
+	if args.has("nodynres"):
+		return
+	var vp := get_viewport()
+	if vp.scaling_3d_mode != Viewport.SCALING_3D_MODE_FSR and vp.scaling_3d_mode != Viewport.SCALING_3D_MODE_FSR2:
+		return
+	if _dyn_base < 0.0:
+		_dyn_base = vp.scaling_3d_scale
+		_measuring = true
+		RenderingServer.viewport_set_measure_render_time(vp.get_viewport_rid(), true)
+		return
+	var g := RenderingServer.viewport_get_measured_render_time_gpu(vp.get_viewport_rid())
+	if g > 0.0:
+		_dyn_acc += g
+		_dyn_n += 1
+	_dyn_t += delta
+	if _dyn_t < 1.0 or _dyn_n == 0:
+		return
+	var avg := _dyn_acc / _dyn_n
+	_dyn_acc = 0.0
+	_dyn_n = 0
+	_dyn_t = 0.0
+	var s := vp.scaling_3d_scale
+	if avg > DYNRES_HIGH_MS:
+		s = maxf(_dyn_base - 0.12, s - 0.04)
+	elif avg < DYNRES_LOW_MS:
+		s = minf(_dyn_base, s + 0.02)
+	if not is_equal_approx(s, vp.scaling_3d_scale):
+		vp.scaling_3d_scale = s
+
+
 func _process(delta: float) -> void:
 	if player:
 		set_audio_space("road" if player.u < 38.0 else "street")
@@ -427,6 +476,7 @@ func _process(delta: float) -> void:
 			key_light.light_color = sun.light_color
 			key_light.light_energy = sun.light_energy * (1.0 if sun.visible else 0.0)
 	_fps_t += delta
+	_dynres(delta)
 	if _fps_t >= 1.0:
 		_fps_t = 0.0
 		fps_log.append(Engine.get_frames_per_second())
@@ -438,7 +488,7 @@ func _process(delta: float) -> void:
 			if not _measuring:
 				_measuring = true
 				RenderingServer.viewport_set_measure_render_time(vp, true)
-			print("PERFTICK u=%.0f fps=%d nodes=%d draws=%d prims=%d proc=%.2f phys=%.2f rcpu=%.2f rgpu=%.2f enem=%d" % [player.u if player else -1.0, Engine.get_frames_per_second(), Performance.get_monitor(Performance.OBJECT_NODE_COUNT), Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME), Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0, Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0, RenderingServer.viewport_get_measured_render_time_cpu(vp) + RenderingServer.get_frame_setup_time_cpu(), RenderingServer.viewport_get_measured_render_time_gpu(vp), enemies.size()])
+			print("PERFTICK u=%.0f fps=%d nodes=%d draws=%d prims=%d proc=%.2f phys=%.2f rcpu=%.2f rgpu=%.2f enem=%d scale=%.2f" % [player.u if player else -1.0, Engine.get_frames_per_second(), Performance.get_monitor(Performance.OBJECT_NODE_COUNT), Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME), Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0, Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0, RenderingServer.viewport_get_measured_render_time_cpu(vp) + RenderingServer.get_frame_setup_time_cpu(), RenderingServer.viewport_get_measured_render_time_gpu(vp), enemies.size(), get_viewport().scaling_3d_scale])
 	if Input.is_action_just_pressed("pause") and not busy and not ended:
 		hud.toggle_pause()
 
@@ -498,20 +548,36 @@ func _stage(i: int) -> void:
 		await get_tree().process_frame
 		if not is_inside_tree() or i == active_enc:
 			break   # trigger beat us to it: the remaining ones spawn the normal way
-		var e := Enemy.new()
-		e.name = "Staged_%s" % s[0]
-		add_child(e)
-		e.setup_enemy(self, s[0], float(s[1]), 0.0)
-		e.visible = false
-		e.process_mode = Node.PROCESS_MODE_DISABLED
-		e.set_meta("staged_mask", e.collision_mask)
-		e.collision_layer = 0
-		e.collision_mask = 0
-		if is_instance_valid(e.breath_handle):
-			SfxManager.get_instance().stop(e.breath_handle, 0.0)
-			e.breath_handle = null
-		list.append(e)
+		list.append(_stage_one(s))
 	_staging = false
+
+
+## Builds every encounter's enemies up front (hidden, inert); called from the load prewarm so no
+## enemy is ever constructed during play on the normal route.
+func _stage_all() -> void:
+	for i in ENCOUNTERS.size():
+		if StoryState.flag("enc_" + ENCOUNTERS[i].id):
+			continue
+		var list: Array = []
+		for s in ENCOUNTERS[i].spawn:
+			list.append(_stage_one(s))
+		_staged[i] = list
+
+
+func _stage_one(s: Array) -> Enemy:
+	var e := Enemy.new()
+	e.name = "Staged_%s" % s[0]
+	add_child(e)
+	e.setup_enemy(self, s[0], float(s[1]), 0.0)
+	e.visible = false
+	e.process_mode = Node.PROCESS_MODE_DISABLED
+	e.set_meta("staged_mask", e.collision_mask)
+	e.collision_layer = 0
+	e.collision_mask = 0
+	if is_instance_valid(e.breath_handle):
+		SfxManager.get_instance().stop(e.breath_handle, 0.0)
+		e.breath_handle = null
+	return e
 
 
 func _unstage(e: Enemy) -> void:
@@ -541,6 +607,7 @@ func _prewarm() -> void:
 	for enc in ENCOUNTERS:
 		for s in enc.spawn:
 			kinds[s[0]] = true
+	_stage_all()
 	var holder := Node3D.new()
 	holder.name = "Prewarm"
 	add_child(holder)

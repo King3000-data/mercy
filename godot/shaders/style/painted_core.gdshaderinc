@@ -13,6 +13,16 @@ uniform float sway = 0.0;     // Round 3: tree trunks lean with gusts (matches f
 uniform float flutter = 0.0;  // Round 3: cloth flaps (laundry, banners, awnings)
 #include "res://shaders/style/wind.gdshaderinc"
 uniform float rim_strength = 0.0;
+// ---- Drawn world (docs/drawn-style-bible.md): hand-painted tileable texture + 3 hard bands + rim.
+// Active only when the global mercy_drawn_world is on AND the material carries a painted texture.
+global uniform float mercy_drawn_world;
+global uniform vec4 mercy_shadow_tint;
+global uniform vec4 mercy_rim_color;
+global uniform float mercy_rim_strength;
+uniform sampler2D drawn_paint : source_color, filter_linear_mipmap_anisotropic, repeat_enable, hint_default_white;
+uniform float drawn_on = 0.0;
+uniform float drawn_tile = 3.0;      // metres per texture repeat
+uniform float drawn_base_dirt = 1.0; // dirt/damp band at the foot of walls
 varying vec3 world;
 varying vec3 wn;
 varying float base_y;
@@ -311,12 +321,50 @@ vec3 painted_albedo(vec2 uv, vec4 vcol, out float rough){
  return col*(1.0-wetness*0.16);
 }
 
+bool drawn_global(){return mercy_drawn_world>0.5;}
+bool drawn_active(){return mercy_drawn_world>0.5&&drawn_on>0.5;}
+
+vec3 drawn_world_albedo(float cam_dist){
+ vec3 n=abs(wn);
+ bool flat_=n.y>0.7;
+ vec2 p=flat_?world.xz:(n.x>n.z?vec2(-world.z,world.y):vec2(world.x,world.y));
+ if(!flat_&&n.x>n.z&&wn.x<0.0)p.x=-p.x;
+ if(!flat_&&n.x<=n.z&&wn.z>0.0)p.x=-p.x;
+ // per-building offset so neighbouring facades never share a stone pattern
+ vec2 off=vec2(hash(floor(node_xz*0.37)+1.3),hash(floor(node_xz*0.53)+7.1))*7.0;
+ vec2 uv=flat_?p/drawn_tile+off:vec2(p.x/drawn_tile+off.x,-p.y/drawn_tile+off.y);
+ vec3 col=texture(drawn_paint,uv).rgb;
+ // r4 (BC refs: flat graphic shapes, detail only up close): painted marks fade to the texture's
+ // flat mean colour with distance, so far facades read as cel shapes, not busy stone noise.
+ float cd=cam_dist;
+ col=mix(col,textureLod(drawn_paint,uv,7.0).rgb,smoothstep(14.0,48.0,cd)*0.75);
+ // r2: keep the material's own pigment (colour variety between houses, darker street earth):
+ // tint the painted texture toward pigment/texture-mean, and ground sits a value step below walls.
+ vec3 pg=pigment.rgb;
+ col=mix(col,col*pg/vec3(0.62,0.53,0.40),0.45);
+ // r3: match the v0.2 value key (painted stone ~0.49 albedo): the bible palettes are authored as
+ // lit colour; the engine's sun/key already adds the light, so the albedo sits a stop lower.
+ col*=flat_?0.74:0.70;
+ if(!flat_&&drawn_base_dirt>0.0){
+  // painted base: dry-brush dirt band + darker damp band above it (hard edges, not gradients)
+  float hb=world.y-base_y;
+  float wob=(noise(vec2(p.x*1.7,3.0))-0.5)*0.35+(noise(vec2(p.x*7.0,9.0))-0.5)*0.08;
+  float dirt=1.0-step(0.32+wob,hb);
+  float damp=(1.0-step(0.95+wob*1.6,hb))*(1.0-dirt);
+  col=mix(col,col*vec3(0.74,0.70,0.66),damp*drawn_base_dirt);
+  col=mix(col,vec3(0.36,0.29,0.21),dirt*0.85*drawn_base_dirt);
+ }
+ return col*(1.0-wetness*0.16);
+}
+
 void fragment(){
  float r;
- vec3 col=painted_albedo(UV,COLOR,r);
+ vec3 col=drawn_active()?drawn_world_albedo(length(world-CAMERA_POSITION_WORLD)):painted_albedo(UV,COLOR,r);
+ if(drawn_active())r=1.0;
  ALBEDO=col;
  ROUGHNESS=r-wetness*0.3;
- SPECULAR=0.2;
+ SPECULAR=drawn_global()?0.0:0.2;
+ if(drawn_global())ROUGHNESS=1.0;
  if(family==10){EMISSION=vec3(0.0);}
  if(mercy_debug>0.5){
   vec3 k[14]=vec3[14](vec3(1,0,0),vec3(1,.6,0),vec3(.5,.3,0),vec3(1,0,1),vec3(0,1,0),vec3(0,.5,0),vec3(.3,.3,.3),vec3(0,1,1),vec3(0,0,1),vec3(1,1,0),vec3(0,0,0),vec3(.5,0,1),vec3(1,1,1),vec3(.6,.4,.2));
@@ -326,6 +374,16 @@ void fragment(){
   // ink contour where the limb turns away + painted cylinder value (lit edge band, dark far side)
   float fv=dot(NORMAL,VIEW);
   ALBEDO*=mix(0.12,1.0,smoothstep(0.12,0.38,fv));
+ }
+ if(drawn_global()&&family==-1){
+  // r3: disabled. A fresnel rim on flat architecture lit every window/door reveal and every grass
+  // card pale blue (r2 critique); the depth-ink contour already carries the silhouettes. Kept for a
+  // future depth-aware rim (screen-space, silhouettes only).
+  vec3 nv=NORMAL;
+  float fres=1.0-clamp(dot(nv,VIEW),0.0,1.0);
+  float side=dot(normalize(nv.xy+vec2(1e-4)),normalize(vec2(0.85,0.35)));
+  float edge=smoothstep(0.78,0.82,fres)*smoothstep(0.0,0.2,side);
+  EMISSION+=mercy_rim_color.rgb*edge*(family==5?0.8:0.6)*mercy_rim_strength*0.35;
  }
  if(rim_strength>0.0){
   float rim=pow(1.0-max(dot(NORMAL,VIEW),0.0),2.5);
@@ -341,6 +399,22 @@ void fragment(){
 }
 
 void light(){
+ if(drawn_global()&&family!=10&&family!=11&&family!=12){
+  // bible ramp (masonry/ground column): 3 values only, shadows take the area's colour-script hue.
+  // Foliage uses shadow_hue 0.7 and a little wrap so leaf masses don't go black underneath.
+  // r2: the shadow band takes no key light at all (ambient + violet fill only, like the v0.2 look's
+  // strong blue shadow sides); the mid band is a half-tone. Openings/lip/bank keep the old path.
+  float nl=dot(NORMAL,LIGHT);
+  if(family==5)nl=nl*0.7+0.15;
+  float lv=min(nl,ATTENUATION*2.0-1.0);
+  float lit=smoothstep(0.33,0.37,lv);
+  float mid=smoothstep(-0.12,-0.08,lv);
+  float hue=family==5?0.7:0.6;
+  vec3 sh=mercy_shadow_tint.rgb*0.18*hue;
+  vec3 md=mix(vec3(0.52),mercy_shadow_tint.rgb*(0.52*1.6),hue*0.35);
+  vec3 v=mix(mix(sh,md,mid),vec3(1.0),lit);
+  DIFFUSE_LIGHT+=LIGHT_COLOR/PI*v;
+ } else {
  float nd=dot(NORMAL,LIGHT);
  if(family==5)nd=nd*0.7+0.15; // foliage wraps light a little (not into a white top)
  float att=smoothstep(0.35,0.65,ATTENUATION);
@@ -350,4 +424,5 @@ void light(){
  if(family==13)band=0.18+0.82*band;
  vec3 tint=mix(family==5?vec3(0.50,0.78,0.52):shade.rgb*1.6,vec3(1.0),band);
  DIFFUSE_LIGHT+=tint*band*LIGHT_COLOR/3.14159;
+ }
 }

@@ -562,8 +562,16 @@ def paint_skin(pt, pal, expr="neutral"):
     scalp = ss(1.66, 1.69, P[..., 2]) + ss(-0.05, 0.02, P[..., 1]) * head * ss(1.54, 1.58, P[..., 2])
     pt.lay(np.clip(scalp, 0, 1), pal_hair_scalp, 1.0)
     # hands: knuckle lines and palm-side shade
-    hand = ss(0.55, 0.62, np.abs(P[..., 0])) * (1 - head)
+    hand = ss(0.40, 0.42, np.abs(P[..., 0])) * (1 - head)   # rest-pose hand: |x| 0.42-0.54, z 0.96-1.11
+    # round 3: hands were pale stumps (the old mask |x|>0.55 never hit the mesh) - sun-browned, ruddier than the
+    # face, darkening toward the fingertips, the palm/underside and finger sides in shadow so fingers separate
+    s_hand = 0.5 * ((np.abs(P[..., 0]) - 0.42) / 0.12 + (1.11 - P[..., 2]) / 0.15)   # 0 wrist .. 1 fingertips
+    pt.lay(hand, hx("#c88a6e"), 0.55)
+    fingers = ss(0.5, 0.65, s_hand) * hand
+    pt.lay(fingers, hx("#a96a58"), 0.6)
+    pt.lay(ss(0.82, 0.98, s_hand) * hand, hx("#8e5650"), 0.5)
     pt.lay(pt.brushy(-N[..., 2], 0.25, seed=113) * hand, sh)
+    pt.lay(ss(0.45, 0.8, np.abs(N[..., 1])) * fingers, dp, 0.45)   # finger sides
     knuck = np.sin(np.abs(P[..., 0]) * 420)
     pt.ink_field((np.arcsin(np.clip(knuck, -1, 1)) - np.pi / 2) / 420, 1.1, hand * ss(0.2, 0.6, N[..., 2]), col=dp,
                  alpha=0.8)

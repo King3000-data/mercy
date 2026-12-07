@@ -106,6 +106,23 @@ func shot(name: String) -> void:
 
 
 var _skip_frames := 0
+var _sec_t0 := 0.0
+var _sec_n := 0
+var _sec_slow := 0
+var _sec_max := 0.0
+var _added: Array = []
+var _last_pipes := Vector4.ZERO
+
+func _pipes() -> Vector4:
+	return Vector4(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_CANVAS),
+		RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_MESH),
+		RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_DRAW),
+		RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_SPECIALIZATION))
+
+func _enter_tree() -> void:
+	get_tree().node_added.connect(func(n: Node):
+		if _added.size() < 40:
+			_added.append("%s:%s" % [n.get_class(), n.name]))
 
 func _process(delta: float) -> void:
 	t += delta
@@ -118,8 +135,22 @@ func _process(delta: float) -> void:
 			_skip_frames -= 1
 		else:
 			frame_ms.append(ms)
+			_sec_n += 1
+			if ms > 18.0:
+				_sec_slow += 1
+			_sec_max = maxf(_sec_max, ms)
+			if t - _sec_t0 >= 1.0:
+				if _sec_slow > 0:
+					print("FTSEC u=%.0f t=%.0f frames=%d slow=%d max=%.1f proc=%.1f phys=%.1f" % [level.player.u if level.player else -1.0, t, _sec_n, _sec_slow, _sec_max, Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0, Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0])
+				_sec_t0 = t
+				_sec_n = 0
+				_sec_slow = 0
+				_sec_max = 0.0
 			if ms > 40.0:
-				print("HITCH ms=%.1f u=%.1f t=%.1f enemies=%d" % [ms, level.player.u if level.player else -1.0, t, level.enemies.size()])
+				var pc := _pipes()
+				print("HITCH ms=%.1f u=%.1f t=%.1f enemies=%d proc=%.1f phys=%.1f pipes+%s added=%d %s" % [ms, level.player.u if level.player else -1.0, t, level.enemies.size(), Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0, Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0, str(pc - _last_pipes), _added.size(), str(_added.slice(0, 6))])
+			_last_pipes = _pipes()
+	_added.clear()
 	last_usec = now
 
 

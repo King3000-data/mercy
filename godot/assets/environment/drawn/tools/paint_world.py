@@ -326,10 +326,156 @@ def paint_cobble(res, out, name="drawn_ground_cobble.png", seed=31, tile_m=2.0):
     P.save(name, out)
 
 
+# ---------------------------------------------------------------- plaster (intonaco)
+def paint_plaster(res, out, name="drawn_plaster.png", seed=41, tile_m=3.0):
+    """Lime plaster over rubble: flat warm base, large cel patches of wash, spalled holes showing the
+    stone underneath (ink on their upper/shadow lip only), hairline cracks, rain streaks: 3 m tile."""
+    P = Painter(res, seed)
+    r = P.rng
+    pxm = res / tile_m
+    base, sh, deep, light = hexc("#c9b593"), hexc("#a8936f"), hexc("#6e5c46"), hexc("#e0cfaa")
+    P.img[:] = base
+    # big wash patches (2 tones, hard brushed edges) - kept low-contrast so it reads as lime wash,
+    # not camouflage (critique r1)
+    P.lay(P.brushy(P.fbm(3, seed + 1), 0.60, seed + 2, 0.06, 10), light, 0.30)
+    P.lay(P.brushy(P.fbm(3, seed + 3), 0.66, seed + 4, 0.06, 10), sh, 0.28)
+    ink = np.zeros((res, res), np.uint8)
+    # spalls: plaster fallen off -> stone patch, ink on top edge (few, irregular, wider than tall)
+    st = PAL["stone"]
+    for i in range(int(r.integers(2, 4))):
+        cx, cy = r.uniform(0, res), r.uniform(0, res)
+        rx, ry = r.uniform(0.22, 0.40) * pxm, r.uniform(0.09, 0.16) * pxm
+        ang = np.linspace(0, np.pi * 2, 14, endpoint=False)
+        pr = r.uniform(0.6, 1.15, 14)
+        pts = np.stack([cx + np.cos(ang) * rx * pr, cy + np.sin(ang) * ry * pr], 1)
+        m = np.zeros((res, res), np.uint8)
+        P.wrap_fill(m, pts, 255)
+        mf = m.astype(np.float32) / 255.0
+        P.lay(mf, st[1])
+        # a few stone joints inside the spall
+        jm = np.zeros((res, res), np.uint8)
+        for k in range(3):
+            y = cy + (k - 1) * ry * 0.6
+            P.wrap_poly(jm, np.array([[cx - rx, y], [cx + rx, y + r.uniform(-3, 3)]]), 255, max(1, res // 500))
+        P.lay((jm.astype(np.float32) / 255.0) * mf, st[2], 0.9)
+        # ink on the upper lip (shadow side of the plaster edge)
+        P.wrap_poly(ink, pts[8:14], 255, max(1, round(res / 420)))
+    # hairline cracks: short tapering polylines
+    for i in range(int(r.integers(5, 9))):
+        x, y = r.uniform(0, res), r.uniform(0, res)
+        pts = [[x, y]]
+        a = r.uniform(0, np.pi * 2)
+        for k in range(int(r.integers(4, 8))):
+            a += r.uniform(-0.6, 0.6)
+            x += np.cos(a) * r.uniform(0.04, 0.10) * pxm
+            y += np.sin(a) * r.uniform(0.04, 0.10) * pxm
+            pts.append([x, y])
+        P.wrap_poly(ink, np.array(pts), 160, 1)
+    P.ink_lines(ink, amount=0.85)
+    P.streaks(0.10, seed + 9, vertical=True)
+    P.grain(0.03)
+    P.save(name, out)
+
+
+# ---------------------------------------------------------------- wood: planks, doors, shutters
+def paint_wood(res, out, name="drawn_wood.png", seed=51, tile_m=1.6):
+    """Vertical oak planks: plank colour shapes, 1-2 grain strokes per plank, inked plank gaps, a few
+    knots, darker weathered foot. 1.6 m tile."""
+    P = Painter(res, seed)
+    r = P.rng
+    pxm = res / tile_m
+    base, sh, deep, light = hexc("#6b4a30"), hexc("#553a26"), hexc("#35241a"), hexc("#8c6744")
+    P.img[:] = base
+    ink = np.zeros((res, res), np.uint8)
+    x = 0.0
+    while x < res - 1:
+        w = min(r.uniform(0.16, 0.26) * pxm, res - x)
+        tone = r.random()
+        col = light if tone > 0.75 else (sh if tone < 0.3 else base)
+        m = np.zeros((res, res), np.float32)
+        m[:, int(x):int(x + w)] = 1.0
+        P.lay(m, col, 0.7)
+        # lit left edge sliver
+        m2 = np.zeros((res, res), np.float32)
+        m2[:, int(x) + 2:int(x + max(3, w * 0.12))] = 1.0
+        P.lay(m2, light, 0.45)
+        # grain strokes
+        for g in range(int(r.integers(1, 3))):
+            gx = x + r.uniform(0.25, 0.75) * w
+            ys = np.linspace(0, res, 24)
+            xs = gx + np.sin(ys / res * np.pi * 2 * r.integers(1, 3) + r.uniform(0, 6)) * w * 0.08
+            P.wrap_poly(ink, np.stack([xs, ys], 1), 110, 1)
+        # knot
+        if r.random() < 0.5:
+            kx, ky = x + r.uniform(0.3, 0.7) * w, r.uniform(0, res)
+            cv2.ellipse(ink, (int(kx), int(ky)), (int(w * 0.12), int(w * 0.2)), 0, 0, 360, 200, max(1, res // 600), cv2.LINE_AA)
+        # gap ink
+        P.wrap_poly(ink, np.array([[x, 0], [x, res]]), 255, max(2, round(res / 300)))
+        x += w
+    P.lay(P.brushy(P.fbm(5, seed + 3), 0.72, seed + 4, 0.08), deep, 0.22)
+    P.ink_lines(ink, amount=0.9)
+    P.streaks(0.10, seed + 7, vertical=True)
+    P.grain(0.03)
+    P.save(name, out)
+
+
+# ---------------------------------------------------------------- roof: coppi (cotto)
+def paint_roof(res, out, name="drawn_roof_coppi.png", seed=61, tile_m=2.0):
+    """Coppi rows seen from above/side: alternating convex tile rows with a lit crown, shadowed
+    trough and an inked lower lip on every course; a few replaced paler tiles and lichen. 2 m tile."""
+    P = Painter(res, seed)
+    r = P.rng
+    pxm = res / tile_m
+    base, sh, deep, light = hexc("#9a5a3a"), hexc("#7a432c"), hexc("#4a2a1e"), hexc("#c27a50")
+    P.img[:] = sh
+    ink = np.zeros((res, res), np.uint8)
+    col_w = 0.24 * pxm
+    n_cols = max(4, int(round(res / col_w)))
+    col_w = res / n_cols
+    course = 0.36 * pxm
+    n_rows = max(2, int(round(res / course)))
+    course = res / n_rows
+    for j in range(n_rows):
+        y0 = j * course
+        row_k = r.uniform(0.9, 1.06)
+        for i in range(n_cols):
+            x0 = i * col_w + (col_w * 0.5 if j % 2 else 0.0) + r.uniform(-0.04, 0.04) * col_w
+            c = base * r.uniform(0.92, 1.06) * row_k
+            if r.random() < 0.06:
+                c = hexc("#b98060")   # replaced tile
+            # convex coppo: rounded top end, slightly tapering
+            ang = np.linspace(np.pi, 0, 9)
+            top = np.stack([x0 + col_w * 0.5 + np.cos(ang) * col_w * 0.44, y0 + 2 - np.sin(ang) * course * 0.10], 1)
+            pts = np.concatenate([top, [[x0 + col_w * 0.97, y0 + course * 1.02], [x0 + col_w * 0.03, y0 + course * 1.02]]])
+            m = np.zeros((res, res), np.uint8)
+            P.wrap_fill(m, pts, 255)
+            mf = m.astype(np.float32) / 255.0
+            P.lay(mf, c)
+            # lit crown (key light from upper left) and shadowed right flank
+            crown = np.array([[x0 + col_w * 0.18, y0 + 3], [x0 + col_w * 0.46, y0 + 3], [x0 + col_w * 0.50, y0 + course], [x0 + col_w * 0.22, y0 + course]])
+            cm = np.zeros((res, res), np.uint8)
+            P.wrap_fill(cm, crown, 255)
+            P.lay(cm.astype(np.float32) / 255.0, light, 0.55)
+            flank = np.array([[x0 + col_w * 0.72, y0 + 3], [x0 + col_w * 0.92, y0 + 3], [x0 + col_w * 0.97, y0 + course], [x0 + col_w * 0.76, y0 + course]])
+            fm = np.zeros((res, res), np.uint8)
+            P.wrap_fill(fm, flank, 255)
+            P.lay(fm.astype(np.float32) / 255.0, sh, 0.7)
+            P.wrap_poly(ink, np.array([[x0 + col_w * 0.97, y0 + 2], [x0 + col_w * 0.98, y0 + course]]), 170, max(1, res // 700))
+        # inked lower lip of the course above + shadow band
+        band = np.zeros((res, res), np.float32)
+        band[int(y0):int(y0 + course * 0.12)] = 1.0
+        P.lay(band, deep, 0.55)
+        P.wrap_poly(ink, np.array([[0, y0 + 1], [res, y0 + 1]]), 255, max(2, round(res / 340)))
+    P.lay(P.brushy(P.fbm(5, seed + 3), 0.70, seed + 4, 0.12), PAL["lichen"][1], 0.45)
+    P.ink_lines(ink, amount=0.85)
+    P.grain(0.03)
+    P.save(name, out)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--res", type=int, default=1024)
-    ap.add_argument("--only", default="wall,tower,ground,cobble")
+    ap.add_argument("--only", default="wall,tower,ground,cobble,plaster,wood,roof")
     ap.add_argument("--out", default=OUT)
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
@@ -343,6 +489,12 @@ def main():
         paint_ground(a.res, a.out)
     if "cobble" in only:
         paint_cobble(a.res, a.out)
+    if "plaster" in only:
+        paint_plaster(a.res, a.out)
+    if "wood" in only:
+        paint_wood(a.res, a.out)
+    if "roof" in only:
+        paint_roof(a.res, a.out)
 
 
 if __name__ == "__main__":

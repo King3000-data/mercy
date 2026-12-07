@@ -391,13 +391,13 @@ static func blink_path(who: String, expr: String) -> String:
 
 func blink_for(who: String, expr: String) -> Texture2D:
 	var p := blink_path(who, expr)
-	return load(p) if p != "" else null
+	return _res(p) if p != "" else null
 
 
 func portrait_for(who: String, expr: String) -> Texture2D:
 	var p := portrait_path(who, expr)
 	if p != "":
-		return load(p)
+		return _res(p)
 	var styled := "res://assets/ui/portraits/%s.png" % who
 	if ResourceLoader.exists(styled):
 		return load(styled)
@@ -419,7 +419,7 @@ func _start_voice(line: Dictionary) -> float:
 	var path := str(line.get("audio", voice_path(str(line.get("id", "")), TranslationServer.get_locale().get_slice("_", 0))))
 	if not ResourceLoader.exists(path):
 		return 0.0
-	voice.stream = load(path)
+	voice.stream = _res(path)
 	voice.volume_db = linear_to_db(float(SaveSystem.get_value("voice_volume", 0.8)))
 	voice.play()
 	var mb := AudioServer.get_bus_index("Music")
@@ -440,7 +440,39 @@ func _stop_voice() -> void:
 # ---------------------------------------------------------------- flow
 
 ## lines: [{speaker|who, name, text, emotion|expr, id}] -> awaits until the last line is dismissed.
+# v0.3 perf: every line used to load its voice clip (and new portraits) synchronously on the frame
+# it appeared (40-50 ms hitches per line). A scene now requests all of its voice clips, portraits
+# and blink frames on worker threads when it opens; lines pick the finished resources up.
+var _prefetch := {}   # path -> Resource (held for the scene) or true while pending
+
+func prefetch(lines: Array) -> void:
+	var locale := TranslationServer.get_locale().get_slice("_", 0)
+	for ln in lines:
+		if not (ln is Dictionary):
+			continue
+		var who := str(ln.get("speaker", ln.get("who", "")))
+		var expr := str(ln.get("emotion", ln.get("expr", "neutral")))
+		var paths := [str(ln.get("audio", voice_path(str(ln.get("id", "")), locale))), portrait_path(who, expr), blink_path(who, expr)]
+		for p in paths:
+			if p == "" or _prefetch.has(p) or not ResourceLoader.exists(p) or ResourceLoader.has_cached(p):
+				continue
+			if ResourceLoader.load_threaded_request(p, "", false) == OK:
+				_prefetch[p] = true
+
+
+func _res(p: String) -> Resource:
+	var held = _prefetch.get(p, null)
+	if held is Resource:
+		return held
+	if held != null:
+		var r := ResourceLoader.load_threaded_get(p)   # finished: free; still loading: waits only for the remainder
+		_prefetch[p] = r
+		return r
+	return load(p)
+
+
 func play(lines: Array, cine := true) -> void:
+	prefetch(lines)
 	var mb := AudioServer.get_bus_index("Music")
 	music_db = AudioServer.get_bus_volume_db(mb) if mb >= 0 else 0.0
 	if lines.is_empty():
@@ -455,6 +487,10 @@ func play(lines: Array, cine := true) -> void:
 		Fx.sfx("ui.blip")
 	_stop_voice()
 	await close()
+	for p in _prefetch.keys():
+		if not (_prefetch[p] is Resource):
+			ResourceLoader.load_threaded_get(p)   # collect, so no request is left dangling
+	_prefetch.clear()
 
 
 ## Shows one line (portrait, name, typewriter). Returns when the text is fully revealed.

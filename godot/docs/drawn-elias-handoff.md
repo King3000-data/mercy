@@ -135,3 +135,45 @@ Still open:
      Idle-only: fades out on non-idle clips, so locomotion, attacks and FootIK are untouched.
      `drawn_compare.tscn -- shot=posetest look=drawn` renders one tile per parameter for axis checks.
    - Re-shot: `drawn_elias_compare/face/gameplay_dist/run_strip/attack_strip/turn.png`.
+
+## Round 3 (Lead review 3 + Jared's method change, 7 Dec 2026)
+**`--elias` now defaults to `drawn`** (`DrawnLook.mode_from_args()`); `--elias=model` restores the 3-D look.
+FIX: the next export ships the drawn Elias with no extra flags. `appearance.gd` is unchanged.
+
+**Method change (Jared):** stop drawing figures shape-by-shape in code (`keyart.py` / `people.py` hit their
+ceiling: the anatomy came out distorted). Key art and portraits are now made by **posing the drawn-look 3-D models**:
+- `scenes/debug/portrait_studio.tscn` + `scripts/actors/drawn/portrait_studio.gd`: loads a character, applies the
+  drawn look (Elias: `DrawnLook`; cast: `DrawnSkin`), holds an idle frame, then poses it with
+  `scripts/actors/drawn/studio_pose.gd`. That SkeletonModifier3D has skeleton-space ops: turn / swing / aim /
+  two-bone arm IK / hand orient / finger curl (grip) / fan (relaxed cascade). It also places props (staff, spear,
+  book) in the posed hands, frames the shot (bust: head and shoulders about 45 % of height; key: full figure) and
+  renders on chroma green. It writes `<out>.json` with the eye, head and neck screen points.
+  Usage: `godot --path . --position 10000,10000 res://scenes/debug/portrait_studio.tscn -- who=<elias|mira|tomas|anselm|corrado|remnant> shot=<bust|key|hand> expr=<neutral|anger|fear|grief|resolve|prayer> w=1600 h=2000 out=X.png`
+- `scripts/actors/drawn/drawn_skin.gd`: the drawn_cel ramp, rim and ink hull for any character's own albedo
+  textures. It also fills black UV-gap texels in the cast cloth bakes (Tomas's tunic rendered black holes) and
+  gives inner layers (shirt, hose) no hull.
+- `assets/portraits/tools/finish.py`: the 2-D pass. It only does things that cannot distort anatomy: chroma key,
+  outer ink weight (heavier on the shadow side), paper grain, optional wash background, blink lids at the
+  exported eye points, and the HUD crop. `tools/render_set.sh <who> <outdir>` renders a full 13-file set.
+- Anselm: black skullcap (pileolus) on the Head bone instead of the grey band; his hands hold a book.
+
+**3-D Elias fixes (drawn mode):**
+- Skin ramp: the lit band was held below paper white, so the flat white face patch is gone (`band_lit 0.42`,
+  `lit_boost 0.9`, plus a narrow mid band).
+- Hands: the painted hand mask never reached the mesh (the hand sits at |x| 0.42–0.54, not above 0.55). Hands
+  are now sun-browned and darken toward the fingertips, with shadowed finger sides. The `body_*.png` textures
+  were re-baked.
+
+**Status: NOT installed.** The six pt5 sets are rendered to scratch only (`cache/scratch/draw/pt5/`). The live
+`assets/portraits/*` files are the round-2 drawn sets. Zoomed vision QA against user_ref_5 found results that
+still look off:
+- Corrado and the Remnant share Elias's face mesh, wear an oversized kettle hat, and their cream surcoat reads as
+  a dress.
+- Inner hull artifacts: black spikes on Anselm's collar and a pale scalp gap in Elias's hair parting.
+- A flat light band across the neck.
+- Mira's eyes glow, and her face texture is blotchy.
+- Elias's staff hand sits at the frame edge.
+- Overall the renders read as stylised 3-D, not yet as Belmont's Curse illustration.
+
+Key art was not re-shot. **Open:** the compare-shot stance is still wide; the base Idle clip is wide-legged and
+the DrawnPose contrapposto is too weak to fix it.

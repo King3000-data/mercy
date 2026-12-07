@@ -221,3 +221,20 @@ Full detail in `docs/FIX-V02C-REPORT.md`. State at this checkpoint:
   `lip_canopy` boughs were the black lid; they are now raised, smaller and sparser (style_dressing).
 - Phase 2 started: `assets/environment/drawn/tools/paint_world.py` (3 rounds). Shader hook parked;
   see FIX-V02C-REPORT §6.
+
+## FIX v0.3 checkpoint (in progress, uncommitted)
+- Glitch: slice_05 "pike shaft" = the laundry line crossing the street to lat +5.6 (5 m from the
+  lens). Now hangs along the far facades between iron brackets; small alternating cloths.
+- Glitch: slice_02 doorway "dark stacks" = alternating-length square voussoir boxes on an ellipse.
+  Now a true ring of trapezoid wedges (`_wedge_mesh`), flush; window arches too.
+- Weapon drop: scripted fall flat in the lane plane (no RigidBody tumbling toward the camera).
+- Perf: game clock re-baked sky radiance every frame (3 ms) -> apply on visible change only;
+  radiance 64; volumetric fog was re-enabled by the Medium preset (1.3-1.6 ms, invisible) -> off;
+  FootIK sole scan cached per mesh/skin (200-450 ms per spawn); encounters staged hidden at load;
+  dialogue clips/portraits prefetched on threads; far trees (>13 m) no shadows; shadow 60->40 m.
+- Drawn world: global `mercy_drawn_world` default ON (`world=painted` = v0.2 look); 7 painted
+  textures (paint_world.py: + plaster, wood, roof); 3-band ramp for all world families; 4 rounds
+  (r1 washed out, r2 shadows/openings, r3 value key + rim off, r4 distance detail fade).
+- v0.3 gate: compile 99/0; suite 70/0/1240. Final native (Medium 0.77 + dynres): avg 12.52 / p50 12.14 /
+  p95 15.46 / p99 19.05 ms, but two earlier identical runs were p95 19.0 and 20.7 (high variance;
+  power not verifiable this session). Full report: docs/FIX-V03-REPORT.md; sheets in docs/shots/v03/.

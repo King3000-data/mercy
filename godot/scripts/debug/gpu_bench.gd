@@ -110,6 +110,18 @@ func _apply(v: String, on: bool) -> void:
 					l.directional_shadow_max_distance = _saved.get([l, "d"], 60.0)
 		"bilinear":
 			vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR if on else Viewport.SCALING_3D_MODE_FSR
+		"notreesh":
+			for n in level.find_children("*", "MultiMeshInstance3D", true, false):
+				if n.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF or n.has_meta("bench_sh"):
+					if on:
+						n.set_meta("bench_sh", n.cast_shadow)
+						n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+					else:
+						n.cast_shadow = n.get_meta("bench_sh")
+						n.remove_meta("bench_sh")
+		"novol":
+			var e: Environment = level.world_env.environment
+			e.volumetric_fog_enabled = not on
 		"nochar":
 			for a in level.find_children("*", "CharacterModel", true, false):
 				a.visible = not on
@@ -141,7 +153,7 @@ func _run() -> void:
 				_apply(v, true)
 			for i in 8:
 				await process_frame
-			var r := await _avg(90)
+			var r := await _avg(150)
 			print("BENCH %-9s %-7s gpu=%.2f rcpu=%.2f frame=%.2f worst=%.1f draws=%d prims=%dk" % [v, st, r.gpu, r.rcpu, r.frame, r.worst, r.draws, int(r.prims / 1000)])
 			if v != "base":
 				_apply(v, false)
