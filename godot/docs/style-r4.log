@@ -1,0 +1,7 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.323 - Forward+ - Using Device #0: Intel - Intel(R) Iris(R) Xe Graphics
+
+ENV_STATS { "meshes": 93, "instances": 2051 } missing=[]
+STYLE_DRESSING trees=141 batches=66
+STYLE_SETTINGS quality=1 scale=0.76999998092651 sky=():<ShaderMaterial#-9223371669836392254> fog=false
+STYLE_CAPTURE res://docs/shots/style_r4.png size=(1600, 900) p50_ms=6.496 p90_ms=7.627 p99_ms=9.248 draws=226.0 prims=473404.0

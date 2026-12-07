@@ -90,6 +90,10 @@ func apply_environment(env: Environment) -> void:
 	env.ssao_enabled = p.ssao and not is_mobile_renderer and not is_compat_renderer
 	env.ssil_enabled = p.ssil and not is_mobile_renderer and not is_compat_renderer
 	env.volumetric_fog_enabled = p.fog and not is_compat_renderer and not is_mobile_renderer
+	if env.get_meta("painted_style", false):
+		env.ssao_enabled = false
+		env.ssil_enabled = false
+		env.volumetric_fog_enabled = false
 	env.glow_enabled = p.glow
 	# Mobile renderer has no volumetric fog: fall back to depth+height fog so the layers stay readable.
 	env.fog_enabled = true

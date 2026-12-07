@@ -1,0 +1,14 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.323 - Forward+ - Using Device #0: Intel - Intel(R) Iris(R) Xe Graphics
+
+ENV_STATS { "meshes": 93, "instances": 16835 } missing=[]
+LOOKDEV env built ms=1447
+LOOKDEV grass clumps 16000
+LOOKDEV flowers 7000
+LOOKDEV groves 500
+LOOKDEV ring trees 3236 from tris 3318
+LOOKDEV cam az=175.3  sun az=-114.0 el=6.5  elias=(-132.4743, -16.29619, -59.2426)
+LOOKDEV ready ms=3145 look=C
+LOOKDEV saved C:/Projects/Personal/Games/mercy/godot/docs/shots/lookdev_C_belmont.png 1920x1080 total_ms=10244
+LOOKDEV perf look=C gpu_ms_median=38.72 gpu_ms_p90=39.92 cpu_ms_median=1.33 fps=26 draw_calls=450 prims=1134955
+LOOKDEV_METRICS {"cpu_ms_median":1.33299998950958,"device":"Intel(R) Iris(R) Xe Graphics","fps_from_median":25.2054242072894,"frame_ms_median":39.674,"frame_ms_p90":41.261,"gpu_ms_median":38.7229995727539,"gpu_ms_p90":39.9150009155273,"look":"C","resolution":[1920,1080],"samples":240}

@@ -233,14 +233,21 @@ func _build_village() -> void:
 			if build_collision:
 				var body := StaticBody3D.new()
 				body.name = mmi.name + "_collision"
-				var bx := BoxShape3D.new()
 				var ab := mesh.get_aabb()
-				bx.size = ab.size
+				var detailed := path.contains("wall") or path.contains("tower")
+				var collision: Shape3D
+				if detailed:
+					# A whole-mesh box seals the crenellated walk: use the actual solid stone.
+					collision = mesh.create_trimesh_shape()
+				else:
+					var bx := BoxShape3D.new()
+					bx.size = ab.size
+					collision = bx
 				for i in arr.size():
 					var cs := CollisionShape3D.new()
-					cs.shape = bx
+					cs.shape = collision
 					var tr := mm.get_instance_transform(i)
-					cs.transform = Transform3D(tr.basis, tr * ab.get_center())
+					cs.transform = tr if detailed else Transform3D(tr.basis, tr * ab.get_center())
 					body.add_child(cs)
 				add_child(body)
 			scn.free()

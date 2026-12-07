@@ -59,8 +59,10 @@ static func apply(root: Node, enabled := true) -> Dictionary:
 				continue
 			if src is ShaderMaterial and src.get_meta("mercy_role", "") != "":
 				continue
+			if src and (src.resource_name.begins_with("hair_") or src.resource_name.ends_with("_eyes")):
+				continue # preserve imported alpha-scissor lashes, brows and eye textures
 			var role := role_for(src.resource_name if src else "", mesh_i.name)
-			mesh_i.set_surface_override_material(s, convert(src, role))
+			mesh_i.set_surface_override_material(s, MaterialRoles.convert(src, role))
 			stats[role] = int(stats.get(role, 0)) + 1
 	return stats
 

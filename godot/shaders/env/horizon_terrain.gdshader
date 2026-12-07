@@ -24,7 +24,12 @@ void fragment() {
 	vec3 fields = mix(field_a, field_b, step(0.5, n));
 	vec3 c = mix(fields, mixed, smoothstep(250.0, 330.0, alt + (n - 0.5) * 60.0));
 	c = mix(c, wood, smoothstep(360.0, 450.0, alt + (n - 0.5) * 80.0));
+	float distance_m=length(wpos.xz-CAMERA_POSITION_WORLD.xz);
+	float haze=1.0-exp(-distance_m/1800.0);
+	c=mix(c,vec3(0.42,0.32,0.43),haze*0.85);
+	c*=0.94+0.06*vnoise(wpos.xz/18.0);
 	ALBEDO = c;
+	EMISSION=c*(0.25+haze*0.6);
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.1;
 }

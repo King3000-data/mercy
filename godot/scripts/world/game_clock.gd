@@ -64,8 +64,13 @@ func apply() -> void:
 	sun.light_color = day_col if is_day else night_col
 	sun.light_energy = (lerpf(1.0, 1.8, d) if is_day else 0.5) * (1.0 - dim * 0.6)
 	if env:
-		env.ambient_light_energy = lerpf(0.38, 0.68, d) * (1.0 - dim * 0.4)
+		env.ambient_light_energy = lerpf(0.65, 0.95, d) * (1.0 - dim * 0.4)
 		env.fog_light_color = Color(0.62, 0.66, 0.74).lerp(Color(0.75, 0.5, 0.35), dusk).lerp(Color(0.12, 0.13, 0.2), 1.0 - minf(1.0, d * 4.0))
+	if env and env.sky and env.sky.sky_material is ShaderMaterial:
+		var paint := env.sky.sky_material as ShaderMaterial
+		var night := clampf(1.0-d*4.0,0.0,1.0)
+		paint.set_shader_parameter("mid_col",Color("a88c9e").lerp(Color("242b52"),maxf(night,dim*0.8)))
+		paint.set_shader_parameter("energy",1.0-maxf(night,dim)*0.6)
 	if sky:
 		var top := Color(0.34, 0.48, 0.72).lerp(Color(0.22, 0.24, 0.42), dusk).lerp(Color(0.04, 0.05, 0.11), 1.0 - minf(1.0, d * 4.0))
 		var hor := Color(0.70, 0.72, 0.74).lerp(Color(0.95, 0.55, 0.3), dusk).lerp(Color(0.2, 0.12, 0.1), 1.0 - minf(1.0, d * 4.0))

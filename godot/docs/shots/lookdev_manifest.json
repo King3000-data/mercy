@@ -1,0 +1,71 @@
+{
+  "metrics": [
+    {
+      "cpu_ms_median": 1.56300003433228,
+      "device": "Intel(R) Iris(R) Xe Graphics",
+      "fps_from_median": 30.0156081162204,
+      "frame_ms_median": 33.316,
+      "frame_ms_p90": 34.342,
+      "gpu_ms_median": 32.7639999389648,
+      "gpu_ms_p90": 33.859001159668,
+      "look": "A",
+      "resolution": [
+        1920,
+        1080
+      ],
+      "samples": 240
+    },
+    {
+      "cpu_ms_median": 1.2840000371933,
+      "device": "Intel(R) Iris(R) Xe Graphics",
+      "fps_from_median": 26.8622236548742,
+      "frame_ms_median": 37.227,
+      "frame_ms_p90": 38.633,
+      "gpu_ms_median": 36.4440002441406,
+      "gpu_ms_p90": 37.617000579834,
+      "look": "B",
+      "resolution": [
+        1920,
+        1080
+      ],
+      "samples": 240
+    },
+    {
+      "cpu_ms_median": 1.33299998950958,
+      "device": "Intel(R) Iris(R) Xe Graphics",
+      "fps_from_median": 25.2054242072894,
+      "frame_ms_median": 39.674,
+      "frame_ms_p90": 41.261,
+      "gpu_ms_median": 38.7229995727539,
+      "gpu_ms_p90": 39.9150009155273,
+      "look": "C",
+      "resolution": [
+        1920,
+        1080
+      ],
+      "samples": 240
+    }
+  ],
+  "source_sha256": {
+    "scripts\\lookdev\\lookdev_dressing.gd": "913c020cd1bdcf45764b987419dcac0335c0417877cdb834492074fb80088798",
+    "scripts\\lookdev\\lookdev_shot.gd": "e9a3700784af9a9012829ed056e0a1267f3516d57a7d19555717b4f6f0afaead",
+    "scripts\\lookdev\\lookdev_verge.gd": "0fa3baa494e756eec7a6fc8cdb2bb0e1cad34bf9d1551e299f500f32c533dc80",
+    "scripts\\lookdev\\render_all.py": "fb4cfed7cbd68393d2d840e623f131a785b0939dd9da1514a71069012ea46f09",
+    "scripts\\lookdev\\run_godot.sh": "136930f60648cf3cd4a678660de26303a8b0b55441fa472b51c6b580124e204a",
+    "shaders\\lookdev\\lookdev_canvas.gdshader": "6e562e3cd74f26bab3f9e5611f3beecfb27f1c711a951d4b3e00d549e4c3b02f",
+    "shaders\\lookdev\\lookdev_flower.gdshader": "4e84c12ea62bda02c450aabac01d3384769cba02bc1569ea83204961689e2891",
+    "shaders\\lookdev\\lookdev_grass.gdshader": "e6dc6b0038a7735ea4a790297631a81eb4a45c401485789ce8520bcf8e3f3212",
+    "shaders\\lookdev\\lookdev_horizon.gdshader": "d0482e9acfa4636ed32ed792bf80299a81b66469480f0d13bdd250f71297e150",
+    "shaders\\lookdev\\lookdev_post.gdshader": "4017a8bff39c8528e8b7dbeae5959288691e3f38b1f18736817491194c80af5b",
+    "shaders\\lookdev\\lookdev_sky.gdshader": "d486c128e0e0fc1636ed5b666f324929f975b057f096913e20ba1a3f32d4a266",
+    "shaders\\lookdev\\lookdev_terrain.gdshader": "14a7af8a277b5491b72c4c5c136119408d7ef55b65372671c5af4d347bd5630f",
+    "scenes\\lookdev\\lookdev_shot.tscn": "60aff8aefb0f8f55063d8fbf05339497bb96c0b8671210c1c2c9c342885bbc83"
+  },
+  "images": {
+    "lookdev_A_realistic.png": "2c226ec52bd51428604985685e6ebb777675684526bd573b07add419f7d634a8",
+    "lookdev_B_painted.png": "718fd66b0ba957791b9e890a31298b49b0916e4453b9d6913032c518959fddbe",
+    "lookdev_compare.png": "28152c106ca0a6b60a2cc8ef705894fa2b1780f05dfd3af9cc15f19b711e8ccf",
+    "lookdev_compare_preview.png": "aad1393763b3337aec33e5dd4aa4b65ce911bae677428aac0ae9f464bb604795",
+    "lookdev_C_belmont.png": "43e0416e5cc9a192f60952b56b6ba5c6591fedc9a6ede971247e3aaba558d2a6"
+  }
+}

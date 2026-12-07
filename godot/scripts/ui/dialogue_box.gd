@@ -107,6 +107,7 @@ func _ready() -> void:
 	h.add_child(v)
 	name_lbl = Label.new()
 	name_lbl.add_theme_font_size_override("font_size", 34)
+	name_lbl.add_theme_font_override("font",preload("res://assets/fonts/title.ttf"))
 	name_lbl.add_theme_color_override("font_color", GOLD)
 	v.add_child(name_lbl)
 	text_lbl = RichTextLabel.new()
@@ -142,9 +143,8 @@ static func portrait_path(who: String, expr: String) -> String:
 
 func portrait_for(who: String, expr: String) -> Texture2D:
 	var p := portrait_path(who, expr)
-	# Older Tomas portraits predate his clothed art pass; the neutral framed silhouette is intentional.
-	if who == "tomas":
-		return load("res://assets/ui/portrait_silhouette.svg")
+	var styled := "res://assets/ui/portraits/%s.png" % who
+	if ResourceLoader.exists(styled):return load(styled)
 	if p != "":
 		return load(p)
 	return load("res://assets/ui/portrait_silhouette.svg")

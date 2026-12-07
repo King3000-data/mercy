@@ -13,6 +13,7 @@ uniform bool has_normal = false;
 uniform bool has_rough = false;
 uniform float roughness = 0.85;
 uniform float metallic = 0.0;
+uniform vec4 dye : source_color = vec4(1.0);
 uniform float alpha_scissor = 0.0; // > 0 for hair-like cards
 uniform float dirt : hint_range(0.0, 1.0) = 0.0;
 uniform float blood : hint_range(0.0, 1.0) = 0.0;
@@ -85,10 +86,19 @@ void fragment() {
 	if (alpha_scissor > 0.0 && base.a < alpha_scissor) {
 		discard;
 	}
+	col *= dye.rgb;
 	ALBEDO = col;
+	float rim = pow(1.0 - max(dot(NORMAL, VIEW), 0.0), 3.0);
+	EMISSION = col * 0.17 + vec3(0.40, 0.25, 0.12) * rim * 0.45;
 	ROUGHNESS = r;
 	METALLIC = metallic;
 	if (has_normal) {
 		NORMAL_MAP = texture(normal_tex, UV).rgb;
 	}
 }
+void light(){
+ float n=dot(NORMAL,LIGHT);
+ float band=0.22+0.33*smoothstep(-0.1,0.12,n)+0.45*smoothstep(0.45,0.62,n);
+ DIFFUSE_LIGHT+=LIGHT_COLOR*ATTENUATION*band/3.14159;
+}
+

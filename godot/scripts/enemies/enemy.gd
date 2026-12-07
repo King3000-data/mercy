@@ -13,10 +13,10 @@ extends Actor
 signal defeated(enemy: Enemy, how: String)
 
 const MODELS := {
-	"spearman": "res://assets/characters/ual/male_ranger.glb",
-	"crossbow": "res://assets/characters/ual/male_ranger.glb",
-	"larva": "res://assets/characters/ual/male_peasant.glb",
-	"corrado": "res://assets/characters/ual/male_ranger.glb",
+	"spearman": "res://assets/characters/elias/elias_modular.glb",
+	"crossbow": "res://assets/characters/elias/elias_modular.glb",
+	"larva": "res://assets/characters/elias/elias_modular.glb",
+	"corrado": "res://assets/characters/elias/elias_modular.glb",
 }
 
 var kind := "spearman"
@@ -66,6 +66,7 @@ func setup_enemy(lvl: Node, k: String, at_u: float, at_lat := 0.0) -> Enemy:
 	visual = CharacterModel.new()
 	add_child(visual)
 	visual.setup(MODELS[k])
+	preload("res://scripts/actors/style_cast.gd").dress(visual,k)
 	match k:
 		"spearman":
 			max_hp = 4.0

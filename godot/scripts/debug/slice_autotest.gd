@@ -41,8 +41,10 @@ func _physics_process(_dt: float) -> void:
 			penetrations += 1
 			if penetrations < 6:
 				print("PHYSICS_FAIL ", actor.name, " u=", actor.u, " pos=", actor.global_position)
+	var seen_positions: Dictionary = {}
 	for p in level.occlusion.targets():
 		var k: Vector3 = p.snapped(Vector3.ONE)
+		seen_positions[k] = true
 		if not stable_targets.has(k):
 			stable_targets[k] = t
 		elif t - float(stable_targets[k]) > 0.4:
@@ -51,14 +53,22 @@ func _physics_process(_dt: float) -> void:
 				if not blocked_since.has(k):
 					blocked_since[k] = t
 				elif t - float(blocked_since[k]) > 0.4:
+					print("OPAQUE_FAIL position=",p," camera=",level.camera.global_position)
 					opaque_failures += 1
 			else:
 				blocked_since.erase(k)
+	# A departed target cannot remain continuously blocked at its old snapped position.
+	for k in blocked_since.keys():
+		if not seen_positions.has(k):blocked_since.erase(k)
 
 
 func _ready() -> void:
 	level = get_parent()
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	shots_dir = level.args.get("shots", shots_dir)
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	get_viewport().scaling_3d_scale = float(level.args.get("scale", "1.0"))
+	seed(13000310)
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(shots_dir))
 	run.call_deferred()
 

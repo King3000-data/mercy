@@ -1,0 +1,15 @@
+{
+  "archive": "C:\\Projects\\Personal\\Games\\mercy\\godot\\builds\\MERCY-windows-v0.2.zip",
+  "bytes": 589211057,
+  "sha256": "1310a68fcd76b7b98aef320953e65143ca898f513529d3eb038d8c391f21047f",
+  "members": [
+    "MERCY-v0.2/MERCY.exe",
+    "MERCY-v0.2/MERCY.pck",
+    "MERCY-v0.2/README.txt",
+    "MERCY-v0.2/CREDITS.md",
+    "MERCY-v0.2/OFL-GrenzeGotisch.txt"
+  ],
+  "crc": "PASS",
+  "extracted_bytes_match": true,
+  "extracted_executable": "C:\\Users\\Jared King\\AppData\\Local\\hermes\\cache\\scratch\\style-belmont\\package-verify\\MERCY-v0.2\\MERCY.exe"
+}

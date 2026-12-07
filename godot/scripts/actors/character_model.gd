@@ -109,4 +109,7 @@ func set_tint(c: Color, amount: float) -> void:
 
 func set_override(mat: Material) -> void:
 	for m in meshes:
+		# A full override replaces per-surface overrides, not a second override tier.
+		for surface in m.get_surface_override_material_count():
+			m.set_surface_override_material(surface, null)
 		(m as MeshInstance3D).material_override = mat

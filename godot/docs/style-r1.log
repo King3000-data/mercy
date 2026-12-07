@@ -1,0 +1,5 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.323 - Forward+ - Using Device #0: Intel - Intel(R) Iris(R) Xe Graphics
+
+ENV_STATS { "meshes": 93, "instances": 2051 } missing=[]
+STYLE_CAPTURE res://docs/shots/style_r1.png size=(2002, 1127) p50_ms=30.531 p90_ms=31.345 p99_ms=32.182 draws=239.0 prims=426634.0

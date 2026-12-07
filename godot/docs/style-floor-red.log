@@ -1,0 +1,6 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+  FAIL test_style_fade.gd::test_piazza_and_verges_are_not_occluders
+         - horizontal playfield and low ground cover never fade expected 0 got 4
+  ok   test_style_fade.gd::test_painted_occluders_fade_without_losing_shader (3)
+RESULT 2 tests, 1 failed, 4 asserts, 0.1 s

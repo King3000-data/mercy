@@ -1,0 +1,6 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+  FAIL test_style_environment.gd::test_painted_environment_stays_free_of_volume_and_ssil
+         - preset must not re-enable volume over painted sky expected false got true
+         - painted light does not use SSAO expected false got true
+RESULT 1 tests, 1 failed, 3 asserts, 0.0 s

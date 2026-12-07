@@ -155,6 +155,15 @@ func _convert_materials(mi: MeshInstance3D) -> void:
 		if role != "skin" and src.roughness_texture:
 			sm.set_shader_parameter("rough_tex", src.roughness_texture)
 			sm.set_shader_parameter("has_rough", true)
+		if mi.name == "tomas_tunic":
+			# Re-fitted garment uses different UVs: never sample the old cutout atlas.
+			var white := Image.create(1,1,false,Image.FORMAT_RGBA8)
+			white.fill(Color.WHITE)
+			sm.set_shader_parameter("albedo_tex",ImageTexture.create_from_image(white))
+			sm.set_shader_parameter("dye",Color("826349"))
+			sm.set_shader_parameter("has_normal",false)
+			sm.set_shader_parameter("has_rough",false)
+		# Screen-space depth ink handles contours without extra skinned next-pass RIDs.
 		mi.set_surface_override_material(i, sm)
 
 # ---------------------------------------------------------------- weapons

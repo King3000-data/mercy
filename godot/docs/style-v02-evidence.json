@@ -1,0 +1,66 @@
+{
+  "images": {
+    "style_gate_final.png": {
+      "size": [
+        1600,
+        900
+      ],
+      "sha256": "a0e54eede287cc113c7a2b34d547263635c5ca88d502630c9016a16c927ae70e"
+    },
+    "style_piazza_final.png": {
+      "size": [
+        1600,
+        900
+      ],
+      "sha256": "64d9d18bf54a15038dde1d5b7b758b8d6953ba48307c1e39197cbf223727324a"
+    },
+    "style_wallwalk_final.png": {
+      "size": [
+        1600,
+        900
+      ],
+      "sha256": "43d80e207026d3ba2827bc93f4c3b325283956177ec0e7bd5c250ac3fa8c1ac7"
+    },
+    "style_combat_final.png": {
+      "size": [
+        1600,
+        900
+      ],
+      "sha256": "99b0319eef0bfb54e559cb9f5d6d5661e68dcb52af4dbe85049edf7f4cdfb3bf"
+    }
+  },
+  "logs": {
+    "style-v02-verified.log": [
+      "PERF frames=6465 avg_ms=14.84 p50=12.99 p95=21.35 p99=31.63 max=604.01 fps_log=[22.0, 68.0, 68.0, 68.0, 68.0, 69.0, 27.0, 58.0, 83.0, 94.0, 65.0, 70.0, 85.0, 93.0, 88.0, 92.0, 92.0, 92.0, 66.0, 59.0, 83.0, 49.0, 88.0, 92.0, 90.0, 89.0, 44.0, 93.0, 90.0, 87.0, 89.0, 98.0, 93.0, 87.0, 83.0, 84.0, 48.0, 80.0, 84.0, 69.0, 70.0, 83.0, 62.0, 65.0, 51.0, 31.0, 50.0, 58.0, 67.0, 56.0, 74.0, 84.0, 84.0, 83.0, 69.0, 45.0, 70.0, 89.0, 82.0, 60.0, 54.0, 59.0, 73.0, 77.0, 40.0, 82.0, 70.0, 57.0, 55.0, 53.0, 52.0, 51.0, 48.0, 51.0, 54.0, 59.0, 58.0, 76.0, 63.0, 59.0, 57.0, 50.0, 51.0, 50.0, 52.0, 49.0, 48.0, 49.0, 47.0, 49.0]",
+      "PHYSICS checks=584 penetrations=0; OCCLUSION checks=616 opaque_failures=0",
+      "COMPLETE=true boss=true"
+    ],
+    "style-fork-input-release.log": [
+      "FORK_INPUT_ENTER true",
+      "FORK_LEG action=move_right passed=true u=51.2518926894607 pos=(21.6401, 11.03787, 53.77221)",
+      "FORK_LEG action=move_left passed=true u=0.44278779009646 pos=(38.58821, 1.488344, 14.38475)",
+      "FORK_INPUT_RETURN true",
+      "FORK_COMPLETE continuous=true ascent=true descent=true main_u=48.2402830192168"
+    ],
+    "style-gate-final.log": [
+      "STYLE_CAPTURE C:/Projects/Personal/Games/mercy/godot/docs/shots/style_gate_final.png size=(1600, 900) p50_ms=10.356 p90_ms=11.893 p99_ms=13.073 draws=354.0 prims=446348.0"
+    ],
+    "style-piazza-final.log": [
+      "STYLE_CAPTURE C:/Projects/Personal/Games/mercy/godot/docs/shots/style_piazza_final.png size=(1600, 900) p50_ms=10.252 p90_ms=11.451 p99_ms=12.665 draws=389.0 prims=437659.0"
+    ],
+    "style-wallwalk-final.log": [
+      "STYLE_CAPTURE C:/Projects/Personal/Games/mercy/godot/docs/shots/style_wallwalk_final.png size=(1600, 900) p50_ms=11.268 p90_ms=12.806 p99_ms=13.795 draws=181.0 prims=445386.0"
+    ],
+    "style-export-v02.log": []
+  },
+  "binaries": {
+    "MERCY.exe": {
+      "bytes": 109136896,
+      "sha256": "ad9616266c7c7cc2bbe4066d95ff8ea2b5e83d150dfdadefa7c7061db4762516"
+    },
+    "MERCY.pck": {
+      "bytes": 645119860,
+      "sha256": "1b8ea762aae4a1b3bb42a7396bdd1e8987c800a5ea0747e36f9fdb333e11d580"
+    }
+  }
+}

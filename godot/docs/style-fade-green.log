@@ -1,0 +1,4 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+  ok   test_style_fade.gd::test_painted_occluders_fade_without_losing_shader (3)
+RESULT 1 tests, 0 failed, 3 asserts, 0.0 s

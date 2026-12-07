@@ -9,12 +9,11 @@ var buttons: VBoxContainer
 var info: Label
 var controls: Label
 var loading: Label
-var display_font: SystemFont
+var display_font: Font
 
 
 func _ready() -> void:
-	display_font = SystemFont.new()
-	display_font.font_names = PackedStringArray(["Palatino Linotype", "Georgia", "DejaVu Serif"])
+	display_font = load("res://assets/fonts/title.ttf")
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	Engine.time_scale = 1.0
 	get_tree().paused = false
@@ -37,13 +36,19 @@ func _ready() -> void:
 	grad.stretch_mode = TextureRect.STRETCH_SCALE
 	grad.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	add_child(grad)
+	var ornament := TextureRect.new()
+	ornament.set_anchors_preset(Control.PRESET_FULL_RECT)
+	ornament.texture = load("res://assets/ui/style_frame.svg")
+	ornament.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	ornament.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(ornament)
 	var title := _label("MERCY", 150, GOLD)
 	title.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	title.position = Vector2(-600, 120)
 	title.size = Vector2(1200, 180)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	add_child(title)
-	var sub := _label("Tuscany  ·  Holy Week, 1300", 32, Color(0.9, 0.85, 0.75))
+	var sub := _label("Tuscany  ·  Lent, 1300", 32, Color(0.9, 0.85, 0.75))
 	sub.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	sub.position = Vector2(-600, 300)
 	sub.size = Vector2(1200, 50)
@@ -91,7 +96,7 @@ func _ready() -> void:
 	controls.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	controls.visible = false
 	add_child(controls)
-	var ver := _label("Vertical slice v0.1  ·  Godot %s" % Engine.get_version_info().string, 18, Color(0.6, 0.56, 0.5))
+	var ver := _label("Style candidate v0.2  ·  Godot %s" % Engine.get_version_info().string, 18, Color(0.6, 0.56, 0.5))
 	ver.position = Vector2(24, 1040)
 	add_child(ver)
 	loading = _label("", 34, GOLD)
@@ -105,9 +110,20 @@ func _ready() -> void:
 	Devices.device_changed.connect(func(_d): controls.text = SliceHud.controls_text())
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("autotest") or a == "newgame":
-			_new_game.call_deferred()
+			_qa_new_game.call_deferred()
 			break
 
+
+func _qa_new_game() -> void:
+	var folder := ""
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("shots="):folder=arg.trim_prefix("shots=")
+	await get_tree().create_timer(1.0).timeout
+	if folder != "":
+		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(folder))
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png(folder.path_join("slice_00_menu.png"))
+	_new_game()
 
 func _label(t: String, size: int, c: Color) -> Label:
 	var l := Label.new()

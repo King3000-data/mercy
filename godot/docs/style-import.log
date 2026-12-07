@@ -1,0 +1,201 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[   0% ] first_scan_filesystem | Started Project initialization (5 steps)
+[   0% ] first_scan_filesystem | Scanning file structure...
+[  16% ] first_scan_filesystem | Loading global class names...
+[  33% ] first_scan_filesystem | Verifying GDExtensions...
+[  50% ] first_scan_filesystem | Creating autoload scripts...
+[  66% ] first_scan_filesystem | Initializing plugins...
+[  83% ] first_scan_filesystem | Starting file scan...
+[ DONE ] first_scan_filesystem
+
+[   0% ] update_scripts_classes | Started Registering global classes... (24 steps)
+[   0% ] update_scripts_classes | EliasLook
+[   4% ] update_scripts_classes | 
+[   8% ] update_scripts_classes | 
+[  12% ] update_scripts_classes | 
+[  16% ] update_scripts_classes | 
+[  20% ] update_scripts_classes | 
+[  24% ] update_scripts_classes | Enemy
+[  28% ] update_scripts_classes | OccluderFade
+[  32% ] update_scripts_classes | SliceLevel
+[  36% ] update_scripts_classes | 
+[  40% ] update_scripts_classes | 
+[  44% ] update_scripts_classes | 
+[  48% ] update_scripts_classes | 
+[  52% ] update_scripts_classes | DialogueBox
+[  56% ] update_scripts_classes | 
+[  60% ] update_scripts_classes | SliceHud
+[  64% ] update_scripts_classes | GameClock
+[  68% ] update_scripts_classes | 
+[  72% ] update_scripts_classes | 
+[  76% ] update_scripts_classes | 
+[  80% ] update_scripts_classes | 
+[  84% ] update_scripts_classes | 
+[  88% ] update_scripts_classes | 
+[  92% ] update_scripts_classes | 
+[ DONE ] update_scripts_classes
+
+[   0% ] _update_scan_actions | Started Scanning actions... (40 steps)
+[   0% ] _update_scan_actions | tension.ogg
+[   2% ] _update_scan_actions | title.ttf
+[   4% ] _update_scan_actions | style_frame.svg
+[   7% ] _update_scan_actions | slice_01_porta_franca.png
+[   9% ] _update_scan_actions | slice_02_tomas_dialogue.png
+[  12% ] _update_scan_actions | slice_03_tomas_portrait2.png
+[  14% ] _update_scan_actions | slice_04_sword_card.png
+[  17% ] _update_scan_actions | slice_05_remnant_fight.png
+[  19% ] _update_scan_actions | slice_06_shrine_save.png
+[  21% ] _update_scan_actions | slice_07_demon_manifestation.png
+[  24% ] _update_scan_actions | slice_08_demon_broken.png
+[  26% ] _update_scan_actions | slice_09_expulsus.png
+[  29% ] _update_scan_actions | slice_10_remnant_lane.png
+[  31% ] _update_scan_actions | slice_11_corrado.png
+[  34% ] _update_scan_actions | slice_12_after_boss.png
+[  36% ] _update_scan_actions | slice_13_end_card.png
+[  39% ] _update_scan_actions | menu-native.png
+[  41% ] _update_scan_actions | slice_01_porta_franca.png
+[  43% ] _update_scan_actions | slice_02_tomas_dialogue.png
+[  46% ] _update_scan_actions | slice_03_tomas_portrait2.png
+[  48% ] _update_scan_actions | slice_04_sword_card.png
+[  51% ] _update_scan_actions | slice_05_remnant_fight.png
+[  53% ] _update_scan_actions | slice_06_shrine_save.png
+[  56% ] _update_scan_actions | slice_07_demon_manifestation.png
+[  58% ] _update_scan_actions | slice_08_demon_broken.png
+[  60% ] _update_scan_actions | slice_09_expulsus.png
+[  63% ] _update_scan_actions | slice_10_remnant_lane.png
+[  65% ] _update_scan_actions | slice_11_corrado.png
+[  68% ] _update_scan_actions | slice_12_after_boss.png
+[  70% ] _update_scan_actions | slice_13_end_card.png
+[  73% ] _update_scan_actions | lookdev_A_realistic.png
+[  75% ] _update_scan_actions | lookdev_B_painted.png
+[  78% ] _update_scan_actions | lookdev_compare.png
+[  80% ] _update_scan_actions | lookdev_compare_preview.png
+[  82% ] _update_scan_actions | lookdev_C_belmont.png
+[  85% ] _update_scan_actions | style_r1.png
+[  87% ] _update_scan_actions | style_r2.png
+[  90% ] _update_scan_actions | style_r3.png
+[  92% ] _update_scan_actions | style_r4.png
+[  95% ] _update_scan_actions | style_r5.png
+[ DONE ] _update_scan_actions
+
+[   0% ] reimport | Started (Re)Importing Assets (39 steps)
+[   0% ] reimport | Preparing files to reimport...
+[   2% ] reimport | Preparing files to reimport...
+[   5% ] reimport | Preparing files to reimport...
+[   7% ] reimport | Preparing files to reimport...
+[  10% ] reimport | Preparing files to reimport...
+[  12% ] reimport | Preparing files to reimport...
+[  15% ] reimport | Preparing files to reimport...
+[  17% ] reimport | Preparing files to reimport...
+[  20% ] reimport | Preparing files to reimport...
+[  22% ] reimport | Preparing files to reimport...
+[  25% ] reimport | Preparing files to reimport...
+[  27% ] reimport | Preparing files to reimport...
+[  30% ] reimport | Preparing files to reimport...
+[  32% ] reimport | Preparing files to reimport...
+[  35% ] reimport | Preparing files to reimport...
+[  37% ] reimport | Preparing files to reimport...
+[  40% ] reimport | Preparing files to reimport...
+[  42% ] reimport | Preparing files to reimport...
+[  45% ] reimport | Preparing files to reimport...
+[  47% ] reimport | Preparing files to reimport...
+[  50% ] reimport | Preparing files to reimport...
+[  52% ] reimport | Preparing files to reimport...
+[  55% ] reimport | Preparing files to reimport...
+[  57% ] reimport | Preparing files to reimport...
+[  60% ] reimport | Preparing files to reimport...
+[  62% ] reimport | Preparing files to reimport...
+[  65% ] reimport | Preparing files to reimport...
+[  67% ] reimport | Preparing files to reimport...
+[  70% ] reimport | Preparing files to reimport...
+[  72% ] reimport | Preparing files to reimport...
+[  75% ] reimport | Preparing files to reimport...
+[  77% ] reimport | Preparing files to reimport...
+[  80% ] reimport | Preparing files to reimport...
+[  82% ] reimport | Preparing files to reimport...
+[  85% ] reimport | Preparing files to reimport...
+[  87% ] reimport | Preparing files to reimport...
+[  90% ] reimport | Preparing files to reimport...
+[  92% ] reimport | Preparing files to reimport...
+[  95% ] reimport | Preparing files to reimport...
+[   0% ] reimport | Executing pre-reimport operations...
+[   0% ] reimport | title.ttf
+[   2% ] reimport | title.ttf
+[   5% ] reimport | slice_05_remnant_fight.png
+[   5% ] reimport | slice_05_remnant_fight.png
+[   5% ] reimport | slice_05_remnant_fight.png
+[   5% ] reimport | slice_05_remnant_fight.png
+[   5% ] reimport | slice_05_remnant_fight.png
+[   5% ] reimport | slice_05_remnant_fight.png
+[   5% ] reimport | slice_05_remnant_fight.png
+[   7% ] reimport | slice_06_shrine_save.png
+[  10% ] reimport | slice_07_demon_manifestation.png
+[  12% ] reimport | slice_08_demon_broken.png
+[  15% ] reimport | slice_09_expulsus.png
+[  17% ] reimport | slice_10_remnant_lane.png
+[  20% ] reimport | slice_11_corrado.png
+[  22% ] reimport | slice_12_after_boss.png
+[  25% ] reimport | slice_13_end_card.png
+[  27% ] reimport | lookdev_A_realistic.png
+[  27% ] reimport | lookdev_A_realistic.png
+[  27% ] reimport | lookdev_A_realistic.png
+[  27% ] reimport | lookdev_A_realistic.png
+[  30% ] reimport | lookdev_B_painted.png
+[  30% ] reimport | lookdev_B_painted.png
+[  32% ] reimport | lookdev_compare.png
+[  32% ] reimport | lookdev_compare.png
+[  35% ] reimport | lookdev_compare_preview.png
+[  35% ] reimport | lookdev_compare_preview.png
+[  35% ] reimport | lookdev_compare_preview.png
+[  35% ] reimport | lookdev_compare_preview.png
+[  35% ] reimport | lookdev_compare_preview.png
+[  37% ] reimport | lookdev_C_belmont.png
+[  40% ] reimport | style_r1.png
+[  42% ] reimport | style_r2.png
+[  42% ] reimport | style_r2.png
+[  45% ] reimport | style_r3.png
+[  47% ] reimport | style_r4.png
+[  50% ] reimport | style_r5.png
+[  50% ] reimport | style_r5.png
+[  52% ] reimport | style_frame.svg
+[  52% ] reimport | style_frame.svg
+[  55% ] reimport | slice_01_porta_franca.png
+[  55% ] reimport | slice_01_porta_franca.png
+[  57% ] reimport | slice_02_tomas_dialogue.png
+[  60% ] reimport | slice_03_tomas_portrait2.png
+[  62% ] reimport | slice_04_sword_card.png
+[  62% ] reimport | slice_04_sword_card.png
+[  62% ] reimport | slice_04_sword_card.png
+[  65% ] reimport | slice_05_remnant_fight.png
+[  67% ] reimport | slice_06_shrine_save.png
+[  70% ] reimport | slice_07_demon_manifestation.png
+[  72% ] reimport | slice_08_demon_broken.png
+[  72% ] reimport | slice_08_demon_broken.png
+[  75% ] reimport | slice_09_expulsus.png
+[  77% ] reimport | slice_10_remnant_lane.png
+[  80% ] reimport | slice_11_corrado.png
+[  82% ] reimport | slice_12_after_boss.png
+[  85% ] reimport | slice_13_end_card.png
+[  85% ] reimport | slice_13_end_card.png
+[  87% ] reimport | menu-native.png
+[  90% ] reimport | slice_01_porta_franca.png
+[  90% ] reimport | slice_01_porta_franca.png
+[  92% ] reimport | slice_02_tomas_dialogue.png
+[  95% ] reimport | slice_03_tomas_portrait2.png
+[  95% ] reimport | slice_03_tomas_portrait2.png
+[  95% ] reimport | slice_03_tomas_portrait2.png
+[  95% ] reimport | slice_03_tomas_portrait2.png
+[  95% ] reimport | slice_03_tomas_portrait2.png
+[  97% ] reimport | Finalizing Asset Import...
+[ DONE ] reimport
+
+[   0% ] reimport | Started (Re)Importing Assets (39 steps)
+[   0% ] reimport | Executing post-reimport operations...
+[ DONE ] reimport
+
+[   0% ] loading_editor_layout | Started Loading editor (5 steps)
+[   0% ] loading_editor_layout | Loading editor layout...
+[  16% ] loading_editor_layout | Loading docks...
+[ DONE ] loading_editor_layout
+

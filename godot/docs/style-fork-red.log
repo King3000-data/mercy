@@ -1,0 +1,5 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+  FAIL test_style_fork.gd::test_wallwalk_branches_without_a_spawn_gap
+         - wall-walk route exists
+RESULT 1 tests, 1 failed, 1 asserts, 1.2 s

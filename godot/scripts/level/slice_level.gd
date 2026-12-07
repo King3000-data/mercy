@@ -56,6 +56,7 @@ var _fps_t := 0.0
 var _ambient_u := -1.0
 var auto: Node = null
 var occlusion: OccluderFade
+var style_fork: Node3D
 
 
 func _ready() -> void:
@@ -79,9 +80,21 @@ func _ready() -> void:
 	SaveSystem.state["location"] = "Monteriggioni"
 	SaveSystem.state["chapter"] = "Slice: The Remnant at the gate"
 	SaveSystem.state["date_label"] = "Thursday 10 March 1300"
+	if args.has("styleout"):
+		StoryState.set_flag("slice_intro_seen")
+		StoryState.set_flag("slice_tomas_done")
 	if not StoryState.flag("slice_intro_seen"):
 		_intro_card()
-	if args.has("autotest"):
+	if args.has("banishtest"):
+		auto = preload("res://scripts/debug/style_banish_test.gd").new()
+		add_child(auto)
+	elif args.has("forktest"):
+		auto = preload("res://scripts/debug/style_fork_test.gd").new()
+		add_child(auto)
+	elif args.has("styleout"):
+		auto = preload("res://scripts/debug/style_capture.gd").new()
+		add_child(auto)
+	elif args.has("autotest"):
 		auto = preload("res://scripts/debug/slice_autotest.gd").new()
 		add_child(auto)
 
@@ -100,29 +113,40 @@ func _build_world() -> void:
 	if args.get("veg", "0") == "0":
 		env.set("build_vegetation", false)
 	add_child(env)
+	preload("res://scripts/world/style_world.gd").apply(env)
 	if env.has_method("height_at"):
 		rail.sample_heights(Callable(env, "height_at"), 2)
-	u_max = minf(rail.length - 2.0, 219.0) # v0.1 ends on the inner side of the north gate
+	u_max = minf(rail.length - 2.0, 219.0)
+	var dressing := preload("res://scripts/world/style_dressing.gd").new()
+	env.add_child(dressing)
+	dressing.build(self, lay)
+	style_fork = preload("res://scripts/level/style_fork.gd").new()
+	env.add_child(style_fork)
+	style_fork.build(self)
 	# lighting
 	world_env = WorldEnvironment.new()
 	var e := Environment.new()
+	e.set_meta("painted_style", true)
 	var sky := Sky.new()
 	var psm := ProceduralSkyMaterial.new()
 	sky.sky_material = psm
 	e.sky = sky
 	e.background_mode = Environment.BG_SKY
-	e.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	e.ambient_light_sky_contribution = 0.85
+	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	e.ambient_light_color = Color(0.68, 0.60, 0.78)
+	e.ambient_light_sky_contribution = 0.15
 	e.tonemap_mode = Environment.TONE_MAPPER_ACES
 	e.tonemap_white = 6.0
-	e.ssao_enabled = true
-	e.ssao_intensity = 1.4
+	e.ssao_enabled = false
+	e.ssil_enabled = false
+	e.volumetric_fog_enabled = false
 	e.glow_enabled = true
 	e.glow_intensity = 0.5
 	e.glow_bloom = 0.05
 	e.fog_enabled = true
-	e.fog_density = 0.00025
-	e.fog_aerial_perspective = 0.08
+	e.fog_density = 0.000035
+	e.fog_aerial_perspective = 0.0
+	e.fog_sky_affect = 0.08
 	e.volumetric_fog_density = 0.00015
 	e.adjustment_enabled = true
 	e.adjustment_contrast = 1.12
@@ -142,6 +166,18 @@ func _build_world() -> void:
 	add_child(clock)
 	clock.hour = float(SaveSystem.state.get("clock", {}).get("hour", 16.5))
 	clock.bind(sun, e, psm)
+	var painted_sky := ShaderMaterial.new()
+	painted_sky.shader = preload("res://shaders/lookdev/lookdev_sky.gdshader")
+	painted_sky.set_shader_parameter("mid_col", Color("a88c9e"))
+	painted_sky.set_shader_parameter("cloud_cover", 0.42)
+	painted_sky.set_shader_parameter("cloud_scale", 0.7)
+	sky.sky_material = painted_sky
+	var fill := DirectionalLight3D.new()
+	fill.name = "VioletBounce"
+	fill.rotation_degrees = Vector3(-25, 160, 0)
+	fill.light_color = Color("a9a0ce")
+	fill.light_energy = 0.7
+	add_child(fill)
 
 
 func _build_player() -> void:
@@ -165,6 +201,7 @@ func _build_camera() -> void:
 	cam.current = true
 	add_child(cam)
 	Game.camera = cam
+	preload("res://scripts/world/style_world.gd").ink_camera(cam)
 
 
 func _build_ui() -> void:
@@ -237,6 +274,9 @@ func _build_tomas() -> void:
 	tomas = CharacterModel.new()
 	add_child(tomas)
 	tomas.setup("res://assets/characters/tomas/tomas.glb", ["Idle", "Idle_Talking", "Walk"])
+	var materials := EliasLook.new()
+	for mi in tomas.meshes:materials._convert_materials(mi)
+	materials.free()
 	tomas.global_position = rail.pos(tomas_u, 0.0)
 	var t := rail.tangent(tomas_u) * -1.0
 	tomas.rotation.y = atan2(t.x, t.z)
@@ -290,6 +330,9 @@ func _physics_process(delta: float) -> void:
 	if player == null:
 		return
 	_update_camera(delta)
+	style_fork.update(delta)
+	if style_fork.active:
+		return
 	_beats()
 	_music()
 	_shrine_check(delta)
@@ -326,17 +369,15 @@ func _process(delta: float) -> void:
 func _update_camera(delta: float) -> void:
 	var lead := player.facing * 1.6
 	cam_u = lerpf(cam_u, player.u + lead, 1.0 - exp(-delta * 3.2))
-	var focus := rail.pos(cam_u, player.lat, player.y + 1.25)
-	var side := rail.side(cam_u)
-	var dist := 10.5 if active_enc < 0 or ENCOUNTERS[active_enc].id != "corrado" else 12.0
-	var want := focus + side * dist + Vector3.UP * 2.2
-	cam.global_position = cam.global_position.lerp(want, 1.0 - exp(-delta * 6.0)) if cam.global_position.length() > 0.01 else want
-	if cam.global_position.distance_to(want) > 15.0:
-		cam.global_position = want
+	var frame: Dictionary = preload("res://scripts/camera/side_on_frame.gd").solve(rail, cam_u, player.y, player.lat)
+	var focus: Vector3 = frame.focus
+	# Smooth arc position, not a world-space chord: never introduce a diagonal camera on bends.
+	cam.global_position = frame.eye
+	cam.fov = frame.fov
 	cam.look_at(focus, Vector3.UP)
 	# cut-away: everything nearer than ~3 m in front of the player is clipped (street-side houses)
 	cam.near = 0.08
-	cam.far = 900.0
+	cam.far = 32000.0
 	if cam_shake > 0.0:
 		cam.h_offset = randf_range(-1.0, 1.0) * cam_shake * 0.18
 		cam.v_offset = randf_range(-1.0, 1.0) * cam_shake * 0.18

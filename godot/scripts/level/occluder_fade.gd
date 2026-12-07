@@ -16,7 +16,7 @@ func setup(lvl: Node3D, cam: Camera3D, environment: Node3D) -> void:
 		if not (n is MeshInstance3D or n is MultiMeshInstance3D):
 			continue
 		var path := str(n.get_path()).to_lower()
-		if path.contains("terrain") or path.contains("street") or path.contains("field") or path.contains("ground") or path.contains("backdrop"):
+		if path.contains("terrain") or path.contains("street") or path.contains("field") or path.contains("ground") or path.contains("backdrop") or path.contains("piazza") or str(n.name) in ["grass", "flowers", "verge_stone"]:
 			continue
 		var mesh: Mesh = n.mesh if n is MeshInstance3D else n.multimesh.mesh
 		if mesh == null:
@@ -53,7 +53,7 @@ func _process(delta: float) -> void:
 			e.target = 1.0
 			for p in points:
 				# Broad phase includes roofs/edges, so telegraphs are never narrowly missed by one ray.
-				if e.box.intersects_segment(camera.global_position, p) != null:
+				if e.box.grow(0.35).intersects_segment(camera.global_position, p) != null:
 					e.target = 0.12
 					break
 	for e in entries:
@@ -61,10 +61,13 @@ func _process(delta: float) -> void:
 			continue
 		if e.mats.is_empty():
 			_make_local_materials(e)
-		e.alpha = move_toward(e.alpha, e.target, delta * 5.0)
+		e.alpha = move_toward(e.alpha, e.target, delta * (9.0 if e.target < e.alpha else 2.0))
 		for m in e.mats:
-			m.albedo_color.a = e.alpha * float(m.get_meta("base_alpha", 1.0))
-			m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA if e.alpha < 0.999 else int(m.get_meta("base_transparency", BaseMaterial3D.TRANSPARENCY_DISABLED))
+			if m is ShaderMaterial:
+				m.set_shader_parameter("fade_alpha", e.alpha)
+			else:
+				m.albedo_color.a = e.alpha * float(m.get_meta("base_alpha", 1.0))
+				m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA if e.alpha < 0.999 else int(m.get_meta("base_transparency", BaseMaterial3D.TRANSPARENCY_DISABLED))
 
 func _make_local_materials(e: Dictionary) -> void:
 	var n: GeometryInstance3D = e.node
@@ -73,11 +76,15 @@ func _make_local_materials(e: Dictionary) -> void:
 		n.multimesh.mesh = n.multimesh.mesh.duplicate()
 	for i in e.mesh.get_surface_count():
 		var original: Material = n.get_active_material(i) if n is MeshInstance3D else n.multimesh.mesh.surface_get_material(i)
-		if not original is BaseMaterial3D:
+		var m: Material
+		if original is ShaderMaterial and original.get_meta("style_painted", false):
+			m = original.duplicate()
+		elif original is BaseMaterial3D:
+			m = original.duplicate()
+			m.set_meta("base_transparency", original.transparency)
+			m.set_meta("base_alpha", original.albedo_color.a)
+		else:
 			continue
-		var m: BaseMaterial3D = original.duplicate()
-		m.set_meta("base_transparency", original.transparency)
-		m.set_meta("base_alpha", original.albedo_color.a)
 		if n is MeshInstance3D:
 			n.set_surface_override_material(i, m)
 		else:

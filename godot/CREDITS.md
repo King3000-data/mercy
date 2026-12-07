@@ -528,3 +528,12 @@ All files in `assets/audio/sfx/<group>/` were edited, layered and loudness-norma
 
 Legacy files kept in `assets/audio/sfx/*.ogg` (bell.ogg = church-bell by qubodup, CC BY-SA 3.0; fire_roar.ogg = fire-loop by qubodup, CC BY 3.0; crickets.ogg = dklon, CC BY 3.0; fire_loop (pagdev), pops, snap1-4, creak1-2, collapse, wind, crows = CC0, see game/audio/sfx/CREDITS.md) are unchanged.
 <!-- SFX-CREDITS-END -->
+
+## v0.2 side-on painted-style pass
+
+- Grenze Gotisch: Copyright 2020 The Grenze Gotisch Project Authors; SIL Open Font License 1.1. Source: https://github.com/Omnibus-Type/Grenze-Gotisch (distributed via Google Fonts). Unmodified variable font in `assets/fonts/title.ttf`; license in `assets/fonts/OFL-GrenzeGotisch.txt`.
+- Procedural painted-world/depth-ink shaders, style foliage, wall-access reconstruction, period cast equipment, coif repair, and Gothic UI ornament: original MERCY project work. Existing CC0 human bases and animation credits above remain applicable; edited geometry is not a new third-party asset.
+- Elias, Tomas and Corrado portraits are rendered from the project's credited 3D characters, not generative-AI images.
+- Castlevania: Belmont's Curse official publicity screenshots are used **only in internal comparison documentation** for visual criticism, copyright KONAMI / Evil Empire / Motion Twin and their respective owners. They are not CC assets, are not used as game art, and are excluded from the distributable. No characters, logos or level designs are reproduced in the game.
+- Timber wall-access spur is an explicitly interpretive playable reconstruction, not a documented surviving 1300 stair. See `docs/style-guide-belmont.md` and the existing historical research for evidence versus interpretation.
+

@@ -1,0 +1,8 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+  FAIL test_style_cast.gd::test_remnant_uses_modular_period_character
+         - spearman must not ship the UAL placeholder
+         - crossbow must not ship the UAL placeholder
+         - corrado must not ship the UAL placeholder
+         - larva must not ship the UAL placeholder
+RESULT 1 tests, 1 failed, 8 asserts, 0.4 s

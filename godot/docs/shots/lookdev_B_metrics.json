@@ -1,0 +1,15 @@
+{
+	"cpu_ms_median": 1.2840000371933,
+	"device": "Intel(R) Iris(R) Xe Graphics",
+	"fps_from_median": 26.8622236548742,
+	"frame_ms_median": 37.227,
+	"frame_ms_p90": 38.633,
+	"gpu_ms_median": 36.4440002441406,
+	"gpu_ms_p90": 37.617000579834,
+	"look": "B",
+	"resolution": [
+		1920,
+		1080
+	],
+	"samples": 240
+}
