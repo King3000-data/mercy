@@ -2,7 +2,7 @@
 
 ## 1. Title menu
 - **A live 3D scene behind the menu,** not a static image. It changes with the furthest progress on the profile:
-  - New profile: the nave of Santa Lucia at night, one lamp burning before the aumbry, snow-light through the windows (March), the veil before the sanctuary.
+  - New profile: the nave of Santa Maria Assunta at night, one lamp burning before the aumbry, snow-light through the windows (March), the veil before the sanctuary.
   - After Act 1: the burning valley at dawn, seen from the Valcorvo walls.
   - After any ending: Rome at Easter morning from the Gianicolo; bells far off.
   - The camera drifts slowly. No characters pose for it.

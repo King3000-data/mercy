@@ -34,7 +34,7 @@ All dates use the **Julian calendar**, which Italy used in 1300. Modern equivale
 | 28 Feb | Sun | Lent I (*Invocabit*) | Some churches veil crosses from this day (Durandus). |
 | 2, 4, 5 Mar | Wed, Fri, Sat | Lenten Ember Days | |
 | 6 Mar | Sun | Lent II (*Reminiscere*) | |
-| **10 Mar** | **Thu** | Thursday after Lent II | **PROLOGUE: the night vigil at St Lucy's** |
+| **10 Mar** | **Thu** | Thursday after Lent II | **PROLOGUE: the night vigil at Santa Maria Assunta** |
 | 13 Mar | Sun | Lent III (*Oculi*) | Elias hears Sunday Mass in Siena. |
 | 20 Mar | Sun | Lent IV (*Laetare*) | Rose day; the hardship of Lent is relaxed for one day. |
 | 25 Mar | Fri | Annunciation | Falls in Lent; kept as a feast. Elias is in Assisi. |
@@ -55,7 +55,7 @@ Weekdays were computed from Julian Day Numbers and cross-checked: 22 Feb 1300 = 
 | | |
 |---|---|
 | Liturgical day | Thursday in the second week of Lent (a Lenten feria) |
-| Place | Pieve of Santa Lucia, Valcorvo (fictional *castello* on the real Montagnola Senese, about 4 km west of Monteriggioni; see 07) |
+| Place | Pieve of Santa Maria Assunta: the real church of Monteriggioni, set for now in Valcorvo (the fictional *castello* modelled on Monteriggioni; whether the village becomes Monteriggioni itself is *pending*, README). The patronal feast, the Assumption on 15 Aug, falls outside the game's calendar |
 | Approx. sunset | ~18:15 local solar time (equinox fell about 12 March Julian; approximate, not astronomically verified) |
 | Compline | Sung by Anselm at nightfall. The church is then left to Elias, who has asked to keep a night of prayer before the journey. |
 | The attack | About the third hour of the night (~21:00) |
@@ -65,7 +65,7 @@ Weekdays were computed from Julian Day Numbers and cross-checked: 22 Feb 1300 = 
 **What is true in the church that night (corrects the demo):**
 - **Bells ring normally in Lent.** They fall silent only from the Gloria of Holy Thursday to the Gloria of the Vigil. The ominous bell works on a different logic: "No one rings at this hour, and no one is at the rope." The demo's lines at `church.js:706`, `game.js:1177` and the old "Holy Thursday" card at `church.js:666` must change (see 14).
 - **Lenten veil:** a large plain linen veil hangs across the sanctuary before the high altar, from Lent I (Durandus records the custom).
-- **Crosses and images:** St Lucy's follows the custom Durandus describes of veiling them from Passion Sunday. On 10 March the painted cross is therefore **unveiled**. Durandus records both customs, Lent I and Passion Sunday, so either is defensible. This choice keeps the demo's Cimabue-type cross visible and lets Rome's Good Friday unveiling pay off later.
+- **Crosses and images:** Santa Maria Assunta follows the custom Durandus describes of veiling them from Passion Sunday. On 10 March the painted cross is therefore **unveiled**. Durandus records both customs, Lent I and Passion Sunday, so either is defensible. This choice keeps the demo's Cimabue-type cross visible and lets Rome's Good Friday unveiling pay off later.
 - **The Blessed Sacrament** is reserved in a **locked wall aumbry on the Gospel side** of the sanctuary, with a burning lamp. The lock is required by Lateran IV can. 20. Medieval Italy used several forms. Righetti, cited by Folsom, says a locked chest *on* the altar (the propitiatorium) was "rather widespread in Italy in the thirteenth and fourteenth centuries", and the aumbry, the sacristy and the hanging pyx or dove were also in use. The wall aumbry is a defensible choice and keeps the demo asset, but it is **not** the single "commonest" form (see 13 §2.4).
 
 ## 5. The journey: every act dated and walked

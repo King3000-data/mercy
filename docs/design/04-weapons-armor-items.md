@@ -72,7 +72,7 @@ Damage values are at +0 with base stats. Scaling grades run A–E.
 | Small bronze crucifix | Anselm's token; the night prayer animation |
 | **Tomas's chisel** | Breaks mortar (gates); restitution rebuilding |
 | **Mira's ribbon** | The Act 10 trail |
-| **St Lucy's pyx** (empty) | Restitution (Act 5). Carried wrapped, never "used" |
+| **The pyx of Santa Maria Assunta** (empty) | Restitution (Act 5). Carried wrapped, never "used" |
 | Pax instrument | Notarised peace (Act 2; restitutions) |
 
 ## Sources

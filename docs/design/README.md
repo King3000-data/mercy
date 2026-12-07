@@ -4,7 +4,7 @@
 
 **MERCY** is a 2.5D gothic action game in the spirit of *Castlevania: Belmont's Curse*. It is set between **Thursday 10 March and Easter Sunday 10 April 1300** (Julian calendar), during Lent of Boniface VIII's first Jubilee. The road runs from the Montagnola Senese to Rome.
 
-**Story.** A company of Palestrina refugees and hired men, the Remnant, attacks the pieve of Santa Lucia in Valcorvo. The Pope razed their town in 1298. Their leader, **Bernardo "il Salato"**, has come for the mason Tomas, who helped pull it down. Tomas and Father Anselm die, and Elias's sister **Mira** (9) is taken. Elias (16), an apprentice mason, follows the company south with a staff, his father's sword, and Anselm's letter warning the Cardinal Penitentiary of a plot against the Vigil at the Lateran. There is no dark lord. Demons are real but work only through human consent (Legion, the lying spirit, Mammon, Asmodeus, the noonday devil, the Accuser, Abaddon). The bestiary also includes the folk fears of each region, most of them men or animals wrongly feared.
+**Story.** A company of Palestrina refugees and hired men, the Remnant, attacks the pieve of Santa Maria Assunta in Valcorvo (the real church of Monteriggioni; village name pending). The Pope razed their town in 1298. Their leader, **Bernardo "il Salato"**, has come for the mason Tomas, who helped pull it down. Tomas and Father Anselm die, and Elias's sister **Mira** (9) is taken. Elias (16), an apprentice mason, follows the company south with a staff, his father's sword, and Anselm's letter warning the Cardinal Penitentiary of a plot against the Vigil at the Lateran. There is no dark lord. Demons are real but work only through human consent (Legion, the lying spirit, Mammon, Asmodeus, the noonday devil, the Accuser, Abaddon). The bestiary also includes the folk fears of each region, most of them men or animals wrongly feared.
 
 **Play.** Fast melee with weight (staff, sword and buckler from I.33, spear, bow and more), parry, poise, and big multi-phase bosses. The world is hub-based and gated: about 30 h on the main path and about 47 h for 100%.
 
@@ -52,5 +52,6 @@ The user has not yet answered these. Every affected file marks them "*confirmed 
 | 3 | **Light stamina:** only roll, backdash, guard (blocked hits) and heavy/thrust cost stamina; light attacks are free | 03 §0.2 |
 | 4 | **Fra Ugolino's trial is shown on screen**, with a cut-away before any sentence is carried out | 02, 18 §7.2 |
 | 5 | **Norcia region is kept, optional,** framed as a rumour just beginning (the legend is 15th-century; the lake is snowbound in March–April) | 06 §3.6, 18 §5.2 |
+| 6 | **Church: the real Santa Maria Assunta of Monteriggioni** replaces Santa Lucia (user decision, confirmed). **Village name: keep the fictional "Valcorvo"** for now. Whether it becomes Monteriggioni itself is *pending* | 07, 12 §4, 15 |
 
 **Supersedes** the Count Ruggero plot in `docs/full-game-plan.md`. That file keeps the route and the Vigil ending, which this GDD builds on.

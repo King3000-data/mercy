@@ -17,7 +17,13 @@
 
 ### 2.1 Orientation and plan
 - The church is **oriented**: the apse and altar face east and the façade faces west. Most medieval Tuscan churches follow this, though there are many exceptions forced by the terrain. [S]
-- Santa Lucia, Valcorvo, is a three-aisled Romanesque pieve with a single apse. Its **baptismal font** stands near the west door, because a pieve held baptismal rights over the chapels around it. The **holy-water stoup** is beside the door. [S]
+- **Santa Maria Assunta** (the real church of Monteriggioni, placed in Valcorvo pending the village decision) [S unless marked]:
+  - **Date and site:** begun with the castle, which Siena founded in March 1213; standing by 10 June 1235, when the delegates of Siena and Poggibonsi accepted peace with Florence inside it. It faces the main square, Piazza Roma (also called Piazza Dante Alighieri). It was used for civil assemblies as well as worship until the early 1300s.
+  - **Plan:** Romanesque-Gothic, a **single rectangular nave** ending in a **square scarsella** (the chancel) under a cross vault. The nave's present vaults are 19th-century, so in 1300 the nave probably had an **open timber roof** [U].
+  - **Façade:** a plain gabled front of golden **travertine** in regular courses. One portal under a slightly pointed arch, and above it an **oculus** framed in carved terracotta. The flanks have double-splayed single-light windows with brick arches, a second portal on the north side, and terracotta corbels carved with small human heads under the eaves. The large window in the scarsella and the two niches beside it date to the late 13th-century works, so they are **new in 1300**.
+  - **Bell:** a new bell was hung in **1299** and survives today, perhaps brought from the castle's keep. The present campanile is 18th-century. In 1300 the bell hung from a bell-gable or frame [U].
+  - **Status in 1300:** **a pieve since 1296**, in the **diocese of Siena**. It was first a parish under the pieve of Santa Maria e San Gervasio at **Marmoraia** (Siena diocese, on the border with Volterra). In 1296 it was raised to pieve: the title of the *canonica* of Santa Maria a Stomennano was transferred to it and a baptismal font installed. It is served by a **pievano with a small chapter of canons** [U for their number in 1300]. The abbot of Abbadia a Isola, lord of the surrounding lands, also held a seat there (recorded 1313). Its incomes were comparable to those of nearby pievi. The diocese of Colle did not exist until 1592.
+  - **Font:** the new **baptismal font** (1296) stands near the west door. The **holy-water stoup** is beside the door.
 - **No pews or benches** for the laity. People stand or kneel on the floor. Some carried stools, and the infirm leaned on the walls. [S]
 - Men and women were often separated by side (custom varied). [U]
 
@@ -45,7 +51,7 @@
 
 ### 2.5 Lent and Passiontide
 - **Lenten veil** (velum quadragesimale): a large plain cloth hung before the sanctuary from the first Monday of Lent (Durandus) until Holy Week. [S]
-- **Crosses and images veiled:** some churches did this from Lent I, others from Passion Sunday. Durandus records both. Santa Lucia uses **Passion Sunday**, so on 10 March its crosses are unveiled. [S/U]
+- **Crosses and images veiled:** some churches did this from Lent I, others from Passion Sunday. Durandus records both. Santa Maria Assunta uses **Passion Sunday**, so on 10 March its crosses are unveiled. [S/U]
 - **Bells ring normally in Lent.** [S]
 - **Holy Week:**
   - Holy Thursday: bells are rung at the Gloria and then fall silent until the Gloria of the Vigil, with wooden clappers (crotalus) used instead. The altars are stripped after Mass. The Sacrament reserved for Good Friday is carried to a place of repose. [S]
@@ -59,7 +65,7 @@
 | Carved crucifix corpora | 3 nails, feet right over left. No crown of thorns. Side wound on the right. Titulus *HIC EST IHESVS NAZARENVS REX IVDEORVM* (per `church-accuracy.md`) |
 | Panel Madonna (Maestà type) | Coppo, Duccio, Cimabue style |
 | Fresco cycles | Saints' lives, Last Judgement on the west wall |
-| St Lucy's image | Lucy with a dish (the eyes) or a lamp [S, medieval attributes] |
+| The titular image at Santa Maria Assunta | Madonna and Child enthroned, Sienese type c.1270–90. Panels of the Assumption itself are rarer before 1300 [U] |
 | Wayside crosses and tabernacoli | Small roadside shrines |
 | **Not allowed** | Sacred Heart imagery, the later Pietà type (northern, c.1300+; avoid in Tuscany [U]), stations of the cross (later), the rosary, Lourdes/Fatima/Miraculous Medal iconography, haloes on non-saints (Margaret of Cortona gets no halo on a church image) |
 
@@ -192,6 +198,7 @@ Elias may receive only after confession and only at Mass. This happens at Easter
 - No Corpus Christi procession as universal yet. The feast was instituted by Urban IV in 1264 but generally kept only after 1317 [S].
 
 ## Sources
+- Santa Maria Assunta, Monteriggioni: it.wikipedia (church; Pieve di Marmoraia, which gives the 1296 elevation); CEI *Chiese italiane* record 5421; comune.monteriggioni.si.it (castle 1213/14–1219); museisenesi.org.
 - Fourth Lateran Council canons 20, 21, 62: Fordham Medieval Sourcebook (fordham.edu/halsall/basis/lateran4.asp); EWTN Library.
 - C. Folsom OSB, "A Short History of Reservation of the Eucharist", *Sacred Architecture* 22 (2012), citing Righetti.
 - Innocent III, *De sacro altaris mysterio* II.21 (altar cross between two candles), II.45 (sign of the cross); via the Catholic Encyclopedia, "Sign of the Cross", "Altar Crucifix".

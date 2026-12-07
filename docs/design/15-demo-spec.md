@@ -10,7 +10,7 @@ The demo is the proof of concept. It contains the full Prologue and the full Act
 
 **Time, day/night and weather in the demo (full spec in 18 §9):**
 
-- **Clock:** about 2.5 game days on the live clock at 6×, with canonical-hour bells from the abbey. Valcorvo's bell is broken, so it is silent.
+- **Clock:** about 2.5 game days on the live clock at 6×, with canonical-hour bells from the abbey. Valcorvo's bell is silent: its frame burned in the raid. The 1299 bell itself survives, as the real one does.
 - **Sun and moon:** computed for 43.4° N. Sunrise is 06:05 and sunset 18:11 on 11 March. The moon is waning gibbous and rises late.
 - **Weather:**
   - prologue: a clear, cold tramontana night
@@ -39,7 +39,7 @@ The demo is the proof of concept. It contains the full Prologue and the full Act
 - **Model:** Monteriggioni's walled hilltop, re-scaled into the fictional *castello* of Valcorvo (07).
 - **Hub map:**
   - Valcorvo village (half burnt)
-  - the pieve of Santa Lucia
+  - the pieve of Santa Maria Assunta (the real Monteriggioni church; 13 §2.1)
   - the mill on the stream
   - the charcoal woods (metati)
   - the gorge
@@ -63,9 +63,9 @@ Codes: **[C]** combat, **[E]** exploration, **[M]** moral beat (named record), *
 
 | # | Scene | Mins | Content | Systems shown |
 |---|---|---|---|---|
-| P1 | **Card** | 0.5 | "*Thursday of the second week of Lent, the tenth day of March, in the Year of Our Lord 1300. The pieve of Santa Lucia, Valcorvo.*" | Calendar |
+| P1 | **Card** | 0.5 | "*Thursday of the second week of Lent, the tenth day of March, in the Year of Our Lord 1300. The pieve of Santa Maria Assunta, Valcorvo.*" | Calendar |
 | P2 | **Compline ends** | 3 | Anselm finishes *Te lucis*. Elias asks to keep vigil before the pilgrimage. Anselm shows the locked aumbry and lamp: "Keep the lamp. It keeps watch with Him." | [L] Layout per 13. Lenten veil before the sanctuary. Cross unveiled |
-| P3 | **The vigil** | 8 | Free roam of the nave: trim candles; read the dedication stones (MCCXIIII, VGOLINI DE VALCORVO); the font; St Lucy's panel (dish with eyes). Mira sneaks in; a whispered talk about Mother. Tomas sits at the back and won't say why he can't sleep | [E] Tutorial movement, kneel/pray (hold), lore codex |
+| P3 | **The vigil** | 8 | Free roam of the nave: trim candles; read the painted dedication board (fictional text: SANCTA MARIA, the year MCCXXXV, and the peace with Florence sworn in this nave [S for the 1235 peace]); the new font (1296); the new bell's date (1299, real); the gold-ground Madonna and Child enthroned (05). Mira sneaks in; a whispered talk about Mother. Tomas sits at the back and won't say why he can't sleep | [E] Tutorial movement, kneel/pray (hold), lore codex |
 | P4 | **Tomas and the stones** | 3 | Tomas shows Elias his mason's mark on the aumbry frame. He teaches the **mason's grip** idea (seen, not yet usable) | Character |
 | P5 | **The bell** | 1 | One toll; no one is at the rope (bells ring normally in Lent, so the strangeness is the ringer, not the season). Anselm returns | [L] Corrected bell logic |
 | P6 | **Bernardo** | 4 | Bernardo enters unarmed and reads Tomas's name from the list. Sanctuary is honoured for one breath. Corrado at the door with men | Antagonist intro. No Count |
@@ -92,7 +92,7 @@ Codes: **[C]** combat, **[E]** exploration, **[M]** moral beat (named record), *
 | A11 | **[M] Payoff 3: Corrado** | 4 | **Spared:** on the ridge, Corrado and Nuccio slip out of the camp at night. If Elias meets them, Corrado says where Mira is being held, *then leaves* ("I owe you a son"). **Executed:** Nuccio at the camp edge, a boy with a slingshot, screams Elias's name, and the camp is alerted (harder infiltration). **Bound:** the abbey keeps him; he gives the camp's sentry rota (easier infiltration) | Three distinct A12 states |
 | A12 | **Rocca Vecchia camp** | 15 | Infiltration-combat. Mira is seen but the cart has gone south. The Remnant rearguard fights; **Ruffo the rider** (optional, the rumour-carrier) can be stopped. If the abbey was not warned, the glow of the abbey burning is visible from the ruin | [C][R] |
 | A13 | **[B] The Hound of Valcorvo** | 10 | The gorge (06 §1b) | Act boss |
-| A14 | **Burial and the road** | 5 | At the abbey (or the ashes): burial of Tomas and Anselm at Santa Lucia's churchyard (**Mass for the dead** by Dom Pagano, if the abbey stands); villagers' farewells based on reputation. Pietro gives Mira's ribbon, which he found ("You'll give it back to her"). Codex review: "People" page. Card: "*II. The Broken Table. Sunday, the thirteenth day of March.*" End of demo | [R] Behaviour-based reputation display. Codex consequence page |
+| A14 | **Burial and the road** | 5 | At the abbey (or the ashes): burial of Tomas and Anselm in the churchyard of Santa Maria Assunta (**Mass for the dead** by Dom Pagano, if the abbey stands); villagers' farewells based on reputation. Pietro gives Mira's ribbon, which he found ("You'll give it back to her"). Codex review: "People" page. Card: "*II. The Broken Table. Sunday, the thirteenth day of March.*" End of demo | [R] Behaviour-based reputation display. Codex consequence page |
 
 **Named records in the demo (7):** Cecco, Gano, Corrado (and Nuccio), Lupino, Monna Lena, Monna Vanna, Ruffo.
 **Payoffs inside the demo (5):** Cecco (A6), the cave (A10), Corrado (A11 into A12), the abbey (A9/A12), Lupino's path (A4).

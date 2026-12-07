@@ -110,7 +110,7 @@ Holy water and the sign of the cross affect demons **only**, scaled by Elias's d
 
 Format: lore · arena · phases · moves (tell → punish) · music · mercy/defeat · difficulty scaling. Frame counts are at 60 fps. "Punish" is the window in which the boss is open to attack after the move.
 
-### P. Legion (Prologue, the nave of Santa Lucia)
+### P. Legion (Prologue, the nave of Santa Maria Assunta)
 - **Lore:** consent and sacrilege open the door (01 §6).
 - **Arena:** the nave between the font and the tramezzo. Candles are light sources; if they go out, the dark spreads. Benches do not exist.
 - **Phase 1, "Many":** eye-clusters crawl along the vaults.
@@ -180,7 +180,7 @@ Format: lore · arena · phases · moves (tell → punish) · music · mercy/def
 - **Music:** *boss_lying*, a beautiful melody that goes subtly out of tune.
 
 ### 5. Mammon (Act 5, a cellar under an Assisi inn)
-- A coin-cage giant. Its attacks rain gold that slows Elias if he picks it up (auto-pickup is off in this fight). Dropping the *St Lucy pyx* at the arena's altar niche (restitution) breaks phase 2.
+- A coin-cage giant. Its attacks rain gold that slows Elias if he picks it up (auto-pickup is off in this fight). Dropping the *pyx of Santa Maria Assunta* at the arena's altar niche (restitution) breaks phase 2.
 - **Music:** *boss_mammon*, a slow, heavy organum on brass (no chant text).
 
 ### 6. Asmodeus (Act 6, Monteluco hermitage terraces)

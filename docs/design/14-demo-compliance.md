@@ -9,7 +9,7 @@ This is a list for the developers. The demo lives in `game/v3/` (JS) and is bein
 | `church.js:713, 737, 755` | Count Ruggero lines | The Count is cut (01 §2) | Bernardo's lines (01 §6.3) |
 | `church.js:763` | St Michael flash | Angelic appearance as a power-up | Remove. Legion is driven off by Anselm's *Exsurgat* |
 | `church.js:783` | Cardinal Penitentiary line | Keep, but tie it to the letter (01 §5) | "The Cardinal Penitentiary must have this before Holy Thursday." |
-| `church.js:343` | Inscriptions "MCCXIIII" and "+ S VGOLINI DE VALCORVO…A D MCCLXII" | Fine (dedication 1214; a 1262 tomb slab). **Keep** | — |
+| `church.js:343` | Inscriptions "MCCXIIII" and "+ S VGOLINI DE VALCORVO…A D MCCLXII" | **Change.** The church is now Santa Maria Assunta (the real church of Monteriggioni; 13 §2.1). The 1262 tomb slab may stay, but rename it so it doesn't clash with Fra Ugolino (for example "+ S IACOBI…A D MCCLXII"). Replace "MCCXIIII" with the dedication board "SANCTA MARIA…MCCXXXV" (15 P3) | Also rename every "St Lucy" / "Santa Lucia" string in `church.js`, `story.js`, `game.js`, `world.js` and `levels/act1.js` |
 | Church exit card | "Follow the Count's riders into the hills." | Count | "*I. The Burning Valley. Friday, the eleventh day of March, 1300.*" |
 | `bosses.js:1` | Corrado | Keep, re-motivated (06 §5 1a) | — |
 | `bosses.js:206` | "…The Count holds him so that I obey." | Count | "My son rides with the company. If I don't come back, they'll ask him why." |

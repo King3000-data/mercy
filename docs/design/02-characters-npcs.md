@@ -29,7 +29,7 @@ Proportions follow `character-turnaround-briefs.md`: adults 7–7.5 heads tall, 
 - In the Sienese host at Campaldino (11 Jun 1289) he fought as a crossbow-company mason (sappers were part of communal armies [U]). His **sword** is a plain arming sword with a disc pommel, from that campaign.
 - **Last words:** "Don't make them pay for it."
 
-### Father Anselm — pievano of Santa Lucia (dies in the Prologue)
+### Father Anselm — pievano of Santa Maria Assunta (dies in the Prologue)
 - **Age about 60.** A secular priest, thin and stooped, with a tonsure. In choir he wears a surplice and black cappa.
 - **Character:** patient, dry humour, deeply prayerful. He taught Elias his letters.
 - He carries the **letter** to the Cardinal Penitentiary (01 §5). He consumes the Hosts to protect them, absolves Tomas, and dies making an act of contrition.

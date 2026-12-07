@@ -14,11 +14,11 @@ This document lists the real sacred objects along the 1300 route, each with its 
 
 | Act | Object | What it is (verified) | Status 1300 | Game use |
 |---|---|---|---|---|
-| P | **Santa Lucia's painted cross** (fictional, Cimabue/Coppo type) | *Christus patiens*, 4 nails per the painted-cross type | Fiction in a real style | Prologue centrepiece; seen veiled again in Act 11 |
+| P | **Santa Maria Assunta's painted cross** (fictional, Cimabue/Coppo type) | *Christus patiens*, 4 nails per the painted-cross type | Fiction in a real style | Prologue centrepiece; seen veiled again in Act 11 |
 | P | **Aumbry, lamp, pyx** (fictional) | Reservation per Lateran IV c.20 | — | 13 §2.4; the stolen pyx is the restitution thread |
-| P | **St Lucy's panel** (fictional) | Lucy with lamp and dish | — | Codex: Lucy of Syracuse, martyr (d. 304), patron of the eyes and of light |
+| P | **The Madonna of Santa Maria Assunta** (fictional panel) | Madonna and Child enthroned, Sienese type c.1270–90 (the manner of Guido da Siena and Dietisalvi di Speme), gold ground. The Virgin holds the Child on her left knee; the Child blesses | Fiction in a real style | The church's titular image. Codex: on the eve of Montaperti (Sept 1260) the syndic Buonaguida Lucari gave the keys of Siena to the Virgin in the cathedral, before the *Madonna dagli occhi grossi* [S]. Afterwards Siena's coins and seals proclaimed it the city of the Virgin. A Sienese fortress church dedicated to her is a matter of course. The Assumption (15 Aug) was a universal feast and a commonly held belief, but **not yet a defined dogma** (1950) [S]. The **Lippo Vanni Madonna** now in the real church is mid-14th c. and is excluded |
 | 1 | **Abbadia a Isola** abbey church | Romanesque abbey founded 1001 on the Francigena [S] | Real | Hub; confession; Mass for the dead |
-| 1 | **Monteriggioni's pieve** (Santa Maria Assunta) | Castle built by Siena 1213–19 [S] | Real | Act 1 fallback shrine |
+| P–1 | **Santa Maria Assunta, Monteriggioni** | The prologue church itself (01 §6; 13 §2.1). Castle founded by Siena in March 1213 [S]; church built by 10 June 1235, when the Siena–Poggibonsi peace with Florence was accepted inside it [S]; a pieve from 1296 [S]; a new bell in 1299, still in place today [S] | Real | Prologue; Act 1 shrine at the scorched door |
 | 2 | **Madonna dagli occhi grossi** (Maestro di Tressa, c.1225) | Probably the image before which Siena made its vow on the eve of Montaperti, 1260 [S, "probably"]. Removed from the high altar c.1280 when the Madonna del Voto (Dietisalvi di Speme?, c.1267) replaced it [S] | Real, in Siena cathedral | **Siena shrine.** Codex: the Montaperti vow (tradition, flagged). Blessing: **Fortitude** |
 | 2 | **Madonna del Bordone** (Coppo di Marcovaldo, signed 1261) | Painted for the Servites by a Florentine prisoner of war taken at Montaperti; tradition says it paid his ransom [S] | Real, Santa Maria dei Servi | Codex: "*bordone*" means pilgrim's staff, which is a gift for Elias's story. Blessing: **Endurance (pilgrim)** |
 | 2 | **Santa Maria della Scala** hospital | Pilgrim hospital opposite the cathedral, documented from the 11th c. (1090 tradition) [S] | Real | Shelter hub; charity quests |
@@ -53,7 +53,7 @@ At a shrine, Elias's prayer sometimes obtains a **blessing**. Blessings are perm
 
 | Shrine | Patronage logic | Blessing (in grace) |
 |---|---|---|
-| Santa Lucia (rebuilt; epilogue / NG+) | Light | Lantern radius +20% |
+| Santa Maria Assunta (restored; epilogue / NG+) | The Virgin as Siena's advocate and mother of mercy | Max Recollection +10% |
 | Siena, *occhi grossi* | City's protector at Montaperti (tradition) | Fortitude virtue +10 |
 | Siena, *del Bordone* | The pilgrim's staff | Stamina +5 |
 | Cortona, Le Celle | Franciscan poverty | Temperance +10 |
@@ -72,6 +72,10 @@ At a shrine, Elias's prayer sometimes obtains a **blessing**. Blessings are perm
 - **Liber pages:** 40 codex texts (sermons, letters, Villani extracts, Jubilee bull, Lateran canons).
 
 ## Sources
+- Santa Maria Assunta, Monteriggioni (built 1213–1235; the 1235 peace accepted inside it; single nave and scarsella; travertine façade, terracotta oculus; pieve at the end of the 13th c.; 1299 bell; abbot of Isola 1313): it.wikipedia "Chiesa di Santa Maria Assunta (Monteriggioni)"; CEI *Chiese italiane* record 5421; e-borghi.com; aroundus.com (1360 statute: ten suffragan churches).
+- Raised to pieve in 1296; Marmoraia in the diocese of Siena: it.wikipedia "Pieve dei Santi Maria e Gervasio (Marmoraia)".
+- The 1260 donation of Siena to the Virgin (Buonaguida Lucari, the keys, the *occhi grossi* panel): E. G. Gardner, *The Story of Siena* (1902; Gutenberg); J. Koenig, Accademia degli Intronati volume; terredisiena.it; visitsiena.it (Cappella del Voto).
+- Lippo Vanni Madonna in the church (mid-14th c.): toscana.info.
 - Madonna dagli occhi grossi: it.wikipedia; terredisiena.it (Montaperti vow "probably"; replaced c.1280).
 - Madonna del Bordone: Wikipedia; Treccani "Coppo di Marcovaldo".
 - Santa Maria della Scala: Wikipedia.

@@ -64,7 +64,7 @@ The Black and White Guelf feud, which broke into open violence in Florence on 1 
 - **Elias di Tomas**, 16, apprentice mason. Practical, quiet, good with his hands. His prayer is honest but young. His wound is that he could not protect Mira. His temptation is to become the man who "makes it right" by force.
 - **Mira**, 9, his sister. Stubborn, funny, devout the way children are, literal. Her capacity to forgive is the moral centre. She is not a saint in a halo. She is frightened, and she chooses anyway.
 - **Tomas**, ~45, master mason, widower. Dies in the prologue. His guilt over Palestrina is the hidden root of the story.
-- **Father Anselm**, ~60, *pievano* of Santa Lucia. Dies in the prologue. He carries the warning letter.
+- **Father Anselm**, ~60, *pievano* of Santa Maria Assunta, head of its small chapter of canons (the church became a pieve with a canonica in 1296; 13 §2.1). Dies in the prologue. He carries the warning letter.
 - **Bernardo il Salato**, antagonist (above).
 - **Corrado da Cave**, 38, Bernardo's sergeant. His son **Nuccio** (15) rides with the company.
 - **Ser Lapo**, financier. **Fra Ugolino**, false preacher.
@@ -75,9 +75,9 @@ A Remnant deserter, Fulco, dying of a crossbow wound, made his confession to Ans
 
 ## 6. Prologue — "The Vigil" (Thu 10 March 1300, night)
 
-**Place:** Pieve di Santa Lucia, Valcorvo (on the Montagnola Senese near Monteriggioni). Romanesque pieve with a tramezzo, a Lenten veil before the high altar, a painted cross above the screen (unveiled until Passion Sunday), a locked wall tabernacle with a lamp on the Gospel side, the font by the west door. **No pews.** See 13.
+**Place:** Pieve di Santa Maria Assunta, Valcorvo. This is the **real church of Monteriggioni**: built 1213–1235, with a single nave and a square scarsella under a cross vault, and a plain travertine façade with a terracotta oculus. It was raised to pieve in 1296 (13 §2.1). The village name is *pending* (README). It has a low tramezzo [U for so small a church], a Lenten veil before the high altar, a painted cross above the screen (unveiled until Passion Sunday), a locked wall tabernacle with a lamp on the Gospel side, the font by the west door. **No pews.** See 13.
 
-1. **Compline is over.** Anselm leaves Elias to keep a night of prayer before the family's pilgrimage. Mira slips back in with her blanket. Tomas, unable to sleep, comes to sit at the back. The scene is quiet, with the hourly candle-trim tasks. This is the demo's interactive vigil. Player actions: kneel, trim candles, read the dedication stones, talk.
+1. **Compline is over.** Anselm leaves Elias to keep a night of prayer before the family's pilgrimage. Mira slips back in with her blanket. Tomas, unable to sleep, comes to sit at the back. The scene is quiet, with the hourly candle-trim tasks. This is the demo's interactive vigil. Player actions: kneel, trim candles, read the dedication board and the date on the new bell (1299), talk.
 2. **The bell rings once.** It is the third hour of the night. **No one is at the rope.** Anselm returns, uneasy. (This replaces the "bell bound at the Gloria" line: bells are not silent in Lent.)
 3. **The Remnant arrives.** Bernardo comes in alone and unarmed. He speaks quietly to Tomas: "Do you remember the cathedral of Sant'Agapito, mason? You took the roof off first so the rain would do the rest." Tomas does not deny it. Bernardo reads the name from the list. Anselm interposes; it is still sanctuary. Bernardo respects the altar for one breath.
 4. **Sacrilege.** Lapo's men break in through the sacristy for the tabernacle's silver. **Anselm reaches the tabernacle first.** He unlocks it and reverently consumes the remaining Hosts so they cannot be profaned (canonists allowed this in extreme danger; see 13). Then he gives the **empty** pyx to no one. A man tears it from his hands. Fra Ugolino, at the door, pronounces a curse over the church: "Let this house be desolate" (Ps 68:26 / Mt 23:38 twisted). The windows burst inward.
@@ -117,7 +117,7 @@ Each act gives: *place · what happens · emotional beat · boss · companion ar
 
 ### Act 5 — The Little Poor Man (Wed 23 – Fri 25 Mar; Annunciation) · Assisi
 - **What happens.** The Basilica of St Francis: the upper church's St Francis frescoes are recent (c.1290s; attribution debated). The San Damiano cross is at Santa Chiara, moved in 1257. A relic-seller, **Rinaldo of the Bones**, sells false relics to Jubilee pilgrims. The Annunciation Mass.
-- **Boss: Mammon.** He comes out of the hoard Lapo's agent has bought with stolen church silver, including St Lucy's pyx. Restitution option: return the pyx to a church (09).
+- **Boss: Mammon.** He comes out of the hoard Lapo's agent has bought with stolen church silver, including the pyx of Santa Maria Assunta. Restitution option: return the pyx to a church (09).
 - **Lesson:** poverty as freedom.
 
 ### Act 6 — The Road of Tobit (Sat 26 – Mon 28 Mar; Passion Sunday) · Foligno, Spoleto, Monteluco

@@ -463,7 +463,7 @@ A page in the journal, and a strip on the travel map, listing **upcoming events 
 |---|---|---|
 | Calendar | **Thu 10 Mar (Compline) → Sat 12 Mar** (the Hound at the fog dawn, the burial by None), then the travel leg to Siena and a teaser card for **Sun 13 Mar, dawn**. About 2.5 game days | Matches 15 and 12 §5 (Act 1 = Fri 11 – Sat 12) |
 | Day and night | **Full cycle:** prologue night; Fri dawn → day → dusk → **rain night**; Sat fog dawn → morning → afternoon (the Siena leg is a time jump) | Computed sun for 43.4° N; waning gibbous moon rising late |
-| Canonical-hour clock and bells | Yes (the abbey rings the hours; Valcorvo's bell is broken: silence, a story beat) | — |
+| Canonical-hour clock and bells | Yes (the abbey rings the hours; Valcorvo's bell is silent: its frame burned, though the 1299 bell survives; a story beat) | — |
 | Weather | Tramontana clear night (P), cloudy day, **all-night rain** (Fri), **dawn fog** (Sat) | Authored; seeded variation off in the demo for reproducibility |
 | Weather effects | Rain puts out the farm fires; the stream ford floods (closed Fri night to Sat Sext: use the mill bridge instead); mud; cold and shelter | — |
 | Travel map | **One leg** at the end: Valcorvo → Siena preview (the Act 2 teaser; the leg is shown but not played) | Proves the UI |
