@@ -1,0 +1,19 @@
+{
+ "source": "Poly Haven",
+ "url": "https://polyhaven.com/a/bark_brown_02",
+ "authors": "Rob Tuytel",
+ "licence": "CC0 1.0",
+ "name": "Bark Brown 02",
+ "surface": "bark_chestnut",
+ "pack": "bark",
+ "res": 1024,
+ "orm_res": 512,
+ "tile_m": 1.5,
+ "note": "deep spiral fissures",
+ "grade": {
+  "target_value": 0.28,
+  "sat": 0.7,
+  "measured_mean_value": 0.279
+ },
+ "normal_convention": "OpenGL (+Y), Godot native"
+}

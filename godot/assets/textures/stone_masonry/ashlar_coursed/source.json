@@ -1,0 +1,19 @@
+{
+ "source": "Poly Haven",
+ "url": "https://polyhaven.com/a/medieval_blocks_02",
+ "authors": "Rob Tuytel",
+ "licence": "CC0 1.0",
+ "name": "Medieval Blocks 02",
+ "surface": "ashlar_coursed",
+ "pack": "stone_masonry",
+ "res": 2048,
+ "orm_res": 1024,
+ "tile_m": 2.0,
+ "note": "roughly squared coursed blocks; towers, better houses",
+ "grade": {
+  "target_value": 0.42,
+  "sat": 0.8,
+  "measured_mean_value": 0.419
+ },
+ "normal_convention": "OpenGL (+Y), Godot native"
+}

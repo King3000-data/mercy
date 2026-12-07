@@ -1,0 +1,92 @@
+{
+ "pack": "fabric",
+ "version": "1.0.0",
+ "surfaces": [
+  {
+   "source": "Poly Haven",
+   "url": "https://polyhaven.com/a/caban",
+   "authors": "colormass, Rico Cilliers",
+   "licence": "CC0 1.0",
+   "name": "Caban",
+   "surface": "wool_coarse",
+   "pack": "fabric",
+   "res": 1024,
+   "orm_res": 512,
+   "tile_m": 0.5,
+   "note": "undyed wool (pilgrim cloak, tunics); source is orange, fully regraded to natural fleece",
+   "grade": {
+    "target_value": 0.4,
+    "sat": 0.48,
+    "measured_mean_value": 0.398
+   },
+   "normal_convention": "OpenGL (+Y), Godot native"
+  },
+  {
+   "source": "Poly Haven",
+   "url": "https://polyhaven.com/a/hessian_230",
+   "authors": "colormass, Rico Cilliers",
+   "licence": "CC0 1.0",
+   "name": "Hessian 230",
+   "surface": "linen_coarse",
+   "pack": "fabric",
+   "res": 1024,
+   "orm_res": 512,
+   "tile_m": 0.5,
+   "note": "coarse linen / sackcloth",
+   "grade": {
+    "target_value": 0.4,
+    "sat": 0.8,
+    "measured_mean_value": 0.399
+   },
+   "normal_convention": "OpenGL (+Y), Godot native"
+  },
+  {
+   "source": "Poly Haven",
+   "url": "https://polyhaven.com/a/floral_jacquard",
+   "authors": "colormass, Rico Cilliers",
+   "licence": "CC0 1.0",
+   "name": "Floral Jacquard",
+   "surface": "silk_damask",
+   "pack": "fabric",
+   "res": 1024,
+   "orm_res": 512,
+   "tile_m": 0.5,
+   "note": "Lucca silk damask (altar cloths, noble garments)",
+   "grade": {
+    "target_value": 0.4,
+    "sat": 0.8,
+    "measured_mean_value": 0.398
+   },
+   "normal_convention": "OpenGL (+Y), Godot native"
+  },
+  {
+   "source": "Poly Haven",
+   "url": "https://polyhaven.com/a/brown_leather",
+   "authors": "Rob Tuytel",
+   "licence": "CC0 1.0",
+   "name": "Brown Leather",
+   "surface": "leather",
+   "pack": "fabric",
+   "res": 1024,
+   "orm_res": 512,
+   "tile_m": 0.5,
+   "note": "",
+   "grade": {
+    "target_value": 0.4,
+    "sat": 0.64,
+    "measured_mean_value": 0.398
+   },
+   "normal_convention": "OpenGL (+Y), Godot native"
+  },
+  {
+   "surface": "vair_fur",
+   "pack": "fabric",
+   "source": "MERCY procedural",
+   "authors": "MERCY project",
+   "licence": "CC0 1.0",
+   "res": 1024,
+   "tile_m": 0.4,
+   "note": "vair pelts"
+  }
+ ]
+}

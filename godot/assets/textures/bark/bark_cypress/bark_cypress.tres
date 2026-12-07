@@ -1,0 +1,14 @@
+[gd_resource type="ORMMaterial3D" load_steps=4 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/bark/bark_cypress/bark_cypress_albedo.jpg" id="1"]
+[ext_resource type="Texture2D" path="res://assets/textures/bark/bark_cypress/bark_cypress_normal.jpg" id="2"]
+[ext_resource type="Texture2D" path="res://assets/textures/bark/bark_cypress/bark_cypress_orm.jpg" id="3"]
+
+[resource]
+resource_name = "bark_cypress"
+albedo_texture = ExtResource("1")
+uv1_scale = Vector3(0.6667, 0.6667, 0.6667)
+texture_filter = 3
+normal_enabled = true
+normal_texture = ExtResource("2")
+orm_texture = ExtResource("3")

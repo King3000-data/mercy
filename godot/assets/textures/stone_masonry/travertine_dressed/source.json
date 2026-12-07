@@ -1,0 +1,19 @@
+{
+ "source": "ambientCG",
+ "url": "https://ambientcg.com/view?id=Travertine009",
+ "authors": "Lennart Demes (ambientCG)",
+ "licence": "CC0 1.0",
+ "name": "Travertine009",
+ "surface": "travertine_dressed",
+ "pack": "stone_masonry",
+ "res": 1024,
+ "orm_res": 512,
+ "tile_m": 1.0,
+ "note": "dressed travertine: portal arch, sills, carved details",
+ "grade": {
+  "target_value": 0.42,
+  "sat": 0.8,
+  "measured_mean_value": 0.418
+ },
+ "normal_convention": "OpenGL (+Y), Godot native"
+}

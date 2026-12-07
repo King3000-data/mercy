@@ -1,0 +1,19 @@
+{
+ "source": "Poly Haven",
+ "url": "https://polyhaven.com/a/terracotta_floor_tiles",
+ "authors": "Dimitrios Savva",
+ "licence": "CC0 1.0",
+ "name": "Terracotta Floor Tiles",
+ "surface": "cotto_floor",
+ "pack": "brick_terracotta",
+ "res": 1024,
+ "orm_res": 512,
+ "tile_m": 1.5,
+ "note": "cotto floor tiles (church, better houses)",
+ "grade": {
+  "target_value": 0.36,
+  "sat": 0.85,
+  "measured_mean_value": 0.359
+ },
+ "normal_convention": "OpenGL (+Y), Godot native"
+}

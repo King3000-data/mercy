@@ -1,0 +1,20 @@
+[gd_resource type="ORMMaterial3D" load_steps=5 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/wood/wood_charred/wood_charred_albedo.jpg" id="1"]
+[ext_resource type="Texture2D" path="res://assets/textures/wood/wood_charred/wood_charred_normal.jpg" id="2"]
+[ext_resource type="Texture2D" path="res://assets/textures/wood/wood_charred/wood_charred_orm.jpg" id="3"]
+[ext_resource type="Texture2D" path="res://assets/textures/wood/wood_charred/wood_charred_emit.png" id="4"]
+
+[resource]
+resource_name = "wood_charred"
+albedo_texture = ExtResource("1")
+uv1_scale = Vector3(0.5, 0.5, 0.5)
+texture_filter = 3
+normal_enabled = true
+normal_texture = ExtResource("2")
+orm_texture = ExtResource("3")
+emission_enabled = true
+emission = Color(1, 0.36, 0.08, 1)
+emission_energy_multiplier = 3.0
+emission_operator = 1
+emission_texture = ExtResource("4")

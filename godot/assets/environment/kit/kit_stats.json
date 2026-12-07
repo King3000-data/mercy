@@ -1,0 +1,319 @@
+{
+ "monteriggioni_house_bottega": {
+  "tris": 2058,
+  "mats": [
+   "ashlar_coursed",
+   "rubble_wall",
+   "planks_old",
+   "planks_weathered",
+   "oak_beam",
+   "roof_coppi"
+  ],
+  "size": [
+   7.38,
+   9.1,
+   9.26
+  ]
+ },
+ "monteriggioni_house_bottega_burnt": {
+  "tris": 1902,
+  "mats": [
+   "ashlar_coursed",
+   "rubble_wall_burnt",
+   "wood_charred",
+   "ashlar_coursed_burnt",
+   "roof_coppi_old"
+  ],
+  "size": [
+   7.15,
+   10.43,
+   9.11
+  ]
+ },
+ "monteriggioni_house_tower": {
+  "tris": 2204,
+  "mats": [
+   "ashlar_coursed",
+   "rubble_wall",
+   "planks_old",
+   "planks_weathered",
+   "oak_beam",
+   "roof_coppi"
+  ],
+  "size": [
+   5.66,
+   7.6,
+   11.88
+  ]
+ },
+ "monteriggioni_house_tower_burnt": {
+  "tris": 2072,
+  "mats": [
+   "ashlar_coursed",
+   "rubble_wall_burnt",
+   "ashlar_coursed_burnt",
+   "wood_charred",
+   "roof_coppi_old"
+  ],
+  "size": [
+   5.84,
+   9.76,
+   11.73
+  ]
+ },
+ "monteriggioni_house_small": {
+  "tris": 916,
+  "mats": [
+   "rubble_wall",
+   "rubble_mossy",
+   "ashlar_coursed",
+   "planks_old",
+   "roof_coppi",
+   "oak_beam"
+  ],
+  "size": [
+   5.66,
+   6.1,
+   5.81
+  ]
+ },
+ "monteriggioni_house_long": {
+  "tris": 2450,
+  "mats": [
+   "ashlar_coursed",
+   "plaster_over_stone",
+   "planks_old",
+   "planks_weathered",
+   "oak_beam",
+   "roof_coppi"
+  ],
+  "size": [
+   10.38,
+   8.1,
+   9.07
+  ]
+ },
+ "monteriggioni_house_long_burnt": {
+  "tris": 1962,
+  "mats": [
+   "ashlar_coursed",
+   "plaster_over_stone_burnt",
+   "wood_charred",
+   "ashlar_coursed_burnt",
+   "roof_coppi_old"
+  ],
+  "size": [
+   10.53,
+   9.3,
+   8.92
+  ]
+ },
+ "monteriggioni_house_mason": {
+  "tris": 1988,
+  "mats": [
+   "ashlar_travertine",
+   "rubble_wall",
+   "ashlar_coursed",
+   "planks_old",
+   "planks_weathered",
+   "oak_beam",
+   "roof_coppi"
+  ],
+  "size": [
+   8.38,
+   9.1,
+   9.26
+  ]
+ },
+ "monteriggioni_wall_segment": {
+  "tris": 120,
+  "mats": [
+   "city_wall",
+   "oak_beam"
+  ],
+  "size": [
+   6.0,
+   2.75,
+   16.6
+  ]
+ },
+ "monteriggioni_wall_segment_burnt": {
+  "tris": 120,
+  "mats": [
+   "city_wall_burnt",
+   "oak_beam"
+  ],
+  "size": [
+   6.0,
+   2.75,
+   16.6
+  ]
+ },
+ "monteriggioni_tower": {
+  "tris": 220,
+  "mats": [
+   "city_wall",
+   "planks_old",
+   "oak_beam"
+  ],
+  "size": [
+   6.2,
+   6.0,
+   21.5
+  ]
+ },
+ "monteriggioni_gate": {
+  "tris": 592,
+  "mats": [
+   "city_wall",
+   "travertine_dressed",
+   "iron_forged",
+   "planks_old"
+  ],
+  "size": [
+   9.2,
+   7.7,
+   18.5
+  ]
+ },
+ "monteriggioni_church_santa_maria_assunta": {
+  "tris": 4300,
+  "mats": [
+   "travertine_dressed",
+   "ashlar_travertine",
+   "planks_old",
+   "brick_medieval",
+   "ashlar_coursed",
+   "intonaco",
+   "roof_coppi",
+   "oak_beam",
+   "cotto_floor",
+   "iron_forged",
+   "bronze",
+   "marble_altar"
+  ],
+  "size": [
+   11.1,
+   21.31,
+   14.14
+  ]
+ },
+ "monteriggioni_church_santa_maria_assunta_burnt": {
+  "tris": 3984,
+  "mats": [
+   "travertine_dressed_burnt",
+   "ashlar_travertine_burnt",
+   "wood_charred",
+   "brick_medieval_burnt",
+   "ashlar_coursed_burnt",
+   "intonaco",
+   "cotto_floor",
+   "ashlar_coursed",
+   "iron_forged",
+   "bronze",
+   "oak_beam",
+   "marble_altar"
+  ],
+  "size": [
+   10.8,
+   21.25,
+   14.14
+  ]
+ },
+ "monteriggioni_well": {
+  "tris": 384,
+  "mats": [
+   "ashlar_travertine",
+   "iron_forged",
+   "ashlar_coursed",
+   "oak_beam",
+   "linen_coarse",
+   "planks_old"
+  ],
+  "size": [
+   2.5,
+   2.5,
+   2.93
+  ]
+ },
+ "monteriggioni_mason_yard": {
+  "tris": 608,
+  "mats": [
+   "rubble_wall",
+   "ashlar_travertine",
+   "oak_beam",
+   "planks_old",
+   "iron_forged",
+   "linen_coarse",
+   "ashlar_coursed",
+   "earth_road",
+   "dry_ground"
+  ],
+  "size": [
+   7.54,
+   4.68,
+   4.25
+  ]
+ },
+ "monteriggioni_garden": {
+  "tris": 300,
+  "mats": [
+   "rubble_mossy",
+   "mud",
+   "planks_weathered"
+  ],
+  "size": [
+   8.5,
+   6.5,
+   1.4
+  ]
+ },
+ "monteriggioni_terrace_wall": {
+  "tris": 96,
+  "mats": [
+   "rubble_mossy",
+   "rubble_wall",
+   "dry_ground"
+  ],
+  "size": [
+   6.0,
+   3.85,
+   2.04
+  ]
+ },
+ "monteriggioni_farmhouse": {
+  "tris": 1868,
+  "mats": [
+   "rubble_wall",
+   "ashlar_coursed",
+   "planks_old",
+   "planks_weathered",
+   "oak_beam",
+   "roof_coppi",
+   "planks_roof",
+   "dry_ground"
+  ],
+  "size": [
+   11.66,
+   15.55,
+   8.89
+  ]
+ },
+ "monteriggioni_farmhouse_burnt": {
+  "tris": 1736,
+  "mats": [
+   "rubble_wall",
+   "rubble_wall_burnt",
+   "ashlar_coursed",
+   "wood_charred",
+   "roof_coppi_old",
+   "oak_beam",
+   "dry_ground"
+  ],
+  "size": [
+   11.09,
+   15.1,
+   8.74
+  ]
+ }
+}

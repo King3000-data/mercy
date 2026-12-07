@@ -1,0 +1,19 @@
+{
+ "source": "ambientCG",
+ "url": "https://ambientcg.com/view?id=Metal048B",
+ "authors": "Lennart Demes (ambientCG)",
+ "licence": "CC0 1.0",
+ "name": "Metal048B",
+ "surface": "gold_leaf",
+ "pack": "sacred",
+ "res": 1024,
+ "orm_res": 512,
+ "tile_m": 0.5,
+ "note": "burnished gold leaf on panels/haloes",
+ "grade": {
+  "target_value": 0.58,
+  "sat": 1.092,
+  "measured_mean_value": 0.578
+ },
+ "normal_convention": "OpenGL (+Y), Godot native"
+}

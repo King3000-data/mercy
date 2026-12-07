@@ -1,0 +1,19 @@
+{
+ "source": "ambientCG",
+ "url": "https://ambientcg.com/view?id=Marble012",
+ "authors": "Lennart Demes (ambientCG)",
+ "licence": "CC0 1.0",
+ "name": "Marble012",
+ "surface": "marble_altar",
+ "pack": "sacred",
+ "res": 1024,
+ "orm_res": 512,
+ "tile_m": 1.0,
+ "note": "white marble mensa",
+ "grade": {
+  "target_value": null,
+  "sat": 0.95,
+  "measured_mean_value": 0.679
+ },
+ "normal_convention": "OpenGL (+Y), Godot native"
+}

@@ -1,0 +1,20 @@
+{
+ "source": "Poly Haven",
+ "url": "https://polyhaven.com/a/medieval_blocks_02",
+ "authors": "Rob Tuytel",
+ "licence": "CC0 1.0",
+ "name": "Medieval Blocks 02",
+ "surface": "pietra_serena",
+ "pack": "stone_masonry",
+ "res": 2048,
+ "orm_res": 1024,
+ "tile_m": 2.0,
+ "note": "grey-blue Florentine sandstone; derived regrade (no CC0 scan of pietra serena found)",
+ "grade": {
+  "target_value": 0.42,
+  "sat": 0.2,
+  "measured_mean_value": 0.419
+ },
+ "normal_convention": "OpenGL (+Y), Godot native",
+ "derived_from": "ashlar_coursed"
+}

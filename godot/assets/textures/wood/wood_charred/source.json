@@ -1,0 +1,20 @@
+{
+ "source": "Poly Haven",
+ "url": "https://polyhaven.com/a/old_planks_02",
+ "authors": "Rob Tuytel",
+ "licence": "CC0 1.0",
+ "name": "Old Planks 02",
+ "surface": "wood_charred",
+ "pack": "wood",
+ "res": 2048,
+ "orm_res": 1024,
+ "tile_m": 2.0,
+ "note": "burnt / charred with ember mask in alpha of emission map",
+ "grade": {
+  "target_value": 0.28,
+  "sat": 0.8,
+  "measured_mean_value": 0.279
+ },
+ "normal_convention": "OpenGL (+Y), Godot native",
+ "derived_from": "planks_old"
+}

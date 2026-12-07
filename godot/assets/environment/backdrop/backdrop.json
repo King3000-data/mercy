@@ -1,0 +1,104 @@
+{
+ "note": "Real landmarks only (no fictional castle). Place only visible_from_walls == true by default.",
+ "landmarks": [
+  {
+   "id": "abbadia_a_isola",
+   "glb": "res://assets/environment/backdrop/lm_abbadia_a_isola.glb",
+   "pos_godot": [
+    -2680.9,
+    -59.6,
+    -68.6
+   ],
+   "visible_from_walls": true,
+   "distance_km": 2.68,
+   "bearing_deg": 271.5,
+   "name": "Abbadia a Isola (Badia dei SS. Salvatore e Cirino)",
+   "keep_1300": "Romanesque abbey church (consecrated 1001; three aisles, apses), monastery, its walls; the abbey's marsh/lake (Isola) lowland",
+   "omit_post_1300": "later bell tower top, 18th-c. alterations"
+  },
+  {
+   "id": "strove",
+   "glb": "res://assets/environment/backdrop/lm_strove.glb",
+   "pos_godot": [
+    -4179.9,
+    -0.4,
+    1203.0
+   ],
+   "visible_from_walls": true,
+   "distance_km": 4.35,
+   "bearing_deg": 253.9,
+   "name": "Strove (castello / pieve S. Martino)",
+   "keep_1300": "small walled hamlet, church",
+   "omit_post_1300": ""
+  },
+  {
+   "id": "castel_pietraio",
+   "glb": "res://assets/environment/backdrop/lm_castel_pietraio.glb",
+   "pos_godot": [
+    -3675.9,
+    28.9,
+    1556.9
+   ],
+   "visible_from_walls": true,
+   "distance_km": 3.99,
+   "bearing_deg": 247.0,
+   "name": "Castel Pietraio",
+   "keep_1300": "fortified tower-house / castle (12th-13th c.)",
+   "omit_post_1300": "later villa additions"
+  },
+  {
+   "id": "colle_val_d_elsa",
+   "glb": "res://assets/environment/backdrop/lm_colle_val_d_elsa.glb",
+   "pos_godot": [
+    -8351.7,
+    -93.9,
+    -3474.2
+   ],
+   "visible_from_walls": false,
+   "distance_km": 9.05,
+   "bearing_deg": 292.6,
+   "name": "Colle di Val d'Elsa (Colle Alta)",
+   "keep_1300": "walled hill town on its ridge, towers, the Elsa valley below",
+   "omit_post_1300": "Duomo of 1603, 16th-c. Porta Nova, Palazzo Campana (1539)"
+  },
+  {
+   "id": "san_gimignano",
+   "glb": "res://assets/environment/backdrop/lm_san_gimignano.glb",
+   "pos_godot": [
+    -14604.9,
+    37.7,
+    -8593.8
+   ],
+   "visible_from_walls": true,
+   "distance_km": 16.95,
+   "bearing_deg": 300.5,
+   "name": "San Gimignano",
+   "keep_1300": "walled hill town with many tower-houses (dozens c.1300; Torre Grossa 54 m, finished 1311 - under construction)",
+   "omit_post_1300": "nothing later than 1300 on the skyline is major"
+  },
+  {
+   "id": "siena",
+   "glb": "res://assets/environment/backdrop/lm_siena.glb",
+   "pos_godot": [
+    8676.9,
+    66.3,
+    7959.1
+   ],
+   "visible_from_walls": false,
+   "distance_km": 11.77,
+   "bearing_deg": 132.5,
+   "name": "Siena",
+   "keep_1300": "three-ridged walled city, Duomo with its dome (1264) and the lower facade (Giovanni Pisano, 1284-97), many tower-houses",
+   "omit_post_1300": "Torre del Mangia (1338-48), Duomo Nuovo (1339), cathedral campanile (finished 1313), Palazzo Pubblico upper storeys (1297-1310, building site in 1300)"
+  }
+ ],
+ "stats": {
+  "horizon_ring_tris": 18944,
+  "abbadia_a_isola": 104,
+  "strove": 60,
+  "castel_pietraio": 60,
+  "colle_val_d_elsa": 672,
+  "san_gimignano": 996,
+  "siena": 1600
+ }
+}

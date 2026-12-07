@@ -1,0 +1,19 @@
+{
+ "source": "Poly Haven",
+ "url": "https://polyhaven.com/a/rust_coarse_01",
+ "authors": "Dimitrios Savva, Rico Cilliers",
+ "licence": "CC0 1.0",
+ "name": "Rust Coarse 01",
+ "surface": "iron_forged",
+ "pack": "metal",
+ "res": 1024,
+ "orm_res": 512,
+ "tile_m": 1.0,
+ "note": "blackened forged iron (regraded; NOT a tread-plate texture - anachronistic)",
+ "grade": {
+  "target_value": 0.2,
+  "sat": 0.27,
+  "measured_mean_value": 0.199
+ },
+ "normal_convention": "OpenGL (+Y), Godot native"
+}

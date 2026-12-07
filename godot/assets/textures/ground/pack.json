@@ -1,0 +1,158 @@
+{
+ "pack": "ground",
+ "version": "1.0.0",
+ "surfaces": [
+  {
+   "source": "Poly Haven",
+   "url": "https://polyhaven.com/a/cobblestone_square",
+   "authors": "Rob Tuytel",
+   "licence": "CC0 1.0",
+   "name": "Cobblestone Square",
+   "surface": "cobble_square",
+   "pack": "ground",
+   "res": 2048,
+   "orm_res": 1024,
+   "tile_m": 3.0,
+   "note": "piazza paving (stone setts, period-plausible)",
+   "grade": {
+    "target_value": 0.33,
+    "sat": 0.75,
+    "measured_mean_value": 0.329
+   },
+   "normal_convention": "OpenGL (+Y), Godot native"
+  },
+  {
+   "source": "Poly Haven",
+   "url": "https://polyhaven.com/a/cobblestone_floor_08",
+   "authors": "Rob Tuytel",
+   "licence": "CC0 1.0",
+   "name": "Cobblestone Floor 08",
+   "surface": "cobble_road",
+   "pack": "ground",
+   "res": 2048,
+   "orm_res": 1024,
+   "tile_m": 3.0,
+   "note": "via inside the walls",
+   "grade": {
+    "target_value": 0.33,
+    "sat": 0.75,
+    "measured_mean_value": 0.33
+   },
+   "normal_convention": "OpenGL (+Y), Godot native"
+  },
+  {
+   "source": "Poly Haven",
+   "url": "https://polyhaven.com/a/stony_dirt_path",
+   "authors": "eye-candy.xyz",
+   "licence": "CC0 1.0",
+   "name": "Stony Dirt Path",
+   "surface": "earth_road",
+   "pack": "ground",
+   "res": 2048,
+   "orm_res": 1024,
+   "tile_m": 4.0,
+   "note": "packed earth/strada outside the gates (Via Francigena)",
+   "grade": {
+    "target_value": 0.33,
+    "sat": 0.75,
+    "measured_mean_value": 0.329
+   },
+   "normal_convention": "OpenGL (+Y), Godot native"
+  },
+  {
+   "source": "Poly Haven",
+   "url": "https://polyhaven.com/a/muddy_tracks",
+   "authors": "Amal Kumar",
+   "licence": "CC0 1.0",
+   "name": "Muddy Tracks",
+   "surface": "mud",
+   "pack": "ground",
+   "res": 2048,
+   "orm_res": 1024,
+   "tile_m": 4.0,
+   "note": "",
+   "grade": {
+    "target_value": 0.33,
+    "sat": 0.75,
+    "measured_mean_value": 0.329
+   },
+   "normal_convention": "OpenGL (+Y), Godot native"
+  },
+  {
+   "source": "Poly Haven",
+   "url": "https://polyhaven.com/a/burned_ground_01",
+   "authors": "Rob Tuytel",
+   "licence": "CC0 1.0",
+   "name": "Burned Ground 01",
+   "surface": "ash_burned",
+   "pack": "ground",
+   "res": 2048,
+   "orm_res": 1024,
+   "tile_m": 4.0,
+   "note": "attack night: ash + charred ground",
+   "grade": {
+    "target_value": 0.33,
+    "sat": 0.75,
+    "measured_mean_value": 0.328
+   },
+   "normal_convention": "OpenGL (+Y), Godot native"
+  },
+  {
+   "source": "Poly Haven",
+   "url": "https://polyhaven.com/a/dry_ground_01",
+   "authors": "Rob Tuytel",
+   "licence": "CC0 1.0",
+   "name": "Dry Ground 01",
+   "surface": "dry_ground",
+   "pack": "ground",
+   "res": 2048,
+   "orm_res": 1024,
+   "tile_m": 4.0,
+   "note": "Tuscan clay-limestone fields",
+   "grade": {
+    "target_value": 0.33,
+    "sat": 0.75,
+    "measured_mean_value": 0.33
+   },
+   "normal_convention": "OpenGL (+Y), Godot native"
+  },
+  {
+   "source": "Poly Haven",
+   "url": "https://polyhaven.com/a/forest_leaves_02",
+   "authors": "Rob Tuytel",
+   "licence": "CC0 1.0",
+   "name": "Forest Leaves 02",
+   "surface": "leaf_litter",
+   "pack": "ground",
+   "res": 2048,
+   "orm_res": 1024,
+   "tile_m": 4.0,
+   "note": "holm-oak / chestnut wood floor",
+   "grade": {
+    "target_value": 0.33,
+    "sat": 0.75,
+    "measured_mean_value": 0.329
+   },
+   "normal_convention": "OpenGL (+Y), Godot native"
+  },
+  {
+   "source": "Poly Haven",
+   "url": "https://polyhaven.com/a/sparse_grass",
+   "authors": "Amal Kumar",
+   "licence": "CC0 1.0",
+   "name": "Sparse Grass",
+   "surface": "meadow",
+   "pack": "ground",
+   "res": 2048,
+   "orm_res": 1024,
+   "tile_m": 4.0,
+   "note": "grassy ground under grass cards",
+   "grade": {
+    "target_value": 0.33,
+    "sat": 0.75,
+    "measured_mean_value": 0.329
+   },
+   "normal_convention": "OpenGL (+Y), Godot native"
+  }
+ ]
+}

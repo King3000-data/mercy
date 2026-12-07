@@ -1,0 +1,140 @@
+{
+ "pack": "stone_masonry",
+ "version": "1.0.0",
+ "surfaces": [
+  {
+   "source": "Poly Haven",
+   "url": "https://polyhaven.com/a/large_sandstone_blocks_01",
+   "authors": "Rob Tuytel",
+   "licence": "CC0 1.0",
+   "name": "Large Sandstone Blocks 01",
+   "surface": "ashlar_travertine",
+   "pack": "stone_masonry",
+   "res": 2048,
+   "orm_res": 1024,
+   "tile_m": 2.0,
+   "note": "golden travertine-like coursed ashlar; Monteriggioni pieve facade, gate jambs",
+   "grade": {
+    "target_value": 0.42,
+    "sat": 0.8,
+    "measured_mean_value": 0.419
+   },
+   "normal_convention": "OpenGL (+Y), Godot native"
+  },
+  {
+   "source": "Poly Haven",
+   "url": "https://polyhaven.com/a/medieval_blocks_02",
+   "authors": "Rob Tuytel",
+   "licence": "CC0 1.0",
+   "name": "Medieval Blocks 02",
+   "surface": "ashlar_coursed",
+   "pack": "stone_masonry",
+   "res": 2048,
+   "orm_res": 1024,
+   "tile_m": 2.0,
+   "note": "roughly squared coursed blocks; towers, better houses",
+   "grade": {
+    "target_value": 0.42,
+    "sat": 0.8,
+    "measured_mean_value": 0.419
+   },
+   "normal_convention": "OpenGL (+Y), Godot native"
+  },
+  {
+   "source": "Poly Haven",
+   "url": "https://polyhaven.com/a/stone_wall",
+   "authors": "Dario Barresi, Charlotte Baglioni",
+   "licence": "CC0 1.0",
+   "name": "Stone Wall",
+   "surface": "rubble_wall",
+   "pack": "stone_masonry",
+   "res": 2048,
+   "orm_res": 1024,
+   "tile_m": 2.5,
+   "note": "irregular rubble masonry; ordinary houses, yards",
+   "grade": {
+    "target_value": 0.42,
+    "sat": 0.8,
+    "measured_mean_value": 0.419
+   },
+   "normal_convention": "OpenGL (+Y), Godot native"
+  },
+  {
+   "source": "Poly Haven",
+   "url": "https://polyhaven.com/a/mossy_stone_wall",
+   "authors": "Amal Kumar",
+   "licence": "CC0 1.0",
+   "name": "Mossy Stone Wall",
+   "surface": "rubble_mossy",
+   "pack": "stone_masonry",
+   "res": 2048,
+   "orm_res": 1024,
+   "tile_m": 2.5,
+   "note": "north faces, terraces, field walls",
+   "grade": {
+    "target_value": 0.42,
+    "sat": 0.8,
+    "measured_mean_value": 0.418
+   },
+   "normal_convention": "OpenGL (+Y), Godot native"
+  },
+  {
+   "source": "Poly Haven",
+   "url": "https://polyhaven.com/a/defense_wall",
+   "authors": "Rob Tuytel",
+   "licence": "CC0 1.0",
+   "name": "Defense Wall",
+   "surface": "city_wall",
+   "pack": "stone_masonry",
+   "res": 2048,
+   "orm_res": 1024,
+   "tile_m": 3.0,
+   "note": "Monteriggioni cinta (irregular horizontal courses of local stone)",
+   "grade": {
+    "target_value": 0.42,
+    "sat": 0.8,
+    "measured_mean_value": 0.418
+   },
+   "normal_convention": "OpenGL (+Y), Godot native"
+  },
+  {
+   "source": "ambientCG",
+   "url": "https://ambientcg.com/view?id=Travertine009",
+   "authors": "Lennart Demes (ambientCG)",
+   "licence": "CC0 1.0",
+   "name": "Travertine009",
+   "surface": "travertine_dressed",
+   "pack": "stone_masonry",
+   "res": 1024,
+   "orm_res": 512,
+   "tile_m": 1.0,
+   "note": "dressed travertine: portal arch, sills, carved details",
+   "grade": {
+    "target_value": 0.42,
+    "sat": 0.8,
+    "measured_mean_value": 0.418
+   },
+   "normal_convention": "OpenGL (+Y), Godot native"
+  },
+  {
+   "source": "Poly Haven",
+   "url": "https://polyhaven.com/a/medieval_blocks_02",
+   "authors": "Rob Tuytel",
+   "licence": "CC0 1.0",
+   "name": "Medieval Blocks 02",
+   "surface": "pietra_serena",
+   "pack": "stone_masonry",
+   "res": 2048,
+   "orm_res": 1024,
+   "tile_m": 2.0,
+   "note": "grey-blue Florentine sandstone; derived regrade (no CC0 scan of pietra serena found)",
+   "grade": {
+    "target_value": 0.42,
+    "sat": 0.2,
+    "measured_mean_value": 0.419
+   },
+   "normal_convention": "OpenGL (+Y), Godot native",
+   "derived_from": "ashlar_coursed"
+  }
+ ]
+}

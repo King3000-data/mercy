@@ -1,0 +1,19 @@
+{
+ "source": "Poly Haven",
+ "url": "https://polyhaven.com/a/herringbone_brick",
+ "authors": "Rob Tuytel",
+ "licence": "CC0 1.0",
+ "name": "Herringbone Brick",
+ "surface": "cotto_herringbone",
+ "pack": "brick_terracotta",
+ "res": 1024,
+ "orm_res": 512,
+ "tile_m": 1.5,
+ "note": "brick paving set on edge (Siena-style ammattonato)",
+ "grade": {
+  "target_value": 0.36,
+  "sat": 0.85,
+  "measured_mean_value": 0.359
+ },
+ "normal_convention": "OpenGL (+Y), Godot native"
+}

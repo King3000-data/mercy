@@ -1,0 +1,141 @@
+{
+ "pack": "plaster_fresco",
+ "version": "1.0.0",
+ "surfaces": [
+  {
+   "source": "Poly Haven",
+   "url": "https://polyhaven.com/a/plastered_wall_04",
+   "authors": "Rob Tuytel",
+   "licence": "CC0 1.0",
+   "name": "Plastered Wall 04",
+   "surface": "intonaco",
+   "pack": "plaster_fresco",
+   "res": 2048,
+   "orm_res": 1024,
+   "tile_m": 2.0,
+   "note": "fine lime intonaco (church interior, fresco ground)",
+   "grade": {
+    "target_value": 0.6,
+    "sat": 0.7,
+    "measured_mean_value": 0.597
+   },
+   "normal_convention": "OpenGL (+Y), Godot native"
+  },
+  {
+   "source": "Poly Haven",
+   "url": "https://polyhaven.com/a/white_rough_plaster",
+   "authors": "Rob Tuytel",
+   "licence": "CC0 1.0",
+   "name": "White Rough Plaster",
+   "surface": "lime_rough",
+   "pack": "plaster_fresco",
+   "res": 2048,
+   "orm_res": 1024,
+   "tile_m": 2.0,
+   "note": "rough lime render",
+   "grade": {
+    "target_value": 0.6,
+    "sat": 0.7,
+    "measured_mean_value": 0.599
+   },
+   "normal_convention": "OpenGL (+Y), Godot native"
+  },
+  {
+   "source": "Poly Haven",
+   "url": "https://polyhaven.com/a/plaster_stone_wall_01",
+   "authors": "Charlotte Baglioni",
+   "licence": "CC0 1.0",
+   "name": "Plaster Stone Wall 01",
+   "surface": "plaster_over_stone",
+   "pack": "plaster_fresco",
+   "res": 2048,
+   "orm_res": 1024,
+   "tile_m": 2.5,
+   "note": "patchy render with stone showing",
+   "grade": {
+    "target_value": 0.6,
+    "sat": 0.7,
+    "measured_mean_value": 0.598
+   },
+   "normal_convention": "OpenGL (+Y), Godot native"
+  },
+  {
+   "source": "Poly Haven",
+   "url": "https://polyhaven.com/a/damaged_plaster",
+   "authors": "Amal Kumar",
+   "licence": "CC0 1.0",
+   "name": "Damaged Plaster",
+   "surface": "plaster_damaged",
+   "pack": "plaster_fresco",
+   "res": 2048,
+   "orm_res": 1024,
+   "tile_m": 2.0,
+   "note": "",
+   "grade": {
+    "target_value": 0.6,
+    "sat": 0.7,
+    "measured_mean_value": 0.598
+   },
+   "normal_convention": "OpenGL (+Y), Godot native"
+  },
+  {
+   "source": "Poly Haven",
+   "url": "https://polyhaven.com/a/worn_cracked_plaster",
+   "authors": "Amal Kumar",
+   "licence": "CC0 1.0",
+   "name": "Worn Cracked Plaster",
+   "surface": "plaster_cracked",
+   "pack": "plaster_fresco",
+   "res": 2048,
+   "orm_res": 1024,
+   "tile_m": 2.0,
+   "note": "",
+   "grade": {
+    "target_value": 0.6,
+    "sat": 0.7,
+    "measured_mean_value": 0.597
+   },
+   "normal_convention": "OpenGL (+Y), Godot native"
+  },
+  {
+   "source": "Poly Haven",
+   "url": "https://polyhaven.com/a/plastered_wall_04",
+   "authors": "Rob Tuytel",
+   "licence": "CC0 1.0",
+   "name": "Plastered Wall 04",
+   "surface": "intonaco_band_ochre",
+   "pack": "plaster_fresco",
+   "res": 2048,
+   "orm_res": 1024,
+   "tile_m": 2.0,
+   "note": "painted dado band: red-ochre border + ochre field (13th c. Tuscan)",
+   "grade": {
+    "target_value": 0.6,
+    "sat": 0.7,
+    "measured_mean_value": 0.598
+   },
+   "normal_convention": "OpenGL (+Y), Godot native",
+   "derived_from": "intonaco"
+  },
+  {
+   "source": "Poly Haven",
+   "url": "https://polyhaven.com/a/plastered_wall_04",
+   "authors": "Rob Tuytel",
+   "licence": "CC0 1.0",
+   "name": "Plastered Wall 04",
+   "surface": "intonaco_scorched",
+   "pack": "plaster_fresco",
+   "res": 2048,
+   "orm_res": 1024,
+   "tile_m": 2.0,
+   "note": "attack night: soot plume + heat discolouration",
+   "grade": {
+    "target_value": 0.6,
+    "sat": 0.7,
+    "measured_mean_value": 0.598
+   },
+   "normal_convention": "OpenGL (+Y), Godot native",
+   "derived_from": "intonaco"
+  }
+ ]
+}

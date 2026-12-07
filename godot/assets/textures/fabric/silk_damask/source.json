@@ -1,0 +1,19 @@
+{
+ "source": "Poly Haven",
+ "url": "https://polyhaven.com/a/floral_jacquard",
+ "authors": "colormass, Rico Cilliers",
+ "licence": "CC0 1.0",
+ "name": "Floral Jacquard",
+ "surface": "silk_damask",
+ "pack": "fabric",
+ "res": 1024,
+ "orm_res": 512,
+ "tile_m": 0.5,
+ "note": "Lucca silk damask (altar cloths, noble garments)",
+ "grade": {
+  "target_value": 0.4,
+  "sat": 0.8,
+  "measured_mean_value": 0.398
+ },
+ "normal_convention": "OpenGL (+Y), Godot native"
+}

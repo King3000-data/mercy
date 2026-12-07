@@ -1,0 +1,15 @@
+{
+ "size": [
+  401,
+  401
+ ],
+ "step_m": 2.0,
+ "origin_xy_local": [
+  -400.0,
+  -400.0
+ ],
+ "rows": "south->north (local +Y)",
+ "cols": "west->east",
+ "units": "metres relative to the piazza",
+ "source": "AWS Terrain Tiles (terrarium), Mapzen/Tilezen; includes SRTM, EU-DEM (Copernicus) data"
+}

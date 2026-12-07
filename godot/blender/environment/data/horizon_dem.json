@@ -1,0 +1,18 @@
+{
+ "half_m": 24000.0,
+ "step_m": 120.0,
+ "size": [
+  401,
+  401
+ ],
+ "zoom": 11,
+ "rows": "south->north",
+ "cols": "west->east",
+ "origin": [
+  43.38998,
+  11.22374
+ ],
+ "min": 47.93803405761719,
+ "max": 986.9136352539062,
+ "source": "AWS Terrain Tiles (terrarium), Mapzen/Tilezen; SRTM, EU-DEM (Copernicus)"
+}

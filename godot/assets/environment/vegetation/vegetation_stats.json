@@ -1,0 +1,91 @@
+{
+ "olive": {
+  "lod0_tris": 2994,
+  "size_m": [
+   6.5,
+   8.19,
+   5.97
+  ],
+  "lod1_tris": 1602,
+  "impostor_tris": 4
+ },
+ "cypress": {
+  "lod0_tris": 5750,
+  "size_m": [
+   2.73,
+   2.5,
+   18.45
+  ],
+  "lod1_tris": 622,
+  "impostor_tris": 4
+ },
+ "holm_oak": {
+  "lod0_tris": 4786,
+  "size_m": [
+   15.6,
+   12.6,
+   11.73
+  ],
+  "lod1_tris": 1758,
+  "impostor_tris": 4
+ },
+ "chestnut": {
+  "lod0_tris": 7488,
+  "size_m": [
+   8.51,
+   7.79,
+   13.16
+  ],
+  "lod1_tris": 1548,
+  "impostor_tris": 4
+ },
+ "vine": {
+  "lod0_tris": 82,
+  "size_m": [
+   0.69,
+   0.79,
+   1.8
+  ],
+  "lod1_tris": 82,
+  "impostor_tris": 4
+ },
+ "broom": {
+  "lod0_tris": 20,
+  "size_m": [
+   3.08,
+   3.43,
+   2.85
+  ],
+  "lod1_tris": 10,
+  "impostor_tris": 4
+ },
+ "grass": {
+  "lod0_tris": 36,
+  "size_m": [
+   1.1,
+   1.54,
+   0.59
+  ],
+  "lod1_tris": 18
+ },
+ "chestnut_budding": {
+  "lod0_tris": 7878,
+  "size_m": [
+   9.28,
+   8.92,
+   13.67
+  ],
+  "lod1_tris": 1590,
+  "impostor_tris": 4
+ },
+ "vine_budding": {
+  "lod0_tris": 94,
+  "size_m": [
+   1.31,
+   1.25,
+   1.8
+  ],
+  "lod1_tris": 94,
+  "impostor_tris": 4
+ }
+}

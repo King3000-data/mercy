@@ -1,0 +1,17 @@
+{
+ "origin_xy": [
+  -400.0,
+  -400.0
+ ],
+ "step_m": 2.0,
+ "size": [
+  401,
+  401
+ ],
+ "row_axis": "y (south->north)",
+ "col_axis": "x (west->east)",
+ "zoom": 15,
+ "min": 201.2226104736328,
+ "max": 268.7340393066406,
+ "source": "AWS Terrain Tiles (terrarium), Mapzen/Tilezen; includes SRTM, EU-DEM (Copernicus) data"
+}

@@ -1,0 +1,64 @@
+{
+ "pack": "sacred",
+ "version": "1.0.0",
+ "surfaces": [
+  {
+   "source": "ambientCG",
+   "url": "https://ambientcg.com/view?id=Metal048B",
+   "authors": "Lennart Demes (ambientCG)",
+   "licence": "CC0 1.0",
+   "name": "Metal048B",
+   "surface": "gold_leaf",
+   "pack": "sacred",
+   "res": 1024,
+   "orm_res": 512,
+   "tile_m": 0.5,
+   "note": "burnished gold leaf on panels/haloes",
+   "grade": {
+    "target_value": 0.58,
+    "sat": 1.092,
+    "measured_mean_value": 0.578
+   },
+   "normal_convention": "OpenGL (+Y), Godot native"
+  },
+  {
+   "source": "Poly Haven",
+   "url": "https://polyhaven.com/a/plastered_wall_04",
+   "authors": "Rob Tuytel",
+   "licence": "CC0 1.0",
+   "name": "Plastered Wall 04",
+   "surface": "gesso_panel",
+   "pack": "sacred",
+   "res": 1024,
+   "orm_res": 512,
+   "tile_m": 1.0,
+   "note": "gesso ground with craquelure (panel paintings)",
+   "grade": {
+    "target_value": null,
+    "sat": 0.95,
+    "measured_mean_value": 0.746
+   },
+   "normal_convention": "OpenGL (+Y), Godot native",
+   "derived_from": "intonaco"
+  },
+  {
+   "source": "ambientCG",
+   "url": "https://ambientcg.com/view?id=Marble012",
+   "authors": "Lennart Demes (ambientCG)",
+   "licence": "CC0 1.0",
+   "name": "Marble012",
+   "surface": "marble_altar",
+   "pack": "sacred",
+   "res": 1024,
+   "orm_res": 512,
+   "tile_m": 1.0,
+   "note": "white marble mensa",
+   "grade": {
+    "target_value": null,
+    "sat": 0.95,
+    "measured_mean_value": 0.679
+   },
+   "normal_convention": "OpenGL (+Y), Godot native"
+  }
+ ]
+}

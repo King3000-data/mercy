@@ -1,0 +1,14 @@
+[gd_resource type="ORMMaterial3D" load_steps=4 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/metal/iron_forged/iron_forged_albedo.jpg" id="1"]
+[ext_resource type="Texture2D" path="res://assets/textures/metal/iron_forged/iron_forged_normal.jpg" id="2"]
+[ext_resource type="Texture2D" path="res://assets/textures/metal/iron_forged/iron_forged_orm.jpg" id="3"]
+
+[resource]
+resource_name = "iron_forged"
+albedo_texture = ExtResource("1")
+uv1_scale = Vector3(1.0, 1.0, 1.0)
+texture_filter = 3
+normal_enabled = true
+normal_texture = ExtResource("2")
+orm_texture = ExtResource("3")

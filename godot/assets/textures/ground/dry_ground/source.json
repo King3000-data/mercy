@@ -1,0 +1,19 @@
+{
+ "source": "Poly Haven",
+ "url": "https://polyhaven.com/a/dry_ground_01",
+ "authors": "Rob Tuytel",
+ "licence": "CC0 1.0",
+ "name": "Dry Ground 01",
+ "surface": "dry_ground",
+ "pack": "ground",
+ "res": 2048,
+ "orm_res": 1024,
+ "tile_m": 4.0,
+ "note": "Tuscan clay-limestone fields",
+ "grade": {
+  "target_value": 0.33,
+  "sat": 0.75,
+  "measured_mean_value": 0.33
+ },
+ "normal_convention": "OpenGL (+Y), Godot native"
+}

@@ -1,0 +1,9 @@
+{
+ "surface": "char_ember",
+ "pack": "fire_smoke",
+ "source": "MERCY procedural",
+ "authors": "MERCY project",
+ "licence": "CC0 1.0",
+ "res": 1024,
+ "note": "tiling ember-crack emission mask"
+}

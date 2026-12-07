@@ -1,0 +1,19 @@
+{
+ "source": "Poly Haven",
+ "url": "https://polyhaven.com/a/bark_willow_02",
+ "authors": "Charlotte Baglioni",
+ "licence": "CC0 1.0",
+ "name": "Bark Willow 02",
+ "surface": "bark_olive",
+ "pack": "bark",
+ "res": 1024,
+ "orm_res": 512,
+ "tile_m": 1.5,
+ "note": "proxy: grey furrowed willow bark regraded to old-olive grey",
+ "grade": {
+  "target_value": 0.28,
+  "sat": 0.385,
+  "measured_mean_value": 0.279
+ },
+ "normal_convention": "OpenGL (+Y), Godot native"
+}

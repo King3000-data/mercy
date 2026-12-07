@@ -1,0 +1,82 @@
+{
+ "pack": "bark",
+ "version": "1.0.0",
+ "surfaces": [
+  {
+   "source": "Poly Haven",
+   "url": "https://polyhaven.com/a/bark_willow_02",
+   "authors": "Charlotte Baglioni",
+   "licence": "CC0 1.0",
+   "name": "Bark Willow 02",
+   "surface": "bark_olive",
+   "pack": "bark",
+   "res": 1024,
+   "orm_res": 512,
+   "tile_m": 1.5,
+   "note": "proxy: grey furrowed willow bark regraded to old-olive grey",
+   "grade": {
+    "target_value": 0.28,
+    "sat": 0.385,
+    "measured_mean_value": 0.279
+   },
+   "normal_convention": "OpenGL (+Y), Godot native"
+  },
+  {
+   "source": "Poly Haven",
+   "url": "https://polyhaven.com/a/japanese_cedar_bark",
+   "authors": "Charlotte Baglioni",
+   "licence": "CC0 1.0",
+   "name": "Japanese Cedar Bark",
+   "surface": "bark_cypress",
+   "pack": "bark",
+   "res": 1024,
+   "orm_res": 512,
+   "tile_m": 1.5,
+   "note": "stringy red-brown fibrous bark (Cupressaceae)",
+   "grade": {
+    "target_value": 0.28,
+    "sat": 0.7,
+    "measured_mean_value": 0.279
+   },
+   "normal_convention": "OpenGL (+Y), Godot native"
+  },
+  {
+   "source": "Poly Haven",
+   "url": "https://polyhaven.com/a/jolcham_oak_bark_01",
+   "authors": "Charlotte Baglioni",
+   "licence": "CC0 1.0",
+   "name": "Jolcham Oak Bark 01",
+   "surface": "bark_oak",
+   "pack": "bark",
+   "res": 1024,
+   "orm_res": 512,
+   "tile_m": 1.5,
+   "note": "oak / holm oak",
+   "grade": {
+    "target_value": 0.28,
+    "sat": 0.7,
+    "measured_mean_value": 0.279
+   },
+   "normal_convention": "OpenGL (+Y), Godot native"
+  },
+  {
+   "source": "Poly Haven",
+   "url": "https://polyhaven.com/a/bark_brown_02",
+   "authors": "Rob Tuytel",
+   "licence": "CC0 1.0",
+   "name": "Bark Brown 02",
+   "surface": "bark_chestnut",
+   "pack": "bark",
+   "res": 1024,
+   "orm_res": 512,
+   "tile_m": 1.5,
+   "note": "deep spiral fissures",
+   "grade": {
+    "target_value": 0.28,
+    "sat": 0.7,
+    "measured_mean_value": 0.279
+   },
+   "normal_convention": "OpenGL (+Y), Godot native"
+  }
+ ]
+}

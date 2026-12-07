@@ -1,0 +1,19 @@
+{
+ "source": "ambientCG",
+ "url": "https://ambientcg.com/view?id=Metal008",
+ "authors": "Lennart Demes (ambientCG)",
+ "licence": "CC0 1.0",
+ "name": "Metal008",
+ "surface": "bronze",
+ "pack": "metal",
+ "res": 1024,
+ "orm_res": 512,
+ "tile_m": 1.0,
+ "note": "bell bronze, candlesticks",
+ "grade": {
+  "target_value": 0.32,
+  "sat": 0.675,
+  "measured_mean_value": 0.319
+ },
+ "normal_convention": "OpenGL (+Y), Godot native"
+}

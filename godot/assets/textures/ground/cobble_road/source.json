@@ -1,0 +1,19 @@
+{
+ "source": "Poly Haven",
+ "url": "https://polyhaven.com/a/cobblestone_floor_08",
+ "authors": "Rob Tuytel",
+ "licence": "CC0 1.0",
+ "name": "Cobblestone Floor 08",
+ "surface": "cobble_road",
+ "pack": "ground",
+ "res": 2048,
+ "orm_res": 1024,
+ "tile_m": 3.0,
+ "note": "via inside the walls",
+ "grade": {
+  "target_value": 0.33,
+  "sat": 0.75,
+  "measured_mean_value": 0.33
+ },
+ "normal_convention": "OpenGL (+Y), Godot native"
+}
