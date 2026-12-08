@@ -561,3 +561,13 @@ Legacy files kept in `assets/audio/sfx/*.ogg` (bell.ogg = church-bell by qubodup
 
 - Elias portrait: AI-generated with Canva (Magic Media), edited. Source image `assets/portraits/source/elias_canva.png` (kept out of builds via `.gdignore` and the export exclude filter). Edits: background removed with a colour-model/GrabCut matte and guided-filter soft edge (`assets/portraits/tools/cutout.py`), cropped and resized to the DialogueBox format, closed-eyelid blink frame painted from the image's own lid and cheek colours, HUD and hurt-HUD crops (`assets/portraits/tools/canva_set.py`). Files: `assets/portraits/elias/{neutral,neutral_blink,hud,hud_hurt}.png`.
 - Mira, Tomas, Corrado, the Remnant and Father Anselm portraits: AI-generated with ChatGPT image generation, edited. Sources `assets/portraits/source/{mira,tomas,corrado,remnant,anselm}_gpt.png` (out of builds via `.gdignore` and the export exclude filter). Edits: background removed (`cutout.py`, colour-model flood walled by the ink outline with a texture guard), mirrored to face into the dialogue box, values lifted slightly (black floor and gamma) for moderate contrast, cropped to Elias's framing at 800×1000, closed-eyelid blink frame painted from each image's own skin colours, HUD head crop (`canva_set.py`). Files: `assets/portraits/<name>/{neutral,neutral_blink,hud}.png`.
+
+## Character reference bible
+
+- Character reference sheets: AI-generated with ChatGPT image generation, edited. Reference-only charts, line-ups and construction studies are in `../docs/character-bible/`; master index and review status: `../docs/character-bible/README.md`. Existing approved portraits were used as identity references (including Elias's Canva-generated source, credited above). Edits are serif labels, sampled palette strips, layout and crops; no third-party game assets were supplied to the generator. No font binaries are redistributed with the reference sheets.
+
+## v0.5 additions
+
+- MERCY title logotype (`assets/ui/title_logo.png`): AI-generated with ChatGPT image generation, edited. Gothic textura lettering with a Latin cross, prompt in words only. Edits: background matted to alpha with an ink halo (`scripts/tools/logo_matte.py`), resized. Gold glint is a shader (`shaders/ui/gilded_shimmer.gdshader`), made for this project.
+- Buckler (`Fx.make_buckler`, `shaders/style/buckler_cel.gdshader`): procedural mesh and shader made for this project, after the sword-and-buckler of Royal Armouries MS I.33 (c.1300, public-domain manuscript, used for reference only).
+- Church prologue interior (`scripts/level/church_level.gd`): procedural geometry made for this project; corpus reuses `scripts/world/crucifix.gd`.

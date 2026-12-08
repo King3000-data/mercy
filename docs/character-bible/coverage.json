@@ -1,0 +1,3105 @@
+[
+  {
+    "id": "elias",
+    "name": "Elias di Tomas",
+    "role": "Protagonist",
+    "chapter": "P–12",
+    "description": "16-year-old apprentice mason and armed pilgrim",
+    "folder": "elias",
+    "shared": null,
+    "proposal": "",
+    "images": [
+      "elias/buckler.jpg",
+      "elias/bucklerconstr.jpg",
+      "elias/combat.jpg",
+      "elias/details.jpg",
+      "elias/equipment.jpg",
+      "elias/expressions.jpg",
+      "elias/heater.jpg",
+      "elias/moral_states.jpg",
+      "elias/poses.jpg",
+      "elias/shields.jpg",
+      "elias/turnaround.jpg",
+      "elias/weapons.jpg"
+    ],
+    "dedicated": {
+      "turnaround": true,
+      "poses": true,
+      "expressions": true,
+      "details": true
+    },
+    "status": "Draft individual chart",
+    "missing_dedicated": []
+  },
+  {
+    "id": "mira",
+    "name": "Mira di Tomas",
+    "role": "Principal NPC",
+    "chapter": "P–12",
+    "description": "Nine-year-old sister; red gown, blue braid ribbon",
+    "folder": "mira",
+    "shared": null,
+    "proposal": "MIRA, a nine-year-old Tuscan girl, about 1.30 m tall with real child proportions of 5.5 heads (big head, short legs, thin wrists), never doll-like and never chibi; round face with freckles across the nose, strong fine brows, warm brown eyes, a small gap tooth when she smiles; long wavy auburn-red hair in one thick plait over her shoulder tied with a faded blue ribbon; costume: undyed linen shift showing at the neck and wrists, ankle-length long-sleeved madder-red wool gown, plain brown leather belt with a long hanging end, a loose off-white linen kerchief-veil over her head, soft brown leather shoes, a tiny wooden cross on a cord around her neck (carved by her father), sometimes carries a wicker basket.",
+    "images": [
+      "mira/details.jpg",
+      "mira/expressions.jpg",
+      "mira/poses.jpg",
+      "mira/turnaround.jpg"
+    ],
+    "dedicated": {
+      "turnaround": true,
+      "poses": true,
+      "expressions": true,
+      "details": true
+    },
+    "status": "Draft individual chart",
+    "missing_dedicated": []
+  },
+  {
+    "id": "tomas",
+    "name": "Tomas di Vanni",
+    "role": "Principal NPC",
+    "chapter": "P",
+    "description": "Master mason, father, former soldier",
+    "folder": "tomas",
+    "shared": null,
+    "proposal": "TOMAS, a Tuscan master stonemason about 45 years old, 1.78 m, heavy broad build, 7 heads, thick neck and forearms; weathered warm face with laugh lines, nose once broken, kind brown eyes, short greying salt-and-pepper beard, short tousled grey hair; costume: undyed oatmeal linen hooded shirt, rust-brown wool tunic with sleeves rolled to the elbow, heavy dark-brown leather mason's apron on leather straps with iron rings, dusted with stone dust, cord belt, brown hose, leather turnshoes; a wooden mallet and an iron chisel at the belt; for battle a plain arming sword with a disc pommel.",
+    "images": [
+      "tomas/details.jpg",
+      "tomas/expressions.jpg",
+      "tomas/poses.jpg",
+      "tomas/turnaround.jpg"
+    ],
+    "dedicated": {
+      "turnaround": true,
+      "poses": true,
+      "expressions": true,
+      "details": true
+    },
+    "status": "Draft individual chart",
+    "missing_dedicated": []
+  },
+  {
+    "id": "anselm",
+    "name": "Father Anselm",
+    "role": "Principal NPC",
+    "chapter": "P",
+    "description": "Tonsured parish priest of Santa Maria Assunta",
+    "folder": "anselm",
+    "shared": null,
+    "proposal": "FATHER ANSELM, an old Tuscan parish priest about 65, thin and stooped about 10 degrees, 7 heads; long gaunt deeply lined face, kind tired hazel eyes, short white beard, clerical TONSURE (shaved crown with a ring of short white hair); costume: plain ankle-length black-brown wool clerical tunic with NO collar band and NO buttons, a full dark-brown wool hooded cappa cloak over it, a long violet Lenten stole hanging straight down the front, plain leather shoes; carries a small leather-bound breviary; sometimes a small plain silver pyx and a wooden walking stick. No Roman collar, no buttons, no modern cassock.",
+    "images": [
+      "anselm/details.jpg",
+      "anselm/expressions.jpg",
+      "anselm/poses.jpg",
+      "anselm/turnaround.jpg"
+    ],
+    "dedicated": {
+      "turnaround": true,
+      "poses": true,
+      "expressions": true,
+      "details": true
+    },
+    "status": "Draft individual chart",
+    "missing_dedicated": []
+  },
+  {
+    "id": "corrado",
+    "name": "Corrado da Cave",
+    "role": "Boss / possible companion",
+    "chapter": "1/7/12",
+    "description": "Remnant sergeant and Nuccio's father",
+    "folder": "corrado",
+    "shared": null,
+    "proposal": "CORRADO DA CAVE, a Remnant sergeant from Latium about 38, broad heavy build 7.5 heads, square jaw, heavy brows, short dark beard and moustache, tired grey-hazel eyes, a scar across his left brow and cheek; costume: iron kettle hat with a broad brim and riveted band, mail coif, long-sleeved mail hauberk to mid-thigh, faded madder-red sleeveless surcoat, brown leather belt with a plain buckle, brown leather gauntlets, brown hose, leather boots; weapon: a billhook (roncone) on an ash pole, and a sword with a small round buckler in his first phase.",
+    "images": [
+      "corrado/details.jpg",
+      "corrado/expressions.jpg",
+      "corrado/poses.jpg",
+      "corrado/turnaround.jpg"
+    ],
+    "dedicated": {
+      "turnaround": true,
+      "poses": true,
+      "expressions": true,
+      "details": true
+    },
+    "status": "Draft individual chart",
+    "missing_dedicated": []
+  },
+  {
+    "id": "remnant",
+    "name": "Remnant spearman",
+    "role": "Human enemy",
+    "chapter": "P–12",
+    "description": "Hungry refugee soldier; approved portrait anchor",
+    "folder": "remnant",
+    "shared": null,
+    "proposal": "REMNANT SPEARMAN, a gaunt young Palestrina refugee soldier about 25, hungry hollow cheeks, unkempt shoulder-length dark hair, patchy stubble, frightened brown eyes; costume: rusted iron kettle hat with a broad brim, mail coif and rusty short-sleeved mail shirt, a ragged faded red-and-white surcoat with a sewn-on dark cloth shield-shaped patch (salt-sack badge), brown belt, worn hose and wrapped shoes; weapon: an ash spear with a leaf-shaped iron head bound with cord.",
+    "images": [
+      "remnant/details.jpg",
+      "remnant/expressions.jpg",
+      "remnant/poses.jpg",
+      "remnant/turnaround.jpg"
+    ],
+    "dedicated": {
+      "turnaround": true,
+      "poses": true,
+      "expressions": true,
+      "details": true
+    },
+    "status": "Draft individual chart",
+    "missing_dedicated": []
+  },
+  {
+    "id": "bernardo",
+    "name": "Bernardo di Pietro, il Salato",
+    "role": "Principal antagonist",
+    "chapter": "9/12",
+    "description": "Gaunt Palestrina captain; burnt left hand, salt sack",
+    "folder": "bernardo",
+    "shared": null,
+    "proposal": "BERNARDO DI PIETRO 'IL SALATO', the antagonist, a former militia captain of Palestrina aged 44, tall and gaunt 7.5 heads, long limbs, hollow cheeks, grey stubble, short greying dark hair, tired hard grey eyes, his LEFT hand burnt and scarred; costume: worn dull mail hauberk, a faded red-and-white Colonna-livery surcoat with the coat of arms cut away leaving a ragged hole, brown leather belt with a small rough salt sack hanging from it, worn brown hose and boots, no gold anywhere; weapons: ash spear, arming sword and a long dagger.",
+    "images": [
+      "bernardo/poses.jpg",
+      "bernardo/turnaround.jpg"
+    ],
+    "dedicated": {
+      "turnaround": true,
+      "poses": true,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Draft individual chart",
+    "missing_dedicated": [
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "bartolo",
+    "name": "Fra Bartolo",
+    "role": "Companion / redemption opponent",
+    "chapter": "3–10",
+    "description": "Short heavy Franciscan confessor",
+    "folder": "bartolo",
+    "shared": null,
+    "proposal": "FRA BARTOLO DA MONTEPULCIANO, a Franciscan friar priest about 50, short and very heavy-set, round strong body, big laugh, broad face, full greying brown beard, clerical tonsure, worn scarred hands; costume: patched undyed GREY-brown wool Franciscan habit with a hood, white rope cord belt with three knots, bare feet in simple leather sandals, a small satchel of bandages, carries a long oak quarterstaff bound with iron at both ends (no blade).",
+    "images": [
+      "bartolo/poses.jpg",
+      "bartolo/turnaround.jpg"
+    ],
+    "dedicated": {
+      "turnaround": true,
+      "poses": true,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Draft individual chart",
+    "missing_dedicated": [
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "vartan",
+    "name": "Vartan of Sis",
+    "role": "Companion / redemption opponent",
+    "chapter": "4–11",
+    "description": "Armenian archer in lamellar",
+    "folder": "vartan",
+    "shared": null,
+    "proposal": "VARTAN OF SIS, an Armenian archer from Cilicia about 30, slim and upright 7.5 heads, long face, neatly trimmed black beard, heavy brows, dark eyes; costume: a knee-length coat of small iron lamellar plates laced with red cord over a quilted deep madder-red coat with split tails, linen shirt, wide dark trousers tucked into soft brown leather boots, a long sash, a tall felt cap, a small Armenian hand cross on a cord; weapon: a recurved composite bow and a quiver of arrows, a short sabre-like knife.",
+    "images": [
+      "vartan/poses.jpg",
+      "vartan/turnaround.jpg"
+    ],
+    "dedicated": {
+      "turnaround": true,
+      "poses": true,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Draft individual chart",
+    "missing_dedicated": [
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "azarias",
+    "name": "Azarias / Raphael",
+    "role": "Guide / angel",
+    "chapter": "6",
+    "description": "Unassuming traveller; revelation only at Act 6 end",
+    "folder": "azarias",
+    "shared": null,
+    "proposal": "AZARIAS (the archangel Raphael in disguise), a plain kind young traveller who looks about 20, ordinary face, short brown hair, calm brown eyes, no halo, no wings, no glow; costume: short undyed traveller's tunic, brown cloak, broad-brimmed straw-felt hat, walking staff, a fish slung on a cord; his clothes are spotless with no dust. Also shown once in his REVEALED state: the same face in a plain white robe with great white feathered wings and soft golden light (holy), calm, eyes downcast.",
+    "images": [
+      "azarias/chart.jpg"
+    ],
+    "dedicated": {
+      "turnaround": false,
+      "poses": false,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Draft individual chart",
+    "missing_dedicated": [
+      "turnaround",
+      "poses",
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "nuccio",
+    "name": "Nuccio",
+    "role": "NPC / vendetta opponent",
+    "chapter": "1/9/12",
+    "description": "Corrado's fifteen-year-old son",
+    "folder": "nuccio",
+    "shared": null,
+    "proposal": "NUCCIO, Corrado's son, a proud frightened Remnant boy of 15, lanky 7 heads, thin face, dark curly hair, stubborn brown eyes; costume: oversized padded linen jack, faded red-and-white cloth band on his arm, brown tunic, worn hose and shoes; weapons: a leather sling and a wooden cudgel.",
+    "images": [
+      "nuccio/chart.jpg"
+    ],
+    "dedicated": {
+      "turnaround": false,
+      "poses": false,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Draft individual chart",
+    "missing_dedicated": [
+      "turnaround",
+      "poses",
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "ugolino",
+    "name": "Fra Ugolino",
+    "role": "Antagonist",
+    "chapter": "4/11/12",
+    "description": "Apostate Apostolic preacher",
+    "folder": "ugolino",
+    "shared": null,
+    "proposal": "FRA UGOLINO, an apostate wandering preacher of the Apostolic movement aged about 45, wiry, wild intense eyes, long unkempt dark hair and long beard streaked grey, costume: a coarse white wool cloak over a white tunic, rope belt, bare feet in sandals, carries a battered book of his own writings; NOT a priest's vestments, no symbols.",
+    "images": [
+      "ugolino/chart.jpg"
+    ],
+    "dedicated": {
+      "turnaround": false,
+      "poses": false,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Draft individual chart",
+    "missing_dedicated": [
+      "turnaround",
+      "poses",
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "lapo",
+    "name": "Ser Lapo Bonsignori",
+    "role": "Antagonist",
+    "chapter": "2/5/12",
+    "description": "Ruined factor and profiteer",
+    "folder": "lapo",
+    "shared": null,
+    "proposal": "SER LAPO BONSIGNORI, a ruined Sienese banker-merchant about 40, soft fleshy face, small nervous eyes, thinning hair, clean-shaven; costume: once-fine dark green wool fitted cotte gone threadbare, a hooded chaperon-like hood, a purse and keys on his belt, silver (not gold) ring; later carries a crossbow; a coward.",
+    "images": [
+      "lapo/chart.jpg"
+    ],
+    "dedicated": {
+      "turnaround": false,
+      "poses": false,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Draft individual chart",
+    "missing_dedicated": [
+      "turnaround",
+      "poses",
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "baldo",
+    "name": "Baldo the Collector",
+    "role": "Human boss",
+    "chapter": "2",
+    "description": "Lapo's enforcer",
+    "folder": "baldo",
+    "shared": null,
+    "proposal": "BALDO THE COLLECTOR, Lapo's enforcer about 35, thick-necked brutal build, shaved head, broken nose, cruel smile; costume: brown padded jack, leather jerkin, city wool hose, a falchion and a small round buckler, a pouch of pepper-ash at the belt.",
+    "images": [
+      "baldo/chart.jpg"
+    ],
+    "dedicated": {
+      "turnaround": false,
+      "poses": false,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Draft individual chart",
+    "missing_dedicated": [
+      "turnaround",
+      "poses",
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "berenguer",
+    "name": "En Berenguer de Rocafort",
+    "role": "Human boss",
+    "chapter": "8",
+    "description": "Catalan crossbow captain",
+    "folder": "berenguer",
+    "shared": null,
+    "proposal": "EN BERENGUER DE ROCAFORT, a Catalan crossbow captain about 40, lean tanned face, black beard, hawk nose; costume: short mail shirt with early plate elements allowed for a rich captain (coat of plates covered in red-and-yellow striped cloth, poleyns on the knees), round iron helmet, sword and small buckler, a stirrup crossbow.",
+    "images": [
+      "berenguer/chart.jpg"
+    ],
+    "dedicated": {
+      "turnaround": false,
+      "poses": false,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Draft individual chart",
+    "missing_dedicated": [
+      "turnaround",
+      "poses",
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "gano",
+    "name": "Gano di Meo",
+    "role": "Forager / fallback opponent",
+    "chapter": "1/7",
+    "description": "Bandit with authored mercy consequences",
+    "folder": "gano",
+    "shared": null,
+    "proposal": "GANO DI MEO, a pragmatic forager-bandit about 30, wiry, weathered face, short dark beard, wary eyes; costume: brown hooded wool tunic, patched hose, leather belt with a knife, a sack, a hunting spear; poor but tidy.",
+    "images": [
+      "gano/chart.jpg"
+    ],
+    "dedicated": {
+      "turnaround": false,
+      "poses": false,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Draft individual chart",
+    "missing_dedicated": [
+      "turnaround",
+      "poses",
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "pagano",
+    "name": "Dom Pagano",
+    "role": "Abbot / hub NPC",
+    "chapter": "1",
+    "description": "Benedictine abbot at Isola",
+    "folder": "pagano",
+    "shared": null,
+    "proposal": "DOM PAGANO, Benedictine abbot of Abbadia a Isola about 55, solid build, square calm face, grey stubble, tonsure; costume: black Benedictine habit and full black cowl with wide sleeves, leather belt, a plain wooden abbot's crozier, pectoral cross of plain wood; no buttons, no collar.",
+    "images": [
+      "pagano/chart.jpg"
+    ],
+    "dedicated": {
+      "turnaround": false,
+      "poses": false,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Draft individual chart",
+    "missing_dedicated": [
+      "turnaround",
+      "poses",
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "ranieri",
+    "name": "Messer Ranieri",
+    "role": "Authority NPC",
+    "chapter": "1/11",
+    "description": "Castellan of Monteriggioni",
+    "folder": "ranieri",
+    "shared": null,
+    "proposal": "MESSER RANIERI, the castellan of Monteriggioni for Siena, about 50, dignified, short grey beard; costume: fine dark wool cotte, a surcoat in Siena's black-and-white halves, sword on a belt, fur-lined mantle with iron brooch, no gold.",
+    "images": [
+      "ranieri/chart.jpg"
+    ],
+    "dedicated": {
+      "turnaround": false,
+      "poses": false,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Draft individual chart",
+    "missing_dedicated": [
+      "turnaround",
+      "poses",
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "arrigo",
+    "name": "Sergeant Arrigo",
+    "role": "Lawful pursuer / fallback",
+    "chapter": "2/10/12",
+    "description": "Monteriggioni garrison sergeant",
+    "folder": "arrigo",
+    "shared": null,
+    "proposal": "SERGEANT ARRIGO of the Monteriggioni garrison, about 35, steady lawful soldier, short brown beard; costume: kettle hat, mail shirt over gambeson, black-and-white Sienese surcoat, spear and heater shield painted black over white.",
+    "images": [
+      "arrigo/chart.jpg"
+    ],
+    "dedicated": {
+      "turnaround": false,
+      "poses": false,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Draft individual chart",
+    "missing_dedicated": [
+      "turnaround",
+      "poses",
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "gualtieri",
+    "name": "Gualtieri",
+    "role": "Watchman / penitent",
+    "chapter": "1/12",
+    "description": "Gate-watchman whose fate follows testimony",
+    "folder": "gualtieri",
+    "shared": null,
+    "proposal": "GUALTIERI the watchman of Monteriggioni, about 40, nervous guilty face, thin moustache; costume: padded jack, iron cervelliere skullcap, black-and-white arm band, a lantern and a short spear.",
+    "images": [
+      "gualtieri/chart.jpg"
+    ],
+    "dedicated": {
+      "turnaround": false,
+      "poses": false,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Draft individual chart",
+    "missing_dedicated": [
+      "turnaround",
+      "poses",
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "pandolfo",
+    "name": "Pandolfo Savelli",
+    "role": "Lawful human boss",
+    "chapter": "9/12",
+    "description": "Papal patrol captain",
+    "folder": "pandolfo",
+    "shared": null,
+    "proposal": "MESSER PANDOLFO SAVELLI, a captain of the papal patrol from a Roman noble family, about 40, strong, clean jaw, short dark hair; costume: mail hauberk, coat of plates under a surcoat in the Savelli colours, an iron bascinet-style open helmet, flanged mace and later a poleaxe.",
+    "images": [
+      "pandolfo/chart.jpg"
+    ],
+    "dedicated": {
+      "turnaround": false,
+      "poses": false,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Draft individual chart",
+    "missing_dedicated": [
+      "turnaround",
+      "poses",
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "matteo",
+    "name": "Fra Matteo",
+    "role": "Confessor / redemption figure",
+    "chapter": "9–12",
+    "description": "Franciscan of the Penitentiary household",
+    "folder": "matteo",
+    "shared": null,
+    "proposal": "FRA MATTEO, a Franciscan confessor of the Cardinal Penitentiary's household, about 35, thin gentle face, tonsure, clean-shaven; costume: grey Franciscan habit with hood, white three-knotted cord, sandals, a violet stole for confession.",
+    "images": [
+      "matteo/chart.jpg"
+    ],
+    "dedicated": {
+      "turnaround": false,
+      "poses": false,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Draft individual chart",
+    "missing_dedicated": [
+      "turnaround",
+      "poses",
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "sara",
+    "name": "Sara di Trevi",
+    "role": "NPC",
+    "chapter": "6",
+    "description": "Bride in the Tobit-parallel quest",
+    "folder": "sara",
+    "shared": null,
+    "proposal": "SARA DI TREVI, a devout young bride about 18 from the Spoleto valley, gentle frightened face, dark hair under a linen veil and wimple; costume: long-sleeved blue-green wool gown, linen veil, simple belt.",
+    "images": [
+      "sara/chart.jpg"
+    ],
+    "dedicated": {
+      "turnaround": false,
+      "poses": false,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Draft individual chart",
+    "missing_dedicated": [
+      "turnaround",
+      "poses",
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "ciuto",
+    "name": "Ciuto",
+    "role": "Possessed human / victim",
+    "chapter": "3",
+    "description": "Farmhand to restrain and free, not a demon body",
+    "folder": "ciuto",
+    "shared": null,
+    "proposal": "CIUTO, a possessed farmhand of the Chiana marsh about 25, strong peasant body; costume: torn undyed tunic, bare feet, rope belt. Possession is shown ONLY by unnatural contorted posture, bent wrists, a shadow pooling around him; human eyes, NO red or glowing eyes, no gore, he is a victim.",
+    "images": [
+      "ciuto/chart.jpg"
+    ],
+    "dedicated": {
+      "turnaround": false,
+      "poses": false,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Draft individual chart",
+    "missing_dedicated": [
+      "turnaround",
+      "poses",
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "pope",
+    "name": "Pope Boniface VIII",
+    "role": "Principal historical NPC",
+    "chapter": "12",
+    "description": "Easter Vigil; cannot die",
+    "folder": "pope",
+    "shared": null,
+    "proposal": "POPE BONIFACE VIII in the year 1300 at the Easter Vigil, about 65, strong heavy face, clean-shaven; costume: white alb, red papal mantle (mantum), a conical white papal tiara with a single jewelled circlet at the base (c.1300 form), pallium with black crosses, red slippers; dignified.",
+    "images": [
+      "pope/chart.jpg"
+    ],
+    "dedicated": {
+      "turnaround": false,
+      "poses": false,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Draft individual chart",
+    "missing_dedicated": [
+      "turnaround",
+      "poses",
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "ruggero",
+    "name": "Count Ruggero",
+    "role": "Legacy boss design",
+    "chapter": "Legacy",
+    "description": "Superseded antagonist / reused rig; NOT current main villain",
+    "folder": "ruggero",
+    "shared": null,
+    "proposal": "COUNT RUGGERO, a sinister possessed Tuscan nobleman of 1300 (legacy boss; his rig is reused for Bernardo), about 50, tall, commanding posture, kept short dark beard with grey, cold pale face; costume: rich wool-and-silk surcoat bearing his heraldry (a black boar on a red field), a mantle lined with vair fur fastened with a brooch, mail beneath, fine boots, sword belt with gilt fittings, a simple jewelled circlet (no crown). Possession is shown only subtly: eyes slightly too still and pale (NOT glowing, NOT red), and his shadow at his feet is too long and wrong.",
+    "images": [
+      "ruggero/chart.jpg"
+    ],
+    "dedicated": {
+      "turnaround": false,
+      "poses": false,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Draft individual chart",
+    "missing_dedicated": [
+      "turnaround",
+      "poses",
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "meo",
+    "name": "Meo",
+    "role": "Secondary NPC",
+    "chapter": "1/2/12",
+    "description": "Miller and Gano's kin; source conflicts brother/cousin",
+    "folder": "meo",
+    "shared": null,
+    "proposal": "Stocky miller about 40, square flour-dusted face, short brown beard, oatmeal linen tunic, brown wool hose, soft cloth cap, leather apron, sack of flour; holding a mill tool, walking, clenched angry hands, kneeling.",
+    "images": [
+      "meo/chart.jpg"
+    ],
+    "dedicated": {
+      "turnaround": false,
+      "poses": false,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Draft individual chart",
+    "missing_dedicated": [
+      "turnaround",
+      "poses",
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "bice",
+    "name": "Bice",
+    "role": "Secondary NPC",
+    "chapter": "1",
+    "description": "Gano's wife",
+    "folder": "bice",
+    "shared": null,
+    "proposal": "Adult woman about 30, strong face, dark hair fully covered by linen wimple and veil, brown long-sleeved ankle-length gown, plain apron, leather shoes, basket; standing arms crossed, turning someone away, mourning, praying.",
+    "images": [
+      "bice/chart.jpg"
+    ],
+    "dedicated": {
+      "turnaround": false,
+      "poses": false,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Draft individual chart",
+    "missing_dedicated": [
+      "turnaround",
+      "poses",
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "cecco",
+    "name": "Cecco",
+    "role": "Secondary NPC",
+    "chapter": "P/1/6",
+    "description": "Remnant boy looter",
+    "folder": "cecco",
+    "shared": null,
+    "proposal": "Boy aged FOURTEEN with adolescent proportions, narrow unshaven face, short brown hair, ragged brown tunic with faded red-white sleeve patch, worn hose and shoes, small sack; walking, crouching, surrendering with empty hands, relief.",
+    "images": [
+      "cecco/chart.jpg"
+    ],
+    "dedicated": {
+      "turnaround": false,
+      "poses": false,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Draft individual chart",
+    "missing_dedicated": [
+      "turnaround",
+      "poses",
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "lupino",
+    "name": "Lupino",
+    "role": "Secondary NPC",
+    "chapter": "1",
+    "description": "Innocent charcoal-burner accused of being a wolf",
+    "folder": "lupino",
+    "shared": null,
+    "proposal": "Thin exhausted adult hermit, soot-blackened hands, tangled greying beard, patched dark wool tunic, hood, leather shoes, basket of charcoal; tending charcoal, frightened defensive palms, quietly grateful, prayer. Entirely human, NOT a wolf-man.",
+    "images": [
+      "lupino/chart.jpg"
+    ],
+    "dedicated": {
+      "turnaround": false,
+      "poses": false,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Draft individual chart",
+    "missing_dedicated": [
+      "turnaround",
+      "poses",
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "vanna",
+    "name": "Monna Vanna",
+    "role": "Secondary NPC",
+    "chapter": "1",
+    "description": "Herb-woman falsely accused of witchcraft",
+    "folder": "vanna",
+    "shared": null,
+    "proposal": "Older widowed herb-woman with strong lined face, grey hair under white linen wimple and veil, olive wool gown with long sleeves, brown apron, wicker basket of medicinal plants; gathering herbs, offering a poultice, stern protest, prayer. No magic or occult marks.",
+    "images": [
+      "vanna/chart.jpg"
+    ],
+    "dedicated": {
+      "turnaround": false,
+      "poses": false,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Draft individual chart",
+    "missing_dedicated": [
+      "turnaround",
+      "poses",
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "lena",
+    "name": "Monna Lena",
+    "role": "Secondary NPC",
+    "chapter": "1/10",
+    "description": "Fulco's widow",
+    "folder": "lena",
+    "shared": null,
+    "proposal": "Adult widow about 35 in muted dark wool gown, linen wimple and veil, worn shoes, small travel bundle, worried lined face; walking, mourning, praying, giving directions.",
+    "images": [
+      "lena/chart.jpg"
+    ],
+    "dedicated": {
+      "turnaround": false,
+      "poses": false,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Draft individual chart",
+    "missing_dedicated": [
+      "turnaround",
+      "poses",
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "nanni",
+    "name": "Old Nanni",
+    "role": "Secondary NPC",
+    "chapter": "1",
+    "description": "Village elder and cord seller",
+    "folder": "nanni",
+    "shared": null,
+    "proposal": "Elderly man about 70, short and stooped, thin grey hair and short beard, weathered brown wool tunic and hood, hose, turnshoes, walking stick and coils of hemp cord; walking, selling cord, worried, prayer.",
+    "images": [
+      "nanni/chart.jpg"
+    ],
+    "dedicated": {
+      "turnaround": false,
+      "poses": false,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Draft individual chart",
+    "missing_dedicated": [
+      "turnaround",
+      "poses",
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "ruffo",
+    "name": "Ruffo",
+    "role": "Secondary NPC",
+    "chapter": "1",
+    "description": "Remnant rider and rumour carrier",
+    "folder": "ruffo",
+    "shared": null,
+    "proposal": "Lean adult rider about 30, short black beard, kettle hat and padded jack, faded red-white tabard with salt-sack cloth badge, spear and brown riding shoes. Show dismounted turnaround and poses: leading a small bay riding horse, mounting, riding, yielding. No heavy plate armour.",
+    "images": [
+      "ruffo/chart.jpg"
+    ],
+    "dedicated": {
+      "turnaround": false,
+      "poses": false,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Draft individual chart",
+    "missing_dedicated": [
+      "turnaround",
+      "poses",
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "tessa",
+    "name": "Monna Tessa",
+    "role": "Secondary NPC",
+    "chapter": "2",
+    "description": "Sienese innkeeper",
+    "folder": "tessa",
+    "shared": null,
+    "proposal": "Kind practical middle-aged woman, broad build, brown wool long-sleeved gown, linen wimple and veil, undyed apron, leather shoes, wooden serving jug; carrying bread, greeting pilgrims, worried, prayer.",
+    "images": [
+      "tessa/chart.jpg"
+    ],
+    "dedicated": {
+      "turnaround": false,
+      "poses": false,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Draft individual chart",
+    "missing_dedicated": [
+      "turnaround",
+      "poses",
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "lisa",
+    "name": "Lisa",
+    "role": "Secondary NPC",
+    "chapter": "11",
+    "description": "Tessa's daughter and pilgrim",
+    "folder": "lisa",
+    "shared": null,
+    "proposal": "Young adult woman, brown hair under linen veil and wimple, plain russet long-sleeved gown, brown cloak, scrip and walking staff, leather shoes; walking, holding a letter, grief, prayer.",
+    "images": [
+      "lisa/chart.jpg"
+    ],
+    "dedicated": {
+      "turnaround": false,
+      "poses": false,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Draft individual chart",
+    "missing_dedicated": [
+      "turnaround",
+      "poses",
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "rector",
+    "name": "Rector of Santa Maria della Scala",
+    "role": "Secondary NPC",
+    "chapter": "2",
+    "description": "Hospital rector",
+    "folder": "rector",
+    "shared": null,
+    "proposal": "Older hospital official with lined face, clean shaven, simple dark wool robe with a hood and linen undershirt, ledger, keys; welcoming pilgrims, consulting a ledger, giving alms, prayer. No invented priestly vestments or modern collar.",
+    "images": [
+      "rector/chart.jpg"
+    ],
+    "dedicated": {
+      "turnaround": false,
+      "poses": false,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Draft individual chart",
+    "missing_dedicated": [
+      "turnaround",
+      "poses",
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "rinaldo_bones",
+    "name": "Rinaldo of the Bones",
+    "role": "Secondary NPC",
+    "chapter": "3/5",
+    "description": "Relic fraud",
+    "folder": "rinaldo_bones",
+    "shared": null,
+    "proposal": "Lean dishonest travelling merchant about 45, receding dark hair, narrow moustache, faded green wool tunic, brown hood, leather belt, wood display box of ordinary animal bones and fossil teeth; selling, hiding coins, fear, surrender. No occult marks and no real holy relics.",
+    "images": [
+      "rinaldo_bones/chart.jpg"
+    ],
+    "dedicated": {
+      "turnaround": false,
+      "poses": false,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Draft individual chart",
+    "missing_dedicated": [
+      "turnaround",
+      "poses",
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "hovhannes",
+    "name": "Brother Hovhannes",
+    "role": "Secondary NPC",
+    "chapter": "4",
+    "description": "Armenian monk and Vartan's host",
+    "folder": "hovhannes",
+    "shared": null,
+    "proposal": "Middle-aged Armenian monk, dark beard greying at chin, plain dark full-length monastic robe and hood, cloth belt, leather shoes, bound book; reading, welcoming, grief, prayer. No fantasy ornament.",
+    "images": [
+      "hovhannes/chart.jpg"
+    ],
+    "dedicated": {
+      "turnaround": false,
+      "poses": false,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Draft individual chart",
+    "missing_dedicated": [
+      "turnaround",
+      "poses",
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "wild_man",
+    "name": "The wild man",
+    "role": "Secondary NPC",
+    "chapter": "7",
+    "description": "Mute gentle Campaldino deserter",
+    "folder": "wild_man",
+    "shared": null,
+    "proposal": "Lean weathered middle-aged man with shaggy brown-grey beard and tangled hair, ragged wool tunic under a rough sheepskin wrap, foot wraps, walking stick; frightened crouch, accepting bread, guiding travellers, sleeping. Entirely human, no horns or animal transformation.",
+    "images": [
+      "wild_man/chart.jpg"
+    ],
+    "dedicated": {
+      "turnaround": false,
+      "poses": false,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Draft individual chart",
+    "missing_dedicated": [
+      "turnaround",
+      "poses",
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "jordi",
+    "name": "Jordi",
+    "role": "Secondary NPC",
+    "chapter": "8",
+    "description": "Catalan loader, 14",
+    "folder": "jordi",
+    "shared": null,
+    "proposal": "Fourteen-year-old boy with youthful face, short brown hair, padded red-brown jack, red-yellow cloth band, plain soft cap, hose and worn shoes, quiver of crossbow bolts; carrying bolts, passing a bolt, frightened crouch, yielding with hands up.",
+    "images": [
+      "jordi/chart.jpg"
+    ],
+    "dedicated": {
+      "turnaround": false,
+      "poses": false,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Draft individual chart",
+    "missing_dedicated": [
+      "turnaround",
+      "poses",
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "gemma",
+    "name": "Gemma",
+    "role": "Secondary NPC",
+    "chapter": "9",
+    "description": "Bernardo's grieving sister",
+    "folder": "gemma",
+    "shared": null,
+    "proposal": "Middle-aged Palestrina refugee woman, gaunt face resembling a grey-stubbled tall brother, dark hair under linen wimple, dark brown full-length gown and worn cloak, small bundle; grief, anger, refusing offered money, prayer.",
+    "images": [
+      "gemma/chart.jpg"
+    ],
+    "dedicated": {
+      "turnaround": false,
+      "poses": false,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Draft individual chart",
+    "missing_dedicated": [
+      "turnaround",
+      "poses",
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "annuccia",
+    "name": "Annuccia",
+    "role": "Secondary NPC",
+    "chapter": "10",
+    "description": "Refugee girl falsely accused as striga",
+    "folder": "annuccia",
+    "shared": null,
+    "proposal": "Young adolescent refugee girl, visibly childlike face, untidy brown braid, ragged but fully covering long-sleeved brown gown, linen veil and worn shoes, small bundle; frightened crouch, fleeing, sheltered, relieved. Entirely human, NO witch costume, no magic.",
+    "images": [
+      "annuccia/chart.jpg"
+    ],
+    "dedicated": {
+      "turnaround": false,
+      "poses": false,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Draft individual chart",
+    "missing_dedicated": [
+      "turnaround",
+      "poses",
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "mugnaio",
+    "name": "Ser Mugnaio",
+    "role": "Human opponent / base design",
+    "chapter": "12",
+    "description": "Fallback Remnant crossbow captain",
+    "folder": "mugnaio",
+    "shared": null,
+    "proposal": "Middle-aged gaunt soldier with short dark-grey beard, mail shirt over padded jack, kettle hat, faded red-white surcoat with salt-sack badge, stirrup crossbow and bolt case; commanding, aiming, loading, yielding.",
+    "images": [
+      "mugnaio/chart.jpg"
+    ],
+    "dedicated": {
+      "turnaround": false,
+      "poses": false,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Draft individual chart",
+    "missing_dedicated": [
+      "turnaround",
+      "poses",
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "feo",
+    "name": "Dom Feo",
+    "role": "Secondary NPC",
+    "chapter": "1",
+    "description": "Prior of Isola; fallback exorcist",
+    "folder": "feo",
+    "shared": null,
+    "proposal": "Middle-aged Benedictine prior, tonsure, short greying beard, plain black habit and cowl, leather shoes, book; reading, blessing with raised hand, sprinkling holy water, reverent kneeling prayer. No collar band or buttons.",
+    "images": [
+      "feo/chart.jpg"
+    ],
+    "dedicated": {
+      "turnaround": false,
+      "poses": false,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Draft individual chart",
+    "missing_dedicated": [
+      "turnaround",
+      "poses",
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "ilario",
+    "name": "Dom Ilario",
+    "role": "Secondary NPC",
+    "chapter": "8 dark / source conflict",
+    "description": "Farfa lay steward in enemy roster; older NPC document conflicts",
+    "folder": "ilario",
+    "shared": null,
+    "proposal": "Older lay steward of Farfa abbey, grey short beard, ordinary dark wool tunic and hood, leather belt with abbey keys, hose and shoes, a stout staff. No tonsure or clerical stole: this follows the enemy-roster lay-steward role. Standing, commanding defenders, staff guard, yielding. Appearance proposed; role conflict must be resolved.",
+    "images": [
+      "ilario/chart.jpg"
+    ],
+    "dedicated": {
+      "turnaround": false,
+      "poses": false,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Draft individual chart",
+    "missing_dedicated": [
+      "turnaround",
+      "poses",
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "luca",
+    "name": "Luca Savelli",
+    "role": "Human opponent / base design",
+    "chapter": "9/12",
+    "description": "Pandolfo's brother and replacement captain",
+    "folder": "luca",
+    "shared": null,
+    "proposal": "Adult Roman captain about 35, stern face, short dark hair and beard, mail hauberk over gambeson, plain dark-red surcoat without invented heraldry, kettle hat, mace and heater shield; guard, dramatic mace swing, commanding, yielding. No plate armour.",
+    "images": [
+      "luca/chart.jpg"
+    ],
+    "dedicated": {
+      "turnaround": false,
+      "poses": false,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Draft individual chart",
+    "missing_dedicated": [
+      "turnaround",
+      "poses",
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "rinaldo_siena",
+    "name": "Fra Rinaldo da Siena",
+    "role": "Human opponent / base design",
+    "chapter": "5/12",
+    "description": "Hospitaller replacement champion",
+    "folder": "rinaldo_siena",
+    "shared": null,
+    "proposal": "Adult Hospitaller serving brother, short grey beard, black mantle with a plain white cloth cross, mail hauberk over gambeson, kettle hat, sword and round buckler; standing, dramatic guard, kneeling, yielding. No modern Maltese insignia, no plate armour.",
+    "images": [
+      "rinaldo_siena/chart.jpg"
+    ],
+    "dedicated": {
+      "turnaround": false,
+      "poses": false,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Draft individual chart",
+    "missing_dedicated": [
+      "turnaround",
+      "poses",
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "notary",
+    "name": "The podesta's notary",
+    "role": "Secondary NPC",
+    "chapter": "2",
+    "description": "Bribable communal official",
+    "folder": "notary",
+    "shared": null,
+    "proposal": "Adult clean-shaven Tuscan notary about 40, close brown hair, dark russet wool cotte, simple cloth cap, belt with pen case, parchment roll and ink horn; writing, counting coins, looking alarmed, prayer.",
+    "images": [
+      "notary/chart.jpg"
+    ],
+    "dedicated": {
+      "turnaround": false,
+      "poses": false,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Draft individual chart",
+    "missing_dedicated": [
+      "turnaround",
+      "poses",
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "penitentiary",
+    "name": "Lateran penitentiary priest",
+    "role": "Secondary NPC",
+    "chapter": "11",
+    "description": "Confessor at Rome",
+    "folder": "penitentiary",
+    "shared": null,
+    "proposal": "Older secular priest, tonsure, grey hair, plain ankle-length dark clerical tunic and cloak, violet stole when hearing confession, book; sitting on an open stool hearing a kneeling penitent, blessing, prayer. NO confessional booth, grille, Roman collar or buttons.",
+    "images": [
+      "penitentiary/chart.jpg"
+    ],
+    "dedicated": {
+      "turnaround": false,
+      "poses": false,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Draft individual chart",
+    "missing_dedicated": [
+      "turnaround",
+      "poses",
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "roman_priest",
+    "name": "Roman parish priest",
+    "role": "Secondary NPC",
+    "chapter": "11/12",
+    "description": "Last fallback confessor",
+    "folder": "roman_priest",
+    "shared": null,
+    "proposal": "Middle-aged secular priest, tonsure, clean-shaven, dark full-length wool tunic and cappa, plain violet stole, worn shoes; reading, hearing confession on an open stool, blessing, prayer. No booth, no collar band, no buttons.",
+    "images": [
+      "roman_priest/chart.jpg"
+    ],
+    "dedicated": {
+      "turnaround": false,
+      "poses": false,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Draft individual chart",
+    "missing_dedicated": [
+      "turnaround",
+      "poses",
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "necromancer",
+    "name": "The hired necromancer",
+    "role": "Human opponent / base design",
+    "chapter": "7 optional",
+    "description": "Human opponent at the mountain lake",
+    "folder": "necromancer",
+    "shared": null,
+    "proposal": "Gaunt adult foreign scholar, short dark beard, coarse brown scholar's robe and hood, ordinary closed book on a belt and travel satchel; secretive walking, fear, surrender, penitent kneeling. No drawn sigils, no occult marks, no glamorous magic, entirely human.",
+    "images": [
+      "necromancer/chart.jpg"
+    ],
+    "dedicated": {
+      "turnaround": false,
+      "poses": false,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Draft individual chart",
+    "missing_dedicated": [
+      "turnaround",
+      "poses",
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "whisperers",
+    "name": "Whisperers",
+    "role": "Temptation manifestation",
+    "chapter": "vice encounters",
+    "description": "Unseen temptation, represented by Elias's wall shadow",
+    "folder": "whisperers",
+    "shared": null,
+    "proposal": "A wall-shadow study, NOT a corporeal monster: real young pilgrim Elias with dark brown hair, madder-red tunic, navy hooded cloak and staff beside a pale stone wall; his shadow is darker and unnaturally stretched. Show front, profile, back and resisting temptation by turning away in prayer. No face or independent demon body, no occult marks.",
+    "images": [
+      "whisperers/chart.jpg"
+    ],
+    "dedicated": {
+      "turnaround": false,
+      "poses": false,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Draft individual chart",
+    "missing_dedicated": [
+      "turnaround",
+      "poses",
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "bottini_captain",
+    "name": "Bottini smugglers captain",
+    "role": "Human opponent / base design",
+    "chapter": "2 optional",
+    "description": "Human boss; appearance proposal",
+    "folder": "bottini_captain",
+    "shared": null,
+    "proposal": "Adult Sienese tunnel-smuggler captain, lean middle-aged face with a short dark beard, brown hooded wool tunic over a padded jack, leather belt, turnshoes, hooded oil lantern and falchion. Full-body front, 3/4, side, rear 3/4, back; lantern held low, fictional adventure-game sword guard, yielding hands up. No invented heraldry.",
+    "images": [
+      "bottini_captain/chart.jpg"
+    ],
+    "dedicated": {
+      "turnaround": false,
+      "poses": false,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Draft individual chart",
+    "missing_dedicated": [
+      "turnaround",
+      "poses",
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "orsini",
+    "name": "Orsini tower fighters",
+    "role": "Human opponent / base design",
+    "chapter": "11 optional",
+    "description": "Anonymous human unit design, not named bravi in dialogue",
+    "folder": "orsini",
+    "shared": null,
+    "proposal": "A Roman noble-house street fighter in the year 1300, sturdy adult with short dark beard, mail shirt over padded jack, undecorated dark red wool surcoat, kettle hat, arming sword and small round buckler. No invented heraldry. Front, 3/4, side, rear 3/4 and back; guard, running, yielding. One anonymous base design, no new named character.",
+    "images": [
+      "orsini/chart.jpg"
+    ],
+    "dedicated": {
+      "turnaround": false,
+      "poses": false,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Draft individual chart",
+    "missing_dedicated": [
+      "turnaround",
+      "poses",
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "brute",
+    "name": "Legacy axe brute",
+    "role": "Human opponent / base design",
+    "chapter": "Legacy round 4",
+    "description": "Human enemy archetype",
+    "folder": "brute",
+    "shared": null,
+    "proposal": "A massive but anatomically realistic adult human axe wielder, broad heavy jaw, broken nose, short brown hair, scarred hands, brown quilted gambeson with coarse wool tunic beneath, hose and turnshoes, plain iron axe on a wooden haft. Not a monster, no horns, no plate. Full views; slow fictional game attack windup, charge, weeping surrender.",
+    "images": [
+      "brute/chart.jpg"
+    ],
+    "dedicated": {
+      "turnaround": false,
+      "poses": false,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Draft individual chart",
+    "missing_dedicated": [
+      "turnaround",
+      "poses",
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "false_pilgrim",
+    "name": "False pilgrim / cultist",
+    "role": "Human opponent / base design",
+    "chapter": "Legacy round 3",
+    "description": "Human enemy archetype",
+    "folder": "false_pilgrim",
+    "shared": null,
+    "proposal": "A lean adult impostor pilgrim wearing a coarse grey hooded wool tunic and mantle, rope belt, worn shoes, simple wooden staff and concealed ordinary knife. Human brown eyes, furtive expression. No occult symbols, no pagan signs, no magical effects. Full views, walking, staff guard, fleeing and yielding. A human antagonist, not a real saint or demon.",
+    "images": [
+      "false_pilgrim/chart.jpg"
+    ],
+    "dedicated": {
+      "turnaround": false,
+      "poses": false,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Draft individual chart",
+    "missing_dedicated": [
+      "turnaround",
+      "poses",
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "sara_brothers",
+    "name": "Sara's brothers",
+    "role": "Human opponent / base design",
+    "chapter": "6",
+    "description": "Anonymous family-defender base design",
+    "folder": "sara_brothers",
+    "shared": null,
+    "proposal": "An ordinary young adult Umbrian horsekeeper defending his family, strong lean build, dark curly hair, short beard, brown wool tunic, rolled linen sleeves, hose, leather shoes, rope coil and sturdy wooden staff. Full views, leading a plain bay horse, protective arms spread, staff guard, yielding. One anonymous base-design proposal, not a newly named brother.",
+    "images": [
+      "sara_brothers/chart.jpg"
+    ],
+    "dedicated": {
+      "turnaround": false,
+      "poses": false,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Draft individual chart",
+    "missing_dedicated": [
+      "turnaround",
+      "poses",
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "sara_cousins",
+    "name": "Sara's cousins",
+    "role": "Human opponent / base design",
+    "chapter": "7",
+    "description": "Anonymous kin/vendetta base design",
+    "folder": "sara_cousins",
+    "shared": null,
+    "proposal": "An ordinary adult Umbrian male kinsman, narrow face, short brown hair and beard, faded green wool tunic, brown hood, hose, turnshoes, hunting spear and belt knife. Full views; grieving, angry but human, advancing with spear, lowering weapon for reconciliation. One anonymous base-design proposal, no new names or heraldry.",
+    "images": [
+      "sara_cousins/chart.jpg"
+    ],
+    "dedicated": {
+      "turnaround": false,
+      "poses": false,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Draft individual chart",
+    "missing_dedicated": [
+      "turnaround",
+      "poses",
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "cortona_people",
+    "name": "Cortona companions",
+    "role": "Secondary NPC",
+    "chapter": "3",
+    "description": "Devout townspeople ensemble base design",
+    "folder": "cortona_people",
+    "shared": null,
+    "proposal": "An ordinary middle-aged woman of Cortona, plain brown long-sleeved wool gown, linen wimple and veil, apron, leather shoes, basket of bread and folded bandages. No halo, not depicted as a canonised saint. Full views; helping the sick, handing out bread, kneeling reverently in prayer with joined hands. Anonymous community base design, not a new named NPC.",
+    "images": [
+      "cortona_people/chart.jpg"
+    ],
+    "dedicated": {
+      "turnaround": false,
+      "poses": false,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Draft individual chart",
+    "missing_dedicated": [
+      "turnaround",
+      "poses",
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "trasimeno_possessed",
+    "name": "Possessed crowd at Trasimeno",
+    "role": "Possessed human / victim",
+    "chapter": "4",
+    "description": "Human victim variant",
+    "folder": "trasimeno_possessed",
+    "shared": null,
+    "proposal": "An ordinary adult male pilgrim in grey-brown wool tunic and mantle, hose and turnshoes, short brown hair and stubble. His possession is suggested ONLY by awkward bent wrists, contorted posture and a little shadow at his feet. Normal human eyes, never red or glowing, no demon anatomy, no gore. Full views, distressed crouch, non-graphic inhuman reach, sitting restrained with ordinary cord, kneeling freed. A victim, not the demon.",
+    "images": [
+      "trasimeno_possessed/chart.jpg"
+    ],
+    "dedicated": {
+      "turnaround": false,
+      "poses": false,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Draft individual chart",
+    "missing_dedicated": [
+      "turnaround",
+      "poses",
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "farfa_possessed",
+    "name": "Possessed Remnant crossbowman",
+    "role": "Possessed human / victim",
+    "chapter": "8",
+    "description": "Human victim variant",
+    "folder": "farfa_possessed",
+    "shared": null,
+    "proposal": "A gaunt adult Remnant crossbowman, short dark hair, kettle hat, rusty short mail over gambeson, ragged red-white surcoat with cloth salt-sack badge, hose and turnshoes, stirrup crossbow. Possession shown only in distorted posture and bent wrists, ordinary human eyes, no glowing eyes or demonic transformation. Full views, crouched distress, crossbow held lowered, restrained with cord, freed prayer. No gore; victim.",
+    "images": [
+      "farfa_possessed/chart.jpg"
+    ],
+    "dedicated": {
+      "turnaround": false,
+      "poses": false,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Draft individual chart",
+    "missing_dedicated": [
+      "turnaround",
+      "poses",
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "corrado_widow",
+    "name": "Corrado's widow",
+    "role": "Secondary NPC",
+    "chapter": "9/12",
+    "description": "Unnamed pax witness",
+    "folder": "corrado_widow",
+    "shared": null,
+    "proposal": "A Tuscan/Latium widow about 35, lined face, dark hair under linen wimple and veil, plain dark brown long-sleeved wool gown, worn cloak and shoes, cloth bundle. Full views, grief, raising an open hand to stop vengeance, kneeling prayer. Ordinary human woman, no magic. Her personal appearance is a proposal, no invented name.",
+    "images": [
+      "corrado_widow/chart.jpg"
+    ],
+    "dedicated": {
+      "turnaround": false,
+      "poses": false,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Draft individual chart",
+    "missing_dedicated": [
+      "turnaround",
+      "poses",
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "giacomina",
+    "name": "Giacomina",
+    "role": "NPC",
+    "chapter": "P/1/2/10",
+    "description": "Devout widow, Pietro's mother",
+    "folder": "giacomina_pietro",
+    "shared": "giacomina_pietro/chart.jpg",
+    "proposal": "GIACOMINA, a devout widow about 35 in a dark brown wool gown and white linen wimple and veil, and her son PIETRO, a boy of 11 (6 heads) in a short brown tunic and hose; both shown together on one sheet at correct relative scale.",
+    "images": [
+      "giacomina_pietro/chart.jpg"
+    ],
+    "dedicated": {
+      "turnaround": false,
+      "poses": false,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Shared chart only",
+    "missing_dedicated": [
+      "turnaround",
+      "poses",
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "pietro",
+    "name": "Pietro",
+    "role": "NPC",
+    "chapter": "P/1/10",
+    "description": "Her eleven-year-old son",
+    "folder": "giacomina_pietro",
+    "shared": "giacomina_pietro/chart.jpg",
+    "proposal": "GIACOMINA, a devout widow about 35 in a dark brown wool gown and white linen wimple and veil, and her son PIETRO, a boy of 11 (6 heads) in a short brown tunic and hose; both shown together on one sheet at correct relative scale.",
+    "images": [
+      "giacomina_pietro/chart.jpg"
+    ],
+    "dedicated": {
+      "turnaround": false,
+      "poses": false,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Shared chart only",
+    "missing_dedicated": [
+      "turnaround",
+      "poses",
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "guglielmo",
+    "name": "Fra Guglielmo",
+    "role": "Lawful boss",
+    "chapter": "5/12",
+    "description": "Hospitaller serving brother",
+    "folder": "orders",
+    "shared": "orders/chart.jpg",
+    "proposal": "TWO KNIGHTS OF THE MILITARY ORDERS c.1300 on one sheet: FRA GUGLIELMO, a Hospitaller serving brother (black mantle with a white eight-pointed cross on the left breast, mail hauberk, sword and small buckler, kettle hat), and FRA OTTONE, a Templar knight (white mantle with a red cross, mail hauberk, kite shield, flanged mace, great helm allowed for him).",
+    "images": [
+      "orders/chart.jpg"
+    ],
+    "dedicated": {
+      "turnaround": false,
+      "poses": false,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Shared chart only",
+    "missing_dedicated": [
+      "turnaround",
+      "poses",
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "ottone",
+    "name": "Fra Ottone",
+    "role": "Lawful boss",
+    "chapter": "5",
+    "description": "Templar knight",
+    "folder": "orders",
+    "shared": "orders/chart.jpg",
+    "proposal": "TWO KNIGHTS OF THE MILITARY ORDERS c.1300 on one sheet: FRA GUGLIELMO, a Hospitaller serving brother (black mantle with a white eight-pointed cross on the left breast, mail hauberk, sword and small buckler, kettle hat), and FRA OTTONE, a Templar knight (white mantle with a red cross, mail hauberk, kite shield, flanged mace, great helm allowed for him).",
+    "images": [
+      "orders/chart.jpg"
+    ],
+    "dedicated": {
+      "turnaround": false,
+      "poses": false,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Shared chart only",
+    "missing_dedicated": [
+      "turnaround",
+      "poses",
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "guardian",
+    "name": "Guardian Angel",
+    "role": "Holy angel",
+    "chapter": "Authored interventions",
+    "description": "Unseen except permitted revealed scenes",
+    "folder": "angels",
+    "shared": "angels/chart.jpg",
+    "proposal": "TWO HOLY ANGELS on one sheet: Elias's GUARDIAN ANGEL, a tall figure about 2.4 m with an ageless calm face, eyes downcast, plain white alb-like robe, great layered white wings with warm tips, edges dissolving into soft golden light, no halo disc; and SAINT MICHAEL THE ARCHANGEL, 3 m, calm almost gentle face, long white tunic under pale gold mail armour (holy), red mantle, great wings, a sword of flame and a round shield bearing a simple cross. Majestic, never cute, never feminised.",
+    "images": [
+      "angels/chart.jpg"
+    ],
+    "dedicated": {
+      "turnaround": false,
+      "poses": false,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Shared chart only",
+    "missing_dedicated": [
+      "turnaround",
+      "poses",
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "michael",
+    "name": "Saint Michael",
+    "role": "Holy angel / final trial",
+    "chapter": "9/12/endings",
+    "description": "Acts by God's command, never a killable enemy",
+    "folder": "angels",
+    "shared": "angels/chart.jpg",
+    "proposal": "TWO HOLY ANGELS on one sheet: Elias's GUARDIAN ANGEL, a tall figure about 2.4 m with an ageless calm face, eyes downcast, plain white alb-like robe, great layered white wings with warm tips, edges dissolving into soft golden light, no halo disc; and SAINT MICHAEL THE ARCHANGEL, 3 m, calm almost gentle face, long white tunic under pale gold mail armour (holy), red mantle, great wings, a sword of flame and a round shield bearing a simple cross. Majestic, never cute, never feminised.",
+    "images": [
+      "angels/chart.jpg"
+    ],
+    "dedicated": {
+      "turnaround": false,
+      "poses": false,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Shared chart only",
+    "missing_dedicated": [
+      "turnaround",
+      "poses",
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "legion",
+    "name": "Legion",
+    "role": "Boss / manifestation",
+    "chapter": "P",
+    "description": "LEGION (Mark 5:9), a demonic crowd-body manifesting in a medieval church nave: a towering fused mass of countless wet veined eyeballs set in sockets with eyelids blinking at different times, rounded organic grasping arms with real elbows and five-fingered hands outstretching in every direction, mouths groaning, billowing dark smoke pouring off and pooling on the floor, faint ember glow; about 6 m tall.",
+    "folder": "legion",
+    "shared": null,
+    "proposal": "LEGION (Mark 5:9), a demonic crowd-body manifesting in a medieval church nave: a towering fused mass of countless wet veined eyeballs set in sockets with eyelids blinking at different times, rounded organic grasping arms with real elbows and five-fingered hands outstretching in every direction, mouths groaning, billowing dark smoke pouring off and pooling on the floor, faint ember glow; about 6 m tall.",
+    "images": [
+      "legion/sheet.jpg"
+    ],
+    "dedicated": {
+      "turnaround": false,
+      "poses": false,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Draft individual chart",
+    "missing_dedicated": [
+      "turnaround",
+      "poses",
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "hound",
+    "name": "The Hound of the Montagnola",
+    "role": "Possessed beast",
+    "chapter": "1",
+    "description": "THE HOUND OF THE MONTAGNOLA, a starving grey she-wolf possessed by a demon: still a wolf but too long in the legs, gaunt ribs, fur clumped and smoking, shadow dripping off it like tar, dull dim reflected eyeshine (not glowing red); about 0.9 m at the shoulder.",
+    "folder": "hound",
+    "shared": null,
+    "proposal": "THE HOUND OF THE MONTAGNOLA, a starving grey she-wolf possessed by a demon: still a wolf but too long in the legs, gaunt ribs, fur clumped and smoking, shadow dripping off it like tar, dull dim reflected eyeshine (not glowing red); about 0.9 m at the shoulder.",
+    "images": [
+      "hound/sheet.jpg"
+    ],
+    "dedicated": {
+      "turnaround": false,
+      "poses": false,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Draft individual chart",
+    "missing_dedicated": [
+      "turnaround",
+      "poses",
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "lying_spirit",
+    "name": "The Lying Spirit",
+    "role": "Boss / manifestation",
+    "chapter": "4/11",
+    "description": "THE LYING SPIRIT (1 Kings 22:22) in fog over Lake Trasimeno: illusory soldiers of ancient Rome made of grey fog with hollow blank faces, a false grey copy of a little red-dressed girl that dissolves at the edges, and its core shape: a tall veiled figure of fog with many faint false faces drifting across its surface.",
+    "folder": "lying_spirit",
+    "shared": null,
+    "proposal": "THE LYING SPIRIT (1 Kings 22:22) in fog over Lake Trasimeno: illusory soldiers of ancient Rome made of grey fog with hollow blank faces, a false grey copy of a little red-dressed girl that dissolves at the edges, and its core shape: a tall veiled figure of fog with many faint false faces drifting across its surface.",
+    "images": [
+      "lying_spirit/sheet.jpg"
+    ],
+    "dedicated": {
+      "turnaround": false,
+      "poses": false,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Draft individual chart",
+    "missing_dedicated": [
+      "turnaround",
+      "poses",
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "mammon",
+    "name": "Mammon",
+    "role": "Boss / manifestation",
+    "chapter": "5",
+    "description": "MAMMON, a demon of avarice: a heavy slow giant shaped like a cage built of tarnished brass and blackened silver coins stuck together like scales, draped in rotting rich velvet cloth, a sad human face trapped inside the cage, coins raining from it; about 4 m tall. Coins are dull tarnished brass, NEVER bright gold.",
+    "folder": "mammon",
+    "shared": null,
+    "proposal": "MAMMON, a demon of avarice: a heavy slow giant shaped like a cage built of tarnished brass and blackened silver coins stuck together like scales, draped in rotting rich velvet cloth, a sad human face trapped inside the cage, coins raining from it; about 4 m tall. Coins are dull tarnished brass, NEVER bright gold.",
+    "images": [
+      "mammon/sheet.jpg"
+    ],
+    "dedicated": {
+      "turnaround": false,
+      "poses": false,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Draft individual chart",
+    "missing_dedicated": [
+      "turnaround",
+      "poses",
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "asmodeus",
+    "name": "Asmodeus",
+    "role": "Boss / manifestation",
+    "chapter": "6",
+    "description": "ASMODEUS (Tobit 3:8), destroyer of homes: a tall shape built from broken household things: a burnt doorframe for a ribcage, scorched bed hangings as a cloak, a hearth chain, smoke, a hollow featureless face; about 3.5 m tall.",
+    "folder": "asmodeus",
+    "shared": null,
+    "proposal": "ASMODEUS (Tobit 3:8), destroyer of homes: a tall shape built from broken household things: a burnt doorframe for a ribcage, scorched bed hangings as a cloak, a hearth chain, smoke, a hollow featureless face; about 3.5 m tall.",
+    "images": [
+      "asmodeus/sheet.jpg"
+    ],
+    "dedicated": {
+      "turnaround": false,
+      "poses": false,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Draft individual chart",
+    "missing_dedicated": [
+      "turnaround",
+      "poses",
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "noonday",
+    "name": "The Noonday Devil",
+    "role": "Boss / manifestation",
+    "chapter": "7",
+    "description": "THE NOONDAY DEVIL (Psalm 90:6), a demon of acedia at a sunlit crossroads: a tall thin pale figure made of heat shimmer and dust in a ragged traveller's shape, with NO shadow at all, faceless, washed-out bleached colours.",
+    "folder": "noonday",
+    "shared": null,
+    "proposal": "THE NOONDAY DEVIL (Psalm 90:6), a demon of acedia at a sunlit crossroads: a tall thin pale figure made of heat shimmer and dust in a ragged traveller's shape, with NO shadow at all, faceless, washed-out bleached colours.",
+    "images": [
+      "noonday/sheet.jpg"
+    ],
+    "dedicated": {
+      "turnaround": false,
+      "poses": false,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Draft individual chart",
+    "missing_dedicated": [
+      "turnaround",
+      "poses",
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "palestrina_one",
+    "name": "The One at Palestrina",
+    "role": "Boss / manifestation",
+    "chapter": "9",
+    "description": "THE ONE AT PALESTRINA, a great fallen angel manifesting in a storm over ruins: a shape of black storm cloud the height of a cathedral with the ghost of ruined broken wings, two enormous separate shadow HANDS that plough fire, lightning inside it, no clear face, only a terrible suggestion of a face in the clouds; deformed and frightening, never beautiful.",
+    "folder": "palestrina_one",
+    "shared": null,
+    "proposal": "THE ONE AT PALESTRINA, a great fallen angel manifesting in a storm over ruins: a shape of black storm cloud the height of a cathedral with the ghost of ruined broken wings, two enormous separate shadow HANDS that plough fire, lightning inside it, no clear face, only a terrible suggestion of a face in the clouds; deformed and frightening, never beautiful.",
+    "images": [
+      "palestrina_one/sheet.jpg"
+    ],
+    "dedicated": {
+      "turnaround": false,
+      "poses": false,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Draft individual chart",
+    "missing_dedicated": [
+      "turnaround",
+      "poses",
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "accuser",
+    "name": "The Accuser",
+    "role": "Boss / manifestation",
+    "chapter": "10",
+    "description": "THE ACCUSER (Revelation 12:10), a demon of despair: a tall robed shadow without a face holding a long scroll of a person's sins, a cold pale glow behind, surrounded by memory-wraiths (grey silhouettes of people, no gore).",
+    "folder": "accuser",
+    "shared": null,
+    "proposal": "THE ACCUSER (Revelation 12:10), a demon of despair: a tall robed shadow without a face holding a long scroll of a person's sins, a cold pale glow behind, surrounded by memory-wraiths (grey silhouettes of people, no gore).",
+    "images": [
+      "accuser/sheet.jpg"
+    ],
+    "dedicated": {
+      "turnaround": false,
+      "poses": false,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Draft individual chart",
+    "missing_dedicated": [
+      "turnaround",
+      "poses",
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "abaddon_locusts",
+    "name": "Abaddon and the Locusts",
+    "role": "Boss / manifestation",
+    "chapter": "12",
+    "description": "ABADDON'S LOCUSTS (Revelation 9:7-10): demonic locusts like small horses prepared for battle, with iron-like breastplates, long hair, masked blank human-like faces (not human), scorpion tails, crowns of dull tarnished brass; and ABADDON itself as the vast swarm-tide forming a gigantic towering shape with a blank masked head.",
+    "folder": "abaddon_locusts",
+    "shared": null,
+    "proposal": "ABADDON'S LOCUSTS (Revelation 9:7-10): demonic locusts like small horses prepared for battle, with iron-like breastplates, long hair, masked blank human-like faces (not human), scorpion tails, crowns of dull tarnished brass; and ABADDON itself as the vast swarm-tide forming a gigantic towering shape with a blank masked head.",
+    "images": [
+      "abaddon_locusts/sheet.jpg"
+    ],
+    "dedicated": {
+      "turnaround": false,
+      "poses": false,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Draft individual chart",
+    "missing_dedicated": [
+      "turnaround",
+      "poses",
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "shadow_elias",
+    "name": "Elias's Shadow",
+    "role": "Boss / manifestation",
+    "chapter": "Endings",
+    "description": "ELIAS'S SHADOW, a manifestation of despair: the exact silhouette of the young pilgrim Elias made of black smoke, his cloak torn into drifting tendrils, NO face, holding a smoky staff.",
+    "folder": "shadow_elias",
+    "shared": null,
+    "proposal": "ELIAS'S SHADOW, a manifestation of despair: the exact silhouette of the young pilgrim Elias made of black smoke, his cloak torn into drifting tendrils, NO face, holding a smoky staff.",
+    "images": [
+      "shadow_elias/sheet.jpg"
+    ],
+    "dedicated": {
+      "turnaround": false,
+      "poses": false,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Draft individual chart",
+    "missing_dedicated": [
+      "turnaround",
+      "poses",
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "wolf",
+    "name": "Italian wolf",
+    "role": "Animal",
+    "chapter": "Regional",
+    "description": "Italian wolf",
+    "folder": "beasts",
+    "shared": "beasts/sheet.jpg",
+    "proposal": "NATURAL BEASTS of the Tuscan woods in 1300 (real animals, not demonic): a grey Italian wolf, a wild boar with tusks, a brown bear standing and on all fours, and a lean village dog.",
+    "images": [
+      "beasts/sheet.jpg"
+    ],
+    "dedicated": {
+      "turnaround": false,
+      "poses": false,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Shared chart only",
+    "missing_dedicated": [
+      "turnaround",
+      "poses",
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "boar",
+    "name": "Wild boar",
+    "role": "Animal",
+    "chapter": "Regional",
+    "description": "Wild boar",
+    "folder": "beasts",
+    "shared": "beasts/sheet.jpg",
+    "proposal": "NATURAL BEASTS of the Tuscan woods in 1300 (real animals, not demonic): a grey Italian wolf, a wild boar with tusks, a brown bear standing and on all fours, and a lean village dog.",
+    "images": [
+      "beasts/sheet.jpg"
+    ],
+    "dedicated": {
+      "turnaround": false,
+      "poses": false,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Shared chart only",
+    "missing_dedicated": [
+      "turnaround",
+      "poses",
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "bear",
+    "name": "Brown bear",
+    "role": "Animal",
+    "chapter": "Regional",
+    "description": "Brown bear",
+    "folder": "beasts",
+    "shared": "beasts/sheet.jpg",
+    "proposal": "NATURAL BEASTS of the Tuscan woods in 1300 (real animals, not demonic): a grey Italian wolf, a wild boar with tusks, a brown bear standing and on all fours, and a lean village dog.",
+    "images": [
+      "beasts/sheet.jpg"
+    ],
+    "dedicated": {
+      "turnaround": false,
+      "poses": false,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Shared chart only",
+    "missing_dedicated": [
+      "turnaround",
+      "poses",
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "dog",
+    "name": "Village dog",
+    "role": "Animal",
+    "chapter": "Regional",
+    "description": "Village dog",
+    "folder": "beasts",
+    "shared": "beasts/sheet.jpg",
+    "proposal": "NATURAL BEASTS of the Tuscan woods in 1300 (real animals, not demonic): a grey Italian wolf, a wild boar with tusks, a brown bear standing and on all fours, and a lean village dog.",
+    "images": [
+      "beasts/sheet.jpg"
+    ],
+    "dedicated": {
+      "turnaround": false,
+      "poses": false,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Shared chart only",
+    "missing_dedicated": [
+      "turnaround",
+      "poses",
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "eye_cluster",
+    "name": "Crawling eye-cluster",
+    "role": "Demonic manifestation",
+    "chapter": "Regional",
+    "description": "Crawling eye-cluster",
+    "folder": "larvae",
+    "shared": "larvae/sheet.jpg",
+    "proposal": "TIER I LESSER DEMONIC MANIFESTATIONS called larvae: a crawling cluster of eyes on spidery limbs, a smoke-dog made of black smoke, crows that fly wrong with bent joints, a small child-shaped silhouette with no face (just a smooth blank shadow), pale hands reaching out of a well mouth.",
+    "images": [
+      "larvae/sheet.jpg"
+    ],
+    "dedicated": {
+      "turnaround": false,
+      "poses": false,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Shared chart only",
+    "missing_dedicated": [
+      "turnaround",
+      "poses",
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "smoke_dog",
+    "name": "Smoke-dog",
+    "role": "Demonic manifestation",
+    "chapter": "Regional",
+    "description": "Smoke-dog",
+    "folder": "larvae",
+    "shared": "larvae/sheet.jpg",
+    "proposal": "TIER I LESSER DEMONIC MANIFESTATIONS called larvae: a crawling cluster of eyes on spidery limbs, a smoke-dog made of black smoke, crows that fly wrong with bent joints, a small child-shaped silhouette with no face (just a smooth blank shadow), pale hands reaching out of a well mouth.",
+    "images": [
+      "larvae/sheet.jpg"
+    ],
+    "dedicated": {
+      "turnaround": false,
+      "poses": false,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Shared chart only",
+    "missing_dedicated": [
+      "turnaround",
+      "poses",
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "wrong_bird",
+    "name": "Bird that flies wrong",
+    "role": "Demonic manifestation",
+    "chapter": "Regional",
+    "description": "Bird that flies wrong",
+    "folder": "larvae",
+    "shared": "larvae/sheet.jpg",
+    "proposal": "TIER I LESSER DEMONIC MANIFESTATIONS called larvae: a crawling cluster of eyes on spidery limbs, a smoke-dog made of black smoke, crows that fly wrong with bent joints, a small child-shaped silhouette with no face (just a smooth blank shadow), pale hands reaching out of a well mouth.",
+    "images": [
+      "larvae/sheet.jpg"
+    ],
+    "dedicated": {
+      "turnaround": false,
+      "poses": false,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Shared chart only",
+    "missing_dedicated": [
+      "turnaround",
+      "poses",
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "faceless_child",
+    "name": "Faceless child-shaped shadow",
+    "role": "Demonic manifestation",
+    "chapter": "Regional",
+    "description": "Faceless child-shaped shadow",
+    "folder": "larvae",
+    "shared": "larvae/sheet.jpg",
+    "proposal": "TIER I LESSER DEMONIC MANIFESTATIONS called larvae: a crawling cluster of eyes on spidery limbs, a smoke-dog made of black smoke, crows that fly wrong with bent joints, a small child-shaped silhouette with no face (just a smooth blank shadow), pale hands reaching out of a well mouth.",
+    "images": [
+      "larvae/sheet.jpg"
+    ],
+    "dedicated": {
+      "turnaround": false,
+      "poses": false,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Shared chart only",
+    "missing_dedicated": [
+      "turnaround",
+      "poses",
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "well_hands",
+    "name": "Hands from a well",
+    "role": "Demonic manifestation",
+    "chapter": "Regional",
+    "description": "Hands from a well",
+    "folder": "larvae",
+    "shared": "larvae/sheet.jpg",
+    "proposal": "TIER I LESSER DEMONIC MANIFESTATIONS called larvae: a crawling cluster of eyes on spidery limbs, a smoke-dog made of black smoke, crows that fly wrong with bent joints, a small child-shaped silhouette with no face (just a smooth blank shadow), pale hands reaching out of a well mouth.",
+    "images": [
+      "larvae/sheet.jpg"
+    ],
+    "dedicated": {
+      "turnaround": false,
+      "poses": false,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Shared chart only",
+    "missing_dedicated": [
+      "turnaround",
+      "poses",
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "gaoler",
+    "name": "The Gaoler",
+    "role": "Demonic manifestation",
+    "chapter": "Regional",
+    "description": "The Gaoler",
+    "folder": "elites",
+    "shared": "elites/sheet.jpg",
+    "proposal": "TIER IV GREATER DEMONIC MANIFESTATIONS: THE GAOLER, a hunched hooded shape of shadow hanging from iron chains that drop from a vault, swinging chains; THE MOCKING CHOIR, a ring of floating open mouths in smoke singing; THE HARROWER, a gaunt shadow shape dragging a plough that leaves furrows of fire through salted ground.",
+    "images": [
+      "elites/sheet.jpg"
+    ],
+    "dedicated": {
+      "turnaround": false,
+      "poses": false,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Shared chart only",
+    "missing_dedicated": [
+      "turnaround",
+      "poses",
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "mocking_choir",
+    "name": "The Mocking Choir",
+    "role": "Demonic manifestation",
+    "chapter": "Regional",
+    "description": "The Mocking Choir",
+    "folder": "elites",
+    "shared": "elites/sheet.jpg",
+    "proposal": "TIER IV GREATER DEMONIC MANIFESTATIONS: THE GAOLER, a hunched hooded shape of shadow hanging from iron chains that drop from a vault, swinging chains; THE MOCKING CHOIR, a ring of floating open mouths in smoke singing; THE HARROWER, a gaunt shadow shape dragging a plough that leaves furrows of fire through salted ground.",
+    "images": [
+      "elites/sheet.jpg"
+    ],
+    "dedicated": {
+      "turnaround": false,
+      "poses": false,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Shared chart only",
+    "missing_dedicated": [
+      "turnaround",
+      "poses",
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "harrower",
+    "name": "The Harrower",
+    "role": "Demonic manifestation",
+    "chapter": "Regional",
+    "description": "The Harrower",
+    "folder": "elites",
+    "shared": "elites/sheet.jpg",
+    "proposal": "TIER IV GREATER DEMONIC MANIFESTATIONS: THE GAOLER, a hunched hooded shape of shadow hanging from iron chains that drop from a vault, swinging chains; THE MOCKING CHOIR, a ring of floating open mouths in smoke singing; THE HARROWER, a gaunt shadow shape dragging a plough that leaves furrows of fire through salted ground.",
+    "images": [
+      "elites/sheet.jpg"
+    ],
+    "dedicated": {
+      "turnaround": false,
+      "poses": false,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Shared chart only",
+    "missing_dedicated": [
+      "turnaround",
+      "poses",
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "remnant_slinger",
+    "name": "Remnant slinger",
+    "role": "Human unit",
+    "chapter": "Regional",
+    "description": "Remnant slinger",
+    "folder": "factions",
+    "shared": "factions/remnant.jpg",
+    "proposal": "",
+    "images": [
+      "factions/remnant.jpg"
+    ],
+    "dedicated": {
+      "turnaround": false,
+      "poses": false,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Shared chart only",
+    "missing_dedicated": [
+      "turnaround",
+      "poses",
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "remnant_knife",
+    "name": "Remnant knife-man",
+    "role": "Human unit",
+    "chapter": "Regional",
+    "description": "Remnant knife-man",
+    "folder": "factions",
+    "shared": "factions/remnant.jpg",
+    "proposal": "",
+    "images": [
+      "factions/remnant.jpg"
+    ],
+    "dedicated": {
+      "turnaround": false,
+      "poses": false,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Shared chart only",
+    "missing_dedicated": [
+      "turnaround",
+      "poses",
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "remnant_standard",
+    "name": "Remnant standard-bearer",
+    "role": "Human unit",
+    "chapter": "Regional",
+    "description": "Remnant standard-bearer",
+    "folder": "factions",
+    "shared": "factions/remnant.jpg",
+    "proposal": "",
+    "images": [
+      "factions/remnant.jpg"
+    ],
+    "dedicated": {
+      "turnaround": false,
+      "poses": false,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Shared chart only",
+    "missing_dedicated": [
+      "turnaround",
+      "poses",
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "pavisier",
+    "name": "Mercenary pavisier",
+    "role": "Human unit",
+    "chapter": "Regional",
+    "description": "Mercenary pavisier",
+    "folder": "factions",
+    "shared": "factions/mercenary.jpg",
+    "proposal": "",
+    "images": [
+      "factions/mercenary.jpg"
+    ],
+    "dedicated": {
+      "turnaround": false,
+      "poses": false,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Shared chart only",
+    "missing_dedicated": [
+      "turnaround",
+      "poses",
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "billman",
+    "name": "Mercenary billman",
+    "role": "Human unit",
+    "chapter": "Regional",
+    "description": "Mercenary billman",
+    "folder": "factions",
+    "shared": "factions/mercenary.jpg",
+    "proposal": "",
+    "images": [
+      "factions/mercenary.jpg"
+    ],
+    "dedicated": {
+      "turnaround": false,
+      "poses": false,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Shared chart only",
+    "missing_dedicated": [
+      "turnaround",
+      "poses",
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "arbalester",
+    "name": "Mercenary arbalester",
+    "role": "Human unit",
+    "chapter": "Regional",
+    "description": "Mercenary arbalester",
+    "folder": "factions",
+    "shared": "factions/mercenary.jpg",
+    "proposal": "",
+    "images": [
+      "factions/mercenary.jpg"
+    ],
+    "dedicated": {
+      "turnaround": false,
+      "poses": false,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Shared chart only",
+    "missing_dedicated": [
+      "turnaround",
+      "poses",
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "crossbowman",
+    "name": "Catalan crossbowman",
+    "role": "Human unit",
+    "chapter": "Regional",
+    "description": "Catalan crossbowman",
+    "folder": "factions",
+    "shared": "factions/catalan.jpg",
+    "proposal": "",
+    "images": [
+      "factions/catalan.jpg"
+    ],
+    "dedicated": {
+      "turnaround": false,
+      "poses": false,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Shared chart only",
+    "missing_dedicated": [
+      "turnaround",
+      "poses",
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "loader",
+    "name": "Catalan loader",
+    "role": "Human unit",
+    "chapter": "Regional",
+    "description": "Catalan loader",
+    "folder": "factions",
+    "shared": "factions/catalan.jpg",
+    "proposal": "",
+    "images": [
+      "factions/catalan.jpg"
+    ],
+    "dedicated": {
+      "turnaround": false,
+      "poses": false,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Shared chart only",
+    "missing_dedicated": [
+      "turnaround",
+      "poses",
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "catalan_sergeant",
+    "name": "Catalan sergeant",
+    "role": "Human unit",
+    "chapter": "Regional",
+    "description": "Catalan sergeant",
+    "folder": "factions",
+    "shared": "factions/catalan.jpg",
+    "proposal": "",
+    "images": [
+      "factions/catalan.jpg"
+    ],
+    "dedicated": {
+      "turnaround": false,
+      "poses": false,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Shared chart only",
+    "missing_dedicated": [
+      "turnaround",
+      "poses",
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "collector",
+    "name": "Lapo's collector",
+    "role": "Human unit",
+    "chapter": "Regional",
+    "description": "Lapo's collector",
+    "folder": "factions",
+    "shared": "factions/lapo.jpg",
+    "proposal": "",
+    "images": [
+      "factions/lapo.jpg"
+    ],
+    "dedicated": {
+      "turnaround": false,
+      "poses": false,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Shared chart only",
+    "missing_dedicated": [
+      "turnaround",
+      "poses",
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "brawler",
+    "name": "Lapo's brawler",
+    "role": "Human unit",
+    "chapter": "Regional",
+    "description": "Lapo's brawler",
+    "folder": "factions",
+    "shared": "factions/lapo.jpg",
+    "proposal": "",
+    "images": [
+      "factions/lapo.jpg"
+    ],
+    "dedicated": {
+      "turnaround": false,
+      "poses": false,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Shared chart only",
+    "missing_dedicated": [
+      "turnaround",
+      "poses",
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "clerk",
+    "name": "Lapo's clerk",
+    "role": "Human unit",
+    "chapter": "Regional",
+    "description": "Lapo's clerk",
+    "folder": "factions",
+    "shared": "factions/lapo.jpg",
+    "proposal": "",
+    "images": [
+      "factions/lapo.jpg"
+    ],
+    "dedicated": {
+      "turnaround": false,
+      "poses": false,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Shared chart only",
+    "missing_dedicated": [
+      "turnaround",
+      "poses",
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "zealot",
+    "name": "Penitent zealot",
+    "role": "Human unit",
+    "chapter": "Regional",
+    "description": "Penitent zealot",
+    "folder": "factions",
+    "shared": "factions/zealots.jpg",
+    "proposal": "",
+    "images": [
+      "factions/zealots.jpg"
+    ],
+    "dedicated": {
+      "turnaround": false,
+      "poses": false,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Shared chart only",
+    "missing_dedicated": [
+      "turnaround",
+      "poses",
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "mob",
+    "name": "Follower mob",
+    "role": "Human unit",
+    "chapter": "Regional",
+    "description": "Follower mob",
+    "folder": "factions",
+    "shared": "factions/zealots.jpg",
+    "proposal": "",
+    "images": [
+      "factions/zealots.jpg"
+    ],
+    "dedicated": {
+      "turnaround": false,
+      "poses": false,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Shared chart only",
+    "missing_dedicated": [
+      "turnaround",
+      "poses",
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "prophet",
+    "name": "Self-appointed prophet",
+    "role": "Human unit",
+    "chapter": "Regional",
+    "description": "Self-appointed prophet",
+    "folder": "factions",
+    "shared": "factions/zealots.jpg",
+    "proposal": "",
+    "images": [
+      "factions/zealots.jpg"
+    ],
+    "dedicated": {
+      "turnaround": false,
+      "poses": false,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Shared chart only",
+    "missing_dedicated": [
+      "turnaround",
+      "poses",
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "reiver",
+    "name": "Roadside reiver",
+    "role": "Human unit",
+    "chapter": "Regional",
+    "description": "Roadside reiver",
+    "folder": "factions",
+    "shared": "factions/bandits.jpg",
+    "proposal": "",
+    "images": [
+      "factions/bandits.jpg"
+    ],
+    "dedicated": {
+      "turnaround": false,
+      "poses": false,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Shared chart only",
+    "missing_dedicated": [
+      "turnaround",
+      "poses",
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "bandit_archer",
+    "name": "Bandit archer",
+    "role": "Human unit",
+    "chapter": "Regional",
+    "description": "Bandit archer",
+    "folder": "factions",
+    "shared": "factions/bandits.jpg",
+    "proposal": "",
+    "images": [
+      "factions/bandits.jpg"
+    ],
+    "dedicated": {
+      "turnaround": false,
+      "poses": false,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Shared chart only",
+    "missing_dedicated": [
+      "turnaround",
+      "poses",
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "toll_taker",
+    "name": "Toll-taker",
+    "role": "Human unit",
+    "chapter": "Regional",
+    "description": "Toll-taker",
+    "folder": "factions",
+    "shared": "factions/bandits.jpg",
+    "proposal": "",
+    "images": [
+      "factions/bandits.jpg"
+    ],
+    "dedicated": {
+      "turnaround": false,
+      "poses": false,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Shared chart only",
+    "missing_dedicated": [
+      "turnaround",
+      "poses",
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "sienese",
+    "name": "Sienese militia",
+    "role": "Human unit",
+    "chapter": "Regional",
+    "description": "Sienese militia",
+    "folder": "factions",
+    "shared": "factions/militia.jpg",
+    "proposal": "",
+    "images": [
+      "factions/militia.jpg"
+    ],
+    "dedicated": {
+      "turnaround": false,
+      "poses": false,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Shared chart only",
+    "missing_dedicated": [
+      "turnaround",
+      "poses",
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "perugian",
+    "name": "Perugian militia",
+    "role": "Human unit",
+    "chapter": "Regional",
+    "description": "Perugian militia",
+    "folder": "factions",
+    "shared": "factions/militia.jpg",
+    "proposal": "",
+    "images": [
+      "factions/militia.jpg"
+    ],
+    "dedicated": {
+      "turnaround": false,
+      "poses": false,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Shared chart only",
+    "missing_dedicated": [
+      "turnaround",
+      "poses",
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "papal_guard",
+    "name": "Papal marshal's guardsman",
+    "role": "Human unit",
+    "chapter": "Regional",
+    "description": "Papal marshal's guardsman",
+    "folder": "factions",
+    "shared": "factions/militia.jpg",
+    "proposal": "",
+    "images": [
+      "factions/militia.jpg"
+    ],
+    "dedicated": {
+      "turnaround": false,
+      "poses": false,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Shared chart only",
+    "missing_dedicated": [
+      "turnaround",
+      "poses",
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "beelzebub",
+    "name": "Beelzebub",
+    "role": "Legacy / unassigned concept",
+    "chapter": "Legacy",
+    "description": "Turnaround-brief concept; not assigned in current boss roster",
+    "folder": "beelzebub",
+    "shared": null,
+    "proposal": "A terrifying robed figure whose entire body is a dense buzzing swarm of flies held in an almost human shape around a hollow dark core. No human face. Front, three-quarter front, side, three-quarter back, back; scattering into swarm, sweeping swarm attack, close-up of rotting ragged cloth and flies.",
+    "images": [
+      "beelzebub/sheet.jpg"
+    ],
+    "dedicated": {
+      "turnaround": false,
+      "poses": false,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Draft individual chart",
+    "missing_dedicated": [
+      "turnaround",
+      "poses",
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "dragon",
+    "name": "The Dragon of Revelation",
+    "role": "Legacy / unassigned concept",
+    "chapter": "Legacy",
+    "description": "Turnaround-brief concept; not assigned in current boss roster",
+    "folder": "dragon",
+    "shared": null,
+    "proposal": "A vast deformed red dragon with EXACTLY SEVEN distinct heads, EXACTLY TEN horns total: the first three heads each have TWO horns and the other four heads each have ONE horn (2+2+2+1+1+1+1=10). NO extra head spikes that could read as horns. EXACTLY SEVEN flat black-iron circlets, one on each head. Blood-red scales blackened at the edges, vast wings, serpentine coils. Show one complete silhouette with all seven heads clearly separated, side silhouette, coiled attack, wing spread and a head detail. No gore, no blood, no occult marks, never handsome or majestic like a holy being.",
+    "images": [
+      "dragon/sheet.jpg"
+    ],
+    "dedicated": {
+      "turnaround": false,
+      "poses": false,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Draft individual chart",
+    "missing_dedicated": [
+      "turnaround",
+      "poses",
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "imp",
+    "name": "Lesser imp",
+    "role": "Legacy / unassigned concept",
+    "chapter": "Legacy",
+    "description": "Legacy round-3 enemy visual reference",
+    "folder": "imp",
+    "shared": null,
+    "proposal": "A small grotesque deformed smoky creature, about 0.6 m, hunched, long thin forelimbs and stubby crooked hind legs, ember cracks in charcoal-like surface, faceless hollow head, skittering movement. Never cute, never a sympathetic child. Front, three-quarter front, side, back three-quarter, back, skitter, leap and scatter into smoke.",
+    "images": [
+      "imp/sheet.jpg"
+    ],
+    "dedicated": {
+      "turnaround": false,
+      "poses": false,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Draft individual chart",
+    "missing_dedicated": [
+      "turnaround",
+      "poses",
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "malacoda",
+    "name": "Malacoda",
+    "role": "Explicitly cut legacy name",
+    "chapter": "CUT",
+    "description": "Not generated: 01-story and 13-liturgy explicitly forbid using Dante's later literary demon as real",
+    "folder": "malacoda",
+    "shared": null,
+    "proposal": "",
+    "images": [],
+    "dedicated": {
+      "turnaround": false,
+      "poses": false,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Excluded: explicitly cut",
+    "missing_dedicated": [
+      "turnaround",
+      "poses",
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "agnese",
+    "name": "Agnese",
+    "role": "Backstory only",
+    "chapter": "Backstory",
+    "description": "Bernardo's deceased wife; on-screen depiction not established",
+    "folder": "agnese",
+    "shared": null,
+    "proposal": "",
+    "images": [],
+    "dedicated": {
+      "turnaround": false,
+      "poses": false,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Backstory only; depiction not established",
+    "missing_dedicated": [
+      "turnaround",
+      "poses",
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "pietruccio",
+    "name": "Pietruccio",
+    "role": "Backstory only",
+    "chapter": "Backstory",
+    "description": "Bernardo's son, seven; on-screen depiction not established",
+    "folder": "pietruccio",
+    "shared": null,
+    "proposal": "",
+    "images": [],
+    "dedicated": {
+      "turnaround": false,
+      "poses": false,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Backstory only; depiction not established",
+    "missing_dedicated": [
+      "turnaround",
+      "poses",
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "chiara",
+    "name": "Chiara",
+    "role": "Backstory only",
+    "chapter": "Backstory",
+    "description": "Bernardo's daughter, four; on-screen depiction not established",
+    "folder": "chiara",
+    "shared": null,
+    "proposal": "",
+    "images": [],
+    "dedicated": {
+      "turnaround": false,
+      "poses": false,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Backstory only; depiction not established",
+    "missing_dedicated": [
+      "turnaround",
+      "poses",
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "fulco",
+    "name": "Fulco",
+    "role": "Backstory only",
+    "chapter": "1 backstory",
+    "description": "Monna Lena's deceased husband; depiction not established",
+    "folder": "fulco",
+    "shared": null,
+    "proposal": "",
+    "images": [],
+    "dedicated": {
+      "turnaround": false,
+      "poses": false,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Backstory only; depiction not established",
+    "missing_dedicated": [
+      "turnaround",
+      "poses",
+      "expressions",
+      "details"
+    ]
+  }
+]

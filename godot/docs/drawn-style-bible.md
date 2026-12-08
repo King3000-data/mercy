@@ -1,5 +1,9 @@
 # MERCY drawn style bible (Belmont's Curse method)
 
+## Character identity and reference charts
+
+Use the [Character Reference Bible](../../docs/character-bible/README.md) for approved-portrait identity anchors, full-body charts, Elias's buckler/heater variants, and roster coverage. **All future character art, models, textures and animation must match these charts.** The bible's review statuses and written corrections are part of this rule: generated drafts and unresolved age, proportion, historical or theology issues are not approved canon. Consult its missing-sheet checklist before assuming a character is complete. These are reference-only documents, not installed game assets.
+
 Every 3D object in MERCY should look like a coloured ink illustration that happens to move. Belmont's Curse
 works this way: real 3D models with **hand-painted albedo**, which carries the folds, wear and ink lines, plus a
 **hard 2–3 band ramp**, a **coloured rim** and an **inverted-hull ink contour**. Lighting is not used to build form.
