@@ -86,6 +86,16 @@ def hurt(src, b):
     return Image.fromarray(out, "RGBA")
 
 
+def lift(src, floor, gamma):
+    # moderate the values (Jared: the game reads too contrasty): raise the black floor, open the shadows a little
+    if floor <= 0 and gamma == 1.0:
+        return src
+    a = src.astype(np.float32)
+    x = a[..., :3] / 255.0
+    a[..., :3] = (floor + (1.0 - floor) * np.power(x, gamma)) * 255.0
+    return np.clip(a, 0, 255).astype(np.uint8)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("cut")
@@ -95,17 +105,33 @@ def main():
     ap.add_argument("--eye", action="append", default=[])
     ap.add_argument("--size", default="800x1000")
     ap.add_argument("--noblink", action="store_true")
+    ap.add_argument("--nohurt", action="store_true", help="only the player needs hud_hurt")
+    ap.add_argument("--mirror", action="store_true", help="flip so the figure faces screen-left (the UI flips busts to face into the box)")
+    ap.add_argument("--floor", type=float, default=0.0, help="black floor 0..1 (e.g. 0.04)")
+    ap.add_argument("--gamma", type=float, default=1.0, help="<1 opens shadows (e.g. 0.88)")
     a = ap.parse_args()
     w, h = [int(v) for v in a.size.split("x")]
-    src = np.asarray(Image.open(a.cut).convert("RGBA"))
+    src = lift(np.asarray(Image.open(a.cut).convert("RGBA")), a.floor, a.gamma)
     os.makedirs(a.out, exist_ok=True)
+    W0 = src.shape[1]
+
+    def mx(b):   # mirror a source-px box
+        return (W0 - b[2], b[1], W0 - b[0], b[3]) if a.mirror else b
+    if a.mirror:
+        a.crop = ",".join(str(v) for v in mx(box(a.crop)))
+        a.hud = ",".join(str(v) for v in mx(box(a.hud)))
+    blink_src = src
+    src = src[:, ::-1].copy() if a.mirror else src
     edge_fade(crop_resize(src, box(a.crop), (w, h))).save(os.path.join(a.out, "neutral.png"), optimize=True)
     if not a.noblink and a.eye:
-        bl = paint_blink(src, [box(e) for e in a.eye])
+        bl = paint_blink(blink_src, [box(e) for e in a.eye])
+        if a.mirror:
+            bl = bl[:, ::-1].copy()
         edge_fade(crop_resize(bl, box(a.crop), (w, h))).save(os.path.join(a.out, "neutral_blink.png"), optimize=True)
     hud = crop_resize(src, box(a.hud), (256, 256))
     hud.save(os.path.join(a.out, "hud.png"), optimize=True)
-    hurt(src, box(a.hud)).save(os.path.join(a.out, "hud_hurt.png"), optimize=True)
+    if not a.nohurt:
+        hurt(src, box(a.hud)).save(os.path.join(a.out, "hud_hurt.png"), optimize=True)
     print("wrote", a.out)
 
 

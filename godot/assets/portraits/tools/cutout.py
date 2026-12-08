@@ -23,6 +23,11 @@ def main():
     ap.add_argument("--lw", type=float, default=0.6)
     ap.add_argument("--bgrect", action="append", default=[], help="x0,y0,x1,y1 in source px")
     ap.add_argument("--fgrect", action="append", default=[], help="x0,y0,x1,y1 in source px")
+    ap.add_argument("--median", type=int, default=1, help="odd kernel; >1 for textured figures on flat backdrops")
+    ap.add_argument("--robust", type=float, default=1e9, help="Lab radius around the band median kept as backdrop samples")
+    ap.add_argument("--tex", type=float, default=0.0, help="max local grey std-dev for backdrop (0 = off)")
+    ap.add_argument("--pocket", type=int, default=0, help="min area (work px) of enclosed backdrop pockets to cut (0 = off)")
+    ap.add_argument("--close", type=int, default=5, help="closing kernel on the background mask")
     a = ap.parse_args()
     img = cv2.imread(a.src, cv2.IMREAD_COLOR)
     H, W = img.shape[:2]
@@ -30,13 +35,21 @@ def main():
     sm = cv2.resize(img, (int(W * s), int(H * s)), interpolation=cv2.INTER_AREA)
     sm = cv2.bilateralFilter(sm, 5, 20, 3)
     h, w = sm.shape[:2]
-    lab = cv2.cvtColor(sm, cv2.COLOR_BGR2LAB).astype(np.float32)
+    # --median: textured figures (mail, wicker) on a flat backdrop - median-blur the colour model input so the
+    # backdrop seen through texture gaps averages into the figure's tone and the flood cannot leak through
+    lab = cv2.cvtColor(cv2.medianBlur(sm, a.median) if a.median > 1 else sm, cv2.COLOR_BGR2LAB).astype(np.float32)
     b = max(6, int(w * 0.02))
     sure = np.zeros((h, w), bool)
     sure[:b, :] = True
     sure[:int(h * 0.28), :b] = True
     sure[:int(h * 0.15), w - b:] = True
     samples = lab[sure]
+    # figure parts that touch the frame (veil, hat brim, spear tip) must not enter the backdrop model: keep only
+    # samples near the band's dominant colour
+    med = np.median(samples, 0)
+    keep = np.linalg.norm(samples - med, axis=1) < a.robust
+    if keep.sum() > 50:
+        samples = samples[keep]
     K = 8
     _, _, centers = cv2.kmeans(samples, K, None, (cv2.TERM_CRITERIA_EPS + cv2.TERM_CRITERIA_MAX_ITER, 30, 0.5), 3,
                                cv2.KMEANS_PP_CENTERS)
@@ -48,6 +61,13 @@ def main():
     ink = (raw[..., 0] < a.ink).astype(np.uint8)
     ink = cv2.dilate(ink, np.ones((a.seal, a.seal), np.uint8))
     bgl = ((d < a.thr) & (ink == 0)).astype(np.uint8)
+    if a.tex > 0:
+        # a flat painted backdrop has little local texture; mail / wicker / stone have a lot
+        g = cv2.cvtColor(cv2.resize(img, (w, h), interpolation=cv2.INTER_AREA), cv2.COLOR_BGR2GRAY).astype(np.float32)
+        mu = cv2.blur(g, (7, 7))
+        sd = np.sqrt(np.maximum(cv2.blur(g * g, (7, 7)) - mu * mu, 0))
+        sd = cv2.dilate(sd, np.ones((5, 5), np.uint8))
+        bgl &= (sd < a.tex).astype(np.uint8)
     # extra bounded zones (source px) where the painted backdrop glow is lighter than the model: there, brown /
     # low-chroma pixels (not the blue cloak, not skin) also count as background candidates
     for r in a.bgrect:
@@ -65,14 +85,16 @@ def main():
         x, y, ww, hh, ar = st[i]
         if x == 0 or y == 0 or x + ww == w:     # touches left/top/right frame (bottom is figure)
             bg |= labm == i
-    bg = cv2.morphologyEx(bg.astype(np.uint8), cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8)) > 0
+        elif a.pocket > 0 and ar >= a.pocket:  # enclosed backdrop pocket (between spear and body, arm and hip)
+            bg |= labm == i
+    bg = cv2.morphologyEx(bg.astype(np.uint8), cv2.MORPH_CLOSE, np.ones((a.close, a.close), np.uint8)) > 0
     fg = ~bg
     # fill interior holes of the figure
     inv = (~fg).astype(np.uint8)
     n2, lab2, st2, _ = cv2.connectedComponentsWithStats(inv, 4)
     for i in range(1, n2):
         x, y, ww, hh, ar = st2[i]
-        if not (x == 0 or y == 0 or x + ww == w or y + hh == h):
+        if not (x == 0 or y == 0 or x + ww == w or y + hh == h) and (a.pocket <= 0 or ar < a.pocket):
             fg[lab2 == i] = True
     n3, lab3, st3, _ = cv2.connectedComponentsWithStats(fg.astype(np.uint8), 8)
     fg = lab3 == 1 + int(np.argmax(st3[1:, cv2.CC_STAT_AREA]))

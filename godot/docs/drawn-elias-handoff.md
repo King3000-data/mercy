@@ -255,3 +255,20 @@ at the top of the file and applied in `_set_layout()`, which re-runs whenever th
 - The name is in gold small caps above the box, beside the bust. The text is cream, 2.8% of the screen height,
   with a gold arrow before it.
 - Faint gold shards drift around the head (`ShardFlecks`).
+
+## AI portraits for the other five speakers (ChatGPT image generation)
+
+- **Sources:** `assets/portraits/source/<name>_gpt.png`. Anselm was regenerated through Codex: the first image
+  (modern Roman collar) was rejected, and the replacement has a tonsure, no collar band and no buttons, a cappa
+  and a violet stole.
+- **Matte:** `cutout.py ... --work 1122 --thr 12 --lw 1.0 --ink 9 --seal 3 --robust 8 --tex 3 --pocket 600`.
+  - `--robust` keeps figure parts that touch the frame out of the backdrop model.
+  - `--tex` stops the flood at textured areas such as mail and wicker.
+  - `--pocket` cuts out enclosed backdrop gaps.
+  - Anselm used `--thr 16 --lw 0.6 --robust 14` with no `--pocket`.
+- **Sets:** `canva_set.py ... --mirror --nohurt --floor 0.035 --gamma 0.9`. Crops are sized to Elias's framing:
+  eye spacing about 0.13 of the crop width and the eye line about 0.25 down (lower for the hats). The exact
+  boxes are in `assets/portraits/tools/build_ai_sets.sh`; it reads the cutouts from scratch. Anselm uses
+  `--crop=266,-41,1171,1090 --hud 528,50,908,430 --eye 663,228,30,13 --eye 771,264,24,12`.
+- **Expressions:** none yet; the DialogueBox falls back to `neutral`.
+
