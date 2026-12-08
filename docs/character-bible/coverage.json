@@ -2226,23 +2226,22 @@
     "shared": null,
     "proposal": "THE HOUND OF THE MONTAGNOLA, a starving grey she-wolf possessed by a demon: still a wolf but too long in the legs, gaunt ribs, fur clumped and smoking, shadow dripping off it like tar, dull dim reflected eyeshine (not glowing red); about 0.9 m at the shoulder.",
     "images": [
-      "hound/sheet.jpg"
+      "hound/details.jpg",
+      "hound/expressions.jpg",
+      "hound/poses.jpg",
+      "hound/sheet.jpg",
+      "hound/turnaround.jpg"
     ],
     "dedicated": {
-      "turnaround": false,
-      "poses": false,
-      "expressions": false,
-      "details": false
+      "turnaround": true,
+      "poses": true,
+      "expressions": true,
+      "details": true
     },
-    "status": "Draft individual chart only",
+    "status": "Draft: all four dedicated sheets",
     "age_canon": "n/a: a fallen angel (pure spirit) in an assumed shape",
     "age_source": "docs/design/13-liturgy-and-orthodoxy.md (demons are fallen angels)",
-    "missing_dedicated": [
-      "turnaround",
-      "poses",
-      "expressions",
-      "details"
-    ]
+    "missing_dedicated": []
   },
   {
     "id": "lying_spirit",
@@ -2310,23 +2309,22 @@
     "shared": null,
     "proposal": "ASMODEUS (Tobit 3:8), destroyer of homes: a tall shape built from broken household things: a burnt doorframe for a ribcage, scorched bed hangings as a cloak, a hearth chain, smoke, a hollow featureless face; about 3.5 m tall.",
     "images": [
-      "asmodeus/sheet.jpg"
+      "asmodeus/details.jpg",
+      "asmodeus/expressions.jpg",
+      "asmodeus/poses.jpg",
+      "asmodeus/sheet.jpg",
+      "asmodeus/turnaround.jpg"
     ],
     "dedicated": {
-      "turnaround": false,
-      "poses": false,
-      "expressions": false,
-      "details": false
+      "turnaround": true,
+      "poses": true,
+      "expressions": true,
+      "details": true
     },
-    "status": "Draft individual chart only",
+    "status": "Draft: all four dedicated sheets",
     "age_canon": "n/a: a fallen angel (pure spirit) in an assumed shape",
     "age_source": "docs/design/13-liturgy-and-orthodoxy.md (demons are fallen angels)",
-    "missing_dedicated": [
-      "turnaround",
-      "poses",
-      "expressions",
-      "details"
-    ]
+    "missing_dedicated": []
   },
   {
     "id": "noonday",
@@ -2394,23 +2392,22 @@
     "shared": null,
     "proposal": "THE ACCUSER (Revelation 12:10), a demon of despair: a tall robed shadow without a face holding a long scroll of a person's sins, a cold pale glow behind, surrounded by memory-wraiths (grey silhouettes of people, no gore).",
     "images": [
-      "accuser/sheet.jpg"
+      "accuser/details.jpg",
+      "accuser/expressions.jpg",
+      "accuser/poses.jpg",
+      "accuser/sheet.jpg",
+      "accuser/turnaround.jpg"
     ],
     "dedicated": {
-      "turnaround": false,
-      "poses": false,
-      "expressions": false,
-      "details": false
+      "turnaround": true,
+      "poses": true,
+      "expressions": true,
+      "details": true
     },
-    "status": "Draft individual chart only",
+    "status": "Draft: all four dedicated sheets",
     "age_canon": "n/a: a fallen angel (pure spirit) in an assumed shape",
     "age_source": "docs/design/13-liturgy-and-orthodoxy.md (demons are fallen angels)",
-    "missing_dedicated": [
-      "turnaround",
-      "poses",
-      "expressions",
-      "details"
-    ]
+    "missing_dedicated": []
   },
   {
     "id": "abaddon_locusts",
@@ -2422,23 +2419,22 @@
     "shared": null,
     "proposal": "ABADDON'S LOCUSTS (Revelation 9:7-10): demonic locusts like small horses prepared for battle, with iron-like breastplates, long hair, masked blank human-like faces (not human), scorpion tails, crowns of dull tarnished brass; and ABADDON itself as the vast swarm-tide forming a gigantic towering shape with a blank masked head.",
     "images": [
-      "abaddon_locusts/sheet.jpg"
+      "abaddon_locusts/details.jpg",
+      "abaddon_locusts/expressions.jpg",
+      "abaddon_locusts/poses.jpg",
+      "abaddon_locusts/sheet.jpg",
+      "abaddon_locusts/turnaround.jpg"
     ],
     "dedicated": {
-      "turnaround": false,
-      "poses": false,
-      "expressions": false,
-      "details": false
+      "turnaround": true,
+      "poses": true,
+      "expressions": true,
+      "details": true
     },
-    "status": "Draft individual chart only",
+    "status": "Draft: all four dedicated sheets",
     "age_canon": "n/a: a fallen angel (pure spirit) in an assumed shape",
     "age_source": "docs/design/13-liturgy-and-orthodoxy.md (demons are fallen angels)",
-    "missing_dedicated": [
-      "turnaround",
-      "poses",
-      "expressions",
-      "details"
-    ]
+    "missing_dedicated": []
   },
   {
     "id": "shadow_elias",
@@ -2590,23 +2586,22 @@
     "shared": "larvae/sheet.jpg",
     "proposal": "TIER I LESSER DEMONIC MANIFESTATIONS called larvae: a crawling cluster of eyes on spidery limbs, a smoke-dog made of black smoke, crows that fly wrong with bent joints, a small child-shaped silhouette with no face (just a smooth blank shadow), pale hands reaching out of a well mouth.",
     "images": [
+      "eye_cluster/details.jpg",
+      "eye_cluster/expressions.jpg",
+      "eye_cluster/poses.jpg",
+      "eye_cluster/turnaround.jpg",
       "larvae/sheet.jpg"
     ],
     "dedicated": {
-      "turnaround": false,
-      "poses": false,
-      "expressions": false,
-      "details": false
+      "turnaround": true,
+      "poses": true,
+      "expressions": true,
+      "details": true
     },
-    "status": "Shared chart only",
+    "status": "Draft: all four dedicated sheets",
     "age_canon": "n/a: a fallen angel (pure spirit) in an assumed shape",
     "age_source": "docs/design/13-liturgy-and-orthodoxy.md (demons are fallen angels)",
-    "missing_dedicated": [
-      "turnaround",
-      "poses",
-      "expressions",
-      "details"
-    ]
+    "missing_dedicated": []
   },
   {
     "id": "smoke_dog",
@@ -2674,23 +2669,22 @@
     "shared": "larvae/sheet.jpg",
     "proposal": "TIER I LESSER DEMONIC MANIFESTATIONS called larvae: a crawling cluster of eyes on spidery limbs, a smoke-dog made of black smoke, crows that fly wrong with bent joints, a small child-shaped silhouette with no face (just a smooth blank shadow), pale hands reaching out of a well mouth.",
     "images": [
+      "faceless_child/details.jpg",
+      "faceless_child/expressions.jpg",
+      "faceless_child/poses.jpg",
+      "faceless_child/turnaround.jpg",
       "larvae/sheet.jpg"
     ],
     "dedicated": {
-      "turnaround": false,
-      "poses": false,
-      "expressions": false,
-      "details": false
+      "turnaround": true,
+      "poses": true,
+      "expressions": true,
+      "details": true
     },
-    "status": "Shared chart only",
+    "status": "Draft: all four dedicated sheets",
     "age_canon": "n/a: a fallen angel (pure spirit) in an assumed shape",
     "age_source": "docs/design/13-liturgy-and-orthodoxy.md (demons are fallen angels)",
-    "missing_dedicated": [
-      "turnaround",
-      "poses",
-      "expressions",
-      "details"
-    ]
+    "missing_dedicated": []
   },
   {
     "id": "well_hands",
@@ -2730,23 +2724,22 @@
     "shared": "elites/sheet.jpg",
     "proposal": "TIER IV GREATER DEMONIC MANIFESTATIONS: THE GAOLER, a hunched hooded shape of shadow hanging from iron chains that drop from a vault, swinging chains; THE MOCKING CHOIR, a ring of floating open mouths in smoke singing; THE HARROWER, a gaunt shadow shape dragging a plough that leaves furrows of fire through salted ground.",
     "images": [
+      "gaoler/details.jpg",
+      "gaoler/expressions.jpg",
+      "gaoler/poses.jpg",
+      "gaoler/turnaround.jpg",
       "elites/sheet.jpg"
     ],
     "dedicated": {
-      "turnaround": false,
-      "poses": false,
-      "expressions": false,
-      "details": false
+      "turnaround": true,
+      "poses": true,
+      "expressions": true,
+      "details": true
     },
-    "status": "Shared chart only",
+    "status": "Draft: all four dedicated sheets",
     "age_canon": "n/a: a fallen angel (pure spirit) in an assumed shape",
     "age_source": "docs/design/13-liturgy-and-orthodoxy.md (demons are fallen angels)",
-    "missing_dedicated": [
-      "turnaround",
-      "poses",
-      "expressions",
-      "details"
-    ]
+    "missing_dedicated": []
   },
   {
     "id": "mocking_choir",
@@ -2786,23 +2779,22 @@
     "shared": "elites/sheet.jpg",
     "proposal": "TIER IV GREATER DEMONIC MANIFESTATIONS: THE GAOLER, a hunched hooded shape of shadow hanging from iron chains that drop from a vault, swinging chains; THE MOCKING CHOIR, a ring of floating open mouths in smoke singing; THE HARROWER, a gaunt shadow shape dragging a plough that leaves furrows of fire through salted ground.",
     "images": [
+      "harrower/details.jpg",
+      "harrower/expressions.jpg",
+      "harrower/poses.jpg",
+      "harrower/turnaround.jpg",
       "elites/sheet.jpg"
     ],
     "dedicated": {
-      "turnaround": false,
-      "poses": false,
-      "expressions": false,
-      "details": false
+      "turnaround": true,
+      "poses": true,
+      "expressions": true,
+      "details": true
     },
-    "status": "Shared chart only",
+    "status": "Draft: all four dedicated sheets",
     "age_canon": "n/a: a fallen angel (pure spirit) in an assumed shape",
     "age_source": "docs/design/13-liturgy-and-orthodoxy.md (demons are fallen angels)",
-    "missing_dedicated": [
-      "turnaround",
-      "poses",
-      "expressions",
-      "details"
-    ]
+    "missing_dedicated": []
   },
   {
     "id": "remnant_slinger",
@@ -3402,23 +3394,22 @@
     "shared": null,
     "proposal": "A terrifying robed figure whose entire body is a dense buzzing swarm of flies held in an almost human shape around a hollow dark core. No human face. Front, three-quarter front, side, three-quarter back, back; scattering into swarm, sweeping swarm attack, close-up of rotting ragged cloth and flies.",
     "images": [
-      "beelzebub/sheet.jpg"
+      "beelzebub/details.jpg",
+      "beelzebub/expressions.jpg",
+      "beelzebub/poses.jpg",
+      "beelzebub/sheet.jpg",
+      "beelzebub/turnaround.jpg"
     ],
     "dedicated": {
-      "turnaround": false,
-      "poses": false,
-      "expressions": false,
-      "details": false
+      "turnaround": true,
+      "poses": true,
+      "expressions": true,
+      "details": true
     },
-    "status": "Draft individual chart only",
+    "status": "Draft: all four dedicated sheets",
     "age_canon": "n/a: a fallen angel (pure spirit) in an assumed shape",
     "age_source": "docs/design/13-liturgy-and-orthodoxy.md (demons are fallen angels)",
-    "missing_dedicated": [
-      "turnaround",
-      "poses",
-      "expressions",
-      "details"
-    ]
+    "missing_dedicated": []
   },
   {
     "id": "dragon",
@@ -3430,23 +3421,22 @@
     "shared": null,
     "proposal": "A vast deformed red dragon with EXACTLY SEVEN distinct heads, EXACTLY TEN horns total: the first three heads each have TWO horns and the other four heads each have ONE horn (2+2+2+1+1+1+1=10). NO extra head spikes that could read as horns. EXACTLY SEVEN flat black-iron circlets, one on each head. Blood-red scales blackened at the edges, vast wings, serpentine coils. Show one complete silhouette with all seven heads clearly separated, side silhouette, coiled attack, wing spread and a head detail. No gore, no blood, no occult marks, never handsome or majestic like a holy being.",
     "images": [
-      "dragon/sheet.jpg"
+      "dragon/details.jpg",
+      "dragon/expressions.jpg",
+      "dragon/poses.jpg",
+      "dragon/sheet.jpg",
+      "dragon/turnaround.jpg"
     ],
     "dedicated": {
-      "turnaround": false,
-      "poses": false,
-      "expressions": false,
-      "details": false
+      "turnaround": true,
+      "poses": true,
+      "expressions": true,
+      "details": true
     },
-    "status": "Draft individual chart only",
+    "status": "Draft: all four dedicated sheets",
     "age_canon": "n/a: a fallen angel (pure spirit) in an assumed shape",
     "age_source": "docs/design/13-liturgy-and-orthodoxy.md (demons are fallen angels)",
-    "missing_dedicated": [
-      "turnaround",
-      "poses",
-      "expressions",
-      "details"
-    ]
+    "missing_dedicated": []
   },
   {
     "id": "imp",
@@ -3458,23 +3448,22 @@
     "shared": null,
     "proposal": "A small grotesque deformed smoky creature, about 0.6 m, hunched, long thin forelimbs and stubby crooked hind legs, ember cracks in charcoal-like surface, faceless hollow head, skittering movement. Never cute, never a sympathetic child. Front, three-quarter front, side, back three-quarter, back, skitter, leap and scatter into smoke.",
     "images": [
-      "imp/sheet.jpg"
+      "imp/details.jpg",
+      "imp/expressions.jpg",
+      "imp/poses.jpg",
+      "imp/sheet.jpg",
+      "imp/turnaround.jpg"
     ],
     "dedicated": {
-      "turnaround": false,
-      "poses": false,
-      "expressions": false,
-      "details": false
+      "turnaround": true,
+      "poses": true,
+      "expressions": true,
+      "details": true
     },
-    "status": "Draft individual chart only",
+    "status": "Draft: all four dedicated sheets",
     "age_canon": "n/a: a fallen angel (pure spirit) in an assumed shape",
     "age_source": "docs/design/13-liturgy-and-orthodoxy.md (demons are fallen angels)",
-    "missing_dedicated": [
-      "turnaround",
-      "poses",
-      "expressions",
-      "details"
-    ]
+    "missing_dedicated": []
   },
   {
     "id": "malacoda",

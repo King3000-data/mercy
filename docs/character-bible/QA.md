@@ -4,17 +4,14 @@
 
 Canon per Jared (2026-12-08) and [timeline.md](../design/timeline.md) §3: the **1295 prologue is the demo** (Elias 16 beardless, Mira about 6); the main game is **Lent 1300 to the Easter Vigil** (Elias about 21 with a short real beard, Mira about 11). Mira is a child at both ages. Everything here is a reviewed **draft**, not owner approval.
 
-- Accepted jobs installed: 187. Background queue still pending: **456** jobs (one Codex generation at a time). Jobs that hit the 3-try cap: 0. Produced but not yet reviewed: 0.
+- Accepted jobs installed: 256. Background queue still pending: **386** jobs (one Codex generation at a time). Jobs that hit the 3-try cap: 0. Produced but not yet reviewed: 2.
 - Every Mira image in this pass was zoom-checked at full resolution (torso crops of the 11-year-old turnaround and portrait; the 6-year-old set): flat child's chest, loose child's dress, child proportions. **Pass.**
 
 ### Pending queue by group
 
 | Prefix | What | Pending |
 |---|---|---|
-| `b5_*` | Tomas at ~40 and Anselm at ~55 (age fix) | 8 |
-| `b6_*` | 1300 creature sheets with bearded Elias at 21 as scale figure | 14 |
-| `c0_*` | line-ups (1295 prologue, Lent 1300, creatures) | 3 |
-| `p05_*` | dedicated creature turnaround/poses/expressions/details | 80 |
+| `p05_*` | dedicated creature turnaround/poses/expressions/details | 35 |
 | `p1_*` | dedicated sheets: principal/historical/angels | 37 |
 | `p2_*` | dedicated sheets: secondary cast | 214 |
 | `p4_*` | p4 | 100 |
