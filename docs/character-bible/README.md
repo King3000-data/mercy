@@ -26,7 +26,7 @@
 
 ## Delivery inventory
 
-232 delivered JPGs; 131 roster records (including unit types, shared groups and backstory-only names). 127 records have an individual or shared image. 4 have no image. These are coverage records, not a claim of that many completed characters.
+268 delivered JPGs; 131 roster records (including unit types, shared groups and backstory-only names). 127 records have an individual or shared image. 4 have no image. These are coverage records, not a claim of that many completed characters.
 
 Legend: **D** = dedicated draft file exists; **—** = dedicated file missing. A combined chart may contain some views/poses/expressions but does not count as the dedicated sheet. No status means Jared has approved it.
 
@@ -111,13 +111,13 @@ Legend: **D** = dedicated draft file exists; **—** = dedicated file missing. A
 | Fra Ottone | Lawful boss | 5 | about 45 | Templar knight | — | — | — | — | Shared chart only: [chart](orders/chart.jpg) |
 | Guardian Angel | Holy angel | Authored interventions | ageless (young-looking adult face) | Unseen except permitted revealed scenes | — | — | — | — | Shared chart only: [chart](angels/chart.jpg) |
 | Saint Michael | Holy angel / final trial | 9/12/endings | ageless (mature, calm adult face) | Acts by God's command, never a killable enemy | — | — | — | — | Shared chart only: [chart](angels/chart.jpg) |
-| Legion | Boss / manifestation | P | n/a: a fallen angel (pure spirit) in an assumed shape | LEGION (Mark 5:9), a demonic crowd-body manifesting in a medieval church nave: a towering fused mass of countless wet veined eyeballs set in sockets with eyelids blinking | — | — | — | — | Draft individual chart only: [sheet](legion/sheet.jpg) |
+| Legion | Boss / manifestation | P | n/a: a fallen angel (pure spirit) in an assumed shape | LEGION (Mark 5:9), a demonic crowd-body manifesting in a medieval church nave: a towering fused mass of countless wet veined eyeballs set in sockets with eyelids blinking | D | D | D | D | Draft: all four dedicated sheets: [details](legion/details.jpg) · [expressions](legion/expressions.jpg) · [poses](legion/poses.jpg) · [sheet](legion/sheet.jpg) · [turnaround](legion/turnaround.jpg) |
 | The Hound of the Montagnola | Possessed beast | 1 | n/a: a fallen angel (pure spirit) in an assumed shape | THE HOUND OF THE MONTAGNOLA, a starving grey she-wolf possessed by a demon: still a wolf but too long in the legs, gaunt ribs, fur clumped and smoking, shadow dripping of | D | D | D | D | Draft: all four dedicated sheets: [details](hound/details.jpg) · [expressions](hound/expressions.jpg) · [poses](hound/poses.jpg) · [sheet](hound/sheet.jpg) · [turnaround](hound/turnaround.jpg) |
-| The Lying Spirit | Boss / manifestation | 4/11 | n/a: a fallen angel (pure spirit) in an assumed shape | THE LYING SPIRIT (1 Kings 22:22) in fog over Lake Trasimeno: illusory soldiers of ancient Rome made of grey fog with hollow blank faces, a false grey copy of a little red | — | — | — | — | Draft individual chart only: [sheet](lying_spirit/sheet.jpg) |
-| Mammon | Boss / manifestation | 5 | n/a: a fallen angel (pure spirit) in an assumed shape | MAMMON, a demon of avarice: a heavy slow giant shaped like a cage built of tarnished brass and blackened silver coins stuck together like scales, draped in rotting rich v | — | — | — | — | Draft individual chart only: [sheet](mammon/sheet.jpg) |
+| The Lying Spirit | Boss / manifestation | 4/11 | n/a: a fallen angel (pure spirit) in an assumed shape | THE LYING SPIRIT (1 Kings 22:22) in fog over Lake Trasimeno: illusory soldiers of ancient Rome made of grey fog with hollow blank faces, a false grey copy of a little red | D | D | D | D | Draft: all four dedicated sheets: [details](lying_spirit/details.jpg) · [expressions](lying_spirit/expressions.jpg) · [poses](lying_spirit/poses.jpg) · [sheet](lying_spirit/sheet.jpg) · [turnaround](lying_spirit/turnaround.jpg) |
+| Mammon | Boss / manifestation | 5 | n/a: a fallen angel (pure spirit) in an assumed shape | MAMMON, a demon of avarice: a heavy slow giant shaped like a cage built of tarnished brass and blackened silver coins stuck together like scales, draped in rotting rich v | D | D | D | D | Draft: all four dedicated sheets: [details](mammon/details.jpg) · [expressions](mammon/expressions.jpg) · [poses](mammon/poses.jpg) · [sheet](mammon/sheet.jpg) · [turnaround](mammon/turnaround.jpg) |
 | Asmodeus | Boss / manifestation | 6 | n/a: a fallen angel (pure spirit) in an assumed shape | ASMODEUS (Tobit 3:8), destroyer of homes: a tall shape built from broken household things: a burnt doorframe for a ribcage, scorched bed hangings as a cloak, a hearth cha | D | D | D | D | Draft: all four dedicated sheets: [details](asmodeus/details.jpg) · [expressions](asmodeus/expressions.jpg) · [poses](asmodeus/poses.jpg) · [sheet](asmodeus/sheet.jpg) · [turnaround](asmodeus/turnaround.jpg) |
-| The Noonday Devil | Boss / manifestation | 7 | n/a: a fallen angel (pure spirit) in an assumed shape | THE NOONDAY DEVIL (Psalm 90:6), a demon of acedia at a sunlit crossroads: a tall thin pale figure made of heat shimmer and dust in a ragged traveller's shape, with NO sha | — | — | — | — | Draft individual chart only: [sheet](noonday/sheet.jpg) |
-| The One at Palestrina | Boss / manifestation | 9 | n/a: a fallen angel (pure spirit) in an assumed shape | THE ONE AT PALESTRINA, a great fallen angel manifesting in a storm over ruins: a shape of black storm cloud the height of a cathedral with the ghost of ruined broken wing | — | — | — | — | Draft individual chart only: [sheet](palestrina_one/sheet.jpg) |
+| The Noonday Devil | Boss / manifestation | 7 | n/a: a fallen angel (pure spirit) in an assumed shape | THE NOONDAY DEVIL (Psalm 90:6), a demon of acedia at a sunlit crossroads: a tall thin pale figure made of heat shimmer and dust in a ragged traveller's shape, with NO sha | D | D | D | D | Draft: all four dedicated sheets: [details](noonday/details.jpg) · [expressions](noonday/expressions.jpg) · [poses](noonday/poses.jpg) · [sheet](noonday/sheet.jpg) · [turnaround](noonday/turnaround.jpg) |
+| The One at Palestrina | Boss / manifestation | 9 | n/a: a fallen angel (pure spirit) in an assumed shape | THE ONE AT PALESTRINA, a great fallen angel manifesting in a storm over ruins: a shape of black storm cloud the height of a cathedral with the ghost of ruined broken wing | D | D | D | D | Draft: all four dedicated sheets: [details](palestrina_one/details.jpg) · [expressions](palestrina_one/expressions.jpg) · [poses](palestrina_one/poses.jpg) · [sheet](palestrina_one/sheet.jpg) · [turnaround](palestrina_one/turnaround.jpg) |
 | The Accuser | Boss / manifestation | 10 | n/a: a fallen angel (pure spirit) in an assumed shape | THE ACCUSER (Revelation 12:10), a demon of despair: a tall robed shadow without a face holding a long scroll of a person's sins, a cold pale glow behind, surrounded by me | D | D | D | D | Draft: all four dedicated sheets: [details](accuser/details.jpg) · [expressions](accuser/expressions.jpg) · [poses](accuser/poses.jpg) · [sheet](accuser/sheet.jpg) · [turnaround](accuser/turnaround.jpg) |
 | Abaddon and the Locusts | Boss / manifestation | 12 | n/a: a fallen angel (pure spirit) in an assumed shape | ABADDON'S LOCUSTS (Revelation 9:7-10): demonic locusts like small horses prepared for battle, with iron-like breastplates, long hair, masked blank human-like faces (not h | D | D | D | D | Draft: all four dedicated sheets: [details](abaddon_locusts/details.jpg) · [expressions](abaddon_locusts/expressions.jpg) · [poses](abaddon_locusts/poses.jpg) · [sheet](abaddon_locusts/sheet.jpg) · [turnaround](abaddon_locusts/turnaround.jpg) |
 | Elias's Shadow | Boss / manifestation | Endings | n/a: a fallen angel (pure spirit) in an assumed shape | ELIAS'S SHADOW, a manifestation of despair: the exact silhouette of the young pilgrim Elias made of black smoke, his cloak torn into drifting tendrils, NO face, holding a | — | — | — | — | Draft individual chart only: [sheet](shadow_elias/sheet.jpg) |
@@ -126,12 +126,12 @@ Legend: **D** = dedicated draft file exists; **—** = dedicated file missing. A
 | Brown bear | Animal | Regional | adult animal | Brown bear | — | — | — | — | Shared chart only: [sheet](beasts/sheet.jpg) |
 | Village dog | Animal | Regional | adult animal | Village dog | — | — | — | — | Shared chart only: [sheet](beasts/sheet.jpg) |
 | Crawling eye-cluster | Demonic manifestation | Regional | n/a: a fallen angel (pure spirit) in an assumed shape | Crawling eye-cluster | D | D | D | D | Draft: all four dedicated sheets: [details](eye_cluster/details.jpg) · [expressions](eye_cluster/expressions.jpg) · [poses](eye_cluster/poses.jpg) · [turnaround](eye_cluster/turnaround.jpg) · [sheet](larvae/sheet.jpg) |
-| Smoke-dog | Demonic manifestation | Regional | n/a: a fallen angel (pure spirit) in an assumed shape | Smoke-dog | — | — | — | — | Shared chart only: [sheet](larvae/sheet.jpg) |
-| Bird that flies wrong | Demonic manifestation | Regional | n/a: a fallen angel (pure spirit) in an assumed shape | Bird that flies wrong | — | — | — | — | Shared chart only: [sheet](larvae/sheet.jpg) |
+| Smoke-dog | Demonic manifestation | Regional | n/a: a fallen angel (pure spirit) in an assumed shape | Smoke-dog | D | D | D | D | Draft: all four dedicated sheets: [details](smoke_dog/details.jpg) · [expressions](smoke_dog/expressions.jpg) · [poses](smoke_dog/poses.jpg) · [turnaround](smoke_dog/turnaround.jpg) · [sheet](larvae/sheet.jpg) |
+| Bird that flies wrong | Demonic manifestation | Regional | n/a: a fallen angel (pure spirit) in an assumed shape | Bird that flies wrong | — | D | D | D | Draft: 3 of 4 dedicated sheets: [details](wrong_bird/details.jpg) · [expressions](wrong_bird/expressions.jpg) · [poses](wrong_bird/poses.jpg) · [sheet](larvae/sheet.jpg) |
 | Faceless child-shaped shadow | Demonic manifestation | Regional | n/a: a fallen angel (pure spirit) in an assumed shape | Faceless child-shaped shadow | D | D | D | D | Draft: all four dedicated sheets: [details](faceless_child/details.jpg) · [expressions](faceless_child/expressions.jpg) · [poses](faceless_child/poses.jpg) · [turnaround](faceless_child/turnaround.jpg) · [sheet](larvae/sheet.jpg) |
-| Hands from a well | Demonic manifestation | Regional | n/a: a fallen angel (pure spirit) in an assumed shape | Hands from a well | — | — | — | — | Shared chart only: [sheet](larvae/sheet.jpg) |
+| Hands from a well | Demonic manifestation | Regional | n/a: a fallen angel (pure spirit) in an assumed shape | Hands from a well | D | D | D | D | Draft: all four dedicated sheets: [details](well_hands/details.jpg) · [expressions](well_hands/expressions.jpg) · [poses](well_hands/poses.jpg) · [turnaround](well_hands/turnaround.jpg) · [sheet](larvae/sheet.jpg) |
 | The Gaoler | Demonic manifestation | Regional | n/a: a fallen angel (pure spirit) in an assumed shape | The Gaoler | D | D | D | D | Draft: all four dedicated sheets: [details](gaoler/details.jpg) · [expressions](gaoler/expressions.jpg) · [poses](gaoler/poses.jpg) · [turnaround](gaoler/turnaround.jpg) · [sheet](elites/sheet.jpg) |
-| The Mocking Choir | Demonic manifestation | Regional | n/a: a fallen angel (pure spirit) in an assumed shape | The Mocking Choir | — | — | — | — | Shared chart only: [sheet](elites/sheet.jpg) |
+| The Mocking Choir | Demonic manifestation | Regional | n/a: a fallen angel (pure spirit) in an assumed shape | The Mocking Choir | D | D | D | D | Draft: all four dedicated sheets: [details](mocking_choir/details.jpg) · [expressions](mocking_choir/expressions.jpg) · [poses](mocking_choir/poses.jpg) · [turnaround](mocking_choir/turnaround.jpg) · [sheet](elites/sheet.jpg) |
 | The Harrower | Demonic manifestation | Regional | n/a: a fallen angel (pure spirit) in an assumed shape | The Harrower | D | D | D | D | Draft: all four dedicated sheets: [details](harrower/details.jpg) · [expressions](harrower/expressions.jpg) · [poses](harrower/poses.jpg) · [turnaround](harrower/turnaround.jpg) · [sheet](elites/sheet.jpg) |
 | Remnant slinger | Human unit | Regional | about 20 | Remnant slinger | — | — | — | — | Shared chart only: [remnant](factions/remnant.jpg) |
 | Remnant knife-man | Human unit | Regional | about 25 | Remnant knife-man | — | — | — | — | Shared chart only: [remnant](factions/remnant.jpg) |
@@ -158,7 +158,7 @@ Legend: **D** = dedicated draft file exists; **—** = dedicated file missing. A
 | The Dragon of Revelation | Legacy / unassigned concept | Legacy | n/a: a fallen angel (pure spirit) in an assumed shape | Turnaround-brief concept; not assigned in current boss roster | D | D | D | D | Draft: all four dedicated sheets: [details](dragon/details.jpg) · [expressions](dragon/expressions.jpg) · [poses](dragon/poses.jpg) · [sheet](dragon/sheet.jpg) · [turnaround](dragon/turnaround.jpg) |
 | Lesser imp | Legacy / unassigned concept | Legacy | n/a: a fallen angel (pure spirit) in an assumed shape | Legacy round-3 enemy visual reference | D | D | D | D | Draft: all four dedicated sheets: [details](imp/details.jpg) · [expressions](imp/expressions.jpg) · [poses](imp/poses.jpg) · [sheet](imp/sheet.jpg) · [turnaround](imp/turnaround.jpg) |
 | Malacoda | Explicitly cut legacy name | CUT | TBD | Not generated: 01-story and 13-liturgy explicitly forbid using Dante's later literary demon as real | — | — | — | — | Excluded: explicitly cut: Missing |
-| Agnese | Backstory (flashback) | Backstory | about 38 at death (backstory/flashback only) | Bernardo's deceased wife; flashback/memory sheets only | D | D | D | — | Draft: 3 of 4 dedicated sheets (flashback): [expressions](agnese/expressions.jpg) · [poses](agnese/poses.jpg) · [turnaround](agnese/turnaround.jpg) |
+| Agnese | Backstory (flashback) | Backstory | about 38 at death (backstory/flashback only) | Bernardo's deceased wife; flashback/memory sheets only | D | D | D | D | Draft: all four dedicated sheets (flashback): [details](agnese/details.jpg) · [expressions](agnese/expressions.jpg) · [poses](agnese/poses.jpg) · [turnaround](agnese/turnaround.jpg) |
 | Pietruccio | Backstory (flashback) | Backstory | 7 (died winter 1298-99; backstory/flashback only) | Bernardo's son, died aged seven; flashback/memory sheets only | — | — | — | — | Missing: Missing |
 | Chiara | Backstory (flashback) | Backstory | 4 (died winter 1298-99; backstory/flashback only) | Bernardo's daughter, died aged four; flashback/memory sheets only | — | — | — | — | Missing: Missing |
 | Fulco | Backstory (flashback) | 1 backstory | about 32 at death (backstory/flashback only) | Monna Lena's deceased husband, a Remnant deserter; flashback/memory sheets only | — | — | — | — | Missing: Missing |
@@ -304,15 +304,15 @@ One canonical age per character. Design documents win over approved portraits an
 
 ## All delivered images
 
-- [_lineups/consistency_overview.jpg](_lineups/consistency_overview.jpg) — 1347 KiB
-- [_lineups/lineup_1300.jpg](_lineups/lineup_1300.jpg) — 878 KiB
+- [_lineups/consistency_overview.jpg](_lineups/consistency_overview.jpg) — 1346 KiB
+- [_lineups/lineup_1300_v2.jpg](_lineups/lineup_1300_v2.jpg) — 791 KiB
 - [_lineups/lineup_creatures.jpg](_lineups/lineup_creatures.jpg) — 611 KiB
 - [_lineups/lineup_prologue_v2.jpg](_lineups/lineup_prologue_v2.jpg) — 633 KiB
-- [abaddon_locusts/details.jpg](abaddon_locusts/details.jpg) — 819 KiB
-- [abaddon_locusts/expressions.jpg](abaddon_locusts/expressions.jpg) — 736 KiB
-- [abaddon_locusts/poses.jpg](abaddon_locusts/poses.jpg) — 745 KiB
-- [abaddon_locusts/sheet.jpg](abaddon_locusts/sheet.jpg) — 853 KiB
-- [abaddon_locusts/turnaround.jpg](abaddon_locusts/turnaround.jpg) — 677 KiB
+- [abaddon_locusts/details.jpg](abaddon_locusts/details.jpg) — 973 KiB
+- [abaddon_locusts/expressions.jpg](abaddon_locusts/expressions.jpg) — 758 KiB
+- [abaddon_locusts/poses.jpg](abaddon_locusts/poses.jpg) — 844 KiB
+- [abaddon_locusts/sheet.jpg](abaddon_locusts/sheet.jpg) — 841 KiB
+- [abaddon_locusts/turnaround.jpg](abaddon_locusts/turnaround.jpg) — 837 KiB
 - [accuser/details.jpg](accuser/details.jpg) — 720 KiB
 - [accuser/expressions.jpg](accuser/expressions.jpg) — 695 KiB
 - [accuser/poses.jpg](accuser/poses.jpg) — 758 KiB
@@ -322,6 +322,7 @@ One canonical age per character. Design documents win over approved portraits an
 - [acquasparta/expressions.jpg](acquasparta/expressions.jpg) — 719 KiB
 - [acquasparta/poses.jpg](acquasparta/poses.jpg) — 707 KiB
 - [acquasparta/turnaround.jpg](acquasparta/turnaround.jpg) — 686 KiB
+- [agnese/details.jpg](agnese/details.jpg) — 844 KiB
 - [agnese/expressions.jpg](agnese/expressions.jpg) — 788 KiB
 - [agnese/poses.jpg](agnese/poses.jpg) — 721 KiB
 - [agnese/turnaround.jpg](agnese/turnaround.jpg) — 713 KiB
@@ -355,10 +356,10 @@ One canonical age per character. Design documents win over approved portraits an
 - [berta/poses.jpg](berta/poses.jpg) — 788 KiB
 - [berta/turnaround.jpg](berta/turnaround.jpg) — 730 KiB
 - [bice/chart.jpg](bice/chart.jpg) — 731 KiB
-- [bindo/details.jpg](bindo/details.jpg) — 842 KiB
+- [bindo/details.jpg](bindo/details.jpg) — 683 KiB
 - [bindo/expressions.jpg](bindo/expressions.jpg) — 670 KiB
-- [bindo/poses.jpg](bindo/poses.jpg) — 744 KiB
-- [bindo/turnaround.jpg](bindo/turnaround.jpg) — 685 KiB
+- [bindo/poses.jpg](bindo/poses.jpg) — 625 KiB
+- [bindo/turnaround.jpg](bindo/turnaround.jpg) — 552 KiB
 - [bottini_captain/chart.jpg](bottini_captain/chart.jpg) — 784 KiB
 - [brute/chart.jpg](brute/chart.jpg) — 821 KiB
 - [cecco/chart.jpg](cecco/chart.jpg) — 752 KiB
@@ -381,11 +382,11 @@ One canonical age per character. Design documents win over approved portraits an
 - [costanza/expressions.jpg](costanza/expressions.jpg) — 682 KiB
 - [costanza/poses.jpg](costanza/poses.jpg) — 683 KiB
 - [costanza/turnaround.jpg](costanza/turnaround.jpg) — 617 KiB
-- [dragon/details.jpg](dragon/details.jpg) — 864 KiB
-- [dragon/expressions.jpg](dragon/expressions.jpg) — 727 KiB
-- [dragon/poses.jpg](dragon/poses.jpg) — 822 KiB
-- [dragon/sheet.jpg](dragon/sheet.jpg) — 880 KiB
-- [dragon/turnaround.jpg](dragon/turnaround.jpg) — 762 KiB
+- [dragon/details.jpg](dragon/details.jpg) — 799 KiB
+- [dragon/expressions.jpg](dragon/expressions.jpg) — 680 KiB
+- [dragon/poses.jpg](dragon/poses.jpg) — 665 KiB
+- [dragon/sheet.jpg](dragon/sheet.jpg) — 789 KiB
+- [dragon/turnaround.jpg](dragon/turnaround.jpg) — 720 KiB
 - [elias/buckler.jpg](elias/buckler.jpg) — 699 KiB
 - [elias/combat.jpg](elias/combat.jpg) — 783 KiB
 - [elias/details.jpg](elias/details.jpg) — 977 KiB
@@ -455,18 +456,30 @@ One canonical age per character. Design documents win over approved portraits an
 - [imp/details.jpg](imp/details.jpg) — 640 KiB
 - [imp/expressions.jpg](imp/expressions.jpg) — 561 KiB
 - [imp/poses.jpg](imp/poses.jpg) — 555 KiB
-- [imp/sheet.jpg](imp/sheet.jpg) — 574 KiB
-- [imp/turnaround.jpg](imp/turnaround.jpg) — 518 KiB
+- [imp/sheet.jpg](imp/sheet.jpg) — 539 KiB
+- [imp/turnaround.jpg](imp/turnaround.jpg) — 409 KiB
 - [jordi/chart.jpg](jordi/chart.jpg) — 694 KiB
 - [lapo/chart.jpg](lapo/chart.jpg) — 671 KiB
 - [larvae/sheet.jpg](larvae/sheet.jpg) — 651 KiB
+- [legion/details.jpg](legion/details.jpg) — 789 KiB
+- [legion/expressions.jpg](legion/expressions.jpg) — 800 KiB
+- [legion/poses.jpg](legion/poses.jpg) — 815 KiB
 - [legion/sheet.jpg](legion/sheet.jpg) — 799 KiB
+- [legion/turnaround.jpg](legion/turnaround.jpg) — 613 KiB
 - [lena/chart.jpg](lena/chart.jpg) — 733 KiB
 - [lisa/chart.jpg](lisa/chart.jpg) — 746 KiB
 - [luca/chart.jpg](luca/chart.jpg) — 787 KiB
 - [lupino/chart.jpg](lupino/chart.jpg) — 772 KiB
+- [lying_spirit/details.jpg](lying_spirit/details.jpg) — 651 KiB
+- [lying_spirit/expressions.jpg](lying_spirit/expressions.jpg) — 522 KiB
+- [lying_spirit/poses.jpg](lying_spirit/poses.jpg) — 640 KiB
 - [lying_spirit/sheet.jpg](lying_spirit/sheet.jpg) — 610 KiB
+- [lying_spirit/turnaround.jpg](lying_spirit/turnaround.jpg) — 527 KiB
+- [mammon/details.jpg](mammon/details.jpg) — 826 KiB
+- [mammon/expressions.jpg](mammon/expressions.jpg) — 801 KiB
+- [mammon/poses.jpg](mammon/poses.jpg) — 841 KiB
 - [mammon/sheet.jpg](mammon/sheet.jpg) — 831 KiB
+- [mammon/turnaround.jpg](mammon/turnaround.jpg) — 579 KiB
 - [matteo/chart.jpg](matteo/chart.jpg) — 632 KiB
 - [meo/chart.jpg](meo/chart.jpg) — 750 KiB
 - [mira/details.jpg](mira/details.jpg) — 832 KiB
@@ -479,10 +492,18 @@ One canonical age per character. Design documents win over approved portraits an
 - [mira_young/portrait.jpg](mira_young/portrait.jpg) — 407 KiB
 - [mira_young/poses.jpg](mira_young/poses.jpg) — 657 KiB
 - [mira_young/turnaround.jpg](mira_young/turnaround.jpg) — 591 KiB
+- [mocking_choir/details.jpg](mocking_choir/details.jpg) — 712 KiB
+- [mocking_choir/expressions.jpg](mocking_choir/expressions.jpg) — 682 KiB
+- [mocking_choir/poses.jpg](mocking_choir/poses.jpg) — 658 KiB
+- [mocking_choir/turnaround.jpg](mocking_choir/turnaround.jpg) — 503 KiB
 - [mugnaio/chart.jpg](mugnaio/chart.jpg) — 794 KiB
 - [nanni/chart.jpg](nanni/chart.jpg) — 695 KiB
 - [necromancer/chart.jpg](necromancer/chart.jpg) — 760 KiB
+- [noonday/details.jpg](noonday/details.jpg) — 691 KiB
+- [noonday/expressions.jpg](noonday/expressions.jpg) — 571 KiB
+- [noonday/poses.jpg](noonday/poses.jpg) — 592 KiB
 - [noonday/sheet.jpg](noonday/sheet.jpg) — 620 KiB
+- [noonday/turnaround.jpg](noonday/turnaround.jpg) — 581 KiB
 - [notary/chart.jpg](notary/chart.jpg) — 722 KiB
 - [nuccio/chart.jpg](nuccio/chart.jpg) — 722 KiB
 - [nuccio/details.jpg](nuccio/details.jpg) — 786 KiB
@@ -498,7 +519,11 @@ One canonical age per character. Design documents win over approved portraits an
 - [orders/chart.jpg](orders/chart.jpg) — 810 KiB
 - [orsini/chart.jpg](orsini/chart.jpg) — 735 KiB
 - [pagano/chart.jpg](pagano/chart.jpg) — 613 KiB
+- [palestrina_one/details.jpg](palestrina_one/details.jpg) — 775 KiB
+- [palestrina_one/expressions.jpg](palestrina_one/expressions.jpg) — 704 KiB
+- [palestrina_one/poses.jpg](palestrina_one/poses.jpg) — 833 KiB
 - [palestrina_one/sheet.jpg](palestrina_one/sheet.jpg) — 759 KiB
+- [palestrina_one/turnaround.jpg](palestrina_one/turnaround.jpg) — 612 KiB
 - [pandolfo/chart.jpg](pandolfo/chart.jpg) — 647 KiB
 - [penitentiary/chart.jpg](penitentiary/chart.jpg) — 644 KiB
 - [pope/chart.jpg](pope/chart.jpg) — 801 KiB
@@ -520,6 +545,10 @@ One canonical age per character. Design documents win over approved portraits an
 - [sara_brothers/chart.jpg](sara_brothers/chart.jpg) — 727 KiB
 - [sara_cousins/chart.jpg](sara_cousins/chart.jpg) — 733 KiB
 - [shadow_elias/sheet.jpg](shadow_elias/sheet.jpg) — 612 KiB
+- [smoke_dog/details.jpg](smoke_dog/details.jpg) — 648 KiB
+- [smoke_dog/expressions.jpg](smoke_dog/expressions.jpg) — 554 KiB
+- [smoke_dog/poses.jpg](smoke_dog/poses.jpg) — 549 KiB
+- [smoke_dog/turnaround.jpg](smoke_dog/turnaround.jpg) — 394 KiB
 - [tessa/chart.jpg](tessa/chart.jpg) — 705 KiB
 - [tomas/details.jpg](tomas/details.jpg) — 755 KiB
 - [tomas/expressions.jpg](tomas/expressions.jpg) — 754 KiB
@@ -530,12 +559,19 @@ One canonical age per character. Design documents win over approved portraits an
 - [vanna/chart.jpg](vanna/chart.jpg) — 761 KiB
 - [vartan/poses.jpg](vartan/poses.jpg) — 604 KiB
 - [vartan/turnaround.jpg](vartan/turnaround.jpg) — 740 KiB
-- [vieri/details.jpg](vieri/details.jpg) — 825 KiB
+- [vieri/details.jpg](vieri/details.jpg) — 785 KiB
 - [vieri/expressions.jpg](vieri/expressions.jpg) — 842 KiB
-- [vieri/poses.jpg](vieri/poses.jpg) — 737 KiB
-- [vieri/turnaround.jpg](vieri/turnaround.jpg) — 775 KiB
+- [vieri/poses.jpg](vieri/poses.jpg) — 690 KiB
+- [vieri/turnaround.jpg](vieri/turnaround.jpg) — 736 KiB
+- [well_hands/details.jpg](well_hands/details.jpg) — 675 KiB
+- [well_hands/expressions.jpg](well_hands/expressions.jpg) — 626 KiB
+- [well_hands/poses.jpg](well_hands/poses.jpg) — 623 KiB
+- [well_hands/turnaround.jpg](well_hands/turnaround.jpg) — 486 KiB
 - [whisperers/chart.jpg](whisperers/chart.jpg) — 708 KiB
 - [wild_man/chart.jpg](wild_man/chart.jpg) — 839 KiB
+- [wrong_bird/details.jpg](wrong_bird/details.jpg) — 742 KiB
+- [wrong_bird/expressions.jpg](wrong_bird/expressions.jpg) — 636 KiB
+- [wrong_bird/poses.jpg](wrong_bird/poses.jpg) — 646 KiB
 
 ## Archived (superseded, kept for history; do not use)
 
@@ -545,6 +581,7 @@ Moved to `_archive/` on 2026-12-08 by the canon revision (prologue 1295, time sk
 - `_archive/mira_9/`: Mira at 9 (old canon). Replaced by Mira at 6 ([`mira_young/`](mira_young/)) and at 11 ([`mira/`](mira/)).
 - `_archive/lineups_round1/`: line-ups drawn with the off-age Elias/Mira and the old Tomas/Anselm ages. Replaced by the prologue (1295), Lent 1300 and creature line-ups as they are generated.
 - `_archive/ruggero_legacy/`: the legacy bearded "possessed nobleman" Count Ruggero. The revised story uses a new clean-shaven mourning rig.
+- `_archive/outliers_r2/`: round-2 sheets pulled for canon or accuracy outliers and requeued with corrected prompts: the Lent 1300 line-up (Corrado drawn without his maimed right arm in a sling), the imp turnaround and sheet (drawn about 1.1 m; canon 0.6 m), all dragon sheets (horn count varies; canon is ten), all Abaddon-locust sheets (bone masks instead of men's faces with lion's teeth, Rev 9:7-8; one priest in a red chasuble in Lent), and Don Bindo's surplice (cutwork lace, post-1500) and Vieri's embroidered hems (turnaround, poses, details). Replacements come from the b7_ jobs and `c0_lineup_1300_v2`.
 
 
 - [_archive/elias_round1_offage/buckler.jpg](_archive/elias_round1_offage/buckler.jpg)
@@ -567,6 +604,25 @@ Moved to `_archive/` on 2026-12-08 by the canon revision (prologue 1295, time sk
 - [_archive/mira_9/portrait.jpg](_archive/mira_9/portrait.jpg)
 - [_archive/mira_9/poses.jpg](_archive/mira_9/poses.jpg)
 - [_archive/mira_9/turnaround.jpg](_archive/mira_9/turnaround.jpg)
+- [_archive/outliers_r2/_lineups__lineup_1300__corrado_no_sling.jpg](_archive/outliers_r2/_lineups__lineup_1300__corrado_no_sling.jpg)
+- [_archive/outliers_r2/abaddon_locusts__details__mask_faces.jpg](_archive/outliers_r2/abaddon_locusts__details__mask_faces.jpg)
+- [_archive/outliers_r2/abaddon_locusts__expressions__mask_faces.jpg](_archive/outliers_r2/abaddon_locusts__expressions__mask_faces.jpg)
+- [_archive/outliers_r2/abaddon_locusts__poses__mask_faces.jpg](_archive/outliers_r2/abaddon_locusts__poses__mask_faces.jpg)
+- [_archive/outliers_r2/abaddon_locusts__sheet__mask_faces.jpg](_archive/outliers_r2/abaddon_locusts__sheet__mask_faces.jpg)
+- [_archive/outliers_r2/abaddon_locusts__turnaround__mask_faces.jpg](_archive/outliers_r2/abaddon_locusts__turnaround__mask_faces.jpg)
+- [_archive/outliers_r2/bindo__details__lace.jpg](_archive/outliers_r2/bindo__details__lace.jpg)
+- [_archive/outliers_r2/bindo__poses__lace.jpg](_archive/outliers_r2/bindo__poses__lace.jpg)
+- [_archive/outliers_r2/bindo__turnaround__lace.jpg](_archive/outliers_r2/bindo__turnaround__lace.jpg)
+- [_archive/outliers_r2/dragon__details__horns_vary.jpg](_archive/outliers_r2/dragon__details__horns_vary.jpg)
+- [_archive/outliers_r2/dragon__expressions__horns_vary.jpg](_archive/outliers_r2/dragon__expressions__horns_vary.jpg)
+- [_archive/outliers_r2/dragon__poses__horns_vary.jpg](_archive/outliers_r2/dragon__poses__horns_vary.jpg)
+- [_archive/outliers_r2/dragon__sheet__horns_vary.jpg](_archive/outliers_r2/dragon__sheet__horns_vary.jpg)
+- [_archive/outliers_r2/dragon__turnaround__horns_vary.jpg](_archive/outliers_r2/dragon__turnaround__horns_vary.jpg)
+- [_archive/outliers_r2/imp__sheet__imp_1p1m.jpg](_archive/outliers_r2/imp__sheet__imp_1p1m.jpg)
+- [_archive/outliers_r2/imp__turnaround__imp_1p1m.jpg](_archive/outliers_r2/imp__turnaround__imp_1p1m.jpg)
+- [_archive/outliers_r2/vieri__details__embroidered_hems.jpg](_archive/outliers_r2/vieri__details__embroidered_hems.jpg)
+- [_archive/outliers_r2/vieri__poses__embroidered_hems.jpg](_archive/outliers_r2/vieri__poses__embroidered_hems.jpg)
+- [_archive/outliers_r2/vieri__turnaround__embroidered_hems.jpg](_archive/outliers_r2/vieri__turnaround__embroidered_hems.jpg)
 - [_archive/ruggero_legacy/chart.jpg](_archive/ruggero_legacy/chart.jpg)
 
 ## Canon notes
@@ -1192,7 +1248,7 @@ The detailed lead-cast notes above describe the intended reference design; numer
   - Beard — light — minimal
   - Tunic skirt — medium — swings with stride
 - Generated design proposal (not additional story canon): VIERI DI NERI: gaunt, haunted shepherd-turned-charcoal-burner, greying unkempt beard; patched undyed wool tunic and hood, sheepskin vest, wrapped legs, staff and knife.
-- Sampled illustration palette: #724530, #925E40, #AD7D58, #CB9A70, #462C1E, #F2CBA2.
+- Sampled illustration palette: #8E5E3C, #6B462C, #AF7D54, #D49C6B, #412A1A, #F7CFA5.
 - Do: preserve the approved identity, chapter role, period clothing, full-body proportions and reverent prayer where appropriate. Do not: substitute another face, invent heraldry as canon, modernize clothing, use occult marks, or copy unresolved errors. Human eyes never glow; fallen Elias remains human.
 
 ### Monna Berta
@@ -1220,7 +1276,7 @@ The detailed lead-cast notes above describe the intended reference design; numer
   - Stole ends — light-medium — swing in front
   - Short hair — light — minimal, flicks on hits
 - Generated design proposal (not additional story canon): DON BINDO: tonsured, clean-shaven secular priest; black pull-over clerical tunic with cord (no buttons, no collar), black cappa, surplice and violet stole when ministering; carries Anselm's bronze crucifix with corpus.
-- Sampled illustration palette: #3C241C, #CA9465, #854025, #9C6E4E, #5F3C3E, #EDC49A.
+- Sampled illustration palette: #39291F, #F6D0A5, #643A2F, #DD9860, #935B3E, #9F8B75.
 - Do: preserve the approved identity, chapter role, period clothing, full-body proportions and reverent prayer where appropriate. Do not: substitute another face, invent heraldry as canon, modernize clothing, use occult marks, or copy unresolved errors. Human eyes never glow; fallen Elias remains human.
 
 ### Costanza
@@ -1819,14 +1875,14 @@ The detailed lead-cast notes above describe the intended reference design; numer
 ### Legion
 - Story: LEGION (Mark 5:9), a demonic crowd-body manifesting in a medieval church nave: a towering fused mass of countless wet veined eyeballs set in sockets with eyelids blinking at different times, rounded organic grasping arms with real elbows and five-fingered hands outstretching in every direction, mouths groaning, billowing dark smoke pouring off and pooling on the floor, faint ember glow; about 6 m tall. (P).
 - Age (canon): n/a: a fallen angel (pure spirit) in an assumed shape — source: docs/design/13-liturgy-and-orthodoxy.md (demons are fallen angels).
-- Coverage: Draft individual chart only. Dedicated missing: turnaround, poses, expressions, details.
+- Coverage: Draft: all four dedicated sheets. Dedicated missing: none.
 - Secondary motion (cloth/hair physics; also printed on the details sheet):
   - Smoke / ash wisps — very light — continuous rising drift, faster when it attacks, bursts on banishment
   - Ragged membranes or tattered shapes — light — flutter erratically, never like real cloth
   - Limbs / chains / tendrils — follow-through with heavy lag
   - Wings — large — slow beats, settle when folded
 - Generated design proposal (not additional story canon): LEGION (Mark 5:9), a demonic crowd-body manifesting in a medieval church nave: a towering fused mass of countless wet veined eyeballs set in sockets with eyelids blinking at different times, rounded organic grasping arms with real elbows and five-fingered hands outstretching in every direction, mouths groaning, billowing dark smoke pouring off and pooling on the floor, faint ember glow; about 6 m tall.
-- Sampled illustration palette: #55443F, #6E574F, #3B312E, #896F62, #A68D7B, #E1B493.
+- Sampled illustration palette: #57403B, #73554E, #936E60, #3A2C2A, #BA907A, #F2C8A3.
 - Do: preserve the approved identity, chapter role, period clothing, full-body proportions and reverent prayer where appropriate. Do not: substitute another face, invent heraldry as canon, modernize clothing, use occult marks, or copy unresolved errors. Human eyes never glow; fallen Elias remains human.
 
 ### The Hound of the Montagnola
@@ -1845,7 +1901,7 @@ The detailed lead-cast notes above describe the intended reference design; numer
 ### The Lying Spirit
 - Story: THE LYING SPIRIT (1 Kings 22:22) in fog over Lake Trasimeno: illusory soldiers of ancient Rome made of grey fog with hollow blank faces, a false grey copy of a little red-dressed girl that dissolves at the edges, and its core shape: a tall veiled figure of fog with many faint false faces drifting across its surface. (4/11).
 - Age (canon): n/a: a fallen angel (pure spirit) in an assumed shape — source: docs/design/13-liturgy-and-orthodoxy.md (demons are fallen angels).
-- Coverage: Draft individual chart only. Dedicated missing: turnaround, poses, expressions, details.
+- Coverage: Draft: all four dedicated sheets. Dedicated missing: none.
 - Secondary motion (cloth/hair physics; also printed on the details sheet):
   - Smoke / ash wisps — very light — continuous rising drift, faster when it attacks, bursts on banishment
   - Ragged membranes or tattered shapes — light — flutter erratically, never like real cloth
@@ -1853,20 +1909,20 @@ The detailed lead-cast notes above describe the intended reference design; numer
   - Veil / wimple (linen) — light — flutters at edges, follows head turns
   - Long gown / robe hem — medium-heavy — sways with stride, drags slightly
 - Generated design proposal (not additional story canon): THE LYING SPIRIT (1 Kings 22:22) in fog over Lake Trasimeno: illusory soldiers of ancient Rome made of grey fog with hollow blank faces, a false grey copy of a little red-dressed girl that dissolves at the edges, and its core shape: a tall veiled figure of fog with many faint false faces drifting across its surface.
-- Sampled illustration palette: #99908B, #827D7A, #6B6867, #B1A398, #544B48, #8E6455.
+- Sampled illustration palette: #A7978E, #938580, #81716E, #67605F, #E8C09B, #4C4949.
 - Do: preserve the approved identity, chapter role, period clothing, full-body proportions and reverent prayer where appropriate. Do not: substitute another face, invent heraldry as canon, modernize clothing, use occult marks, or copy unresolved errors. Human eyes never glow; fallen Elias remains human.
 
 ### Mammon
 - Story: MAMMON, a demon of avarice: a heavy slow giant shaped like a cage built of tarnished brass and blackened silver coins stuck together like scales, draped in rotting rich velvet cloth, a sad human face trapped inside the cage, coins raining from it; about 4 m tall. Coins are dull tarnished brass, NEVER bright gold. (5).
 - Age (canon): n/a: a fallen angel (pure spirit) in an assumed shape — source: docs/design/13-liturgy-and-orthodoxy.md (demons are fallen angels).
-- Coverage: Draft individual chart only. Dedicated missing: turnaround, poses, expressions, details.
+- Coverage: Draft: all four dedicated sheets. Dedicated missing: none.
 - Secondary motion (cloth/hair physics; also printed on the details sheet):
   - Smoke / ash wisps — very light — continuous rising drift, faster when it attacks, bursts on banishment
   - Ragged membranes or tattered shapes — light — flutter erratically, never like real cloth
   - Limbs / chains / tendrils — follow-through with heavy lag
   - Loose cloth prop — light
 - Generated design proposal (not additional story canon): MAMMON, a demon of avarice: a heavy slow giant shaped like a cage built of tarnished brass and blackened silver coins stuck together like scales, draped in rotting rich velvet cloth, a sad human face trapped inside the cage, coins raining from it; about 4 m tall. Coins are dull tarnished brass, NEVER bright gold.
-- Sampled illustration palette: #6A4637, #50362C, #7F6046, #352521, #98785A, #AA957D.
+- Sampled illustration palette: #593B31, #795540, #36231F, #9F7554, #B09278, #816F61.
 - Do: preserve the approved identity, chapter role, period clothing, full-body proportions and reverent prayer where appropriate. Do not: substitute another face, invent heraldry as canon, modernize clothing, use occult marks, or copy unresolved errors. Human eyes never glow; fallen Elias remains human.
 
 ### Asmodeus
@@ -1886,26 +1942,26 @@ The detailed lead-cast notes above describe the intended reference design; numer
 ### The Noonday Devil
 - Story: THE NOONDAY DEVIL (Psalm 90:6), a demon of acedia at a sunlit crossroads: a tall thin pale figure made of heat shimmer and dust in a ragged traveller's shape, with NO shadow at all, faceless, washed-out bleached colours. (7).
 - Age (canon): n/a: a fallen angel (pure spirit) in an assumed shape — source: docs/design/13-liturgy-and-orthodoxy.md (demons are fallen angels).
-- Coverage: Draft individual chart only. Dedicated missing: turnaround, poses, expressions, details.
+- Coverage: Draft: all four dedicated sheets. Dedicated missing: none.
 - Secondary motion (cloth/hair physics; also printed on the details sheet):
   - Smoke / ash wisps — very light — continuous rising drift, faster when it attacks, bursts on banishment
   - Ragged membranes or tattered shapes — light — flutter erratically, never like real cloth
   - Limbs / chains / tendrils — follow-through with heavy lag
 - Generated design proposal (not additional story canon): THE NOONDAY DEVIL (Psalm 90:6), a demon of acedia at a sunlit crossroads: a tall thin pale figure made of heat shimmer and dust in a ragged traveller's shape, with NO shadow at all, faceless, washed-out bleached colours.
-- Sampled illustration palette: #82746B, #9D8573, #6E574C, #B09985, #413833, #DBB494.
+- Sampled illustration palette: #8F7664, #A78C78, #BD9D84, #D5AD8E, #6E5A4D, #E8BF9D.
 - Do: preserve the approved identity, chapter role, period clothing, full-body proportions and reverent prayer where appropriate. Do not: substitute another face, invent heraldry as canon, modernize clothing, use occult marks, or copy unresolved errors. Human eyes never glow; fallen Elias remains human.
 
 ### The One at Palestrina
 - Story: THE ONE AT PALESTRINA, a great fallen angel manifesting in a storm over ruins: a shape of black storm cloud the height of a cathedral with the ghost of ruined broken wings, two enormous separate shadow HANDS that plough fire, lightning inside it, no clear face, only a terrible suggestion of a face in the clouds; deformed and frightening, never beautiful. (9).
 - Age (canon): n/a: a fallen angel (pure spirit) in an assumed shape — source: docs/design/13-liturgy-and-orthodoxy.md (demons are fallen angels).
-- Coverage: Draft individual chart only. Dedicated missing: turnaround, poses, expressions, details.
+- Coverage: Draft: all four dedicated sheets. Dedicated missing: none.
 - Secondary motion (cloth/hair physics; also printed on the details sheet):
   - Smoke / ash wisps — very light — continuous rising drift, faster when it attacks, bursts on banishment
   - Ragged membranes or tattered shapes — light — flutter erratically, never like real cloth
   - Limbs / chains / tendrils — follow-through with heavy lag
   - Wings — large — slow beats, settle when folded
 - Generated design proposal (not additional story canon): THE ONE AT PALESTRINA, a great fallen angel manifesting in a storm over ruins: a shape of black storm cloud the height of a cathedral with the ghost of ruined broken wings, two enormous separate shadow HANDS that plough fire, lightning inside it, no clear face, only a terrible suggestion of a face in the clouds; deformed and frightening, never beautiful.
-- Sampled illustration palette: #665857, #867067, #EBC59B, #463D40, #9D8E83, #DB9155.
+- Sampled illustration palette: #675556, #8A6D66, #F3CBA0, #453B3F, #A38C81, #E29355.
 - Do: preserve the approved identity, chapter role, period clothing, full-body proportions and reverent prayer where appropriate. Do not: substitute another face, invent heraldry as canon, modernize clothing, use occult marks, or copy unresolved errors. Human eyes never glow; fallen Elias remains human.
 
 ### The Accuser
@@ -1932,7 +1988,7 @@ The detailed lead-cast notes above describe the intended reference design; numer
   - Long / loose hair — light — follows head turns, lifts on jumps
   - Tail — medium — follow-through
 - Generated design proposal (not additional story canon): ABADDON'S LOCUSTS (Revelation 9:7-10): demonic locusts like small horses prepared for battle, with iron-like breastplates, long hair, masked blank human-like faces (not human), scorpion tails, crowns of dull tarnished brass; and ABADDON itself as the vast swarm-tide forming a gigantic towering shape with a blank masked head.
-- Sampled illustration palette: #624F42, #856D5C, #AC9078, #3D3028, #EDC69E, #448D9B.
+- Sampled illustration palette: #835844, #A1755B, #624032, #C69975, #F1CCA0, #412920.
 - Do: preserve the approved identity, chapter role, period clothing, full-body proportions and reverent prayer where appropriate. Do not: substitute another face, invent heraldry as canon, modernize clothing, use occult marks, or copy unresolved errors. Human eyes never glow; fallen Elias remains human.
 
 ### Elias's Shadow
@@ -2011,26 +2067,26 @@ The detailed lead-cast notes above describe the intended reference design; numer
 ### Smoke-dog
 - Story: Smoke-dog (Regional).
 - Age (canon): n/a: a fallen angel (pure spirit) in an assumed shape — source: docs/design/13-liturgy-and-orthodoxy.md (demons are fallen angels).
-- Coverage: Shared chart only. Dedicated missing: turnaround, poses, expressions, details.
+- Coverage: Draft: all four dedicated sheets. Dedicated missing: none.
 - Secondary motion (cloth/hair physics; also printed on the details sheet):
   - Smoke / ash wisps — very light — continuous rising drift, faster when it attacks, bursts on banishment
   - Ragged membranes or tattered shapes — light — flutter erratically, never like real cloth
   - Limbs / chains / tendrils — follow-through with heavy lag
 - Generated design proposal (not additional story canon): TIER I LESSER DEMONIC MANIFESTATIONS called larvae: a crawling cluster of eyes on spidery limbs, a smoke-dog made of black smoke, crows that fly wrong with bent joints, a small child-shaped silhouette with no face (just a smooth blank shadow), pale hands reaching out of a well mouth.
-- Sampled illustration palette: #5E504A, #483F3B, #73665D, #8C7D71, #A49689, #312C2B.
+- Sampled illustration palette: #6E5B51, #534640, #887263, #382F2B, #A28F7E, #E1BC98.
 - Do: preserve the approved identity, chapter role, period clothing, full-body proportions and reverent prayer where appropriate. Do not: substitute another face, invent heraldry as canon, modernize clothing, use occult marks, or copy unresolved errors. Human eyes never glow; fallen Elias remains human.
 
 ### Bird that flies wrong
 - Story: Bird that flies wrong (Regional).
 - Age (canon): n/a: a fallen angel (pure spirit) in an assumed shape — source: docs/design/13-liturgy-and-orthodoxy.md (demons are fallen angels).
-- Coverage: Shared chart only. Dedicated missing: turnaround, poses, expressions, details.
+- Coverage: Draft: 3 of 4 dedicated sheets. Dedicated missing: turnaround.
 - Secondary motion (cloth/hair physics; also printed on the details sheet):
   - Smoke / ash wisps — very light — continuous rising drift, faster when it attacks, bursts on banishment
   - Ragged membranes or tattered shapes — light — flutter erratically, never like real cloth
   - Limbs / chains / tendrils — follow-through with heavy lag
   - Wings — large — slow beats, settle when folded
 - Generated design proposal (not additional story canon): TIER I LESSER DEMONIC MANIFESTATIONS called larvae: a crawling cluster of eyes on spidery limbs, a smoke-dog made of black smoke, crows that fly wrong with bent joints, a small child-shaped silhouette with no face (just a smooth blank shadow), pale hands reaching out of a well mouth.
-- Sampled illustration palette: #5E504A, #483F3B, #73665D, #8C7D71, #A49689, #312C2B.
+- Sampled illustration palette: #6D5A54, #534541, #857268, #A19082, #E2BC96, #38302E.
 - Do: preserve the approved identity, chapter role, period clothing, full-body proportions and reverent prayer where appropriate. Do not: substitute another face, invent heraldry as canon, modernize clothing, use occult marks, or copy unresolved errors. Human eyes never glow; fallen Elias remains human.
 
 ### Faceless child-shaped shadow
@@ -2048,13 +2104,13 @@ The detailed lead-cast notes above describe the intended reference design; numer
 ### Hands from a well
 - Story: Hands from a well (Regional).
 - Age (canon): n/a: a fallen angel (pure spirit) in an assumed shape — source: docs/design/13-liturgy-and-orthodoxy.md (demons are fallen angels).
-- Coverage: Shared chart only. Dedicated missing: turnaround, poses, expressions, details.
+- Coverage: Draft: all four dedicated sheets. Dedicated missing: none.
 - Secondary motion (cloth/hair physics; also printed on the details sheet):
   - Smoke / ash wisps — very light — continuous rising drift, faster when it attacks, bursts on banishment
   - Ragged membranes or tattered shapes — light — flutter erratically, never like real cloth
   - Limbs / chains / tendrils — follow-through with heavy lag
 - Generated design proposal (not additional story canon): TIER I LESSER DEMONIC MANIFESTATIONS called larvae: a crawling cluster of eyes on spidery limbs, a smoke-dog made of black smoke, crows that fly wrong with bent joints, a small child-shaped silhouette with no face (just a smooth blank shadow), pale hands reaching out of a well mouth.
-- Sampled illustration palette: #5E504A, #483F3B, #73665D, #8C7D71, #A49689, #312C2B.
+- Sampled illustration palette: #564840, #715E52, #8D7868, #AD927D, #3A322C, #DEB795.
 - Do: preserve the approved identity, chapter role, period clothing, full-body proportions and reverent prayer where appropriate. Do not: substitute another face, invent heraldry as canon, modernize clothing, use occult marks, or copy unresolved errors. Human eyes never glow; fallen Elias remains human.
 
 ### The Gaoler
@@ -2075,13 +2131,13 @@ The detailed lead-cast notes above describe the intended reference design; numer
 ### The Mocking Choir
 - Story: The Mocking Choir (Regional).
 - Age (canon): n/a: a fallen angel (pure spirit) in an assumed shape — source: docs/design/13-liturgy-and-orthodoxy.md (demons are fallen angels).
-- Coverage: Shared chart only. Dedicated missing: turnaround, poses, expressions, details.
+- Coverage: Draft: all four dedicated sheets. Dedicated missing: none.
 - Secondary motion (cloth/hair physics; also printed on the details sheet):
   - Smoke / ash wisps — very light — continuous rising drift, faster when it attacks, bursts on banishment
   - Ragged membranes or tattered shapes — light — flutter erratically, never like real cloth
   - Limbs / chains / tendrils — follow-through with heavy lag
 - Generated design proposal (not additional story canon): TIER IV GREATER DEMONIC MANIFESTATIONS: THE GAOLER, a hunched hooded shape of shadow hanging from iron chains that drop from a vault, swinging chains; THE MOCKING CHOIR, a ring of floating open mouths in smoke singing; THE HARROWER, a gaunt shadow shape dragging a plough that leaves furrows of fire through salted ground.
-- Sampled illustration palette: #5E4E49, #796A64, #9E8E82, #3D3331, #A4755A, #E3B180.
+- Sampled illustration palette: #EEC6A0, #6E5B59, #8B736B, #514345, #A68F80, #34292B.
 - Do: preserve the approved identity, chapter role, period clothing, full-body proportions and reverent prayer where appropriate. Do not: substitute another face, invent heraldry as canon, modernize clothing, use occult marks, or copy unresolved errors. Human eyes never glow; fallen Elias remains human.
 
 ### The Harrower
@@ -2383,7 +2439,7 @@ The detailed lead-cast notes above describe the intended reference design; numer
   - Wings — large — slow beats, settle when folded
   - Tail — medium — follow-through
 - Generated design proposal (not additional story canon): A vast deformed red dragon with EXACTLY SEVEN distinct heads, EXACTLY TEN horns total: the first three heads each have TWO horns and the other four heads each have ONE horn (2+2+2+1+1+1+1=10). NO extra head spikes that could read as horns. EXACTLY SEVEN flat black-iron circlets, one on each head. Blood-red scales blackened at the edges, vast wings, serpentine coils. Show one complete silhouette with all seven heads clearly separated, side silhouette, coiled attack, wing spread and a head detail. No gore, no blood, no occult marks, never handsome or majestic like a holy being.
-- Sampled illustration palette: #694136, #48312A, #934739, #80685A, #AB927E, #AE644D.
+- Sampled illustration palette: #6B4339, #50342D, #8E4438, #8E6C5C, #AF5142, #AE917E.
 - Do: preserve the approved identity, chapter role, period clothing, full-body proportions and reverent prayer where appropriate. Do not: substitute another face, invent heraldry as canon, modernize clothing, use occult marks, or copy unresolved errors. Human eyes never glow; fallen Elias remains human.
 
 ### Lesser imp
@@ -2408,14 +2464,14 @@ The detailed lead-cast notes above describe the intended reference design; numer
 ### Agnese
 - Story: Bernardo's deceased wife; flashback/memory sheets only (Backstory).
 - Age (canon): about 38 at death (backstory/flashback only) — source: proposal (no age in docs).
-- Coverage: Draft: 3 of 4 dedicated sheets (flashback). Dedicated missing: details.
+- Coverage: Draft: all four dedicated sheets (flashback). Dedicated missing: none.
 - Secondary motion (cloth/hair physics; also printed on the details sheet):
   - Cloak / mantle (wool) — heavy — slow swing, lags behind turns, flares on run
   - Veil / wimple (linen) — light — flutters at edges, follows head turns
   - Long gown / robe hem — medium-heavy — sways with stride, drags slightly
   - Sleeves — light-medium — flutter on arm swings
 - Appearance not specified in detail here; follow source documents. Height, build, age, hair/eyes, layers and equipment not established by a linked individual chart remain TBD, not inferred from a shared silhouette.
-- Sampled illustration palette: #F5CFA1, #73503A, #B79D7E, #A26C49, #DE834C, #3F2A1E.
+- Sampled illustration palette: #F1C99D, #815F48, #913321, #4F3024, #BE9F7D, #C9804D.
 - Do: preserve the approved identity, chapter role, period clothing, full-body proportions and reverent prayer where appropriate. Do not: substitute another face, invent heraldry as canon, modernize clothing, use occult marks, or copy unresolved errors. Human eyes never glow; fallen Elias remains human.
 
 ### Pietruccio

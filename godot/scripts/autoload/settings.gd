@@ -10,13 +10,15 @@ signal changed
 enum Quality { LOW, MEDIUM, HIGH, ULTRA }
 
 const PRESETS := {
+	# v0.5 perf (Iris Xe, 1080p fullscreen, scale 0.77; FIX-V05-STATUS): Medium drops volumetric fog
+	# (depth fog stays) and omni-light shadows; Low also drops sun shadows and glow.
 	Quality.LOW: {
-		"name": "Low", "scale": 0.6, "fsr": true, "shadows": false, "shadow_size": 1024,
-		"ssao": false, "ssil": false, "fog": false, "glow": true, "lod_bias": 0.5, "shader_tier": 0, "msaa": 0,
+		"name": "Low", "scale": 0.77, "fsr": true, "shadows": false, "omni_shadows": false, "shadow_size": 1024,
+		"ssao": false, "ssil": false, "fog": false, "glow": false, "lod_bias": 0.5, "shader_tier": 0, "msaa": 0,
 	},
 	Quality.MEDIUM: {
-		"name": "Medium", "scale": 0.77, "fsr": true, "shadows": true, "shadow_size": 2048,
-		"ssao": false, "ssil": false, "fog": true, "glow": true, "lod_bias": 0.75, "shader_tier": 1, "msaa": 0,
+		"name": "Medium", "scale": 0.77, "fsr": true, "shadows": true, "omni_shadows": false, "shadow_size": 2048,
+		"ssao": false, "ssil": false, "fog": false, "glow": true, "lod_bias": 0.75, "shader_tier": 1, "msaa": 0,
 	},
 	Quality.HIGH: {
 		"name": "High", "scale": 1.0, "fsr": false, "shadows": true, "shadow_size": 4096,
@@ -77,8 +79,9 @@ func set_quality(q: int, save := true) -> void:
 		vp.mesh_lod_threshold = 1.0 / maxf(p.lod_bias, 0.1)
 		vp.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][clampi(p.msaa / 2, 0, 2)]
 		vp.positional_shadow_atlas_size = p.shadow_size
-		# v0.5 (bc-style-research): SMAA by default, FXAA on the lowest preset
-		vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if quality == 0 else Viewport.SCREEN_SPACE_AA_SMAA
+		# v0.5: SMAA on High/Ultra; FXAA on Medium/Low (SMAA measured 2.2-2.5 ms GPU on Iris Xe at 1080p
+		# vs ~0.4 ms FXAA, --gpu-profile, FIX-V05-STATUS perf)
+		vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_SMAA if quality >= Quality.HIGH else Viewport.SCREEN_SPACE_AA_FXAA
 	RenderingServer.directional_shadow_atlas_set_size(p.shadow_size, true)
 	RenderingServer.global_shader_parameter_set("mercy_shader_tier", shader_tier)
 	if save:
@@ -104,3 +107,5 @@ func apply_environment(env: Environment) -> void:
 func apply_light(light: Light3D) -> void:
 	var p := preset()
 	light.shadow_enabled = p.shadows or light.is_in_group("always_shadow")
+	if not (light is DirectionalLight3D) and not p.get("omni_shadows", true):
+		light.shadow_enabled = false

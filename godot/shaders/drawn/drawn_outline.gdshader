@@ -14,6 +14,10 @@ uniform float wobble_freq = 7.0;
 uniform bool use_color_normals = false;
 uniform float depth_push = 0.0002;
 uniform float ref_height = 1080.0;
+// Fade the hull where the surface faces the camera: silhouettes (normal ~ perpendicular to view) keep full width,
+// but concave interiors (eye sockets, nostrils, mouth corners) can no longer poke dark ink through the face.
+uniform float facing_fade_from = 2.0;   // >1 = off (default keeps old behaviour)
+uniform float facing_fade_to = 3.0;
 
 float h3(vec3 p) {
 	p = fract(p * 0.3183099 + vec3(0.1, 0.2, 0.3));
@@ -44,6 +48,7 @@ void vertex() {
 	float px_world = dist * 2.0 / (abs(PROJECTION_MATRIX[1][1]) * ref_height);
 	float wob = mix(1.0, 0.55 + 0.9 * vnoise(VERTEX * wobble_freq), wobble);
 	float w = clamp(width_px * px_world * wob, width_world_min, width_world_max) * wscale;
+	w *= 1.0 - smoothstep(facing_fade_from, facing_fade_to, nv.z);
 	// push along the model-space normal (scale-corrected) and nudge away from the camera
 	float sc = length((MODELVIEW_MATRIX * vec4(n, 0.0)).xyz);
 	VERTEX += n * (w / max(sc, 1e-4));

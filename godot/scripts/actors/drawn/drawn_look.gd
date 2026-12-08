@@ -60,6 +60,60 @@ static func enabled() -> bool:
 	return mode_from_args() == "drawn"
 
 
+## BC rebuild (elias_bc.glb and later cast GLBs): 3 templates per character, keyed by the GLB material name
+## (Body / Hair / Cape), albedo-only painted texture taken from the imported material. Body carries skin AND
+## costume in one atlas, so it uses the warm skin ramp (soft steps, warm shadows) - the painted form shadows in
+## the albedo do the rest. Returns null for other materials.
+static func bc_material(src: BaseMaterial3D) -> ShaderMaterial:
+	if src == null or src.albedo_texture == null:
+		return null
+	var role := src.resource_name.get_slice(".", 0).get_slice("_", 0).to_lower()   # "Body.001" -> body
+	if not role in ["body", "hair", "cape"]:
+		return null
+	var sm := ShaderMaterial.new()
+	sm.shader = CEL
+	sm.resource_name = "drawn_bc_" + role
+	sm.set_shader_parameter("paint_tex", src.albedo_texture)
+	match role:
+		"body":
+			sm.set_shader_parameter("shadow_hue", 0.12)    # d1: warm shadow (target 188/119/79; 0.35 went grey-blue)
+			sm.set_shader_parameter("mid_value", 0.90)
+			sm.set_shader_parameter("shadow_value", 0.86)
+			sm.set_shader_parameter("band_lit", 0.42)
+			sm.set_shader_parameter("band_mid", -0.2)
+			sm.set_shader_parameter("band_soft", 0.06)
+			sm.set_shader_parameter("lit_boost", 0.9)
+			sm.set_shader_parameter("rim_amount", 0.2 * RIM_BOOST)   # b16: rim on the nose/cheek planes read as a cyan split
+			sm.set_shader_parameter("paint_mip_bias", -1.5)          # c1: face marks survive at 30 px
+		"hair":
+			sm.set_shader_parameter("shadow_value", 0.72)
+			sm.set_shader_parameter("mid_value", 0.86)
+			sm.set_shader_parameter("shadow_hue", 0.0)
+			sm.set_shader_parameter("rim_amount", 0.35 * RIM_BOOST)
+		"cape":
+			sm.set_shader_parameter("shadow_value", 0.62)
+			sm.set_shader_parameter("mid_value", 0.82)
+			sm.set_shader_parameter("rim_amount", 0.30 * RIM_BOOST)   # c1/c2: 1.3 left cyan specks along the cloak folds
+			sm.set_shader_parameter("rim_width", 0.12)
+			return sm
+	sm.set_shader_parameter("rim_width", RIM_WIDTH)
+	return sm
+
+
+static func apply_bc(meshes: Array) -> int:
+	var n := 0
+	for mi: MeshInstance3D in meshes:
+		if mi.mesh == null:
+			continue
+		for i in mi.mesh.get_surface_count():
+			var src := mi.mesh.surface_get_material(i)
+			var sm := bc_material(src as BaseMaterial3D)
+			if sm:
+				mi.set_surface_override_material(i, sm)
+				n += 1
+	return n
+
+
 static func _tex(short: String) -> Texture2D:
 	var p := TEX_DIR + short + ".png"
 	return load(p) as Texture2D if ResourceLoader.exists(p) else null
@@ -331,6 +385,10 @@ func _skin(mi: MeshInstance3D) -> void:
 			var ol := ShaderMaterial.new()
 			ol.shader = OUTLINE
 			ol.set_shader_parameter("width_px", HULL[short] * outline_scale)
+			if short == "body":
+				# skin: ink only on the silhouette - no hull showing through the sockets / mouth of the face
+				ol.set_shader_parameter("facing_fade_from", 0.25)
+				ol.set_shader_parameter("facing_fade_to", 0.55)
 			sm.next_pass = ol
 		for m: ShaderMaterial in ([sm, sm.next_pass] if sm.next_pass else [sm]):
 			if not drape.is_empty():

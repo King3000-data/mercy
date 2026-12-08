@@ -110,6 +110,109 @@ Legend: DONE (with evidence) · PARTIAL · NOT STARTED
   - thinner tinted outlines;
   - shader warm-up.
 
+## PERF round (v0.5 perf pass, 2026-12-08, lead checkpoint cb3a4c0)
+Power check: `S/fix/v05/power.py` (GetSystemPowerStatus; 2 = AC). PowerShell CIM calls are blocked in this context.
+Tools (dev-only):
+- `scripts/debug/gpu_bench.gd`: new variants fxaa, noaa, nomood, nograde, nohud, noparts, noomni, noomnish, nossao, noplayer, nobackdrop, scale60, scale50 and nopost; adds over18 counts and `--scale=` / `--quality=`.
+- `scripts/debug/cpu_bench.gd`: per-script and per-class CPU toggles.
+- `scripts/debug/gpu_passes.gd`: run with `--gpu-profile`; `S/fix/v05/gpuprof.py` takes medians.
+
+Findings (Iris Xe, 1920×1080 fullscreen, vsync off, Medium, scale 0.77):
+- Per-pass GPU (`S/fix/v05/passes2.txt`):
+
+| Pass | GPU ms |
+|---|---|
+| Opaque | 3.3 |
+| **SMAA** | **2.2–2.5** |
+| Depth pre-pass | 2.0 |
+| Shadows | 1.2 |
+| Canvas | 0.9 |
+| Glow | 0.6–0.7 |
+| Tonemap | 0.5 |
+| Transparent | 0.7 |
+
+  Total 10–16 ms. It drifts upward over a run (thermal / power limit while charging).
+- Scripts are **not** the cost: frame time with all `_process` off is ≈ frame time with it on (`cpu3.txt`).
+- Lowering the render scale to 0.5 barely moves the frame (bench3), so the cost is mostly fixed per-frame work (post, pre-pass, shadows) rather than 3D fill.
+- Change 1: `settings.gd` uses **SMAA only on High/Ultra and FXAA on Medium/Low**. Saves about 2 ms GPU on Iris Xe, which auto-detects Medium.
+
+More findings (AC, Medium, 1080p fullscreen, scale 0.77):
+- **Script/physics main-thread time is small.** Measured with `cpu_phase.gd` and the `PHASETICK` wall-clock probe in `slice_autotest.gd`: process ≈ 1.4–2.8 ms; physics ≈ 0.8 ms out of combat and ≈ 3.3 ms in combat.
+- **The frame is GPU / render-bound.**
+  - Out of combat: frame ≈ 15–18 ms against GPU 13–14 ms.
+  - In combat: 25–30 ms frames (31–40 fps in `walk9`) against GPU ≈ 15.5 ms. Being investigated with `scripts/debug/combat_bench.gd`.
+- Tonemap shows 2.4–2.8 ms. It includes the glow composite: glow off saves ≈ 2.3 ms total (`tm_*.txt`). Adjustments and AA barely matter. The FSR1 upscale costs about the same as bilinear (`tm2_*.txt`).
+- Depth pre-pass disabled for Intel via the project setting: the A/B showed no clean win (the pre-pass remained ~2 ms, i.e. the override did not apply on this setup). **Not adopted.**
+- Glow upscale linear vs bicubic: −0.2–0.4 ms in tonemap (`gu_*.txt`), but the total is noisy. Kept as a candidate for Medium/Low.
+- DRAW outline handoff (§1), applied in `style_figure.outline`:
+  - ink at 1.2 screen px, capped at 6 mm world;
+  - room ink: church `#130f18`, town `#13161d`;
+  - no ink on hair or transparent surfaces;
+  - a facing fade on skin;
+  - COLOR normals per surface where present.
+  - Verified with `cast_capture ink=handoff` vs the in-game path on Mira: 0.07 % of pixels differ by >16/255 (`S/fix/v05/ink/mira_cmp.png`).
+  - **Perf cost:** +0.4–0.8 ms GPU, +150 k prims (`bench_ink.txt`).
+- §2: the drawn look is now albedo-only. `dye_elias` and `_strong_rim` are skipped when `DrawnLook.enabled()`. `Game.key_dir_screen` is set per level: church (−0.6, 0.8), town (0.7, 0.7).
+- §3 MercyCloth spring bones: **DONE** (`assets/characters/mercy_cloth.gd`, rewritten; previous version backed up in scratch).
+  - **Presets per kind:** cape/cloak, veil/coif/hood, hair, strap, mail, robe.
+  - **Collision:** the json capsules plus a ground plane re-placed each physics tick.
+  - **Facing flip:** resets the simulator.
+  - **Forces:** −body-acceleration × 0.02, idle wind 0.15 m/s² at 0.3 Hz (30 % indoors) and a landing/take-off impulse. All forces are world-space; rotating them into skeleton space made mirroring worse in an A/B.
+  - **Optional `held_15hz`:** cape and hair publish every 4th frame.
+  - Sets the `spring_cloth` meta so DRAW's shader sway steps aside.
+  - Deviation: it uses the idle modifier callback rather than PROCESS_PHYSICS, because that mode is per skeleton and would move FootIK and AnimLayer onto physics ticks.
+  - **Auto-attach:** `CharacterModel.setup` attaches it for any GLB with a sibling `<name>_cloth.json`. Today only `elias_bc` has chains, and no in-game character loads `elias_bc.glb` yet, so it is **inert in the current build** until DRAW's swap.
+  - **`tests/test_cloth.gd`: 5 tests / 16 asserts, 0 failed.**
+    - 9 chains, 8 capsules and the plane are built.
+    - No NaN poses; worst stretch 1.000× (limit 1.2×) over run, turn, jump, attack, guard and kneel.
+    - 2 resets on 2 flips.
+    - 15 Hz hold: 10 publishes in 40 frames.
+    - Cost 0.09–0.22 ms per character (budget 0.25). Measured on battery, so this needs an AC re-check.
+  - **OPEN:** mirrored left/right runs already differ by about 10 cm before the first turn, and match within 3 cm on only 67–82 % of frames. The cause is not found. Bounded at 15 cm pre-turn; the frame fraction is logged, not asserted.
+
+### The real cost: FootIK in GDScript (combat)
+`scripts/debug/combat_bench.gd`: piazza fight, 3 enemies + Elias, Medium, 1080p fullscreen, scale 0.77.
+FootIK cost per frame for all 4 characters, and the resulting frame time:
+
+| Change | FootIK ms (rays/frame) | Frame avg / p95 (ms) |
+|---|---|---|
+| Before | **8.0** (400) | 22–24 / 32–36 |
+| Mesh signature checked every 20 frames instead of every frame | 8.0 | ~23 |
+| `sole_points` caches the bone pose; one reused ray-query object; verify rays deduped on a 2.5 cm grid | 5.4 (223) | ~21 |
+| Non-player verify pass every other frame (cached correction); grid 4 cm; ≤2 passes | 4.4 (102) | ~22 (noisy) |
+| **Flat-support skip:** heel/toe hits coplanar (≤2 mm, same collider, n.y > 0.7) → skip the per-sample verify | **1.45** (16) | **16.6–18.4 / 25–29** |
+
+Final FootIK flat-skip rule:
+- Heel and toe normals agree, with n.y > 0.96 (≤ ~16°).
+- The toe hit lies on the heel plane within 2 mm.
+- Same collider.
+- 4 "ring" rays 12 cm around the foot also lie on that plane, so a kerb, step or wall-top edge beside the foot disables the skip.
+
+Sloped ground, stairs and edges still get the full per-sample verify. The verify pass stays at 3 iterations, the full grid and full rate; the half-rate and grid shortcuts are opt-in dev flags only, because they failed slope25 by 1–8 mm.
+
+**`test_foot_contact`: 672 asserts, 0 failed** (all 7 kinds × 7 terrains, headless).
+
+Combat bench after the change: FootIK 2.2 ms (48 rays/frame), frame avg 17.5–19.5 / p95 24–30 (was 22–24 / 32–36).
+
+### Medium/Low presets and dynamic resolution
+- **Medium:** volumetric fog off (depth fog stays); omni-light shadows off.
+- **Low:** scale 0.77 (was 0.6), no sun shadows, no glow.
+- The autotest accepts `quality=N` so presets can be measured.
+
+| Walk (editor, 1080p fullscreen, scale 0.77, AC) | avg | p50 | p95 | p99 | max |
+|---|---|---|---|---|---|
+| walk11, before presets (old Medium) | 22.90 | 19.07 | 41.26 | 63.63 | 371 |
+| walk12, new Medium | **16.74** | 15.75 | **20.51** | 33.89 | 1683 |
+
+**Dynamic resolution is now opt-in (`dynres` arg).** The walk12 hitches of 0.3–1.7 s at u≈146 came from the scale flapping between 0.65 and 0.77: GPU time sits right at `DYNRES_HIGH_MS`, and every scale change reallocates the render buffers.
+
+Next: re-measure Medium and Low with dynres off. This is **blocked while on battery**: power went to BatteryStatus 1 (92 %) at that point.
+
+## Window policy (Jared, latest)
+Other changes: glow upscale is set to linear (project setting) for the minor tonemap saving.
+
+## Window policy (Jared, latest)
+
 ## Window policy (Jared, latest)
 Every visible run (captures, autotests, walkthroughs, the exported game) is launched with `--fullscreen`, and screenshots come out at the **screen size, 1920×1080**. Headless runs stay headless. The shipped default window mode is unchanged.
 - Not changed: `scripts/tools/run_visual_qa.py` still hard-codes the off-screen 1600×900 placement. FIX launches directly with `--fullscreen` instead.

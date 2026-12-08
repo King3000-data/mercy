@@ -9,6 +9,8 @@ global uniform float mercy_wet;
 
 group_uniforms paint;
 uniform sampler2D paint_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+// c1: negative mip bias keeps the bold face marks (eyes, brows, mouth) from averaging away at the 30 px head.
+uniform float paint_mip_bias = 0.0;
 uniform vec4 paint_tint : source_color = vec4(1.0);
 uniform float paint_saturation = 1.0;
 group_uniforms bands;
@@ -36,7 +38,7 @@ uniform float ink_keep : hint_range(0.0, 1.0) = 1.0;
 varying float v_ink;
 
 vec3 drawn_albedo(vec2 uv, out float alpha) {
-	vec4 t = texture(paint_tex, uv);
+	vec4 t = texture(paint_tex, uv, paint_mip_bias);
 	alpha = t.a;
 	vec3 c = t.rgb * paint_tint.rgb;
 	float l = dot(c, vec3(0.299, 0.587, 0.114));

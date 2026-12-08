@@ -21,6 +21,7 @@ const RAY_DOWN := 0.9
 const PLANT_LO := 0.03
 const PLANT_HI := 0.14
 const CULL_DIST := 32.0
+const VERIFY_CELL := 0.04   # plan-grid for the verify pass rays (m)
 static var cull_enabled := true   # tests/captures measure every character regardless of camera
 
 var grounded := true
@@ -63,6 +64,15 @@ func _foot_set(skel: Skeleton3D, side: String) -> Dictionary:
 		for c in skel.get_bone_children(b):
 			stack.append(c)
 	return out
+
+
+var _sig_tick := 0
+## true for the player: the per-sample verify pass runs every frame. Other characters run it every
+## other frame and re-apply the last correction in between (v0.5 perf: verify was ~70% of FootIK).
+var full_rate := true
+var _vcache := {"l": 0.0, "r": 0.0}
+var _vframe := 0
+var _q: PhysicsRayQueryParameters3D
 
 
 func _signature(skel: Skeleton3D) -> String:
@@ -185,25 +195,75 @@ func sole_points(side: String, skel: Skeleton3D = null) -> PackedVector3Array:
 		skel = get_skeleton()
 	var out := PackedVector3Array()
 	var xf := skel.global_transform
+	# v0.5 perf: sole samples share 1-3 bones; fetch each bone's global pose once per call (each
+	# get_bone_global_pose after a set_bone_global_pose re-resolves the dirty pose chain).
+	var cache := {}
 	for s in soles[side]:
-		out.append(xf * (skel.get_bone_global_pose(s[0]) * (s[1] as Vector3)))
+		var bi: int = s[0]
+		var g: Transform3D
+		if cache.has(bi):
+			g = cache[bi]
+		else:
+			g = xf * skel.get_bone_global_pose(bi)
+			cache[bi] = g
+		out.append(g * (s[1] as Vector3))
 	return out
 
 
 func _ray(space: PhysicsDirectSpaceState3D, at: Vector3, top: float, bottom: float) -> Dictionary:
-	var q := PhysicsRayQueryParameters3D.create(Vector3(at.x, top, at.z), Vector3(at.x, bottom, at.z), ray_mask, exclude)
-	q.hit_back_faces = false
-	return space.intersect_ray(q)
+	# v0.5 perf: one reused query object (allocation was a large share of the per-ray GDScript cost)
+	if _q == null:
+		_q = PhysicsRayQueryParameters3D.new()
+		_q.hit_back_faces = false
+	_q.from = Vector3(at.x, top, at.z)
+	_q.to = Vector3(at.x, bottom, at.z)
+	_q.collision_mask = ray_mask
+	_q.exclude = exclude
+	perf_rays += 1
+	return space.intersect_ray(_q)
+
+
+## Dev perf counters (read by slice_autotest PHASETICK): total usec spent in _process_modification.
+static var perf_us := 0
+static var perf_calls := 0
+static var perf_rays := 0
+static var perf_verify_us := 0
+static var perf_flat := 0
+## Dev A/B of the v0.5 perf shortcuts: `-- --fik=noflat,noring,half,grid,iter2` (defaults: flat+ring on)
+static var _fik_opts := ""
+
+
+static func _opt(k: String) -> bool:
+	if _fik_opts == "":
+		_fik_opts = "-"
+		for a in OS.get_cmdline_user_args():
+			if a.begins_with("--fik="):
+				_fik_opts = a.substr(6)
+	return _fik_opts.contains(k)
+static var perf_sides := 0
 
 
 func _process_modification() -> void:
+	var _t0 := Time.get_ticks_usec()
+	_process_mod_inner()
+	perf_us += Time.get_ticks_usec() - _t0
+	perf_calls += 1
+
+
+func _process_mod_inner() -> void:
 	var skel := get_skeleton()
 	if skel == null or not has_legs() or not skel.is_inside_tree():
 		return
-	if not ready_soles or _signature(skel) != _mesh_sig:
+	# v0.5 perf: the visible-mesh signature walks every MeshInstance under the rig and builds a string;
+	# per frame per character that cost ~1-2 ms in 3-enemy fights. Re-check every 20 frames instead
+	# (a model/boot swap is picked up within a third of a second).
+	_sig_tick -= 1
+	if not ready_soles or (_sig_tick <= 0 and _signature(skel) != _mesh_sig):
 		refresh(skel)
 		if not ready_soles:
 			return
+	if _sig_tick <= 0:
+		_sig_tick = 20
 	if _culled(skel):
 		_shift_pelvis(skel, pelvis_off)
 		return
@@ -266,7 +326,35 @@ func _process_modification() -> void:
 		var target_low := g_low + maxf(anim_h, 0.0) * (1.0 - plant)
 		var shift := maxf(target_low - low_p.y, need)
 		var n: Vector3 = ((hh.normal as Vector3) + (th.normal as Vector3)).normalized()
-		info[side] = {"ok": true, "anim_h": anim_h, "shift": shift, "normal": n, "plant": plant, "ground": g_low}
+		# flat support: heel and toe land on the same level, upright surface of the same collider -> the
+		# plane solution is exact and the per-sample verify pass below can be skipped (v0.5 perf).
+		# (gentle ground only, <= ~16 deg: test_foot_contact slope25 needs the per-sample verify)
+		var flat: bool = (hh.normal as Vector3).dot(th.normal as Vector3) > 0.999 \
+			and (hh.normal as Vector3).y > 0.96 \
+			and absf(_plane_y(hh, th.position) - (th.position as Vector3).y) < 0.002 \
+			and hh.get("collider_id", 0) == th.get("collider_id", 1)
+		if flat and not _opt("noring"):
+			# the plane must also extend 12 cm around the foot (front/back/both sides): a wall-top edge,
+			# stair nosing or kerb beside the foot disqualifies it, since the leg solve can move the
+			# footprint sideways onto it. 4 rays instead of the 24-72 per-sample verify rays.
+			var mid := (heel + toe) * 0.5
+			var ax := Vector3(toe.x - heel.x, 0.0, toe.z - heel.z)
+			ax = ax.normalized() if ax.length_squared() > 1e-6 else Vector3.RIGHT
+			var lat := Vector3(-ax.z, 0.0, ax.x)
+			for off in [ax * (0.5 * Vector2(toe.x - heel.x, toe.z - heel.z).length() + 0.12), -ax * (0.5 * Vector2(toe.x - heel.x, toe.z - heel.z).length() + 0.12), lat * 0.12, -lat * 0.12]:
+				var at: Vector3 = mid + off
+				var hr := _ray(space, at, top, root_y - RAY_DOWN)
+				# coplanar neighbouring colliders (tiled floors) count as the same support; a kerb, step or
+				# wall-top edge breaks the plane test either way
+				if _opt("dbgring") and Engine.get_process_frames() % 120 == 0:
+					print("RINGDBG ", skel.get_parent().get_parent().name, " ", side, " off=", off, " empty=", hr.is_empty(), " dy=", (absf(_plane_y(hh, hr.position) - (hr.position as Vector3).y) if not hr.is_empty() else -1.0), " col=", (hr.collider.name if not hr.is_empty() and hr.collider else "-"), " heelcol=", hh.collider.name if hh.collider else "-")
+				if hr.is_empty() or absf(_plane_y(hh, hr.position) - (hr.position as Vector3).y) > 0.002:
+					flat = false
+					break
+		perf_sides += 1
+		if flat:
+			perf_flat += 1
+		info[side] = {"ok": true, "anim_h": anim_h, "shift": shift, "normal": n, "plant": plant, "ground": g_low, "flat": flat}
 	if not enabled_ik:
 		last = info
 		return
@@ -300,13 +388,29 @@ func _process_modification() -> void:
 	# Every pass tests every sole point (a tread can sit under mid-foot, and each leg correction moves
 	# the footprint onto a different tread); further passes run only if the previous one corrected.
 	# Measured cost: no difference vs FootIK disabled in the native A/B (Iris Xe).
-	for iteration in 3:
+	var _tv := Time.get_ticks_usec()
+	_vframe += 1
+	if not full_rate and _vframe % 2 == 1 and _opt("half"):
+		for side in ["l", "r"]:
+			if info[side].ok and not info[side].get("flat", false) and absf(_vcache[side]) > 0.0005:
+				_leg(skel, side, inv.basis * Vector3(0, _vcache[side] * weight, 0), Vector3.UP, 0.0)
+		perf_verify_us += Time.get_ticks_usec() - _tv
+		last = info
+		return
+	_vcache = {"l": 0.0, "r": 0.0}
+	for iteration in (2 if _opt("iter2") else 3):
 		var moved := false
 		for side in ["l", "r"]:
-			if not info[side].ok:
+			if not info[side].ok or (info[side].get("flat", false) and not _opt("noflat")):
 				continue
 			var need := -INF
+			# samples closer than VERIFY_CELL in plan share one ray from the lowest of them (v0.5 perf)
+			var cells := {}
 			for p in sole_points(side, skel):
+				var key := Vector2i(floori(p.x / VERIFY_CELL), floori(p.z / VERIFY_CELL)) if _opt("grid") else Vector2i(cells.size(), 0)
+				if not cells.has(key) or p.y < (cells[key] as Vector3).y:
+					cells[key] = p
+			for p in cells.values():
 				var hit := _ray(space, p, maxf(root_y, p.y) + RAY_UP, minf(root_y, p.y) - RAY_DOWN)
 				if not hit.is_empty():
 					need = maxf(need, (hit.position as Vector3).y - p.y)
@@ -318,8 +422,10 @@ func _process_modification() -> void:
 			if absf(need) > 0.0005:
 				moved = true
 				_leg(skel, side, inv.basis * Vector3(0, need * weight, 0), Vector3.UP, 0.0)
+				_vcache[side] += need
 		if not moved:
 			break
+	perf_verify_us += Time.get_ticks_usec() - _tv
 	last = info
 
 

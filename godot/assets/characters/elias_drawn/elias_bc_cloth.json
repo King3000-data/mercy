@@ -1,0 +1,180 @@
+{
+ "chains": [
+  {
+   "root": "cloak_r2_01",
+   "end": "cloak_r2_04",
+   "kind": "cape",
+   "radius": 0.03
+  },
+  {
+   "root": "cloak_r1_01",
+   "end": "cloak_r1_04",
+   "kind": "cape",
+   "radius": 0.03
+  },
+  {
+   "root": "cloak_c_01",
+   "end": "cloak_c_04",
+   "kind": "cape",
+   "radius": 0.03
+  },
+  {
+   "root": "cloak_l1_01",
+   "end": "cloak_l1_04",
+   "kind": "cape",
+   "radius": 0.03
+  },
+  {
+   "root": "cloak_l2_01",
+   "end": "cloak_l2_04",
+   "kind": "cape",
+   "radius": 0.03
+  },
+  {
+   "root": "hood_c_01",
+   "end": "hood_c_02",
+   "kind": "hood",
+   "radius": 0.04
+  },
+  {
+   "root": "hair_fringe_01",
+   "end": "hair_fringe_02",
+   "kind": "hair",
+   "radius": 0.015
+  },
+  {
+   "root": "hair_crown_01",
+   "end": "hair_crown_02",
+   "kind": "hair",
+   "radius": 0.015
+  },
+  {
+   "root": "hair_back_01",
+   "end": "hair_back_02",
+   "kind": "hair",
+   "radius": 0.015
+  }
+ ],
+ "capsules": [
+  {
+   "bone": "Hips",
+   "radius": 0.15,
+   "height": 0.4,
+   "offset": [
+    0,
+    0.02,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    90
+   ]
+  },
+  {
+   "bone": "Chest",
+   "radius": 0.16,
+   "height": 0.42,
+   "offset": [
+    0,
+    0.08,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    90
+   ]
+  },
+  {
+   "bone": "UpperChest",
+   "radius": 0.15,
+   "height": 0.4,
+   "offset": [
+    0,
+    0.06,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    90
+   ]
+  },
+  {
+   "bone": "LeftUpperLeg",
+   "radius": 0.085,
+   "height": 0.52,
+   "offset": [
+    0,
+    0.21,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "bone": "RightUpperLeg",
+   "radius": 0.085,
+   "height": 0.52,
+   "offset": [
+    0,
+    0.21,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "bone": "LeftLowerLeg",
+   "radius": 0.06,
+   "height": 0.42,
+   "offset": [
+    0,
+    0.21,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "bone": "RightLowerLeg",
+   "radius": 0.06,
+   "height": 0.42,
+   "offset": [
+    0,
+    0.21,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "bone": "Head",
+   "radius": 0.1,
+   "height": 0.22,
+   "offset": [
+    0,
+    0.08,
+    0.0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ]
+  }
+ ]
+}

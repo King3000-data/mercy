@@ -264,10 +264,15 @@ func _build_player() -> void:
 	player.died.connect(_on_player_died)
 	Game.player = player
 	cam_u = player.u
-	_strong_rim(player)
 	var fig := preload("res://scripts/actors/style_figure.gd")
-	fig.dye_elias(player)
-	fig.outline(player, 0.012)
+	var in_church: bool = get_script().get_global_name() == "ChurchLevel"
+	# key light on screen (draw-to-fix §2): church windows upper left; town dusk sun/fire upper right
+	Game.key_dir_screen = Vector2(-0.6, 0.8) if in_church else Vector2(0.7, 0.7)
+	if not DrawnLook.enabled():
+		# the drawn look sets its own cel bands, shadow colour and key-side rim (albedo-only, handoff §2)
+		_strong_rim(player)
+		fig.dye_elias(player)
+	fig.outline(player, 0.012, fig.INK_CHURCH if in_church else fig.INK_TOWN)
 
 
 ## Elias carries the strongest warm rim so he cuts out of every background (Belmont-style read).
@@ -497,7 +502,11 @@ var _dyn_t := 0.0
 var _dyn_base := -1.0
 
 func _dynres(delta: float) -> void:
-	if args.has("nodynres"):
+	# v0.5 perf: OFF by default. Every scale change reallocates the viewport's render buffers; on
+	# Iris Xe the GPU sat right at DYNRES_HIGH_MS, so the scale flapped 0.65<->0.77 every second and
+	# each flip cost a 0.1-1.7 s hitch (walk12_med log, u=146). The presets now hold 60 fps at their
+	# fixed scale, so the opt-in `dynres` arg keeps the old behaviour for experiments only.
+	if args.has("nodynres") or not args.has("dynres"):
 		return
 	var vp := get_viewport()
 	if vp.scaling_3d_mode != Viewport.SCALING_3D_MODE_FSR and vp.scaling_3d_mode != Viewport.SCALING_3D_MODE_FSR2:

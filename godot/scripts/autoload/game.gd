@@ -16,6 +16,9 @@ var player: Node3D = null
 var level: Node = null
 var camera: Node = null
 var paused := false
+## Room key-light direction on screen (x right, y up), set per level; DRAW's drawn_cel rim reads it
+## (draw-to-fix-handoff §2). Church: windows upper left.
+var key_dir_screen := Vector2(-0.6, 0.8)
 ## true while a run is being played (playtime counts); false in menus / lab
 var in_run := false
 

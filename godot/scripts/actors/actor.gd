@@ -89,6 +89,7 @@ func physics_step(delta: float) -> void:
 	y = global_position.y
 	if visual and visual.foot:
 		visual.foot.grounded = on_ground and not dead and visual.current not in ["Roll", "Death01", "Fixing_Kneeling", "Sitting_Idle"]
+		visual.foot.full_rate = self is Player   # NPC/enemy verify pass runs every other frame (v0.5 perf)
 	_face_visual()
 
 ## Returns the horizontal distance moved (0 = no step taken).

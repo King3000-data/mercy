@@ -77,7 +77,7 @@ func setup_enemy(lvl: Node, k: String, at_u: float, at_lat := 0.0) -> Enemy:
 	visual.setup(MODELS[k])
 	preload("res://scripts/actors/style_cast.gd").dress(visual,k)
 	if k != "larva":
-		preload("res://scripts/actors/style_figure.gd").outline(visual, 0.012)
+		preload("res://scripts/actors/style_figure.gd").outline(visual, 0.012, Color("#130f18") if (Game.level and Game.level.get_script().get_global_name() == "ChurchLevel") else Color("#13161d"))
 	match k:
 		"spearman":
 			max_hp = 4.0

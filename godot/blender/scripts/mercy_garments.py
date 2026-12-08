@@ -366,7 +366,7 @@ def grid_mesh(rows, name, closed_u=False):
 # ------------------------------------------------------------------ cape / cloak
 def make_cape(name, bvh, neck_z, shoulder_z, shoulder_w, hem_z, open_front_deg=40, lower_phi=84,
               hem_rx=0.42, hem_ry=0.24, folds=8, fold_amp=0.03, nu=56, nv=34, clearance=0.012, seed=3,
-              yc_low=0.05):
+              yc_low=0.05, flare_pow=0.9, ry_pow=1.0):
     """A hooded-cloak body hanging from the neck over the shoulders and down the back.
     phi = 0 at the back (+Y), +/-phi_max are the front edges."""
     rnd = random.Random(seed)
@@ -385,8 +385,8 @@ def make_cape(name, bvh, neck_z, shoulder_z, shoulder_w, hem_z, open_front_deg=4
         else:
             t = (v - 0.12) / 0.88
             z = shoulder_z + (hem_z - shoulder_z) * t
-            rx = (shoulder_w + 0.005) + (hem_rx - shoulder_w - 0.005) * t ** 0.9
-            ry = 0.15 + (hem_ry - 0.15) * t
+            rx = (shoulder_w + 0.005) + (hem_rx - shoulder_w - 0.005) * t ** flare_pow
+            ry = 0.15 + (hem_ry - 0.15) * t ** ry_pow
             k = min(1.0, t / 0.22)
             pmax = top_phi + (lower_phi - top_phi) * (k * k * (3 - 2 * k))
             yc = -0.01 + (yc_low + 0.01) * min(1.0, t / 0.3)

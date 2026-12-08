@@ -4,22 +4,30 @@ extends RefCounted
 ##  - value design: Elias's cloak and hood go dark so he cuts out of warm stone and pale ground,
 ##  - posture: a forward lean while running and a lowered guard stance in combat idles,
 ##  - the manifestation gets its own silhouette: stretched, hunched, horned, clawed, ragged shroud.
-const OUTLINE := preload("res://shaders/style/character_outline.gdshader")
-const SKIP := ["eyes", "eyelashes", "eyebrows", "garter", "badge", "paternoster", "stubble", "purse", "cross", "teeth", "tongue"]
+const OUTLINE := preload("res://shaders/drawn/drawn_outline.gdshader")   # DRAW-owned, screen-px width
+const SKIP := ["eyes", "eyelashes", "eyebrows", "garter", "badge", "paternoster", "stubble", "purse", "cross",
+	"teeth", "tongue", "hair", "braid", "plait", "coif_tie", "keepsake"]          # + no ink on hair (BC spec)
+## Room palette ink (draw-to-fix-handoff §1): the room's darkest shadow colour x ~0.45.
+const INK_CHURCH := Color("#130f18")
+const INK_TOWN := Color("#13161d")
 
-static func outline(root: Node, width := 0.014, colour := Color(0.03, 0.02, 0.035)) -> int:
-	var m := ShaderMaterial.new()
-	m.shader = OUTLINE
-	m.set_shader_parameter("width", width)
-	m.set_shader_parameter("ink", colour)
+## Ink outline (draw-to-fix-handoff §1, v0.5): an inverted hull in SCREEN pixels (1.2 px at 1080 lines),
+## capped at 6 mm world so close-ups never go thick; coloured from the room palette; no ink on hair; on
+## skin the hull fades where the surface faces the camera so it never pokes through eye sockets, nostrils
+## or mouth. Meshes that carry outline normals in COLOR use them (per-surface material). `width` is kept
+## for the old call signature and ignored.
+static func outline(root: Node, width := 0.012, colour := INK_TOWN, width_px := 1.2) -> int:
+	var base_m := _ink(colour, width_px, false, false)
+	var skin_m := _ink(colour, width_px, false, true)
 	var n := 0
 	for gi in root.find_children("*", "MeshInstance3D", true, false):
 		var mi := gi as MeshInstance3D
 		if mi.mesh == null:
 			continue
+		var nm := str(mi.name).to_lower()
 		var skip := false
 		for s in SKIP:
-			if s in str(mi.name).to_lower():
+			if s in nm:
 				skip = true
 		if skip:
 			continue
@@ -31,11 +39,32 @@ static func outline(root: Node, width := 0.014, colour := Color(0.03, 0.02, 0.03
 				continue
 			if base is BaseMaterial3D and (base as BaseMaterial3D).transparency != BaseMaterial3D.TRANSPARENCY_DISABLED:
 				continue
-			if str(base.resource_name).begins_with("hair"):
+			var rn := str(base.resource_name).to_lower()
+			if rn.begins_with("hair") or "hair" in rn:
 				continue
-			base.next_pass = m
+			var skin: bool = rn.begins_with("skin") or "body" in nm or nm.ends_with("base") or "head" in nm or "face" in nm
+			var has_col: bool = (mi.mesh.surface_get_format(i) & Mesh.ARRAY_FORMAT_COLOR) != 0
+			if has_col:
+				base.next_pass = _ink(colour, width_px, true, skin)
+			else:
+				base.next_pass = skin_m if skin else base_m
 			n += 1
 	return n
+
+
+static func _ink(colour: Color, width_px: float, color_normals: bool, skin: bool) -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = OUTLINE
+	m.set_shader_parameter("width_px", width_px)
+	m.set_shader_parameter("width_world_max", 0.006)
+	m.set_shader_parameter("width_world_min", 0.0008)
+	m.set_shader_parameter("wobble", 0.2)
+	m.set_shader_parameter("ink", colour)
+	m.set_shader_parameter("use_color_normals", color_normals)
+	if skin:
+		m.set_shader_parameter("facing_fade_from", 0.25)
+		m.set_shader_parameter("facing_fade_to", 0.55)
+	return m
 
 static func dye_elias(root: Node) -> void:
 	# Round 3c: deep woad-blue wool cloak and hood (affordable dye in 1300 Tuscany) so the hero's

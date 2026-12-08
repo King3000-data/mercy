@@ -62,11 +62,70 @@ func _physics_process(_dt: float) -> void:
 		if not seen_positions.has(k):blocked_since.erase(k)
 
 
+## Wall-clock phase probes (v0.5 perf): process phase (first..last _process), physics phase, per second.
+class PhaseProbe extends Node:
+	var first := false
+	var owner_at: Node
+	func _process(_d: float) -> void:
+		owner_at._probe(false, first)
+	func _physics_process(_d: float) -> void:
+		owner_at._probe(true, first)
+
+var _pt0 := 0
+var _pf0 := 0
+var _pw := 0.0
+var _fw := 0.0
+var _pn := 0
+var _ptick := 0
+
+
+func _probe(phys: bool, first: bool) -> void:
+	var now := Time.get_ticks_usec()
+	if phys:
+		if first:
+			_pf0 = now
+		else:
+			_fw += (now - _pf0) / 1000.0
+		return
+	if first:
+		_pt0 = now
+		return
+	_pw += (now - _pt0) / 1000.0
+	_pn += 1
+	if now - _ptick > 1000000:
+		var fik = load("res://scripts/actors/foot_ik.gd")
+		var alr = load("res://scripts/actors/anim_layer.gd")
+		print("PHASETICK u=%.0f frames=%d proc_wall=%.2f phys_wall=%.2f enem=%d footik=%.2f/%d animlayer=%.2f/%d" % [level.player.u if level.player else -1.0, _pn, _pw / maxi(_pn, 1), _fw / maxi(_pn, 1), level.enemies.size(), fik.perf_us / 1000.0 / maxi(_pn, 1), fik.perf_calls / maxi(_pn, 1), alr.perf_us / 1000.0 / maxi(_pn, 1), alr.perf_calls / maxi(_pn, 1)])
+		fik.perf_us = 0
+		fik.perf_calls = 0
+		alr.perf_us = 0
+		alr.perf_calls = 0
+		_ptick = now
+		_pw = 0.0
+		_fw = 0.0
+		_pn = 0
+
+
 func _ready() -> void:
+	for f in [true, false]:
+		var pp := PhaseProbe.new()
+		pp.first = f
+		pp.owner_at = self
+		pp.process_mode = Node.PROCESS_MODE_ALWAYS
+		pp.process_priority = -100000 if f else 100000
+		pp.process_physics_priority = -100000 if f else 100000
+		get_tree().root.add_child.call_deferred(pp)
 	level = get_parent()
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	shots_dir = level.args.get("shots", shots_dir)
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	if level.args.has("quality"):   # v0.5 perf: measure a preset (0 Low, 1 Medium, 2 High, 3 Ultra)
+		Settings.set_quality(int(level.args["quality"]), false)
+		if level.world_env:
+			Settings.apply_environment(level.world_env.environment)
+		for l in level.find_children("*", "Light3D", true, false):
+			Settings.apply_light(l)
+		print("AUTOTEST quality=", Settings.preset().name)
 	get_viewport().scaling_3d_scale = float(level.args.get("scale", "1.0"))
 	seed(13000310)
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(shots_dir))

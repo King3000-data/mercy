@@ -11,6 +11,10 @@ const FALLBACK := {
 static var _raw_cache := {}
 
 
+## Dev-only (combat_bench nofx): skip visual hit FX.
+static var off := false
+
+
 static func sfx(id: String, pos = null, opts: Dictionary = {}) -> void:
 	var s := SfxManager.get_instance()
 	var o := opts.duplicate()
@@ -40,6 +44,8 @@ static func sfx(id: String, pos = null, opts: Dictionary = {}) -> void:
 
 
 static func flash_light(parent: Node, pos: Vector3, color: Color, energy: float, rng: float, life: float) -> void:
+	if off:
+		return
 	var l := OmniLight3D.new()
 	l.light_color = color
 	l.light_energy = energy
@@ -59,6 +65,8 @@ const SMOKE_TEX := "res://assets/fx/painted/smoke_puff.png"
 const HOLY_TEX := "res://assets/fx/painted/holy_burst.png"
 
 static func flash_sprite(parent: Node, pos: Vector3, color: Color, size_m: float, life: float, tex_path := SPARK_TEX) -> void:
+	if off:
+		return
 	if parent == null or not parent.is_inside_tree() or not ResourceLoader.exists(tex_path):
 		return
 	var t: Texture2D = load(tex_path)   # ResourceLoader caches; no static refs (clean exit)
@@ -83,6 +91,8 @@ static func flash_sprite(parent: Node, pos: Vector3, color: Color, size_m: float
 
 
 static func burst(parent: Node, pos: Vector3, color: Color, amount := 16, speed := 4.0, life := 0.5, size := 0.06, gravity := -9.0, emissive := true) -> void:
+	if off:
+		return
 	var p := CPUParticles3D.new()
 	p.one_shot = true
 	p.emitting = false

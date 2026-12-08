@@ -21,17 +21,25 @@ func _ready() -> void:
 	add_child(c)
 	c.setup(String(args.get("glb", "res://assets/characters/mira/mira.glb")), [String(args.get("clip", "Idle"))])
 	if args.get("raw", "0") != "1":          # raw=1: imported materials, no ink hull (debugging)
-		var look := EliasLook.new()
-		for mi in c.meshes:
-			look._convert_materials(mi)
-		look.free()
-		preload("res://scripts/actors/style_figure.gd").outline(c, 0.012)
+		if args.get("look", "") == "bc":      # look=bc: the drawn-look path for Body/Hair/Cape templates (drawn_cel)
+			print("BC materials ", DrawnLook.apply_bc(c.meshes))
+		else:
+			var look := EliasLook.new()
+			for mi in c.meshes:
+				look._convert_materials(mi)
+			look.free()
+		if args.get("ink", "") == "handoff":
+			_handoff_ink(c)                      # preview of docs/draw-to-fix-handoff.md §1 (style_figure is FIX's)
+		else:
+			preload("res://scripts/actors/style_figure.gd").outline(c, 0.012)
 	if args.has("only"):                     # only=skirt,body: hide every other mesh (debugging)
 		for mi in c.meshes:
 			mi.visible = false
 			for k in String(args["only"]).split(","):
 				if k in String(mi.name):
 					mi.visible = true
+	if args.get("stand", "0") == "1":
+		_stand(c)
 	if args.get("noanim", "0") == "1":
 		c.anim.stop()
 		for i in c.skel.get_bone_count():
@@ -169,8 +177,89 @@ func _ortho_tiles(fig_h: float, yaws: Array, set_yaw: Callable) -> Array[Image]:
 	return tiles
 
 
+## stand=1 (lead b10 #5): the approved key-art stand for match sheets - the in-game contrapposto layer
+## (DrawnPose) with the arms settled down at the sides, plus the in-game StaffGrip holding an upright staff in the
+## right hand (the same modifier the game uses). Pose amounts: arm_down= elbow= (deg).
+func _stand(c: CharacterModel) -> void:
+	if c.skel == null:
+		return
+	var pose := DrawnPose.new()
+	pose.name = "DrawnPose"
+	pose.anim = c.anim
+	pose.arm_down = 0.0
+	pose.elbow = 0.0
+	c.skel.add_child(pose)
+	for n in c.skel.get_children():
+		if n is FootIK:
+			c.skel.move_child(pose, n.get_index())
+			break
+	if args.get("handdot", "0") == "1":      # debug: where the hand socket really is
+		var dot := MeshInstance3D.new()
+		var sph := SphereMesh.new(); sph.radius = 0.04; sph.height = 0.08
+		dot.mesh = sph
+		var dm := StandardMaterial3D.new(); dm.albedo_color = Color.GREEN; dm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		dot.material_override = dm
+		c.hand_r.add_child(dot)
+	var sp := StandPose.new()
+	sp.name = "StandPose"
+	sp.left_twist = float(args.get("ltwist", 0))
+	c.skel.add_child(sp)
+	if args.get("staff", "1") == "1" and c.hand_r:
+		var drawn_staff: bool = str(args.get("staff_kind", "drawn")) == "drawn"
+		var w: Node3D = DrawnStaff.make() if drawn_staff else Fx.make_staff()
+		w.name = "Staff"                       # StaffGrip looks for a "Staff*" child of the hand socket
+		c.hand_r.add_child(w)
+		w.position = Vector3(0, 0.08, 0.02)
+		w.rotation_degrees = Vector3(90, 0, 0)
+		var sm := ShaderMaterial.new()
+		sm.shader = DrawnLook.CEL
+		sm.set_shader_parameter("paint_tint", Color("#7a5234"))
+		for m in w.find_children("*", "MeshInstance3D", true, false):
+			if not drawn_staff:
+				(m as MeshInstance3D).material_override = sm
+		var grip := StaffGrip.new()
+		grip.name = "StaffGrip"
+		grip.anim = c.anim
+		grip.arm_out = float(args.get("grip_out", 26))   # key-art stand: staff close at his side (target)
+		grip.lean_out = float(args.get("grip_lean", 0.08))
+		grip.curl_sign = float(args.get("curl", 1.0))
+		grip.fist_along = float(args.get("fist_along", grip.fist_along))
+		grip.fist_palm = float(args.get("fist_palm", grip.fist_palm))
+		grip.elbow_bend = float(args.get("grip_elbow", 34))   # fist at hip height, forearm forward-down (target)
+		grip.arm_fwd = float(args.get("grip_fwd", 12))
+		grip.thumb_wrap = float(args.get("thumb", grip.thumb_wrap))
+		c.skel.add_child(grip)
+
+
 ## Captures run in a FULLSCREEN window (Jared). The root viewport renders at a fixed content-scale size so every
 ## capture keeps its intended pixel size and framing whatever the monitor resolution (letterboxed on screen).
+## Preview of the requested style_figure.outline change (draw-to-fix-handoff §1): screen-px ink (1.2 px at 1080
+## lines, capped 6 mm in close-ups), palette-dark colour, no ink on hair, and on skin the hull fades where the
+## surface faces the camera so it never shows through eye sockets / nostrils / mouth.
+func _handoff_ink(c: Node) -> void:
+	var skip := ["eyes", "eyelashes", "eyebrows", "hair", "braid", "keepsake", "bow"]
+	for mi: MeshInstance3D in c.meshes:
+		var nm := String(mi.name).to_lower()
+		if skip.any(func(k): return k in nm):
+			continue
+		for i in mi.mesh.get_surface_count():
+			var m := mi.get_active_material(i)
+			if m == null or String(m.resource_name).begins_with("hair"):
+				continue
+			var ol := ShaderMaterial.new()
+			ol.shader = preload("res://shaders/drawn/drawn_outline.gdshader")
+			ol.set_shader_parameter("width_px", float(args.get("ink_px", "1.2")))
+			ol.set_shader_parameter("width_world_max", 0.006)
+			ol.set_shader_parameter("width_world_min", 0.0008)
+			ol.set_shader_parameter("wobble", 0.2)
+			ol.set_shader_parameter("ink", Color("#130f18"))
+			if "body" in nm or nm.ends_with("base") or String(m.resource_name).begins_with("skin"):
+				ol.set_shader_parameter("facing_fade_from", 0.25)
+				ol.set_shader_parameter("facing_fade_to", 0.55)
+			var dup := m.duplicate() as Material
+			dup.next_pass = ol
+			mi.set_surface_override_material(i, dup)
+
 func _capture_size(s: Vector2i) -> void:
 	var w := get_window()
 	if w.mode != Window.MODE_FULLSCREEN and w.mode != Window.MODE_EXCLUSIVE_FULLSCREEN:

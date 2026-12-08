@@ -82,7 +82,39 @@ The spec asks for SpringBoneSimulator3D chains for cape, hood and hair, reset on
 7. **Remove the shader sway.** Once MercyCloth is active on a character, DRAW will set `drape_sway = 0` in `drawn_look.gd` for that character, so the cloth does not double-animate. DRAW needs a flag for this: `player.set_meta("spring_cloth", true)`.
 8. **Tests.** Extend `tests/` with run, turn, jump, attack, guard and pray: assert no NaN bone transforms, tip distance from the root within 1.2× rest length, and symmetric results for a mirrored input. Add a perf budget of under 0.25 ms per character. That number must be measured on AC power; battery numbers are not valid.
 
-DRAW will ship, per character, the chain bones and `<char>_cloth.json` with `kind` per chain. Elias's chains will come with the rebuilt body and costume mesh (cape ×5 columns × 5 segments, hood ×3, hair ×6 clumps × 3). Mira's json already exists.
+DRAW will ship, per character, the chain bones and `<char>_cloth.json` with `kind` per chain. Mira's json already exists.
+
+### 3a. Elias BC rebuild: chains shipped (2026-12-08)
+
+The new Elias is `assets/characters/elias_drawn/elias_bc.glb`. It is built by `blender/scripts/build_elias_bc.py` from `elias.blend` and the hybrid head source, which is now in the repo at `blender/elias_head_src/`. The build is reproducible from the repo.
+
+- **Mesh (c4):** 9,311 verts total (Body 5,090, Hair 1,557, Cape 2,664), max 4 influences, on the shared game skeleton plus the chain bones below. The head now has ears and silhouette-breaking hair locks; the buckler is built facing out from the left forearm when the arm hangs down.
+  - `elias_bc_body` (material `Body`, 4,946 verts): skin, face, belted tunic to just above the knee, sleeves, hose, slim knee-high boots, belt, pouch, trowel, buckler, clasp and scallop.
+  - `elias_bc_hair` (material `Hair`, 1,529 verts).
+  - `elias_bc_cape` (material `Cape`, 2,664 verts): cloak and lowered hood, solidified 6 mm, so it has real backfaces and needs no two-sided shader.
+- **Chains** (all deform bones, connected, listed in `elias_bc_cloth.json` with `kind` and `radius`, plus 8 collision capsules on humanoid bone names):
+
+| kind | chains | root parent | bones |
+|---|---|---|---|
+| cape | `cloak_r2`, `cloak_r1`, `cloak_c`, `cloak_l1`, `cloak_l2` | `spine_03` | `_01`..`_04` each (4 segments) |
+| hood | `hood_c` | `neck_01` | `_01`, `_02` |
+| hair | `hair_fringe`, `hair_crown`, `hair_back` | `head` | `_01`, `_02` |
+
+- **Weights:**
+  - Cape verts are weighted to the cloak columns (`mb.weight_to_chains`), with only 35 % upper-arm influence so the cloak does not ride the arm.
+  - Hood verts near the hood bag are 80 % on `hood_c`.
+  - Hair verts within 6 cm of a hair chain are up to 45 % on it; the rest stays on `head`.
+- **Material roles:** `EliasLook._convert_materials` takes the role from the material-name prefix. `Body`, `Hair` and `Cape` therefore all fall into the CLOTH shader today. Please map them as follows:
+  - `Body`: cel with the skin ramp on face and hands. Either keep it as one template, or tell DRAW to split face and hands into a `skin_` surface.
+  - `Hair`: no ink hull and no tear.
+  - `Cape`: cloth, single-sided (the backfaces are real geometry).
+  - A working reference is already on DRAW's side: `DrawnLook.apply_bc(meshes)` in `scripts/actors/drawn/drawn_look.gd`. It maps the three roles onto `drawn_cel` with tuned bands (warm skin ramp on `Body`) and is what the DRAW match sheets use (`cast_capture ... look=bc`). Copy its numbers or call it.
+  - c4 additions (DRAW files): `drawn_cel.gdshaderinc` gained `paint_mip_bias` (Body uses -1.5 so the face marks survive at the 30 px head; without it the face mips to a blank peach oval), and the cape rim is down to 0.30 x boost with `rim_width 0.12` (the old 1.3 put cyan specks along the cloak edges).
+  - Staff: `DrawnStaff.make()` (`scripts/actors/drawn/drawn_staff.gd`) is a gnarled crook staff in the same local frame as `Fx.make_staff()`. `StaffGrip.close_fist` (default on) curls the right fingers and puts the shaft at the wrist end of the hand bone. If FIX wants the in-game staff to match the target, swap `Fx.make_staff()` for `DrawnStaff.make()` where Elias is equipped.
+  - Measured on the DRAW sheet with `look=bc`: lit skin is 229/163/118 against the target's 224/152/104, the cloak median is 57/65/89 against 60/67/89, and the tunic is 149/60/43 against 144/63/39. The albedo is pre-compensated for that ramp; a brighter shader will wash the face out again.
+- **Import:** `elias_bc.glb.import` now carries the same `BoneMap` (skeleton retarget) subresource as `elias/elias_modular.glb.import`, so the shared animation library drives it. Without it, the arms ignored the clips.
+- **Known shader issue:** under the current CLOTH shader, the shadow side of the red tunic turns tan/beige (visible at 90° in the DRAW ortho sheet). With `raw=1` (StandardMaterial) it stays red, so the cause is in the shader's shadow tint, not the albedo. The albedo-only switch (§2) should fix it; please check the 90° view.
+- **Not wired in:** the game still spawns `elias_modular.glb` and DRAW has not changed any FIX-owned spawn code. Swapping it in means one GLB path in the player setup, after the SpringBoneSimulator3D work (§3) reads `elias_bc_cloth.json`.
 
 ## 4. Capture and ortho
 

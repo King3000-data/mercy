@@ -117,6 +117,8 @@ mercy_grade_strength={
 
 [rendering]
 
+environment/glow/upscale_mode=0
+
 renderer/rendering_method="forward_plus"
 renderer/rendering_method.mobile="mobile"
 renderer/rendering_method.web="gl_compatibility"

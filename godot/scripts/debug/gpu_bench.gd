@@ -6,7 +6,7 @@ extends SceneTree
 ##   base, noshadow, noglow, nooutline, nofoliage, nosky, nolip, scale77, nofog
 ## Prints "BENCH <variant> <station> gpu=.. rcpu=.. frame=.. draws=.. prims=..".
 
-const STATIONS := {"gate": 8.0, "street": 47.0, "tomas": 70.0, "piazza": 92.0, "fight1": 118.0, "lane": 165.0, "wall": 205.0}
+const STATIONS := {"gate": 8.0, "street": 47.0, "tomas": 70.0, "piazza": 92.0, "fight1": 118.0, "lane": 165.0, "wall": 205.0, "boss": 214.0}
 var variants := ["base"]
 var level: Node
 
@@ -25,19 +25,26 @@ func _avg(n: int) -> Dictionary:
 	var c := 0.0
 	var f := 0.0
 	var worst := 0.0
+	_last_us = Time.get_ticks_usec()
+	var over := 0
 	for i in n:
 		await process_frame
 		g += RenderingServer.viewport_get_measured_render_time_gpu(vp)
 		c += RenderingServer.viewport_get_measured_render_time_cpu(vp) + RenderingServer.get_frame_setup_time_cpu()
 		var ft := Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0
+		ft = (Time.get_ticks_usec() - _last_us) / 1000.0 if _last_us > 0 else ft
+		_last_us = Time.get_ticks_usec()
 		f += ft
 		worst = maxf(worst, ft)
-	return {"gpu": g / n, "rcpu": c / n, "frame": f / n, "worst": worst,
+		if ft > 18.0:
+			over += 1
+	return {"gpu": g / n, "rcpu": c / n, "frame": f / n, "worst": worst, "over": over,
 		"draws": Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
 		"prims": Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)}
 
 
 var _saved := {}
+var _last_us := 0
 
 func _apply(v: String, on: bool) -> void:
 	var vp := root.get_viewport()
@@ -125,15 +132,82 @@ func _apply(v: String, on: bool) -> void:
 		"nochar":
 			for a in level.find_children("*", "CharacterModel", true, false):
 				a.visible = not on
+		"scale60", "scale50":
+			vp.scaling_3d_scale = (0.6 if v == "scale60" else 0.5) if on else 0.77
+		"nopost":   # AA + glow + mood grade all off: the full-res 2D/post cost
+			vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_DISABLED if on else Viewport.SCREEN_SPACE_AA_FXAA
+			level.world_env.environment.glow_enabled = not on
+			if level.mood and level.mood.grade:
+				level.mood.grade.visible = not on
+		"smaa":
+			vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_SMAA if on else Viewport.SCREEN_SPACE_AA_FXAA
+		"fxaa":   # v0.5: SMAA (default) vs FXAA
+			vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if on else Viewport.SCREEN_SPACE_AA_SMAA
+		"noaa":
+			vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_DISABLED if on else Viewport.SCREEN_SPACE_AA_FXAA
+		"nomood":   # full-screen mood grade ColorRect + mood particles
+			if level.mood:
+				if level.mood.grade:
+					level.mood.grade.visible = not on
+				if level.mood.particles:
+					level.mood.particles.visible = not on
+		"nograde":
+			if level.mood and level.mood.grade:
+				level.mood.grade.visible = not on
+		"nohud":
+			if level.hud:
+				level.hud.visible = not on
+		"noparts":
+			for n in level.find_children("*", "GPUParticles3D", true, false) + level.find_children("*", "CPUParticles3D", true, false):
+				n.visible = not on
+		"noomni":
+			for n in level.find_children("*", "OmniLight3D", true, false) + level.find_children("*", "SpotLight3D", true, false):
+				if on:
+					_saved[[n, "v"]] = n.visible
+					n.visible = false
+				else:
+					n.visible = _saved.get([n, "v"], true)
+		"noomnish":
+			for n in level.find_children("*", "OmniLight3D", true, false) + level.find_children("*", "SpotLight3D", true, false):
+				if on:
+					_saved[[n, "s"]] = n.shadow_enabled
+					n.shadow_enabled = false
+				else:
+					n.shadow_enabled = _saved.get([n, "s"], false)
+		"nossao":
+			var e: Environment = level.world_env.environment
+			if on:
+				_saved["ssao"] = [e.ssao_enabled, e.ssil_enabled]
+				e.ssao_enabled = false
+				e.ssil_enabled = false
+			else:
+				e.ssao_enabled = _saved["ssao"][0]
+				e.ssil_enabled = _saved["ssao"][1]
+		"noplayer":
+			level.player.visible = not on
+		"nobackdrop":
+			for n in level.find_children("*", "MeshInstance3D", true, false):
+				var m = n.material_override
+				if m is ShaderMaterial and m.shader and (m.shader.resource_path.contains("backdrop") or m.shader.resource_path.contains("vista") or m.shader.resource_path.contains("sky_ribbon")):
+					n.visible = not on
 
 
 func _run() -> void:
+	var settings_node = root.get_node("Settings")
+	if OS.get_cmdline_user_args().has("--exclusive"):
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN)
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--quality="):
+			settings_node.set_quality(int(a.substr(10)), false)
 	var packed: PackedScene = load("res://scenes/slice/slice_level.tscn")
 	level = packed.instantiate()
 	root.add_child(level)
 	for i in 120:
 		await process_frame
-	print("BENCH_INFO quality=", root.get_node("Settings").quality, " scale=", root.get_viewport().scaling_3d_scale, " adapter=", RenderingServer.get_video_adapter_name(), " size=", root.get_viewport().get_visible_rect().size)
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--scale="):
+			root.get_viewport().scaling_3d_scale = float(a.substr(8))
+	print("BENCH_INFO aa=", root.get_viewport().screen_space_aa, " quality=", root.get_node("Settings").quality, " scale=", root.get_viewport().scaling_3d_scale, " adapter=", RenderingServer.get_video_adapter_name(), " size=", root.get_viewport().get_visible_rect().size)
 	var only := ""
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--st="):
@@ -154,7 +228,7 @@ func _run() -> void:
 			for i in 8:
 				await process_frame
 			var r := await _avg(150)
-			print("BENCH %-9s %-7s gpu=%.2f rcpu=%.2f frame=%.2f worst=%.1f draws=%d prims=%dk" % [v, st, r.gpu, r.rcpu, r.frame, r.worst, r.draws, int(r.prims / 1000)])
+			print("BENCH %-9s %-7s gpu=%.2f rcpu=%.2f frame=%.2f worst=%.1f over18=%d draws=%d prims=%dk" % [v, st, r.gpu, r.rcpu, r.frame, r.worst, r.over, r.draws, int(r.prims / 1000)])
 			if v != "base":
 				_apply(v, false)
 				for i in 4:

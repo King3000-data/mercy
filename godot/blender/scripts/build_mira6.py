@@ -108,6 +108,20 @@ def body_section(ctx, z0, z1):
     return Vector((c[0], c[1], 0)), (hi[0] - lo[0]) / 2, (hi[1] - lo[1]) / 2
 
 
+def garment_section(obs, z0, z1):
+    """Centre and half-extents (x, y) of the given garment meshes between z0..z1 (arms excluded by |x| < 0.16)."""
+    import numpy as np
+    pts = []
+    for ob in obs:
+        pts += [ob.matrix_world @ v.co for v in ob.data.vertices]
+    co = np.array(pts)
+    band = co[(co[:, 2] > z0) & (co[:, 2] < z1) & (np.abs(co[:, 0]) < 0.16)]
+    lo, hi = band.min(0), band.max(0)
+    c = (lo + hi) / 2
+    print("BELT section", np.round(c, 3), "rx", round((hi[0] - lo[0]) / 2, 3), "ry", round((hi[1] - lo[1]) / 2, 3))
+    return Vector((c[0], c[1], 0)), (hi[0] - lo[0]) / 2, (hi[1] - lo[1]) / 2
+
+
 def ellipse_ring(c, rx, ry, z, n):
     import math
     return [Vector((c.x + math.cos(2 * math.pi * i / n) * rx, c.y + math.sin(2 * math.pi * i / n) * ry, z))
@@ -167,29 +181,28 @@ def dress_mira6(ctx):
                P["shift"], "linen")
     # madder-red gown: high round neck, long sleeves, straight child's body (no waist seam, no cinching)
     bc.garment(ctx, parts, mb.garment_upper(ctx, "cloth_dress", 0.009, 0.022, 1.90, waist_overlap=0.12), "cloth_",
-               P["dress"], "wool", value_var=0.10)
+               P["dress"], "wool", value_var=0.03, dirt=0.0)
     hem = ctx.ankle_z + 0.008     # ankle-length: no pale leg band under the hem
     # (the MPFB helper-skirt left an open side seam on the child body -> a see-through slot in side view)
     # pelvis-only base weights (+ the robe hem chains added later): thigh weights tilted the whole tube back and up
     # in Godot (the retargeted thigh rests differ from Blender's), which read as a trailing, see-through skirt
-    bc.garment(ctx, parts, skirt_tube(ctx, "cloth_dress_lower", hem), "cloth_", P["dress"], "wool", dirt=0.25,
-               dirt_height=0.3, value_var=0.10, solid=0.004, allowed={"pelvis", "spine_01"})
+    bc.garment(ctx, parts, skirt_tube(ctx, "cloth_dress_lower", hem), "cloth_", P["dress"], "wool", dirt=0.0,
+               dirt_height=0.3, value_var=0.03, solid=0.004, allowed={"pelvis", "spine_01"})
     hang_weights(ctx, parts[-1], ctx.waist_z + 0.03, hem)
-    bc.garment(ctx, parts, from_body(ctx, "cloth_hose", 0.003, lambda p: ctx.ankle_z + 0.02 < p.z < ctx.knee_z + 0.04),
+    bc.garment(ctx, parts, from_body(ctx, "cloth_hose", 0.003, lambda p: ctx.ankle_z + 0.02 < p.z < ctx.ankle_z + 0.11),   # only below the hem: the knee poked through the skirt (brown blotch)
                "cloth_", srgb("#5b4636"), "wool")    # brown wool hose (cream read as white shoes in ortho)
     bc.garment(ctx, parts, from_body(ctx, "cloth_shoes", 0.007, lambda p: p.z < ctx.ankle_z + 0.035, sole=True),
                "cloth_", P["shoes"], "leather", 256, rough=0.6, dirt=0.3, dirt_height=0.1)
     # plain belt, sitting loose on the hips (a child's belt is not a waist cinch) + its long hanging end
     bz = ctx.waist_z - 0.03
     # child: the hanging arms are within the adult rlimit of the waist -> the ring wrapped the arms (belt bulge)
-    c, rx, ry = body_section(ctx, bz - 0.03, bz + 0.03)
-    pts = ellipse_ring(c, rx + 0.016, ry + 0.016, bz, 48)      # flat ring just over the dress
+    # same ellipse as the skirt's top ring (skirt_tube): a clean flat band, no contour noise
+    c, rx, ry = garment_section([parts[1], parts[2]], bz - 0.02, bz + 0.02)
+    pts = ellipse_ring(c, rx + 0.005, ry + 0.005, bz, 48)      # flat ring just over the GOWN's own widest point
     ups = [(q - Vector((c.x, c.y, bz))).normalized() for q in pts]
     bl = mg.sweep_band(pts, ups, 0.018, 0.004, "belt", closed=True)
     bc.garment(ctx, parts, bl, "leather_", P["belt"], "leather", 256, allowed={"pelvis", "spine_01"}, dirt=0)
-    end = mb.strap(ctx, "belt_end", Vector((0.035, -0.12, bz)), Vector((0.05, -0.15, bz - 0.20)), [ctx.body] + parts,
-                   width=0.018, thick=0.004, n=16, clearance=0.008)
-    bc.garment(ctx, parts, end, "leather_", P["belt"], "leather", 256, allowed={"pelvis"}, dirt=0)
+    # (no long hanging belt end: it read as a dark blotch on the skirt front at gameplay size)
     # small carved wooden cross on a cord (her father's keepsake), at the breastbone
     loc, nrm = mb.nearest_on([parts[1]], Vector((0.0, -0.2, ctx.shoulder_z - 0.07)))
     cr = mb.cloth_cross("keepsake", loc + nrm * 0.004, nrm, arm_len=0.016, width=0.006, thick=0.004)
@@ -314,11 +327,173 @@ def close_mouth(body):
     print("CLOSEMOUTH moved", n, "of", int(box.sum()), "ring", int(ring.sum()))
 
 
+def _eye_centres():
+    import numpy as np
+    eyes = [o for o in bpy.data.objects if o.type == "MESH" and o.name.endswith("_eyes")]
+    ev = np.array([eyes[0].matrix_world @ v.co for v in eyes[0].data.vertices])
+    out = []
+    for sgn in (-1, 1):
+        e = ev[ev[:, 0] * sgn > 0]
+        out.append((float(np.median(e[:, 0])), float(np.median(e[:, 2])), float(e[:, 1].min())))
+    return out
+
+
+def seal_region(body, cx, cz, rx, rz, mode="both", lift=0.0):
+    """Move the vertices of an elliptical face region onto a quadratic surface fitted to the skin ring around it
+    (smooth falloff). mode "both": lids and socket flattened; "fwd": only cavities come forward (nostrils)."""
+    import numpy as np
+    mw = body.matrix_world; inv = mw.inverted()
+    co = np.array([mw @ v.co for v in body.data.vertices])
+    ey = min(e[2] for e in _eye_centres())                 # face front (body origin is offset in y)
+    front = co[:, 1] < ey + 0.05
+    d = np.sqrt(((co[:, 0] - cx) / rx) ** 2 + ((co[:, 2] - cz) / rz) ** 2)
+    box = front & (d < 1.0)
+    ring = front & (d >= 1.0) & (d < 1.7)
+    # fit only on the outer skin of the ring (the MakeHuman eye pocket is a deep cup ~3 cm back: it must not drag
+    # the fitted surface inward)
+    near = ring & (co[:, 1] < np.min(co[ring, 1]) + 0.008)
+    A = np.c_[(co[near, 0] - cx) ** 2, co[near, 0] - cx, co[near, 2] - cz, (co[near, 2] - cz) ** 2, np.ones(near.sum())]
+    k, *_ = np.linalg.lstsq(A, co[near, 1], rcond=None)
+    env = k[0] * (co[:, 0] - cx) ** 2 + k[1] * (co[:, 0] - cx) + k[2] * (co[:, 2] - cz) + k[3] * (co[:, 2] - cz) ** 2 + k[4] - lift
+    n = 0
+    for i in np.nonzero(box)[0]:
+        y = co[i, 1]
+        tgt = env[i] if mode == "both" else min(y, env[i])
+        f = float(np.clip((1.0 - d[i]) / 0.4, 0, 1)); f = f * f * (3 - 2 * f)
+        tgt = y + (tgt - y) * f
+        if abs(tgt - y) > 1e-5:
+            p = co[i].copy(); p[1] = tgt
+            body.data.vertices[i].co = inv @ Vector(p.tolist()); n += 1
+    body.data.update()
+    print("SEAL", round(cx, 3), round(cz, 3), mode, "moved", n, "of", int(box.sum()))
+
+
+def cap_eye_holes(body):
+    """The MakeHuman body has open eye holes (the eyeball mesh sits behind them). With painted eyes the eyeballs
+    are dropped, so cap each hole; the cap reuses the hole's rim UVs, i.e. the empty UV hole inside the face island,
+    where paint_child_eyes then paints the eye."""
+    import bmesh
+    eyes = _eye_centres()
+    mw = body.matrix_world
+    bm = bmesh.new(); bm.from_mesh(body.data)
+    uv = bm.loops.layers.uv.active
+    rim = [e for e in bm.edges if e.is_boundary and any(
+        abs((mw @ v.co).x - ex) < 0.022 and abs((mw @ v.co).z - ez) < 0.016 for v in e.verts for (ex, ez, _) in eyes)]
+    vuv = {}
+    for e in rim:
+        for v in e.verts:
+            for l in v.link_loops:
+                vuv.setdefault(v.index, l[uv].uv.copy())
+    res = bmesh.ops.holes_fill(bm, edges=rim, sides=0)
+    nf = res.get("faces", [])
+    if nf:
+        bmesh.ops.triangulate(bm, faces=nf)
+    capped = [f for f in bm.faces if all(v.index in vuv for v in f.verts) and f.is_valid and not any(
+        len(e.link_faces) > 2 for e in f.edges)]
+    n = 0
+    for f in bm.faces:
+        if all(v.index in vuv for v in f.verts) and all(e.is_manifold or e.is_boundary for e in f.edges):
+            # only the new cap faces have every vertex on the old rim and no UV yet set by the source mesh
+            if f in set(nf) or any(f2 in nf for f2 in [f]):
+                for l in f.loops:
+                    l[uv].uv = vuv[l.vert.index]
+                n += 1
+    for f in bm.faces:
+        if f in nf or n == 0:
+            pass
+    # triangulate() replaced the faces: re-assign UVs on every face made only of rim verts and lying inside a hole
+    for f in bm.faces:
+        if all(v.index in vuv for v in f.verts):
+            c = mw @ f.calc_center_median()
+            if any(abs(c.x - ex) < 0.012 and abs(c.z - ez) < 0.009 for (ex, ez, _) in eyes):
+                for l in f.loops:
+                    l[uv].uv = vuv[l.vert.index]
+    bm.normal_update()
+    bm.to_mesh(body.data); bm.free(); body.data.update()
+    print("EYECAP rim edges", len(rim), "cap faces", len(nf))
+
+
+def paint_child_eyes(body):
+    """Bold, simplified marks designed for a ~30 px head first: big dark irises with one catchlight, a soft upper
+    lid line, short soft auburn-brown brows, a small nose shadow. UV-space paint via a 3D->UV position map."""
+    import numpy as np
+    eyes = _eye_centres()
+    ez = float(np.mean([e[1] for e in eyes]))
+    img = None
+    for n in body.active_material.node_tree.nodes:
+        if n.type == "TEX_IMAGE" and n.image and "base" in n.image.name:
+            img = n.image
+    if img is None:
+        print("EYEPAINT no base image"); return
+    W, H = img.size
+    px = np.array(img.pixels[:], dtype=np.float32).reshape(H, W, 4)
+    me = body.data; uvl = me.uv_layers.active.data
+    co = np.array([body.matrix_world @ v.co for v in me.vertices])
+    ymid = min(e[2] for e in eyes) + 0.05                  # face front only (body origin is offset in y)
+    pos = np.zeros((H, W, 3), np.float32); hit = np.zeros((H, W), bool)
+    me.calc_loop_triangles()
+    for t in me.loop_triangles:
+        P = co[list(t.vertices)]
+        if P[:, 2].min() < ez - 0.04 or P[:, 2].max() > ez + 0.035 or P[:, 1].max() > ymid or abs(P[:, 0]).min() > 0.05:
+            continue
+        U = np.array([uvl[l].uv[:] for l in t.loops]) * [W, H]
+        x0, y0 = np.floor(U.min(0)).astype(int); x1, y1 = np.ceil(U.max(0)).astype(int)
+        xs, ys = np.meshgrid(np.arange(x0, x1 + 1), np.arange(y0, y1 + 1))
+        q = np.stack([xs + 0.5, ys + 0.5], -1).reshape(-1, 2)
+        T = np.array([U[1] - U[0], U[2] - U[0]]).T
+        if abs(np.linalg.det(T)) < 1e-9:
+            continue
+        b = np.linalg.solve(T, (q - U[0]).T).T
+        w0 = 1 - b.sum(1); ok = (b[:, 0] >= -0.01) & (b[:, 1] >= -0.01) & (w0 >= -0.01)
+        q = q[ok].astype(int); bb = b[ok]; w0 = w0[ok]
+        q[:, 0] = np.clip(q[:, 0], 0, W - 1); q[:, 1] = np.clip(q[:, 1], 0, H - 1)
+        pos[q[:, 1], q[:, 0]] = w0[:, None] * P[0] + bb[:, :1] * P[1] + bb[:, 1:] * P[2]
+        hit[q[:, 1], q[:, 0]] = True
+    X, Z = pos[..., 0], pos[..., 2]
+    rgb = px[..., :3]
+    def put(mask, col, a=1.0):
+        m = (mask & hit).astype(np.float32)[..., None] * a
+        rgb[:] = rgb * (1 - m) + np.array(col, np.float32) * m
+    def soft(e, col, a):
+        m = np.clip(1.0 - e, 0, 1) ** 0.5 * hit
+        rgb[:] = rgb * (1 - m[..., None] * a) + np.array(col, np.float32) * m[..., None] * a
+    # linear values (img.pixels): near-black pupil, dark warm-brown iris, soft white, auburn-brown brows
+    DARK = (0.010, 0.007, 0.007); IRIS = (0.045, 0.026, 0.016); WHITE = (0.80, 0.76, 0.70); BROW = (0.11, 0.040, 0.018)
+    for (ex, ezz, _) in eyes:
+        sx = 1 if ex > 0 else -1
+        e_white = ((X - ex) / 0.0122) ** 2 + ((Z - ezz) / 0.0076) ** 2
+        put(e_white < 1, WHITE)
+        put(((X - ex) / 0.0080) ** 2 + ((Z - ezz) / 0.0080) ** 2 < 1, IRIS)          # big child iris
+        put(((X - ex) / 0.0045) ** 2 + ((Z - ezz) / 0.0045) ** 2 < 1, DARK)           # pupil
+        put(((X - ex + sx * 0.0030) / 0.0024) ** 2 + ((Z - ezz - 0.0030) / 0.0024) ** 2 < 1, (1.0, 1.0, 1.0))  # catchlight
+        lid = (np.abs(np.sqrt(((X - ex) / 0.0128) ** 2 + ((Z - ezz + 0.0008) / 0.0084) ** 2) - 1.0) < 0.17) & (Z > ezz + 0.0010)
+        put(lid, DARK)                                                                    # soft upper lid line
+        brow = (np.abs(np.sqrt(((X - ex) / 0.0120) ** 2 + ((Z - ezz - 0.0040) / 0.0110) ** 2) - 1.0) < 0.14) \
+            & (Z > ezz + 0.0110) & (np.abs(X - ex) < 0.0105)
+        put(brow, BROW, 0.85)
+    nose = ((X / 0.0055) ** 2 + ((Z - (ez - 0.0245)) / 0.0026) ** 2)
+    soft(nose, (0.62, 0.36, 0.28), 0.55)
+    px[..., :3] = rgb
+    img.pixels[:] = px.ravel(); img.update()
+    try:
+        img.pack()
+    except Exception as e:
+        print("EYEPAINT pack", e)
+    print("EYEPAINT eyes", [tuple(round(v, 3) for v in e) for e in eyes])
+
+
 def _lae_face(char, arm, meshes, out_dir, variant=""):
     for m in meshes:
         if m.name.endswith("_body"):
             close_mouth(m)
+            for (ex, ezz, _) in _eye_centres():
+                seal_region(m, ex, ezz, 0.019, 0.012, "both", lift=0.0006)
+            ez = sum(e[1] for e in _eye_centres()) / 2
+            seal_region(m, 0.0, ez - 0.026, 0.013, 0.007, "fwd")      # nostrils
             paint_child_face(m)
+            paint_child_eyes(m)
+    # painted eyes/brows replace the realistic eyeball, lash and brow meshes (they read as dark holes at 30 px)
+    meshes = [m for m in meshes if not any(m.name.endswith(k) for k in ("_eyes", "_eyelashes", "_eyebrows"))]
     return _lae(char, arm, meshes, out_dir, variant)
 
 

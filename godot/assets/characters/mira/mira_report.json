@@ -91,7 +91,7 @@
   },
   "mira_hose": {
    "material": "cloth_mira_hose.001",
-   "tris": 1136
+   "tris": 252
   },
   "mira_shoes": {
    "material": "cloth_mira_shoes.001",
@@ -100,10 +100,6 @@
   "mira_belt": {
    "material": "leather_mira_belt.001",
    "tris": 384
-  },
-  "mira_belt_end": {
-   "material": "leather_mira_belt_end.001",
-   "tris": 124
   },
   "mira_keepsake": {
    "material": "cloth_mira_keepsake.001",
@@ -115,6 +111,6 @@
   }
  },
  "tris": {
-  "LOD0": 30234
+  "LOD0": 26626
  }
 }

@@ -218,7 +218,19 @@ func _rot(skel: Skeleton3D, key: String, euler: Vector3, w := 1.0) -> void:
 	var q := skel.get_bone_pose_rotation(i)
 	skel.set_bone_pose_rotation(i, q * Quaternion.from_euler(euler * w * influence))
 
+## Dev perf counters (read by slice_autotest PHASETICK): total usec spent in _process_modification.
+static var perf_us := 0
+static var perf_calls := 0
+
+
 func _process_modification() -> void:
+	var _t0 := Time.get_ticks_usec()
+	_process_mod_inner()
+	perf_us += Time.get_ticks_usec() - _t0
+	perf_calls += 1
+
+
+func _process_mod_inner() -> void:
 	var skel := get_skeleton()
 	if skel == null:
 		return

@@ -19,6 +19,14 @@ extends SkeletonModifier3D
 @export var fist_out := 0.04      # m: shaft centre sits on the outer side of the fist
 @export var shaft_below := 0.625  # Fx.make_staff: shaft runs from -0.625 to +1.125 along the root's local Y
 @export var socket_name := "hand_R"
+## c1 (lead b18r #2): the staff goes THROUGH a closed fist. The hand is turned so its knuckle axis (bone X) runs
+## along the shaft, the fingers curl round it, and the shaft passes through the palm centre (bone-local offsets).
+@export var close_fist := true
+@export var finger_curl := 78.0   # deg per finger joint (proximal, intermediate, distal share it 45/35/20 %)
+@export var fist_along := 0.0     # m along the hand bone (toward the fingers) to the palm centre
+@export var fist_palm := 0.0      # m toward the palm (+bone Z on the humanoid profile)
+@export var curl_sign := 1.0
+@export var thumb_wrap := 55.0   # d1: deg, thumb folds over the curled fingers
 
 var anim: AnimationPlayer
 var _staff: Node3D
@@ -109,6 +117,10 @@ func grip_transform(sk: Skeleton3D, hand: int) -> Transform3D:
 	var axis := (up + out * lean_out + fwd * lean_fwd).normalized()
 	var bas := Basis(Quaternion(Vector3.UP, axis))
 	var fist := hand_g * Vector3(0.0, 0.045, 0.025) + out * fist_out
+	if close_fist:
+		fist = hand_g * Vector3(0.0, fist_along, fist_palm)
+		# c3: measured on the BC mesh: the curled fingers fold back over the palm, so the visible fist (and the
+		# shaft) sits at the wrist end of the hand bone (measured: 0.0 m along) from the wrist, not at the finger-bone ring centre (~9 cm).
 	# slide the shaft along its axis so its foot is ~2 cm over the ground (skeleton origin height)
 	var ground := xf.origin.y + 0.02
 	var g := clampf((fist.y - ground) / maxf(axis.y, 0.2) - shaft_below, -0.25, 0.7)
@@ -129,7 +141,46 @@ func _process_modification() -> void:
 	_swing(sk, "RightUpperArm", Vector3(_side, -1.0, 0.0), arm_out)
 	_swing(sk, "RightUpperArm", Vector3(0, -0.3, 1.0), arm_fwd)
 	_swing(sk, "RightLowerArm", Vector3(0, 0, 1.0), elbow_bend)
+	if close_fist:
+		_close_fist(sk, hand)
 	var socket_g := (sk.global_transform * sk.get_bone_global_pose(hand)) * _rest_local
 	var grip := grip_transform(sk, hand)
 	_staff.top_level = true
 	_staff.global_transform = socket_g.interpolate_with(grip, weight)
+	if OS.get_cmdline_user_args().has("pose_dbg") and Engine.get_process_frames() % 30 == 5:
+		var hg := sk.get_bone_global_pose(hand)
+		for b in ["RightLowerArm", "RightHand", "RightMiddleProximal", "RightMiddleIntermediate", "RightMiddleDistal", "RightIndexProximal", "RightLittleProximal"]:
+			var bi := sk.find_bone(b)
+			if bi >= 0:
+				print("GB ", b, " ", sk.get_bone_global_pose(bi).origin, " rest_rel_len=", sk.get_bone_rest(bi).origin.length())
+		print("GRIP hand o=", hg.origin, " y=", hg.basis.y.normalized(), " x=", hg.basis.x.normalized(), " fist=", sk.global_transform.affine_inverse() * (grip.origin), " skscale=", sk.global_transform.basis.get_scale())
+
+
+func _rot_global(sk: Skeleton3D, i: int, q: Quaternion) -> void:
+	var g := sk.get_bone_global_pose(i)
+	var p := sk.get_bone_parent(i)
+	var pb := sk.get_bone_global_pose(p).basis if p >= 0 else Basis()
+	sk.set_bone_pose_rotation(i, (pb.inverse() * (Basis(q) * g.basis)).get_rotation_quaternion())
+
+
+## Turn the hand so its knuckle axis lies along the staff, then curl the four fingers (and the thumb a little) round it.
+func _close_fist(sk: Skeleton3D, hand: int) -> void:
+	var axis := (Vector3.UP + Vector3(_side, 0, 0) * lean_out + Vector3(0, 0, 1) * lean_fwd).normalized()
+	var hx := sk.get_bone_global_pose(hand).basis.x.normalized()
+	var tgt := axis if hx.dot(axis) >= 0.0 else -axis
+	var ax := hx.cross(tgt)
+	if ax.length() > 1e-4:
+		_rot_global(sk, hand, Quaternion(ax.normalized(), hx.angle_to(tgt) * weight))
+	var share := {"Proximal": 0.45, "Intermediate": 0.35, "Distal": 0.20}
+	for f in ["Index", "Middle", "Ring", "Little"]:
+		for j in ["Proximal", "Intermediate", "Distal"]:
+			var b := sk.find_bone("Right" + f + j)
+			if b < 0:
+				continue
+			var kx := sk.get_bone_global_pose(hand).basis.x.normalized()
+			_rot_global(sk, b, Quaternion(kx, deg_to_rad(finger_curl * 3.0 * share[j] * curl_sign * weight)))
+	for j in ["Metacarpal", "Proximal", "Distal"]:
+		var b := sk.find_bone("RightThumb" + j)
+		if b >= 0:
+			var kz := sk.get_bone_global_pose(hand).basis.y.normalized()
+			_rot_global(sk, b, Quaternion(kz, deg_to_rad(thumb_wrap * (0.5 if j == "Metacarpal" else 1.0) * curl_sign * weight)))

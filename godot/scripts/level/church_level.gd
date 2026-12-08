@@ -689,7 +689,7 @@ func _npc(path: String, u: float, face: float, clips := ["Idle", "Idle_Talking"]
 	c.global_position = rail.pos(u, -0.6)
 	c.rotation.y = atan2(face, 0.0) if face != 0.0 else 0.0
 	c.play("Idle")
-	preload("res://scripts/actors/style_figure.gd").outline(c, 0.012)
+	preload("res://scripts/actors/style_figure.gd").outline(c, 0.012, Color("#130f18"))
 	return c
 
 

@@ -35,6 +35,18 @@ func setup(path: String, clips: Array = CLIPS) -> CharacterModel:
 	meshes = model.find_children("*", "MeshInstance3D", true, false)
 	for m in meshes:
 		(m as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	# spring-bone cloth (draw-to-fix §3): any GLB with a sibling <name>_cloth.json whose chains exist
+	# in the rig gets MercyCloth (it frees itself otherwise). Tests may disable with `no_cloth`.
+	var cj := path.get_basename() + "_cloth.json"
+	if not has_meta("no_cloth") and get_parent() is Node3D and FileAccess.file_exists(cj):
+		for old in get_parent().get_children():
+			if old is MercyCloth:
+				old.queue_free()
+		var cloth := MercyCloth.new()
+		cloth.character = get_parent()
+		cloth.json_path = cj
+		cloth.interior = Game.level != null and Game.level.get_script() != null and Game.level.get_script().get_global_name() == "ChurchLevel"
+		get_parent().add_child.call_deferred(cloth)
 	# native animations (UAL models) or retargeted library
 	var native: AnimationPlayer = model.find_child("AnimationPlayer", true, false)
 	anim = AnimationPlayer.new()
