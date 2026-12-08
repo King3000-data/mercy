@@ -25,7 +25,9 @@ const EXPR_FALLBACK := {
 }
 const BOX_W := 1060.0
 const BOX_H := 206.0
-const PORTRAIT_H := 790.0
+const PORTRAIT_FRAC := 0.40             ## portrait height as a fraction of the viewport height (Castlevania-style bust)
+const PORTRAIT_TUCK := 0.075            ## fraction of the portrait hidden behind the box's top border
+const PORTRAIT_INSET := 18.0           ## portrait inset from the box's end (px, canvas units)
 
 var root: Control
 var bar_top: ColorRect
@@ -129,7 +131,7 @@ func _ready() -> void:
 	portrait_holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	portrait_holder.anchor_top = 1.0
 	portrait_holder.anchor_bottom = 1.0
-	portrait_holder.size = Vector2(PORTRAIT_H * 0.82, PORTRAIT_H)
+	portrait_holder.size = _portrait_size()
 	portrait_holder.modulate.a = 0.0
 	root.add_child(portrait_holder)
 	portrait_b = _portrait_rect()
@@ -186,6 +188,14 @@ func _ready() -> void:
 	choice_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	panel.add_child(choice_row)
 	_set_layout(1.0, true)
+	root.resized.connect(func() -> void: _set_layout(side, true))
+
+
+## Compact bust: a fixed share of the viewport height, so it scales with any resolution/aspect.
+func _portrait_size() -> Vector2:
+	var vh := root.size.y if root and root.size.y > 0 else 1080.0
+	var h := vh * PORTRAIT_FRAC
+	return Vector2(h * 0.8, h)
 
 
 func _portrait_rect() -> TextureRect:
@@ -197,12 +207,18 @@ func _portrait_rect() -> TextureRect:
 	return r
 
 
-## Portrait at the speaker's screen edge; the box shifts away from it so the portrait overlaps its end.
+## Castlevania layout: the box stays centred; the speaker's bust stands on the box's top edge at the speaker's
+## end (Elias left, others right), its bottom tucked behind the box border so it never covers the text.
 func _layout_for(s: float) -> Dictionary:
 	var vw := root.size.x if root and root.size.x > 0 else 1920.0
-	var box_x := -BOX_W * 0.5 - s * 170.0
-	var por_x := (vw - portrait_holder.size.x - 100.0) if s > 0 else 100.0
-	return {"box_x": box_x, "por_x": por_x}
+	var vh := root.size.y if root and root.size.y > 0 else 1080.0
+	var ps := _portrait_size()
+	var box_x := -BOX_W * 0.5
+	var box_left := vw * 0.5 + box_x
+	var box_top := vh - BOX_H - 52.0
+	var por_x := (box_left + BOX_W - ps.x - PORTRAIT_INSET) if s > 0 else (box_left + PORTRAIT_INSET)
+	var por_y := box_top - ps.y * (1.0 - PORTRAIT_TUCK)
+	return {"box_x": box_x, "por_x": por_x, "por_y": por_y, "ribbon_x": (BOX_W - 420.0 - ps.x * 0.85) if s > 0 else (ps.x * 0.85 + 40.0)}
 
 
 func _set_layout(s: float, instant := false) -> void:
@@ -211,11 +227,12 @@ func _set_layout(s: float, instant := false) -> void:
 	_panel_base = Vector2(root.size.x * 0.5 + lay.box_x, root.size.y - BOX_H - 52.0)
 	portrait.flip_h = s < 0
 	portrait_b.flip_h = s < 0
-	name_ribbon.position.x = (BOX_W - 420.0) if s > 0 else 40.0
+	portrait_holder.size = _portrait_size()
+	name_ribbon.position.x = lay.ribbon_x
 	name_ribbon.from_right = s > 0
 	if instant:
 		panel.position = _panel_base
-		portrait_holder.position = Vector2(lay.por_x, root.size.y - portrait_holder.size.y - 30.0)
+		portrait_holder.position = Vector2(lay.por_x, lay.por_y)
 	else:
 		var tw := create_tween().set_ignore_time_scale(true)
 		tw.tween_property(panel, "position:x", _panel_base.x, 0.32).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
@@ -285,7 +302,7 @@ func show_speaker(who: String, expr: String, display_name: String) -> void:
 		portrait_b.texture = null
 		portrait.modulate.a = 1.0
 		portrait_holder.scale = Vector2.ONE
-		portrait_holder.position = Vector2(lay.por_x + s * 180.0, root.size.y - portrait_holder.size.y - 30.0)
+		portrait_holder.position = Vector2(lay.por_x + s * 120.0, lay.por_y)
 		var tw := create_tween().set_ignore_time_scale(true).set_parallel()
 		tw.tween_property(portrait_holder, "position:x", lay.por_x, 0.42).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 		tw.tween_property(portrait_holder, "modulate:a", 1.0, 0.26)
