@@ -53,6 +53,35 @@ static func flash_light(parent: Node, pos: Vector3, color: Color, energy: float,
 
 
 ## Burst of small quads (sparks, ash, water). One-shot CPU particles: cheap and renderer-agnostic.
+## v0.4 painted impact flash (AI-generated starburst, edited): one billboard that pops and fades.
+const SPARK_TEX := "res://assets/fx/painted/spark_burst.png"
+const SMOKE_TEX := "res://assets/fx/painted/smoke_puff.png"
+const HOLY_TEX := "res://assets/fx/painted/holy_burst.png"
+
+static func flash_sprite(parent: Node, pos: Vector3, color: Color, size_m: float, life: float, tex_path := SPARK_TEX) -> void:
+	if parent == null or not parent.is_inside_tree() or not ResourceLoader.exists(tex_path):
+		return
+	var t: Texture2D = load(tex_path)   # ResourceLoader caches; no static refs (clean exit)
+	var s := Sprite3D.new()
+	s.texture = t
+	s.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	s.shaded = false
+	s.double_sided = true
+	s.no_depth_test = false
+	s.alpha_cut = SpriteBase3D.ALPHA_CUT_DISABLED
+	s.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	s.pixel_size = size_m / float(t.get_width())
+	s.modulate = Color(1.0, lerpf(1.0, color.g, 0.3), lerpf(1.0, color.b, 0.3), 1.0)
+	s.rotation.z = randf() * TAU
+	parent.add_child(s)
+	s.global_position = pos
+	s.scale = Vector3.ONE * 0.55
+	var tw := s.create_tween()
+	tw.tween_property(s, "scale", Vector3.ONE * 1.15, life).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(s, "modulate:a", 0.0, life).set_delay(life * 0.35)
+	tw.tween_callback(s.queue_free)
+
+
 static func burst(parent: Node, pos: Vector3, color: Color, amount := 16, speed := 4.0, life := 0.5, size := 0.06, gravity := -9.0, emissive := true) -> void:
 	var p := CPUParticles3D.new()
 	p.one_shot = true
@@ -75,10 +104,17 @@ static func burst(parent: Node, pos: Vector3, color: Color, amount := 16, speed 
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	mat.albedo_color = color
 	mat.vertex_color_use_as_albedo = true
+	# v0.4: painted dust/ash puffs (AI-generated, edited) instead of flat squares
+	if not emissive and color.s < 0.4 and ResourceLoader.exists(SMOKE_TEX):
+		mat.albedo_texture = load(SMOKE_TEX)
+		mat.albedo_color = Color(color.r * 1.6 + 0.08, color.g * 1.6 + 0.07, color.b * 1.6 + 0.07, 0.85)
+		m.size = Vector2(size, size * 0.78) * 3.2
 	if emissive:
 		mat.emission_enabled = true
 		mat.emission = color
 		mat.emission_energy_multiplier = 2.0
+		if amount >= 8:
+			flash_sprite(parent, pos, color, size * 11.0, 0.16)
 	m.material = mat
 	p.mesh = m
 	var grad := Gradient.new()

@@ -140,7 +140,20 @@ func _make_meshes() -> void:
 	meshes["grass"] = _grass_mesh(Color(0.14, 0.19, 0.09), Color(0.38, 0.46, 0.20), mats.leaf)
 	meshes["grass_dark"] = _grass_mesh(Color(0.08, 0.07, 0.08), Color(0.20, 0.17, 0.16), mats.leaf)
 	meshes["flowers"] = _flower_mesh()
-
+	# v0.4: hand-painted foliage sprites (AI-generated, edited) replace the procedural card trees
+	# where a painting exists; hero oaks and bare chestnuts stay procedural.
+	var ps := preload("res://scripts/world/painted_sprites.gd")
+	for v in 3:
+		for sp in ps.TREES:
+			var m: ArrayMesh = ps.sprite(sp, v)
+			if m != null:
+				meshes["%s%d" % [sp, v]] = m
+				meshes["%s%d_far" % [sp, v]] = m
+	for k in ps.SMALL:
+		var m2: ArrayMesh = ps.sprite(ps.SMALL[k], 0)
+		if m2 != null:
+			meshes[k] = m2
+	ps.clear_cache()
 ## Append a displaced low-poly blob to SurfaceTool with vertex colour shading.
 func _blob(st: SurfaceTool, c: Vector3, r: Vector3, col_lo: Color, col_hi: Color, h0: float, h1: float, center: Vector3, seed_i: int) -> void:
 	var rings := 5

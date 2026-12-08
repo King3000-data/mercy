@@ -1,6 +1,18 @@
 # MERCY (Godot) credits
 
-Licences allowed in this project: CC0, public domain, CC BY, CC BY-SA. No paid or AI-generated assets.
+Licences allowed in this project: CC0, public domain, CC BY, CC BY-SA. Since v0.4, AI-generated art made with ChatGPT image generation is approved by the project owner (Jared) and credited below; no paid assets.
+
+## AI-generated art (v0.4)
+
+All images below: **AI-generated with ChatGPT image generation, edited** (generated via Codex CLI on the project owner's ChatGPT subscription; prompts describe the style in words only, no reference images). Edits: magenta background keyed to alpha, split/trimmed, made seamless by min-error seam cut, colour graded, resized. Tools: `scripts/tools/ai_art.py`.
+
+| Asset | File(s) | Used on |
+|---|---|---|
+| Dusk sky, far Val d'Elsa hills with San Gimignano, mid countryside (olives, cypress, farm, pieve) | `assets/environment/painted_backdrop/bd_sky.png`, `bd_far.png`, `bd_mid.png` | painted backdrop curtains (`scripts/world/painted_backdrop.gd`) |
+| Tuscan rubble wall, travertine ashlar town wall, lime plaster with exposed stone, coppi roof tiles, packed earth road, cobbles, oak planks | `assets/environment/drawn/drawn_{wall_pietra,wall_town,plaster,roof_coppi,ground_earth,ground_cobble,wood}.png` (v0.3 procedural versions replaced) | drawn-world surface paint (`scripts/world/style_world.gd`) |
+| Holm oak, olive, cypress, almond in blossom, broom, spring flowers, tall grass, young oak | `assets/environment/vegetation/painted/*.png` | billboard foliage sprites (`scripts/world/painted_sprites.gd`) |
+| Title key art: Monteriggioni at dusk, 1300 | `assets/ui/title_art.png` | title screen |
+| Impact starburst, dust puff, holy-light burst | `assets/fx/painted/{spark_burst,smoke_puff,holy_burst}.png` | hit flashes, dust/ash, holy-water splash (`scripts/fx/fx.gd`) |
 
 ## Characters (Blender + MPFB, by Agent ARTIST)
 

@@ -351,6 +351,10 @@ func vista() -> void:
 	_layers_cache = layers
 	_towns(centre, layers)
 	living_backdrop()
+	# v0.4: hand-painted panorama layers replace the procedural far vista when present (drawn world)
+	var pb := preload("res://scripts/world/painted_backdrop.gd")
+	if not ("world=painted" in OS.get_cmdline_user_args()):
+		stats["painted_backdrop"] = pb.build(d, centre)
 
 ## Town silhouettes, all real places of 1300 visible from the walls, in their true west-to-east order (west to the
 ## right of the frame, south-east to the left). Distances are compressed onto the far layers so

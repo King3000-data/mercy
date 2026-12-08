@@ -10,6 +10,7 @@ var info: Label
 var controls: Label
 var loading: Label
 var display_font: Font
+var _painted_title := false
 
 
 func _ready() -> void:
@@ -22,6 +23,32 @@ func _ready() -> void:
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	bg.color = Color(0.05, 0.035, 0.03)
 	add_child(bg)
+	# v0.4: painted title key art (AI-generated with ChatGPT image generation, edited) under a dark
+	# left-hand wash so the title and menu read over the sky
+	if ResourceLoader.exists("res://assets/ui/title_art.png"):
+		var art := TextureRect.new()
+		art.set_anchors_preset(Control.PRESET_FULL_RECT)
+		art.texture = load("res://assets/ui/title_art.png")
+		art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(art)
+		var wash := TextureRect.new()
+		wash.set_anchors_preset(Control.PRESET_FULL_RECT)
+		var wt := GradientTexture2D.new()
+		var wg := Gradient.new()
+		wg.set_color(0, Color(0.03, 0.02, 0.04, 0.78))
+		wg.set_color(1, Color(0.03, 0.02, 0.04, 0.0))
+		wg.set_offset(1, 0.62)
+		wt.gradient = wg
+		wt.fill_from = Vector2(0.0, 0.5)
+		wt.fill_to = Vector2(1.0, 0.5)
+		wash.texture = wt
+		wash.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		wash.stretch_mode = TextureRect.STRETCH_SCALE
+		wash.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(wash)
+		_painted_title = true
 	var grad := TextureRect.new()
 	grad.set_anchors_preset(Control.PRESET_FULL_RECT)
 	var gt := GradientTexture2D.new()
@@ -35,28 +62,45 @@ func _ready() -> void:
 	grad.texture = gt
 	grad.stretch_mode = TextureRect.STRETCH_SCALE
 	grad.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	add_child(grad)
+	if not _painted_title:
+		add_child(grad)
 	var ornament := TextureRect.new()
 	ornament.set_anchors_preset(Control.PRESET_FULL_RECT)
 	ornament.texture = load("res://assets/ui/style_frame.svg")
 	ornament.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	ornament.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(ornament)
+	if not _painted_title:
+		add_child(ornament)
 	var title := _label("MERCY", 150, GOLD)
 	title.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	title.position = Vector2(-600, 120)
 	title.size = Vector2(1200, 180)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	if _painted_title:
+		title.set_anchors_preset(Control.PRESET_TOP_LEFT)
+		title.position = Vector2(110, 90)
+		title.size = Vector2(760, 180)
+		title.add_theme_color_override("font_outline_color", Color(0.05, 0.03, 0.04))
+		title.add_theme_constant_override("outline_size", 14)
 	add_child(title)
 	var sub := _label("Tuscany  ·  Lent, 1300", 32, Color(0.9, 0.85, 0.75))
 	sub.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	sub.position = Vector2(-600, 300)
 	sub.size = Vector2(1200, 50)
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	if _painted_title:
+		sub.set_anchors_preset(Control.PRESET_TOP_LEFT)
+		sub.position = Vector2(110, 270)
+		sub.size = Vector2(760, 50)
+		sub.add_theme_color_override("font_outline_color", Color(0.05, 0.03, 0.04))
+		sub.add_theme_constant_override("outline_size", 8)
 	add_child(sub)
 	buttons = VBoxContainer.new()
 	buttons.set_anchors_preset(Control.PRESET_CENTER)
 	buttons.position = Vector2(-220, -40)
+	if _painted_title:
+		buttons.set_anchors_preset(Control.PRESET_TOP_LEFT)
+		buttons.position = Vector2(270, 420)
 	buttons.custom_minimum_size = Vector2(440, 300)
 	buttons.add_theme_constant_override("separation", 14)
 	add_child(buttons)
@@ -96,7 +140,7 @@ func _ready() -> void:
 	controls.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	controls.visible = false
 	add_child(controls)
-	var ver := _label("Style candidate v0.2  ·  Godot %s" % Engine.get_version_info().string, 18, Color(0.6, 0.56, 0.5))
+	var ver := _label("Demo v0.4  ·  Godot %s" % Engine.get_version_info().string, 18, Color(0.6, 0.56, 0.5))
 	ver.position = Vector2(24, 1040)
 	add_child(ver)
 	loading = _label("", 34, GOLD)

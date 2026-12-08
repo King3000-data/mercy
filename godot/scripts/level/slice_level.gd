@@ -930,6 +930,7 @@ func holy_splash(at: Vector3) -> void:
 	Fx.sfx("holy.flask.break", at)
 	Fx.burst(self, at, Color(0.75, 0.88, 1.0), 26, 4.5, 0.6, 0.06, -12.0)
 	Fx.flash_light(self, at + Vector3.UP * 0.5, Color(0.85, 0.92, 1.0), 2.5 * aid, 4.0, 0.4)
+	Fx.flash_sprite(self, at + Vector3.UP * 0.6, Color(1, 1, 1), 2.6, 0.45, Fx.HOLY_TEX)
 	for e in enemies:
 		if not is_instance_valid(e) or e.state == "gone":
 			continue
