@@ -181,7 +181,7 @@ func _roots(prof: PackedFloat32Array) -> void:
 
 # ------------------------------------------------------------------ frame edges
 func frame_edges() -> void:
-	var mat := mass_mat(Color(0.075, 0.065, 0.065), 0.15, 1.0)
+	var mat := mass_mat(Color(0.13, 0.11, 0.14), 0.15, 1.0) # v0.5: was 0.075 (near-black)
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var leaves := SurfaceTool.new()

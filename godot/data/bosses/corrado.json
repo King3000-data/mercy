@@ -1,0 +1,111 @@
+{
+  "_doc": "Corrado da Cave, 1295 gate fight (docs/design/06-enemies-bosses.md). Phase 1 'Outmatched': he deflects most light blows and cannot drop below hp_floor; the death guard turns the fight instead of a game over. THE TURN cutscene (beam falls on his sword arm shielding Nuccio) -> mercy beat -> Phase 2 'Wounded': left-handed, limping, hits land; yields at 0.",
+  "max_hp": 30.0,
+  "phase1": {
+    "hp_floor": 0.65,
+    "deflect_light": 0.75,
+    "deflect_heavy": 0.2,
+    "shove": 4.5,
+    "speed": 3.4,
+    "cooldown": 0.45,
+    "anim_speed": 1.08,
+    "attacks": [
+      {
+        "name": "bash",
+        "windup": 0.48,
+        "active": 0.16,
+        "recover": 0.6,
+        "dmg": 1.0,
+        "reach": 1.7,
+        "lunge": 4.0,
+        "clip": "Punch_Jab",
+        "chain": "rising"
+      },
+      {
+        "name": "rising",
+        "windup": 0.46,
+        "active": 0.2,
+        "recover": 0.6,
+        "dmg": 1.0,
+        "reach": 2.2,
+        "lunge": 4.5,
+        "clip": "Sword_Attack"
+      },
+      {
+        "name": "feint",
+        "windup": 0.55,
+        "active": 0.2,
+        "recover": 0.7,
+        "dmg": 1.0,
+        "reach": 2.2,
+        "lunge": 5.0,
+        "clip": "Sword_Attack",
+        "feint": true
+      },
+      {
+        "name": "overhead",
+        "windup": 0.72,
+        "active": 0.22,
+        "recover": 0.8,
+        "dmg": 2.0,
+        "reach": 2.4,
+        "lunge": 4.0,
+        "clip": "Sword_Attack",
+        "unblockable": true
+      }
+    ]
+  },
+  "turn": {
+    "guard_hp_frac": 0.2,
+    "guard_min_time": 40.0,
+    "elias_hp_after": 0.45,
+    "skip_after_first": true
+  },
+  "mercy": {
+    "window": 3.0,
+    "strike_hp_frac": 0.3,
+    "wait_hp_frac": 0.5
+  },
+  "phase2": {
+    "deflect_light": 0.0,
+    "deflect_heavy": 0.0,
+    "speed": 2.1,
+    "cooldown": 0.95,
+    "anim_speed": 0.82,
+    "yield_frac": 0.0,
+    "attacks": [
+      {
+        "name": "lefthand_cut",
+        "windup": 0.62,
+        "active": 0.2,
+        "recover": 0.9,
+        "dmg": 1.0,
+        "reach": 2.0,
+        "lunge": 3.0,
+        "clip": "Sword_Attack"
+      },
+      {
+        "name": "desperate_lunge",
+        "windup": 0.8,
+        "active": 0.24,
+        "recover": 1.2,
+        "dmg": 2.0,
+        "reach": 2.8,
+        "lunge": 8.0,
+        "clip": "Sword_Attack",
+        "unblockable": true
+      },
+      {
+        "name": "grapple",
+        "windup": 0.7,
+        "active": 0.2,
+        "recover": 1.0,
+        "dmg": 1.0,
+        "reach": 1.5,
+        "lunge": 6.0,
+        "clip": "Punch_Cross",
+        "pull": true
+      }
+    ]
+  }
+}

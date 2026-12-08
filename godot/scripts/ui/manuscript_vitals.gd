@@ -4,8 +4,9 @@ extends Control
 ## with pointed caps; MERCY dress: gilded rosette, ultramarine ground, plain Latin cross crest, lead
 ## pilgrim ampullae). Animated: damage = white flash + shake + a pale "drain" segment that catches up
 ## after a beat; heal = gold leading-edge glow filling forward; low health = slow vermilion pulse;
-## the medallion face swaps to a pained expression briefly when hurt. No numbers on screen.
-## API kept: set_values(hp, max_hp, stamina, flasks, max_flasks).
+## the medallion face follows Elias's health tier and moral look (EliasFaces: hud/<path>/<tier>.png,
+## cross-faded ~0.25 s) and flashes the tier's _ouch frame for ~0.35 s on every hit (shake + red tint fade).
+## No numbers on screen. API kept: set_values(hp, max_hp, stamina, flasks, max_flasks).
 
 const BAR_X := 168.0
 const HP_Y := 52.0
@@ -31,15 +32,45 @@ var flask_pop := [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
 var _drain_wait := 0.0
 var _t := 0.0
 var _seen := false
-var face: TextureRect
+var face: TextureRect      ## front face layer (fades in on a change)
+var face_b: TextureRect    ## previous face, under `face` while cross-fading
 var over: Control
-var _face_tex: Texture2D
-var _hurt_tex: Texture2D
-var _hurt_t := 0.0
+var path_override := ""    ## tests / photo mode: force a moral look ("light", "neutral", "dark", "penitent")
+var face_path := ""        ## resource path of the face currently shown
+var _face_key := ""         ## avoid resource filesystem probes every HUD frame
+var face_tier := "healthy"
+var face_look := "neutral"
+var _ouch_t := 0.0
+var _ouch_new := false
+var _tint := 0.0
+var _xfade := 1.0
+var _look_poll := 0.0
+var _tex_cache := {}
+var _health_source: Node
+
+
+func bind_health_source(source: Node) -> void:
+	if source == _health_source:
+		return
+	if is_instance_valid(_health_source) and _health_source.is_connected("hp_changed", _on_hp_changed):
+		_health_source.disconnect("hp_changed", _on_hp_changed)
+	_health_source = source
+	if is_instance_valid(source) and source.has_signal("hp_changed"):
+		source.connect("hp_changed", _on_hp_changed)
+		_on_hp_changed(float(source.get("hp")), float(source.get("max_hp")))
+
+
+func _on_hp_changed(value: float, maximum: float) -> void:
+	set_values(value, maximum, stamina, flasks, max_flasks)
+
+const OUCH_TIME := 0.35
+const XFADE_TIME := 0.25
+const TINT_TIME := 0.5
 
 const CIRCLE_SHADER := """
 shader_type canvas_item;
 uniform float hurt = 0.0;
+uniform float fade = 1.0;
 void fragment() {
 	vec2 d = UV - vec2(0.5);
 	float r = length(d);
@@ -49,7 +80,7 @@ void fragment() {
 	c.rgb *= mix(0.55, 1.0, vign);
 	vec3 ground = mix(vec3(0.05, 0.09, 0.22), vec3(0.02, 0.03, 0.08), r * 2.0);
 	c.rgb = mix(ground, c.rgb, c.a);
-	COLOR = vec4(c.rgb, smoothstep(0.5, 0.485, r));
+	COLOR = vec4(c.rgb, smoothstep(0.5, 0.485, r) * fade);
 }
 """
 
@@ -61,24 +92,17 @@ func _init() -> void:
 
 
 func _ready() -> void:
-	face = TextureRect.new()
-	face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	face.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	face.size = Vector2(MEDAL_R, MEDAL_R) * 2.0 * 0.86
-	face.position = MEDAL_C - face.size * 0.5
-	face.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var sm := ShaderMaterial.new()
 	var sh := Shader.new()
 	sh.code = CIRCLE_SHADER
-	sm.shader = sh
-	face.material = sm
-	_face_tex = _load_first(["res://assets/portraits/elias/hud.png"])
-	_hurt_tex = _load_first(["res://assets/portraits/elias/hud_hurt.png"])
-	face.texture = _face_tex
+	face_b = _face_rect(sh)
+	face = _face_rect(sh)
+	face_b.visible = false
+	_update_face(0.0, true)
 	over = _Over.new()
 	over.vitals = self
 	over.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(over)     # bars + rosette drawn here (under the face)
+	add_child(face_b)
 	add_child(face)
 	var ring := _Ring.new()
 	ring.vitals = self
@@ -86,11 +110,63 @@ func _ready() -> void:
 	add_child(ring)     # ring + crest drawn over the face
 
 
-func _load_first(paths: Array) -> Texture2D:
-	for p in paths:
-		if ResourceLoader.exists(p):
-			return load(p)
-	return null
+func _face_rect(sh: Shader) -> TextureRect:
+	var r := TextureRect.new()
+	r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	r.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	r.size = Vector2(MEDAL_R, MEDAL_R) * 2.0 * 0.86
+	r.position = MEDAL_C - r.size * 0.5
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var sm := ShaderMaterial.new()
+	sm.shader = sh
+	r.material = sm
+	return r
+
+
+func _tex(path: String) -> Texture2D:
+	if path == "":
+		return null
+	if not _tex_cache.has(path):
+		_tex_cache[path] = load(path) if ResourceLoader.exists(path) else null
+	return _tex_cache[path]
+
+
+func showing_ouch() -> bool:
+	return _ouch_t > 0.0
+
+
+## Picks the face for the current tier / look / hit state. Ouch frames snap in (a hit is instant);
+## tier and look changes, and the return from an ouch, cross-fade over XFADE_TIME.
+func _update_face(delta: float, force_look := false) -> void:
+	if face == null:
+		return
+	_look_poll -= delta
+	if force_look or _look_poll <= 0.0 or path_override != "":
+		_look_poll = 0.5
+		face_look = path_override if path_override != "" else EliasFaces.current_path()
+	if _ouch_t > 0.0 and not _ouch_new:
+		_ouch_t = maxf(0.0, _ouch_t - delta)
+	face_tier = EliasFaces.tier_for(hp)
+	var key := "%s|%s|%s|%s" % [EliasFaces.root, face_look, face_tier, _ouch_t > 0.0]
+	var want := face_path
+	if key != _face_key:
+		_face_key = key
+		want = EliasFaces.resolve(face_look, face_tier, _ouch_t > 0.0)
+	if want != face_path:
+		var snap := _ouch_new
+		face_b.texture = face.texture
+		face.texture = _tex(want)
+		face_path = want
+		_xfade = 1.0 if (snap or face_b.texture == null) else 0.0
+	_ouch_new = false
+	_xfade = minf(1.0, _xfade + delta / XFADE_TIME) if delta > 0.0 else _xfade
+	face_b.visible = _xfade < 1.0 and face_b.texture != null
+	var tint := maxf(flash, _tint * 0.6)
+	for r in [face, face_b]:
+		r.position = MEDAL_C - r.size * 0.5 + _shake_off()
+		var m := r.material as ShaderMaterial
+		m.set_shader_parameter("hurt", tint)
+		m.set_shader_parameter("fade", _xfade if r == face else 1.0)
 
 
 func set_values(p_hp: float, p_max: float, p_stam: float, p_flasks: int, p_max_flasks: int) -> void:
@@ -111,15 +187,16 @@ func set_values(p_hp: float, p_max: float, p_stam: float, p_flasks: int, p_max_f
 		flask_pop[p_flasks] = 1.0
 	flasks = p_flasks
 	max_flasks = p_max_flasks
+	_update_face(0.0)
 
 
 func damage_fx(amount: float) -> void:
 	flash = 1.0
 	shake = clampf(0.35 + amount * 4.0, 0.35, 1.0)
 	_drain_wait = 0.45
-	if face and _hurt_tex:
-		face.texture = _hurt_tex
-		_hurt_t = 0.9
+	_ouch_t = OUCH_TIME
+	_ouch_new = true
+	_tint = 1.0
 
 
 func _process(delta: float) -> void:
@@ -140,13 +217,8 @@ func _process(delta: float) -> void:
 	if hp_drain < hp_fill:
 		hp_drain = hp_fill
 	stamina_shown = move_toward(stamina_shown, stamina, delta * 2.5)
-	if _hurt_t > 0.0:
-		_hurt_t -= delta
-		if _hurt_t <= 0.0:
-			face.texture = _face_tex
-	if face:
-		face.position = MEDAL_C - face.size * 0.5 + _shake_off()
-		(face.material as ShaderMaterial).set_shader_parameter("hurt", maxf(flash, clampf(_hurt_t, 0, 1) * 0.5))
+	_tint = maxf(0.0, _tint - delta / TINT_TIME)
+	_update_face(delta)
 	for c in get_children():
 		if c is _Over or c is _Ring:
 			c.queue_redraw()

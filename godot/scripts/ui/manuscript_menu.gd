@@ -211,7 +211,7 @@ func _lore_page() -> void:
 	_text("Fabula · The story of MERCY", Vector2(70, 20), 1400, 48, "display", MercyUI.GOLD)
 	_text("These events and characters belong to the game's fiction.", Vector2(70, 100), 1370, 28, "italic")
 	_text("The armed pilgrim", Vector2(70, 200), 900, 37, "sc", MercyUI.GOLD_HI)
-	_text("Elias carries a pilgrim's staff. At the castle he meets Tomas; the road ahead leads toward Rome.", Vector2(70, 265), 950, 33)
+	_text("1295: a boy with a pilgrim's staff keeps vigil with his father and sister. Five years later he comes home with his father's sword, and the road leads to Rome.", Vector2(70, 265), 950, 33)
 	var codex: Array = SaveSystem.state.get("progression", {}).get("codex", [])
 	if "lore:larva_banished" in codex:
 		_text("The larva was driven out, not killed. A demon is a fallen spirit; victory over a manifestation is not its annihilation.", Vector2(70, 435), 950, 31)
@@ -243,7 +243,7 @@ func _system_page() -> void:
 	v.add_child(title)
 	_text("Controls", Vector2(860, 20), 600, 36, "sc", MercyUI.GOLD)
 	var y := 95.0
-	for line in ["{move} move     {jump} jump", "{attack} strike     {heavy} heavy", "{guard} guard     {roll} evade", "{pray} pray / spare (hold)", "{interact} bind (hold, needs cord)", "{holy_water} holy water"]:
+	for line in ["{move} move     {jump} jump", "{attack} strike     {heavy} heavy", "{guard} buckler block / deflect     {roll} evade", "{pray} pray / spare (hold)", "{interact} bind (hold, needs cord)", "{holy_water} holy water"]:
 		var prompt := PromptRow.new()
 		prompt.alignment = BoxContainer.ALIGNMENT_BEGIN
 		prompt.position = Vector2(860, y)

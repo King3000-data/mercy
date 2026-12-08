@@ -1,0 +1,167 @@
+{
+  "age": "young",
+  "year": 1295,
+  "count": 32,
+  "images": [
+    {
+      "name": "dark_critical",
+      "file": "assets/portraits/elias/hud/young/dark/critical.png",
+      "sha256": "19e423db0205670950342021d8a83761f911d004c2fa594f8873891ca810db20"
+    },
+    {
+      "name": "dark_critical_ouch",
+      "file": "assets/portraits/elias/hud/young/dark/critical_ouch.png",
+      "sha256": "8b1312db28349869c7d17aed3b442c0f3889fb4b4d5070b76aaffbb5b8055b72"
+    },
+    {
+      "name": "dark_distressed",
+      "file": "assets/portraits/elias/hud/young/dark/distressed.png",
+      "sha256": "52b6a44192b977f31e1302c8b3325d6dd0c502959f6616d3a7da1e9ff4363ca2"
+    },
+    {
+      "name": "dark_distressed_ouch",
+      "file": "assets/portraits/elias/hud/young/dark/distressed_ouch.png",
+      "sha256": "8d34f5fee3e0e0d980538e9ebcd6889633a0d2493f0a3006d6336cf0ac79bdd5"
+    },
+    {
+      "name": "dark_healthy",
+      "file": "assets/portraits/elias/hud/young/dark/healthy.png",
+      "sha256": "e5138ad3756066ff299fa855908ee2948906ab07adb1cbeee636c086c855c790"
+    },
+    {
+      "name": "dark_healthy_ouch",
+      "file": "assets/portraits/elias/hud/young/dark/healthy_ouch.png",
+      "sha256": "297a3cd7a34a51ee076b3771480d98f0ceb1402230bcf715ac8ac314f4412853"
+    },
+    {
+      "name": "dark_strained",
+      "file": "assets/portraits/elias/hud/young/dark/strained.png",
+      "sha256": "4b0616b92932f406662c417b02e2e8abb1bc4a26bf9e9a6ce656812fb547d2a8"
+    },
+    {
+      "name": "dark_strained_ouch",
+      "file": "assets/portraits/elias/hud/young/dark/strained_ouch.png",
+      "sha256": "a47bb95429418750041802c70d5635b1da461385a62c3f0a255a72505d2202d1"
+    },
+    {
+      "name": "light_critical",
+      "file": "assets/portraits/elias/hud/young/light/critical.png",
+      "sha256": "23632fe907749b18b98af79a222af3432f262f7decffbb4e29db2e97e6bf5f26"
+    },
+    {
+      "name": "light_critical_ouch",
+      "file": "assets/portraits/elias/hud/young/light/critical_ouch.png",
+      "sha256": "2babd1fbf0aa3dc68a9a1c01d82c3eb80f4cac193f5c5613f9cb61ca7b1cfe3f"
+    },
+    {
+      "name": "light_distressed",
+      "file": "assets/portraits/elias/hud/young/light/distressed.png",
+      "sha256": "a3403cd54396de8ee63a7a0dce4e3a9aceae951cf7eda4787b08c1f232f87bb0"
+    },
+    {
+      "name": "light_distressed_ouch",
+      "file": "assets/portraits/elias/hud/young/light/distressed_ouch.png",
+      "sha256": "af4604ebe14f56317b53cc99207e3749a02dfc2230e5daba1a394a6aeed6432e"
+    },
+    {
+      "name": "light_healthy",
+      "file": "assets/portraits/elias/hud/young/light/healthy.png",
+      "sha256": "d76fa92cb1fe780e103f4fec644f2a607621d407578a80e49ff0fb3819b295d6"
+    },
+    {
+      "name": "light_healthy_ouch",
+      "file": "assets/portraits/elias/hud/young/light/healthy_ouch.png",
+      "sha256": "8dbb569db39c7d178c0c40e13433a60bb0f9d199db276a8ba836c646b11910ab"
+    },
+    {
+      "name": "light_strained",
+      "file": "assets/portraits/elias/hud/young/light/strained.png",
+      "sha256": "a081fe64363f36356a91a74be00291712c1d9bb45d117ed893b29422388def2e"
+    },
+    {
+      "name": "light_strained_ouch",
+      "file": "assets/portraits/elias/hud/young/light/strained_ouch.png",
+      "sha256": "82b59cf9d3089ee57e75e9cdf122f0cfe9658d02f7760e63985349f87eec01ce"
+    },
+    {
+      "name": "neutral_critical",
+      "file": "assets/portraits/elias/hud/young/neutral/critical.png",
+      "sha256": "a5f0ee5328cf225c85b42458e443d253ebaa8b3a651f630ed06b6ce0ba43f7d7"
+    },
+    {
+      "name": "neutral_critical_ouch",
+      "file": "assets/portraits/elias/hud/young/neutral/critical_ouch.png",
+      "sha256": "e158971fc415356dc8796a708f16c897df9186d4e0c5cbcaf5213f0e06698533"
+    },
+    {
+      "name": "neutral_distressed",
+      "file": "assets/portraits/elias/hud/young/neutral/distressed.png",
+      "sha256": "6fa99937eff8394056a2e859a1728e4bdcc38b2b4e17a590e8d9b3c725088969"
+    },
+    {
+      "name": "neutral_distressed_ouch",
+      "file": "assets/portraits/elias/hud/young/neutral/distressed_ouch.png",
+      "sha256": "9a5af78c194cc224867306a99b671d3422ec991a79564f4efd45a8d2c7e46539"
+    },
+    {
+      "name": "neutral_healthy",
+      "file": "assets/portraits/elias/hud/young/neutral/healthy.png",
+      "sha256": "9bf77e593c103ab12b71dbd4635829b0f95f5532ab45201d58ef368a99247c19"
+    },
+    {
+      "name": "neutral_healthy_ouch",
+      "file": "assets/portraits/elias/hud/young/neutral/healthy_ouch.png",
+      "sha256": "18d74ad9efeedf14af5a61043214619e8d48d02388e53830438be4021563d476"
+    },
+    {
+      "name": "neutral_strained",
+      "file": "assets/portraits/elias/hud/young/neutral/strained.png",
+      "sha256": "86be680a180523b4cf3bb6916ef589f666fe6b7b5cfd9275375595f2d0125399"
+    },
+    {
+      "name": "neutral_strained_ouch",
+      "file": "assets/portraits/elias/hud/young/neutral/strained_ouch.png",
+      "sha256": "95131885af144c5c6eac7f39eabba9217895b4d083382bfd0d2ac4fc7a71c49e"
+    },
+    {
+      "name": "penitent_critical",
+      "file": "assets/portraits/elias/hud/young/penitent/critical.png",
+      "sha256": "470118db22970c9f73bc18af8ee0611b642c5b5d575f2b330f1f976dc81dcdb5"
+    },
+    {
+      "name": "penitent_critical_ouch",
+      "file": "assets/portraits/elias/hud/young/penitent/critical_ouch.png",
+      "sha256": "677dc3865335683438785e25882835edb1a242d76dab481e90acf40e4090b27c"
+    },
+    {
+      "name": "penitent_distressed",
+      "file": "assets/portraits/elias/hud/young/penitent/distressed.png",
+      "sha256": "97e0065aeb1049c2b332087bd97ba3a938b113d55a5437df72f4dde0ba30cdd3"
+    },
+    {
+      "name": "penitent_distressed_ouch",
+      "file": "assets/portraits/elias/hud/young/penitent/distressed_ouch.png",
+      "sha256": "0bbf3683be54a2024b7185d1670c26a85b94670061df499d1bb421bc6d4fdaa5"
+    },
+    {
+      "name": "penitent_healthy",
+      "file": "assets/portraits/elias/hud/young/penitent/healthy.png",
+      "sha256": "4c9abd7692bdec3c4ca49503507a454d2a93356d1f1551320b4cc84a888ca7fa"
+    },
+    {
+      "name": "penitent_healthy_ouch",
+      "file": "assets/portraits/elias/hud/young/penitent/healthy_ouch.png",
+      "sha256": "fbf50f67939dbb65fc69a736f2d990af10d50c5b1df1f31fbf634e117ec1db8a"
+    },
+    {
+      "name": "penitent_strained",
+      "file": "assets/portraits/elias/hud/young/penitent/strained.png",
+      "sha256": "e6d77887b9abd12b80d8f4edaccb524bf50426576acd1bad3275e476b0fbe2d3"
+    },
+    {
+      "name": "penitent_strained_ouch",
+      "file": "assets/portraits/elias/hud/young/penitent/strained_ouch.png",
+      "sha256": "9b6507c2e3d3ada0604c20555920fa8fc11e13382d41fce1e5d6140195c4e440"
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 {
  "character": "mira",
- "height_m": 1.311,
+ "height_m": 1.13,
  "bones": [
   "Root",
   "pelvis",
@@ -59,7 +59,7 @@
  "meshes": {
   "mira_body": {
    "material": "skin_mira",
-   "tris": 10796
+   "tris": 10280
   },
   "mira_hair": {
    "material": "hair_mira_hair",
@@ -79,35 +79,31 @@
   },
   "mira_shift": {
    "material": "cloth_mira_shift.001",
-   "tris": 64
+   "tris": 68
   },
   "mira_dress": {
    "material": "cloth_mira_dress.001",
-   "tris": 2292
+   "tris": 2464
   },
-  "mira_dress_skirt": {
-   "material": "cloth_mira_dress_skirt.001",
-   "tris": 1296
+  "mira_dress_lower": {
+   "material": "cloth_mira_dress_lower.001",
+   "tris": 2880
   },
   "mira_hose": {
    "material": "cloth_mira_hose.001",
-   "tris": 1496
+   "tris": 1136
   },
   "mira_shoes": {
-   "material": "leather_mira_shoes.001",
-   "tris": 792
+   "material": "cloth_mira_shoes.001",
+   "tris": 4368
   },
-  "mira_hem_band": {
-   "material": "cloth_mira_hem_band.001",
-   "tris": 172
-  },
-  "mira_apron": {
-   "material": "cloth_mira_apron.001",
-   "tris": 1560
-  },
-  "mira_apron_tie": {
-   "material": "cloth_mira_apron_tie.001",
+  "mira_belt": {
+   "material": "leather_mira_belt.001",
    "tris": 384
+  },
+  "mira_belt_end": {
+   "material": "leather_mira_belt_end.001",
+   "tris": 124
   },
   "mira_keepsake": {
    "material": "cloth_mira_keepsake.001",
@@ -119,6 +115,6 @@
   }
  },
  "tris": {
-  "LOD0": 27382
+  "LOD0": 30234
  }
 }

@@ -158,3 +158,9 @@ Codes: **[C]** combat, **[E]** exploration, **[M]** moral beat (named record), *
 
 ## Sources
 See 01, 06, 09, 12, 13. Abbadia a Isola: Wikipedia "Abbadia a Isola" (11th-c. abbey on the Via Francigena). Monteriggioni: it.wikipedia "Monteriggioni"; comune.monteriggioni.si.it (history: 1214–19, Guelfo da Porcari, carbonaie, portcullises); museisenesi.org; sienatoscana.it (gates: Porta Franca/Romea, Porta Fiorentina/San Giovanni).
+
+
+## Addendum (v0.5 build, 2026-12-08): what the Windows demo actually contains
+- The demo is the **1295 prologue only**: the church vigil, then the chase through the town to the gate (Option A). It is not the prologue plus Act 1.
+- The gate boss is Corrado in the redesigned two-phase form with THE TURN, Nuccio and the mercy beat (see 06 §1a-bis).
+- The end card is "Five years later." (`story_dates.json` → `time_skip.card`).

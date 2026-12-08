@@ -27,18 +27,23 @@ def hx(h):
 
 INK = hx("#1a1018")
 # palette (matches elias_design.C / turnaround concept)
+# FACE AGE ON HOLD (Jared may make Elias older, with a beard): YOUTH=False keeps the original weathered,
+# stubbled face; YOUTH=True is the 16-year-old pass (no stubble, light brows, no fold lines, soft sockets).
+YOUTH = True   # canon: demo = 1295 prologue, Elias 16, beardless (model_target_approved.png)
+
 PAL = {
-    "cloak": (hx("#3b5a93"), hx("#2a3f74"), hx("#1b2652"), hx("#6688c2")),
+    "cloak": (hx("#33406a"), hx("#262f50"), hx("#181d33"), hx("#4c5f86")),
     "lining": (hx("#b8a684"), hx("#857356"), hx("#5e5040"), hx("#d6c7a2")),
-    "tunic": (hx("#7c4c30"), hx("#5a3422"), hx("#3e2318"), hx("#9a6440")),
-    "shirt": (hx("#e2d9c4"), hx("#b3a891"), hx("#857b69"), hx("#f4eedd")),
-    "hose": (hx("#4d4938"), hx("#36332a"), hx("#24221c"), hx("#6c6751")),
-    "leather": (hx("#58361f"), hx("#3a2315"), hx("#24150d"), hx("#84573a")),
+    "tunic": (hx("#9a4128"), hx("#73301d"), hx("#4a1f15"), hx("#b04d2f")),
+    "sleeve": (hx("#6f5a38"), hx("#544328"), hx("#3a2e1b"), hx("#8c774c")),
+    "shirt": (hx("#7a482f"), hx("#5c3522"), hx("#3e2317"), hx("#965a3a")),
+    "hose": (hx("#5a3524"), hx("#43271a"), hx("#2c1911"), hx("#734632")),
+    "leather": (hx("#6e462e"), hx("#4e311f"), hx("#311e13"), hx("#8f5f3f")),
     "leather_lt": (hx("#7a5033"), hx("#56351f"), hx("#382213"), hx("#a3714a")),
     "metal": (hx("#a29a88"), hx("#6c6658"), hx("#45413a"), hx("#e0d9c4")),
     "wood": (hx("#8a6a44"), hx("#5e472d"), hx("#3d2e1d"), hx("#b08a5a")),
-    "skin": (hx("#dca47e"), hx("#b07560"), hx("#7c4a43"), hx("#f3cba4")),
-    "hair": (hx("#2a2124"), hx("#1a1418"), hx("#0f0c10"), hx("#4c4a5e")),
+    "skin": (hx("#d9a07c"), hx("#b47657"), hx("#7e4c38"), hx("#ecbb95")),
+    "hair": (hx("#4a2f1e"), hx("#33201a"), hx("#1f140f"), hx("#7a5638")),
     "garter": (hx("#6b2c25"), hx("#4a1d19"), hx("#301210"), hx("#8e4234")),
     "mail": (hx("#8a8a86"), hx("#5a5a58"), hx("#383838"), hx("#c8c8c0")),
     "gambeson": (hx("#b9a27a"), hx("#8a7656"), hx("#5e4f3a"), hx("#d8c49a")),
@@ -54,7 +59,7 @@ OBJ = {
     "elias_tunic_skirt": ("tunic", "skirt", 1024), "elias_tunic_skirt_surcoated": ("tunic", "skirt", 512),
     "elias_shirt": ("shirt", "plain", 256), "elias_shirt_tunic": ("shirt", "plain", 256),
     "elias_hose": ("hose", "hose", 1024),
-    "elias_garter_l": ("garter", "strap", 256), "elias_garter_r": ("garter", "strap", 256),
+    "elias_garter_l": ("leather", "strap", 256), "elias_garter_r": ("leather", "strap", 256),
     "elias_shoes": ("leather", "leather", 512), "elias_boots": ("leather", "leather", 1024),
     "elias_belt": ("leather", "strap", 512), "elias_swordbelt_tunic": ("leather", "strap", 512),
     "elias_swordbelt_armour": ("leather", "strap", 512), "elias_satchel_strap": ("leather_lt", "strap", 512),
@@ -198,7 +203,7 @@ def paint_cloak(pt, pal):
     pt.fill(pal[0])
     pt.streaks(0.07, (70, 70, 6))
     # heavy wool: fewer, deeper folds; big shadow masses, crisp ink in every valley
-    p_pleats(pt, pal, axis=(0.0, 0.05), k=7, z_top=1.40, z_bot=0.36, fan=1.3, ink_mm=8.0, seed=10)
+    p_pleats(pt, pal, axis=(0.0, 0.05), k=4, z_top=1.40, z_bot=0.36, fan=1.0, ink_mm=3.0, seed=10, hi=False)
     P, N = pt.P, pt.N
     # shoulder/collar mass shadow under the hood roll, back-side shadow plane
     pt.lay(pt.brushy(P[..., 2] - 1.36, 0.0, seed=21) * (P[..., 1] > -0.05), pal[1], 0.8)
@@ -206,7 +211,7 @@ def paint_cloak(pt, pal):
     # shoulder highlight shelf (light from upper left)
     pt.lay(pt.brushy(N[..., 2] * 0.9 + N[..., 0] * 0.3, 0.55, seed=23) * ss(1.25, 1.35, P[..., 2]), pal[3], 0.8)
     worn_hem(pt, pal, float(np.percentile(P[..., 2][pt.M], 1)), seed=24)
-    pt.ink_edges(pt.boundary(), 6.0)
+    pt.ink_edges(pt.boundary(), 9.0)          # dark ink hem (target)
     pt.grain()
 
 
@@ -253,6 +258,9 @@ def paint_tunic(pt, pal):
     pt.lay(pt.brushy(-g, 0.85, seed=39) * gath * ss(1.06, 1.0, P[..., 2]), dp, 0.9)
     pt.ink_field((np.arcsin(np.clip(-g, -1, 1)) - np.pi / 2) / 22 * 0.2, 2.4, gath * ss(1.075, 1.0, P[..., 2]))
     pt.lay(pt.brushy(g, 0.8, seed=40) * gath, li, 0.6)
+    # forearms: olive-brown under-sleeves (bible) - recolour the painted red shading so folds/creases carry over
+    fore = ss(0.27, 0.30, ax)[..., None] * pt.M[..., None]
+    pt.img = pt.img * (1 - fore) + pt.img * (PAL["sleeve"][0] / base) * fore
     # cuff wear: rubbed-pale band + frayed ink at the wrists
     amax = float(np.percentile(ax[pt.M], 99.5))
     cuff = ss(amax - 0.045, amax - 0.03, ax)
@@ -401,11 +409,67 @@ def paint_hair(pt, pal):
     pt.M[:] = True
 
 
+
+# ------------------------------------------------------------------ painted face from the approved target
+# BC faces are painted, not shaded: the approved target face (docs/character-bible/elias/model_target_approved.png)
+# is frontalised (its near, lit half mirrored about the nose line - the drawing is a 3/4 view) and projected onto
+# the head front and the eyeballs through world (x, z). Landmarks (target px): eyes (488,108)/(537,110), nose
+# bridge x 512, mouth y 154; model: eyes x +-0.0325 z 1.5992, mouth z 1.513.
+PROJECT_TARGET = True
+_TGT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../../../../docs/character-bible/elias/model_target_approved.png"))
+T_MID, T_EYE_X, T_EYE_Y, T_MOUTH_Y = 512.0, 488.0, 108.5, 154.0
+M_EYE_X, M_EYE_Z, M_MOUTH_Z = 0.0325, 1.5992, 1.513
+_tgt_cache = {}
+
+
+def target_face(P):
+    """(rgb, ok) sampled from the frontalised target for world points P (..., 3)."""
+    if "img" not in _tgt_cache:
+        im = cv2.imread(_TGT, cv2.IMREAD_COLOR)[..., ::-1].astype(np.float32) / 255.0
+        _tgt_cache["img"] = np.ascontiguousarray(im)
+    im = _tgt_cache["img"]
+    sx = (T_MID - T_EYE_X) / M_EYE_X               # px per metre, horizontal
+    sz = (T_MOUTH_Y - T_EYE_Y) / (M_EYE_Z - M_MOUTH_Z)
+    mx = (T_MID - np.abs(P[..., 0]) * sx).astype(np.float32)
+    # piecewise vertical map: hairline, brow, eye, mouth, chin of the drawing onto the head's own features
+    my = np.interp(-P[..., 2], [-1.70, -1.645, -1.6125, -M_EYE_Z, -1.541, -M_MOUTH_Z, -1.474, -1.40],
+                   [8.0, 62.0, 95.0, T_EYE_Y, 134.0, T_MOUTH_Y, 187.0, 260.0]).astype(np.float32)
+    del sz
+    rgb = cv2.remap(im, mx, my, cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
+    return np.clip(rgb, 0, 1)
+
+
+def face_oval(P):
+    """soft mask over the painted features: brows to chin, cheek to cheek"""
+    d = (P[..., 0] / 0.060) ** 2 + ((P[..., 2] - 1.560) / np.where(P[..., 2] > 1.560, 0.080, 0.075)) ** 2
+    return np.clip((1.0 - d) / 0.25, 0.0, 1.0)
+
+
+def project_face(pt, front):
+    rgb = target_face(pt.P)
+    # colour-match the drawing's cheek to this skin base so the oval edge disappears
+    cheek = target_face(np.array([[[0.045, -0.1, 1.570]]], np.float32))[0, 0]
+    base = pt.img[(front > 0.9)].mean(axis=0) if (front > 0.9).any() else cheek
+    rgb = np.clip(rgb * (base / np.maximum(cheek, 1e-3)) ** 0.6, 0, 1)
+    a = (face_oval(pt.P) * front)[..., None]
+    pt.img = pt.img * (1 - a) + rgb * a
+
 def paint_eyes(pt, pal, look=(0.0, 0.0)):
     """Eyeballs: warm white, big dark iris facing forward (-Y), pupil, lid shadow across the top."""
     P = pt.P
     white = hx("#e9dccb")
     pt.fill(white)
+    if PROJECT_TARGET:   # the eyeballs carry the drawing's painted iris, catchlight and lid ink
+        front = (P[..., 1] < -0.14).astype(np.float32)
+        a_ = front[..., None]
+        rgb = target_face(P)
+        lum = rgb.mean(-1, keepdims=True)
+        # only the drawing's iris/pupil lands on the eyeball; its lid ink + shadow stay on the skin, otherwise the
+        # two stack into "sunglasses" at gameplay size (ortho review)
+        iris = np.clip((0.30 - lum) / 0.08, 0, 1)
+        rgb = white * (1 - iris) + rgb * iris
+        pt.img = pt.img * (1 - a_) + rgb * a_
+        return
     for sg in (-1, 1):
         c = np.array([sg * 0.0325 + look[0], 1.5992 + look[1]], np.float32)
         side = (P[..., 0] * sg > 0)
@@ -484,7 +548,7 @@ def draw_face(expr="neutral"):
         # brows: heavy, low and straight (determined); inner end lower/knit in anger
         bi, bo = 1.6130 + e["bi"], 1.6150 + e["bo"]
         fstroke(ink, [(sg * 0.011, bi - 0.0015), (sg * 0.026, bi + 0.0015), (sg * 0.044, bo + 0.0005), (sg * 0.057, bo - 0.0035)],
-                8.5, 8.0, 2.5)
+                *((7.5, 7.0, 2.5) if YOUTH else (11.0, 10.5, 3.5)))
         # upper lid: heavy, nearly straight ink (narrowed, steady gaze); lower lid: short thin line
         lz = 1.6050 - e["lid"]
         fstroke(ink, [(ex - sg * 0.0165, 1.6000), (ex - sg * 0.008, lz), (ex + sg * 0.006, lz),
@@ -496,10 +560,15 @@ def draw_face(expr="neutral"):
                      (sg * 0.02, 1.604)])
         # cheekbone: one crisp ink accent under the bone instead of a painted plane (planes fought the cel light
         # and read as blotches in game); the shader supplies the light/shadow bands
-        fstroke(ink, [(sg * 0.050, 1.566), (sg * 0.058, 1.556), (sg * 0.062, 1.544)], 0.3, 1.1, 0.3, 0.55)
+        fstroke(ink, [(sg * 0.050, 1.566), (sg * 0.058, 1.556), (sg * 0.062, 1.544)], 0.3, 1.0 if YOUTH else 1.1, 0.3,
+                0.25 if YOUTH else 0.55)
         # nasolabial fold
-        fstroke(ink, [(sg * 0.017, 1.545), (sg * 0.023, 1.534), (sg * 0.024, 1.526)], 0.3, 1.2 + e["knit"] * 1.2, 0.3,
-                0.45 + 0.4 * e["knit"])
+        if YOUTH and e["knit"] > 0:   # youthful: the fold only appears when the face is strained
+            fstroke(ink, [(sg * 0.017, 1.545), (sg * 0.023, 1.534), (sg * 0.024, 1.526)], 0.3, 1.2 * e["knit"], 0.3,
+                    0.5 * e["knit"])
+        elif not YOUTH:
+            fstroke(ink, [(sg * 0.017, 1.545), (sg * 0.023, 1.534), (sg * 0.024, 1.526)], 0.3, 1.2 + e["knit"] * 1.2, 0.3,
+                    0.45 + 0.4 * e["knit"])
     # brow-ridge: shadow tucked just under each brow (masculine, BC-style), not a forehead band
     for sg in (-1, 1):
         fshape(shd, [(sg * 0.010, 1.6085), (sg * 0.03, 1.6125), (sg * 0.052, 1.6115), (sg * 0.05, 1.6065),
@@ -522,12 +591,16 @@ def draw_face(expr="neutral"):
     fstroke(ink, [(-0.007, 1.5030 - mo), (0.007, 1.5030 - mo)], 0.3, 1.0, 0.3, 0.5)
     fshape(lip, [(-0.011, 1.5095 - mo), (0.011, 1.5095 - mo), (0.007, 1.5045 - mo), (-0.007, 1.5045 - mo)])
     # chin cleft shadow + jaw shadow under the chin
-    fstroke(ink, [(-0.006, 1.484), (0.0, 1.481), (0.006, 1.484)], 0.3, 1.2, 0.3, 0.6)
+    if not YOUTH:
+        fstroke(ink, [(-0.006, 1.484), (0.0, 1.481), (0.006, 1.484)], 0.3, 1.2, 0.3, 0.6)
     fshape(shd, [(-0.06, 1.505), (-0.03, 1.47), (0.03, 1.47), (0.06, 1.505), (0.075, 1.53), (0.074, 1.47), (-0.074, 1.47),
                  (-0.075, 1.53)])
     # stubble field (jaw line + chin, not the cheeks): crisp-edged so it reads as a painted shape, not a smear
-    fshape(stb, [(-0.066, 1.522), (-0.03, 1.506), (-0.022, 1.522), (0.022, 1.522), (0.03, 1.506), (0.066, 1.522),
-                 (0.068, 1.49), (0.03, 1.462), (-0.03, 1.462), (-0.068, 1.49)])
+    fshape(stb, [(-0.074, 1.565), (-0.058, 1.540), (-0.030, 1.508), (-0.024, 1.522), (-0.012, 1.528), (0.0, 1.5265),
+                 (0.012, 1.528), (0.024, 1.522), (0.030, 1.508), (0.058, 1.540), (0.074, 1.565), (0.078, 1.50),
+                 (0.03, 1.462), (-0.03, 1.462), (-0.078, 1.50)])
+    # keep the lips themselves clear of the beard
+    fshape(stb, [(-0.019, 1.5145), (0.019, 1.5145), (0.010, 1.5035), (-0.010, 1.5035)], 0.0)
     shd[:] = cv2.GaussianBlur(np.clip(shd, 0, 1), (0, 0), 1.2)
     stb[:] = cv2.GaussianBlur(np.clip(stb, 0, 1), (0, 0), 3)
     return np.clip(ink, 0, 1), shd, stb, np.clip(lip, 0, 1)
@@ -559,7 +632,7 @@ def paint_skin(pt, pal, expr="neutral"):
     sideplane = ss(0.75, 0.9, np.abs(N[..., 0])) * head * (P[..., 2] < 1.62)
     pt.lay(sideplane, sh, 0.35)
     # hair line darkening (scalp under hair)
-    scalp = ss(1.66, 1.69, P[..., 2]) + ss(-0.05, 0.02, P[..., 1]) * head * ss(1.54, 1.58, P[..., 2])
+    scalp = ss(1.645, 1.665, P[..., 2]) + ss(-0.05, 0.02, P[..., 1]) * head * ss(1.54, 1.58, P[..., 2])
     pt.lay(np.clip(scalp, 0, 1), pal_hair_scalp, 1.0)
     # hands: knuckle lines and palm-side shade
     hand = ss(0.40, 0.42, np.abs(P[..., 0])) * (1 - head)   # rest-pose hand: |x| 0.42-0.54, z 0.96-1.11
@@ -578,11 +651,32 @@ def paint_skin(pt, pal, expr="neutral"):
     # face
     front = ss(-0.05, -0.35, N[..., 1]) * head * (P[..., 1] < -0.04)
     ink, shd, stb, lip = sample_face(P, front, draw_face(expr))
-    pt.lay(shd, sh, 0.6)
-    pt.lay(stb, hx("#8a6a62"), 0.28)          # even, clean stubble tint on jaw/chin
+    if PROJECT_TARGET:
+        project_face(pt, front)
+        if expr != "neutral":   # expressions: only the strain marks on top of the painted face
+            k = np.zeros((FH, FW), np.float32)
+            e = FACE_EXPR[expr]
+            for sg in (-1, 1):
+                fstroke(k, [(sg * 0.004, 1.612), (sg * 0.006, 1.620)], 0.4, 1.2 * e["knit"], 0.3, 0.8)
+            pt.lay(sample_face(P, front, [k])[0], INK)
+        ear = (np.abs(P[..., 0]) > 0.072) & (P[..., 2] > 1.55) & (P[..., 2] < 1.62) & head.astype(bool)
+        pt.lay(pt.brushy(-np.abs(N[..., 1]), -0.5, seed=114) * ear, dp, 0.6)
+        pt.ink_edges(pt.boundary(), 1.0, col=dp)
+        return
+    pt.lay(shd, dp, 0.5 if YOUTH else 0.75)    # eye sockets, brow ridge, under-nose
+    if not YOUTH:
+        pt.lay(stb, hx("#3a2618"), 0.78)          # short dark stubble beard on jaw/chin (bible + portrait)
+    # sun-weathered warmth across cheeks and nose (portrait), so the face is not one sallow value
+    cheeks = np.zeros((FH, FW), np.float32)
+    for sg in (-1, 1):
+        fshape(cheeks, [(sg * 0.030, 1.585), (sg * 0.058, 1.580), (sg * 0.062, 1.556), (sg * 0.040, 1.548), (sg * 0.026, 1.565)])
+    fshape(cheeks, [(-0.008, 1.575), (0.008, 1.575), (0.012, 1.545), (-0.012, 1.545)])
+    cheeks = cv2.GaussianBlur(cheeks, (0, 0), 6)
+    pt.lay(sample_face(P, front, [cheeks])[0], hx("#b0604a"), 0.2)
     g = cv2.GaussianBlur(np.random.default_rng(115).standard_normal((pt.res, pt.res)).astype(np.float32), (0, 0), 0.6)
     stip = (g > 0.9) * (P[..., 2] > 1.468)
-    pt.lay(stb * stip, hx("#5a4648"), 0.3)    # sparse stipple only
+    if not YOUTH:
+        pt.lay(stb * stip, hx("#5a4648"), 0.3)    # sparse stipple only
     pt.lay(lip, hx("#a5645a") if expr == "neutral" else hx("#efe6d6"), 0.35 if expr == "neutral" else 0.85)
     pt.lay(ink, INK)
     # ears: a crisp inner-ear ink shape on the side planes
@@ -592,7 +686,7 @@ def paint_skin(pt, pal, expr="neutral"):
     pt.grain(0.006)
 
 
-pal_hair_scalp = hx("#2a2124")   # = hair base, so gaps between hair cards read as hair mass, not scalp
+pal_hair_scalp = hx("#3e281e")   # = hair base, so gaps between hair cards read as hair mass, not scalp
 
 PATTERNS = dict(cloak=paint_cloak, hood=paint_hood, tunic=paint_tunic, skirt=paint_skirt, hose=paint_hose, scrip=paint_scrip,
                 leather=paint_leather, strap=paint_strap, plain=paint_plain, beads=paint_beads, metal=paint_metal,

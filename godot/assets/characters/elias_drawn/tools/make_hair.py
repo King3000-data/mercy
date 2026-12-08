@@ -125,32 +125,32 @@ bm = bmesh.new()
 uvl = bm.loops.layers.uv.new("UVMap")
 locks = []   # (dir from C, length, width, flatness, curl, sweep, droop, lift)
 # back: three overlapping rows from the nape up, each row lying on the one below (layered, never bald)
-for row, (zz, L0, lift) in enumerate(((-0.35, 0.075, 0.004), (0.05, 0.10, 0.008), (0.45, 0.11, 0.012),
-                                      (0.8, 0.10, 0.015))):
+for row, (zz, L0, lift) in enumerate(((-0.35, 0.09, 0.006), (0.05, 0.115, 0.012), (0.45, 0.125, 0.017),
+                                      (0.8, 0.115, 0.020))):
     n = 8 - row
     for i in range(n):
         a = math.pi * ((i + 0.5 * (row % 2)) / (n - 1) - 0.5) * 1.05   # stay behind the ears
         d = Vector((math.sin(a) * 0.9, math.cos(a) * 0.9, zz + random.uniform(-0.06, 0.06)))
-        locks.append((d, L0 * random.uniform(0.9, 1.15), random.uniform(0.026, 0.032), 0.38,
-                      random.uniform(0.15, 0.45), math.sin(a) * 0.15, 0.9, lift))
+        locks.append((d, L0 * random.uniform(0.9, 1.15), random.uniform(0.036, 0.044), 0.40,
+                      random.uniform(0.25, 0.55), math.sin(a) * 0.15, 0.9, lift))
 # sides: rooted high over the temple, hanging straight down over the top of the ear
 for sx in (-1, 1):
     # temple lock: covers the temple in front of the ear (no skin wedge between hair and ear)
-    locks.append((Vector((sx * 0.8, -0.62, 0.45)), 0.065, 0.03, 0.36, 0.12, 0.0, 1.0, 0.012))
+    locks.append((Vector((sx * 0.8, -0.62, 0.45)), 0.10, 0.032, 0.38, 0.2, 0.0, 1.0, 0.014))
     for i in range(4):
         d = Vector((sx * 0.85, -0.2 + i * 0.28, 0.6 + random.uniform(-0.05, 0.05)))
-        locks.append((d, random.uniform(0.06, 0.08), random.uniform(0.026, 0.03), 0.36, random.uniform(0.1, 0.3),
-                      0.0, 1.0, 0.010))
+        locks.append((d, random.uniform(0.085, 0.10), random.uniform(0.036, 0.042), 0.38, random.uniform(0.35, 0.6),
+                      0.0, 1.0, 0.016))
 # crown / top: radiate from the whorl, tips lifting (the tousle)
 for i in range(13):
     a = 2 * math.pi * i / 13 + random.uniform(-0.15, 0.15)
     d = Vector((math.sin(a) * 0.5, -math.cos(a) * 0.5 + 0.2, 0.9))
-    locks.append((d, random.uniform(0.075, 0.10), random.uniform(0.026, 0.032), 0.38, random.uniform(0.35, 0.8),
-                  random.uniform(0.0, 0.25), 0.3, 0.014))
+    locks.append((d, random.uniform(0.10, 0.13), random.uniform(0.036, 0.043), 0.40, random.uniform(0.4, 0.8),
+                  random.uniform(0.0, 0.25), 0.35, 0.018))
 # fringe: a few broad locks over the forehead, all swept to his left, one stray falling over the brow
-for x, z, L, w, sw, curl in ((-0.050, 1.700, 0.080, 0.030, 0.55, 0.25), (-0.020, 1.708, 0.090, 0.032, 0.6, 0.3),
-                             (0.012, 1.708, 0.085, 0.030, 0.7, 0.35), (0.042, 1.700, 0.075, 0.028, 0.75, 0.3),
-                             (-0.035, 1.712, 0.105, 0.022, 0.35, 0.2)):
+for x, z, L, w, sw, curl in ((-0.055, 1.700, 0.095, 0.032, 0.45, 0.3), (-0.022, 1.708, 0.105, 0.034, 0.5, 0.3),
+                             (0.012, 1.708, 0.100, 0.032, 0.6, 0.35), (0.045, 1.700, 0.095, 0.030, 0.65, 0.3),
+                             (-0.035, 1.712, 0.125, 0.024, 0.3, 0.2), (0.025, 1.712, 0.115, 0.022, 0.2, 0.25)):
     locks.append((Vector((x, -0.12, z)) - C, L, w, 0.36, curl, sw, 0.6, 0.018))
 for d, L, w, flat, curl, sw, droop, lift in locks:
     lock_mesh(bm, uvl, d, L, w, flat, curl, sw, droop, lift=lift)

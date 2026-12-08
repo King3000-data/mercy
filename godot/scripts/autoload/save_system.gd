@@ -93,7 +93,7 @@ func fresh_state(difficulty: String, ngplus: int) -> Dictionary:
 		"location": "The church of Santa Maria Assunta",
 		# Shown in save metadata. Placeholder until docs/design/12-liturgical-calendar.md fixes the
 		# definitive date; levels overwrite it from LevelData.date_label.
-		"date_label": "Holy Week, 1300",
+		"date_label": "Lent, 1300",
 		"playtime": 0.0,
 		"difficulty": difficulty,
 		"ngplus": ngplus,

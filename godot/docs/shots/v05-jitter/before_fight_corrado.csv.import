@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://d1hy0die54ls4"
+
+[deps]
+
+files=["res://docs/shots/v05-jitter/before_fight_corrado.who.translation", "res://docs/shots/v05-jitter/before_fight_corrado.state.translation", "res://docs/shots/v05-jitter/before_fight_corrado.facing.translation", "res://docs/shots/v05-jitter/before_fight_corrado.yaw.translation", "res://docs/shots/v05-jitter/before_fight_corrado.clip.translation", "res://docs/shots/v05-jitter/before_fight_corrado.apos.translation", "res://docs/shots/v05-jitter/before_fight_corrado.u.translation", "res://docs/shots/v05-jitter/before_fight_corrado.vu.translation", "res://docs/shots/v05-jitter/before_fight_corrado.step.translation", "res://docs/shots/v05-jitter/before_fight_corrado.close.translation"]
+
+source_file="res://docs/shots/v05-jitter/before_fight_corrado.csv"
+dest_files=["res://docs/shots/v05-jitter/before_fight_corrado.who.translation", "res://docs/shots/v05-jitter/before_fight_corrado.state.translation", "res://docs/shots/v05-jitter/before_fight_corrado.facing.translation", "res://docs/shots/v05-jitter/before_fight_corrado.yaw.translation", "res://docs/shots/v05-jitter/before_fight_corrado.clip.translation", "res://docs/shots/v05-jitter/before_fight_corrado.apos.translation", "res://docs/shots/v05-jitter/before_fight_corrado.u.translation", "res://docs/shots/v05-jitter/before_fight_corrado.vu.translation", "res://docs/shots/v05-jitter/before_fight_corrado.step.translation", "res://docs/shots/v05-jitter/before_fight_corrado.close.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

@@ -467,6 +467,15 @@ func advance() -> void:
 static func portrait_path(who: String, expr: String) -> String:
 	# The illustrated set wins across ALL fallbacks before any legacy per-character render is considered,
 	# so a missing expression shows the new neutral rather than an old-style portrait.
+	# Elias: a bust for his current moral look (assets/portraits/elias/<look>/<expr>.png) wins when it exists;
+	# otherwise the neutral set below is used.
+	if who == "elias":
+		var look := EliasFaces.current_path()
+		if look != "neutral":
+			for ex in EXPR_FALLBACK.get(expr, [expr, "neutral"]):
+				var lp := "res://assets/portraits/elias/%s/%s.png" % [look, ex]
+				if ResourceLoader.exists(lp):
+					return lp
 	for root in ["res://assets/portraits/%s/%s.png", "res://assets/characters/%s/portraits/%s.png"]:
 		for ex in EXPR_FALLBACK.get(expr, [expr, "neutral"]):
 			var p: String = root % [who, ex]

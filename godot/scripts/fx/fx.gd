@@ -243,18 +243,45 @@ static func make_crossbow() -> Node3D:
 
 
 static func make_buckler() -> Node3D:
+	# v0.5: period buckler (MS I.33, c.1300): round, ~32 cm, shallow dish, raised steel boss over a
+	# single central grip, rolled steel rim. Lathed around local +Y (the face looks along +Y);
+	# the grip bar sits behind the boss at the origin so the hand socket holds it at its centre.
 	var root := Node3D.new()
+	root.name = "Buckler"
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	# profile (radius, height, steel?) from boss tip out to the rim and back under the rim
+	var prof := [
+		[0.0, 0.085, 1.0], [0.022, 0.082, 1.0], [0.038, 0.072, 1.0], [0.050, 0.056, 1.0], [0.056, 0.040, 1.0],
+		[0.060, 0.034, 1.0], [0.064, 0.034, 0.0], [0.10, 0.028, 0.0], [0.14, 0.016, 0.0], [0.152, 0.012, 1.0],
+		[0.162, 0.008, 1.0], [0.166, 0.0, 1.0], [0.160, -0.006, 1.0], [0.150, -0.002, 0.0], [0.06, 0.012, 0.0], [0.0, 0.014, 0.0]]
+	var seg := 28
+	for i in prof.size() - 1:
+		var a: Array = prof[i]
+		var b: Array = prof[i + 1]
+		for s in seg:
+			var t0 := TAU * s / seg
+			var t1 := TAU * (s + 1) / seg
+			var q := [Vector3(cos(t0) * a[0], a[1], sin(t0) * a[0]), Vector3(cos(t1) * a[0], a[1], sin(t1) * a[0]),
+				Vector3(cos(t1) * b[0], b[1], sin(t1) * b[0]), Vector3(cos(t0) * b[0], b[1], sin(t0) * b[0])]
+			var ca := Color(a[2], 0, 0)
+			var cb := Color(b[2], 0, 0)
+			for k in [0, 1, 2, 0, 2, 3]:
+				st.set_color(ca if k < 2 else cb)
+				st.add_vertex(q[k])
+	st.generate_normals()
 	var m := MeshInstance3D.new()
-	var c := CylinderMesh.new()
-	c.top_radius = 0.17
-	c.bottom_radius = 0.17
-	c.height = 0.03
-	m.mesh = c
-	var iron := StandardMaterial3D.new()
-	iron.albedo_color = Color(0.4, 0.38, 0.36)
-	iron.metallic = 0.8
-	iron.roughness = 0.5
-	m.material_override = iron
-	m.rotation_degrees = Vector3(0, 0, 90)
+	m.name = "BucklerMesh"
+	m.mesh = st.commit()
+	var mat := ShaderMaterial.new()
+	mat.shader = load("res://shaders/style/buckler_cel.gdshader")
+	m.material_override = mat
 	root.add_child(m)
+	var grip := MeshInstance3D.new()
+	var gb := BoxMesh.new()
+	gb.size = Vector3(0.10, 0.018, 0.022)
+	grip.mesh = gb
+	grip.position = Vector3(0, -0.006, 0)
+	grip.material_override = mat
+	root.add_child(grip)
 	return root

@@ -51,20 +51,21 @@
       "elias/heater.jpg",
       "elias/moral_states.jpg",
       "elias/portrait.jpg",
-      "elias/turnaround.jpg"
+      "elias/poses.jpg",
+      "elias/shields.jpg",
+      "elias/turnaround.jpg",
+      "elias/weapons.jpg"
     ],
     "dedicated": {
       "turnaround": true,
-      "poses": false,
+      "poses": true,
       "expressions": true,
       "details": true
     },
-    "status": "Draft: 3 of 4 dedicated sheets",
+    "status": "Draft: all four dedicated sheets",
     "age_canon": "about 21 (Lent 1300); 16 in the 1295 prologue (see elias_young)",
     "age_source": "docs/design/timeline.md §3 (canon table, Dec 2026); docs/design/02-characters-npcs.md lines 10-12 (1.76 m, short dark beard)",
-    "missing_dedicated": [
-      "poses"
-    ]
+    "missing_dedicated": []
   },
   {
     "id": "mira_young",
@@ -815,22 +816,22 @@
     "folder": "ruggero",
     "shared": null,
     "proposal": "COUNT RUGGERO OF CASTELSELVA: lean, tall, grief-hollowed, clean-shaven, grey at the temples, ink-stained fingers; deep black-brown mourning wool, no heraldry, no crown, no sorcery; carries Costanza's small fur-edged green cloak.",
-    "images": [],
+    "images": [
+      "ruggero/details.jpg",
+      "ruggero/expressions.jpg",
+      "ruggero/poses.jpg",
+      "ruggero/turnaround.jpg"
+    ],
     "dedicated": {
-      "turnaround": false,
-      "poses": false,
-      "expressions": false,
-      "details": false
+      "turnaround": true,
+      "poses": true,
+      "expressions": true,
+      "details": true
     },
-    "status": "Missing",
+    "status": "Draft: all four dedicated sheets",
     "age_canon": "about 38 (1295) / about 43 (1300)",
     "age_source": "docs/design/timeline.md §3 (canon table, Dec 2026); docs/design/02-characters-npcs.md lines 71-72 (antagonist again, new mourning-noble rig)",
-    "missing_dedicated": [
-      "turnaround",
-      "poses",
-      "expressions",
-      "details"
-    ]
+    "missing_dedicated": []
   },
   {
     "id": "guidaccio",
@@ -841,22 +842,22 @@
     "folder": "guidaccio",
     "shared": null,
     "proposal": "GUIDACCIO: the Count's master of horse; weathered square face, short dark beard; knee-length mail, dark surcoat without arms, arming sword and dagger, riding boots and spurs, dark riding cloak.",
-    "images": [],
+    "images": [
+      "guidaccio/details.jpg",
+      "guidaccio/expressions.jpg",
+      "guidaccio/poses.jpg",
+      "guidaccio/turnaround.jpg"
+    ],
     "dedicated": {
-      "turnaround": false,
-      "poses": false,
-      "expressions": false,
-      "details": false
+      "turnaround": true,
+      "poses": true,
+      "expressions": true,
+      "details": true
     },
-    "status": "Missing",
+    "status": "Draft: all four dedicated sheets",
     "age_canon": "about 35 (1295) / about 40 (1300)",
     "age_source": "docs/design/timeline.md §3 (canon table, Dec 2026); docs/design/02-characters-npcs.md lines 90-91",
-    "missing_dedicated": [
-      "turnaround",
-      "poses",
-      "expressions",
-      "details"
-    ]
+    "missing_dedicated": []
   },
   {
     "id": "vieri",
@@ -867,22 +868,22 @@
     "folder": "vieri",
     "shared": null,
     "proposal": "VIERI DI NERI: gaunt, haunted shepherd-turned-charcoal-burner, greying unkempt beard; patched undyed wool tunic and hood, sheepskin vest, wrapped legs, staff and knife.",
-    "images": [],
+    "images": [
+      "vieri/details.jpg",
+      "vieri/expressions.jpg",
+      "vieri/poses.jpg",
+      "vieri/turnaround.jpg"
+    ],
     "dedicated": {
-      "turnaround": false,
-      "poses": false,
-      "expressions": false,
-      "details": false
+      "turnaround": true,
+      "poses": true,
+      "expressions": true,
+      "details": true
     },
-    "status": "Missing",
+    "status": "Draft: all four dedicated sheets",
     "age_canon": "about 33 (1295) / about 38 (1300)",
     "age_source": "docs/design/timeline.md §3 (canon table, Dec 2026); docs/design/02-characters-npcs.md lines 96-97",
-    "missing_dedicated": [
-      "turnaround",
-      "poses",
-      "expressions",
-      "details"
-    ]
+    "missing_dedicated": []
   },
   {
     "id": "berta",
@@ -893,22 +894,22 @@
     "folder": "berta",
     "shared": null,
     "proposal": "MONNA BERTA: small sturdy old nurse; white linen wimple and veil, dark blue-grey wool gown, white apron, keys and wooden paternoster at the belt.",
-    "images": [],
+    "images": [
+      "berta/details.jpg",
+      "berta/expressions.jpg",
+      "berta/poses.jpg",
+      "berta/turnaround.jpg"
+    ],
     "dedicated": {
-      "turnaround": false,
-      "poses": false,
-      "expressions": false,
-      "details": false
+      "turnaround": true,
+      "poses": true,
+      "expressions": true,
+      "details": true
     },
-    "status": "Missing",
+    "status": "Draft: all four dedicated sheets",
     "age_canon": "about 55 (1295) / about 60 (1300)",
     "age_source": "docs/design/timeline.md §3 (canon table, Dec 2026); docs/design/02-characters-npcs.md lines 103-104",
-    "missing_dedicated": [
-      "turnaround",
-      "poses",
-      "expressions",
-      "details"
-    ]
+    "missing_dedicated": []
   },
   {
     "id": "bindo",
@@ -919,22 +920,22 @@
     "folder": "bindo",
     "shared": null,
     "proposal": "DON BINDO: tonsured, clean-shaven secular priest; black pull-over clerical tunic with cord (no buttons, no collar), black cappa, surplice and violet stole when ministering; carries Anselm's bronze crucifix with corpus.",
-    "images": [],
+    "images": [
+      "bindo/details.jpg",
+      "bindo/expressions.jpg",
+      "bindo/poses.jpg",
+      "bindo/turnaround.jpg"
+    ],
     "dedicated": {
-      "turnaround": false,
-      "poses": false,
-      "expressions": false,
-      "details": false
+      "turnaround": true,
+      "poses": true,
+      "expressions": true,
+      "details": true
     },
-    "status": "Missing",
+    "status": "Draft: all four dedicated sheets",
     "age_canon": "about 35 (1300)",
     "age_source": "docs/design/02-characters-npcs.md lines 109-110",
-    "missing_dedicated": [
-      "turnaround",
-      "poses",
-      "expressions",
-      "details"
-    ]
+    "missing_dedicated": []
   },
   {
     "id": "costanza",
@@ -945,22 +946,22 @@
     "folder": "costanza",
     "shared": null,
     "proposal": "COSTANZA: the Count's late daughter, a child of 6 (flashback/memory only); fair-skinned noble child, auburn-brown hair in two short braids, a gap tooth; fine madder-rose wool gown and the small fur-edged green cloak; she resembles Mira in age and colouring but has her own face.",
-    "images": [],
+    "images": [
+      "costanza/details.jpg",
+      "costanza/expressions.jpg",
+      "costanza/poses.jpg",
+      "costanza/turnaround.jpg"
+    ],
     "dedicated": {
-      "turnaround": false,
-      "poses": false,
-      "expressions": false,
-      "details": false
+      "turnaround": true,
+      "poses": true,
+      "expressions": true,
+      "details": true
     },
-    "status": "Missing",
+    "status": "Draft: all four dedicated sheets (flashback)",
     "age_canon": "died aged 6 at Candlemas (2 Feb) 1295; flashback/memory only",
     "age_source": "docs/design/timeline.md §3 (canon table, Dec 2026); 02-characters-npcs.md line 75",
-    "missing_dedicated": [
-      "turnaround",
-      "poses",
-      "expressions",
-      "details"
-    ]
+    "missing_dedicated": []
   },
   {
     "id": "cecco_young",
@@ -971,22 +972,22 @@
     "folder": "cecco_young",
     "shared": null,
     "proposal": "CECCO AT 12: thin frightened shepherd boy; ragged undyed tunic, rope belt, rag-wrapped shins, sling.",
-    "images": [],
+    "images": [
+      "cecco_young/details.jpg",
+      "cecco_young/expressions.jpg",
+      "cecco_young/poses.jpg",
+      "cecco_young/turnaround.jpg"
+    ],
     "dedicated": {
-      "turnaround": false,
-      "poses": false,
-      "expressions": false,
-      "details": false
+      "turnaround": true,
+      "poses": true,
+      "expressions": true,
+      "details": true
     },
-    "status": "Missing",
+    "status": "Draft: all four dedicated sheets",
     "age_canon": "12 (1295 prologue)",
     "age_source": "docs/design/timeline.md §3 (canon table, Dec 2026)",
-    "missing_dedicated": [
-      "turnaround",
-      "poses",
-      "expressions",
-      "details"
-    ]
+    "missing_dedicated": []
   },
   {
     "id": "meo",

@@ -30,11 +30,164 @@ var twitch := Vector2.ZERO
 var last_pos := Vector3.ZERO
 var vel := Vector3.ZERO
 var rng := RandomNumberGenerator.new()
+## v0.5 buckler guard: 0..1 target set by the owner; the arm raises the buckler to the front
+var guard_target := 0.0
+var guard_w := 0.0
+var guard_fwd := Vector3.FORWARD          # world facing direction (owner sets)
+var guard_face_local := Vector3.UP        # buckler face normal in hand-bone space (owner sets)
+var guard_reach := 0.40                   # fist distance in front of the chest (m)
+var guard_drop := 0.02                    # fist height below the chest bone (m)
+var pray_target := 0.0                    # v0.5: 1 = hands joined before the chest, head bowed
+var pray_w := 0.0
+var limp_arm := 0.0                     # 1295 gate: Corrado's crushed sword arm hangs (0..1)
+
+
+func _bone_rot_local(skel: Skeleton3D, i: int, global_basis: Basis) -> Quaternion:
+	var par := skel.get_bone_parent(i)
+	var pb := skel.get_bone_global_pose(par).basis if par >= 0 else Basis()
+	return (pb.orthonormalized().inverse() * global_basis.orthonormalized()).get_rotation_quaternion()
+
+
+func _guard_ik(skel: Skeleton3D, w: float) -> void:
+	for k in ["upperarm_l", "lowerarm_l", "hand_l", "spine_03"]:
+		if not bones.has(k):
+			return
+	var ua: int = bones.upperarm_l
+	var la: int = bones.lowerarm_l
+	var hd: int = bones.hand_l
+	var inv := skel.global_transform.basis.inverse()
+	var fwd := (inv * guard_fwd).normalized()
+	var up := (inv * Vector3.UP).normalized()
+	fwd = (fwd - up * fwd.dot(up)).normalized()
+	var gua := skel.get_bone_global_pose(ua)
+	var gla := skel.get_bone_global_pose(la)
+	var ghd := skel.get_bone_global_pose(hd)
+	var chest := skel.get_bone_global_pose(bones.spine_03).origin
+	var sc := skel.global_transform.basis.get_scale().x
+	var A := gua.origin
+	var B := gla.origin
+	var C := ghd.origin
+	var l1 := (B - A).length()
+	var l2 := (C - B).length()
+	var T := chest + fwd * guard_reach / sc - up * guard_drop / sc
+	var d := clampf((T - A).length(), 0.05, (l1 + l2) * 0.985)
+	var dir := (T - A).normalized()
+	T = A + dir * d
+	var out := A - chest
+	out = (out - up * out.dot(up) - fwd * out.dot(fwd)).normalized()
+	var pole := -up + out * 0.6 - fwd * 0.2
+	var pv := (pole - dir * pole.dot(dir)).normalized()
+	var ca := clampf((l1 * l1 + d * d - l2 * l2) / (2.0 * l1 * d), -1.0, 1.0)
+	var E := A + dir * l1 * ca + pv * l1 * sqrt(1.0 - ca * ca)
+	var q1 := Quaternion((B - A).normalized(), (E - A).normalized())
+	var nua := Basis(q1) * gua.basis.orthonormalized()
+	var q2 := Quaternion((Basis(q1) * (C - B)).normalized(), (T - E).normalized())
+	var nla := Basis(q2) * Basis(q1) * gla.basis.orthonormalized()
+	var nhd0 := Basis(q2) * Basis(q1) * ghd.basis.orthonormalized()
+	var face := (nhd0 * guard_face_local).normalized()
+	var nhd := Basis(Quaternion(face, fwd)) * nhd0
+	# local rotations (parents' NEW globals for the chain)
+	var lua := _bone_rot_local(skel, ua, nua)
+	var lla := (nua.inverse() * nla).get_rotation_quaternion()
+	var lhd := (nla.inverse() * nhd).get_rotation_quaternion()
+	skel.set_bone_pose_rotation(ua, skel.get_bone_pose_rotation(ua).slerp(lua, w))
+	skel.set_bone_pose_rotation(la, skel.get_bone_pose_rotation(la).slerp(lla, w))
+	skel.set_bone_pose_rotation(hd, skel.get_bone_pose_rotation(hd).slerp(lhd, w))
+
+## Generic two-bone arm IK to a target point T (skeleton space). Keeps the hand's pose relative
+## to the forearm, then optionally turns the palm normal `palm_local` toward `palm_to`.
+func _arm_to(skel: Skeleton3D, ua: int, la: int, hd: int, T: Vector3, pole: Vector3, w: float, palm_local := Vector3.ZERO, palm_to := Vector3.ZERO) -> void:
+	var gua := skel.get_bone_global_pose(ua)
+	var gla := skel.get_bone_global_pose(la)
+	var ghd := skel.get_bone_global_pose(hd)
+	var A := gua.origin
+	var B := gla.origin
+	var C := ghd.origin
+	var l1 := (B - A).length()
+	var l2 := (C - B).length()
+	if l1 < 1e-4 or l2 < 1e-4:
+		return
+	var d := clampf((T - A).length(), 0.05, (l1 + l2) * 0.985)
+	var dir := (T - A).normalized()
+	T = A + dir * d
+	var pv := (pole - dir * pole.dot(dir)).normalized()
+	var ca := clampf((l1 * l1 + d * d - l2 * l2) / (2.0 * l1 * d), -1.0, 1.0)
+	var E := A + dir * l1 * ca + pv * l1 * sqrt(1.0 - ca * ca)
+	var q1 := Quaternion((B - A).normalized(), (E - A).normalized())
+	var nua := Basis(q1) * gua.basis.orthonormalized()
+	var q2 := Quaternion((Basis(q1) * (C - B)).normalized(), (T - E).normalized())
+	var nla := Basis(q2) * Basis(q1) * gla.basis.orthonormalized()
+	var nhd := Basis(q2) * Basis(q1) * ghd.basis.orthonormalized()
+	if palm_local != Vector3.ZERO:
+		var face := (nhd * palm_local).normalized()
+		nhd = Basis(Quaternion(face, palm_to.normalized())) * nhd
+	skel.set_bone_pose_rotation(ua, skel.get_bone_pose_rotation(ua).slerp(_bone_rot_local(skel, ua, nua), w))
+	skel.set_bone_pose_rotation(la, skel.get_bone_pose_rotation(la).slerp((nua.inverse() * nla).get_rotation_quaternion(), w))
+	skel.set_bone_pose_rotation(hd, skel.get_bone_pose_rotation(hd).slerp((nla.inverse() * nhd).get_rotation_quaternion(), w))
+
+
+## v0.5 prayer: kneeling clip underneath; both hands meet palm-to-palm a hand's breadth in front
+## of the chest, fingers up, elbows low, head bowed. Generic per skeleton (standard bone names).
+func _pray_ik(skel: Skeleton3D, w: float) -> void:
+	for k in ["upperarm_l", "lowerarm_l", "hand_l", "upperarm_r", "lowerarm_r", "hand_r", "spine_03"]:
+		if not bones.has(k):
+			return
+	var inv := skel.global_transform.basis.inverse()
+	var sc := skel.global_transform.basis.get_scale().x
+	var fwd := (inv * guard_fwd).normalized()
+	var up := (inv * Vector3.UP).normalized()
+	fwd = (fwd - up * fwd.dot(up)).normalized()
+	# kneel upright: the kneeling clip is hunched over a task; straighten the spine chain toward
+	# vertical (a slight forward devotional lean) before placing the hands
+	var lean := (up * 0.97 + fwd * 0.12).normalized()
+	for sb in ["spine_01", "spine_02", "spine_03"]:
+		if not bones.has(sb):
+			continue
+		var si: int = bones[sb]
+		var gs := skel.get_bone_global_pose(si)
+		var yax := gs.basis.y.normalized()
+		var nb := Basis(Quaternion(yax, lean)).slerp(Basis.IDENTITY, 0.35) * gs.basis.orthonormalized()
+		skel.set_bone_pose_rotation(si, skel.get_bone_pose_rotation(si).slerp(_bone_rot_local(skel, si, nb), w))
+	var chest := skel.get_bone_global_pose(bones.spine_03).origin
+	var right := up.cross(fwd).normalized()
+	var T := chest + fwd * 0.24 / sc - up * 0.04 / sc
+	for side in [["upperarm_l", "lowerarm_l", "hand_l"], ["upperarm_r", "lowerarm_r", "hand_r"]]:
+		var A := skel.get_bone_global_pose(bones[side[0]]).origin
+		var out := A - chest
+		out = (out - up * out.dot(up) - fwd * out.dot(fwd)).normalized()
+		var pole := -up + out * 0.5 - fwd * 0.3
+		var gap := out * 0.025 / sc   # palms just touching
+		_arm_to(skel, bones[side[0]], bones[side[1]], bones[side[2]], T + gap, pole, w)
+	# head bowed / neck forward: rotate about the body's side axis in skeleton space
+	for hb in [["neck_01", 0.18], ["head", 0.32]]:
+		if not bones.has(hb[0]):
+			continue
+		var i: int = bones[hb[0]]
+		var g := skel.get_bone_global_pose(i)
+		var axis := fwd.cross(-up).normalized()
+		var nb := Basis(axis, float(hb[1]) * w) * g.basis.orthonormalized()
+		skel.set_bone_pose_rotation(i, _bone_rot_local(skel, i, nb))
+
+
+## Crushed right arm: hangs slack at the side, a little behind the hip, shoulder dropped.
+func _limp_ik(skel: Skeleton3D, w: float) -> void:
+	for k in ["upperarm_r", "lowerarm_r", "hand_r", "spine_03"]:
+		if not bones.has(k):
+			return
+	var inv := skel.global_transform.basis.inverse()
+	var sc := skel.global_transform.basis.get_scale().x
+	var fwd := (inv * guard_fwd).normalized()
+	var up := (inv * Vector3.UP).normalized()
+	var A := skel.get_bone_global_pose(bones.upperarm_r).origin
+	var sway := sin(t * 2.3) * 0.03
+	var T := A - up * 0.56 / sc - fwd * (0.05 + sway) / sc
+	_arm_to(skel, bones.upperarm_r, bones.lowerarm_r, bones.hand_r, T, fwd * 0.5 - up, w)
+
 
 func setup(skel: Skeleton3D, prof := "human") -> void:
 	profile = prof
 	rng.seed = hash(prof) + skel.get_bone_count()
-	for k in ["pelvis", "spine_01", "spine_02", "spine_03", "neck_01", "head", "clavicle_l", "clavicle_r", "upperarm_l", "upperarm_r"]:
+	for k in ["pelvis", "spine_01", "spine_02", "spine_03", "neck_01", "head", "clavicle_l", "clavicle_r", "upperarm_l", "upperarm_r", "lowerarm_l", "hand_l", "lowerarm_r", "hand_r"]:
 		var i := Retarget.find_bone(skel, k)
 		if i >= 0:
 			bones[k] = i
@@ -120,6 +273,17 @@ func _process_modification() -> void:
 	_rot(skel, "spine_03", Vector3(-hit.y * 0.35, hit.x * 0.2, hit.x * 0.25))
 	_rot(skel, "head", Vector3(-hit.y * 0.4, 0, hit.x * 0.3))
 	# attack arc: anticipation -> strike overshoot -> follow-through settle
+	# v0.5 buckler guard: fast raise (~70 ms), slower lower. Two-bone IK puts the left fist in front
+	# of the chest and turns the hand so the buckler face looks along the facing direction; works
+	# for any skeleton with upperarm_l/lowerarm_l/hand_l and identically facing left or right.
+	guard_w = move_toward(guard_w, guard_target, dt * (14.0 if guard_target > guard_w else 6.0))
+	if guard_w > 0.001:
+		_guard_ik(skel, smoothstep(0.0, 1.0, guard_w))
+	pray_w = move_toward(pray_w, pray_target, dt * 2.2)   # slow, reverent join (~0.45 s)
+	if pray_w > 0.001:
+		_pray_ik(skel, smoothstep(0.0, 1.0, pray_w))
+	if limp_arm > 0.001:
+		_limp_ik(skel, limp_arm)
 	if atk_t >= 0.0:
 		atk_t += dt
 		var ant := 0.11 if atk_heavy else 0.07

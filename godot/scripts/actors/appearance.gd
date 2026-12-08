@@ -19,6 +19,10 @@ func setup(model: CharacterModel, drawn := -1) -> void:
 	visual = model
 	var look_script := load("res://assets/characters/elias/elias_look.gd")
 	artist_look = look_script.new()
+	# v0.5 (Jared: "cloak sticks out behind him as a rigid plank"): the raised hood mesh carries a
+	# 2.1 m liripipe that never moves. Hood down; the drawn look shows its lowered cowl instead.
+	# (Bareheaded is also right for a layman inside a church.)
+	artist_look.hood = false
 	visual.model.add_child(artist_look)
 	if drawn == 1 or (drawn == -1 and DrawnLook.enabled()):
 		drawn_look = DrawnLook.new()

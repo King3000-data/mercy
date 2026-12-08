@@ -77,6 +77,8 @@ func set_quality(q: int, save := true) -> void:
 		vp.mesh_lod_threshold = 1.0 / maxf(p.lod_bias, 0.1)
 		vp.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][clampi(p.msaa / 2, 0, 2)]
 		vp.positional_shadow_atlas_size = p.shadow_size
+		# v0.5 (bc-style-research): SMAA by default, FXAA on the lowest preset
+		vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if quality == 0 else Viewport.SCREEN_SPACE_AA_SMAA
 	RenderingServer.directional_shadow_atlas_set_size(p.shadow_size, true)
 	RenderingServer.global_shader_parameter_set("mercy_shader_tier", shader_tier)
 	if save:

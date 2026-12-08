@@ -387,3 +387,34 @@ Format: lore · arena · phases · moves (tell → punish) · music · mercy/def
 - Dante, *Purg.* XIII 151–153 (Siena's Diana); *Inf.* XXIX 46–48 (Chiana).
 - *Fioretti* / *Actus* dating: Catholic Encyclopedia "Fioretti".
 - Augustine, *De cura pro mortuis gerenda*.
+
+
+### 1a-bis. Corrado at the Porta Fiorentina, 1295 prologue (v0.5 demo, Jared's direction 2026-12-08)
+A 16-year-old cannot believably beat a veteran sword for hire. The gate fight is a desperate struggle that turns only on a mid-fight event. The data is in `godot/data/bosses/corrado.json` and the code in `scripts/enemies/enemy.gd` and `scripts/level/slice_level.gd`.
+- **Phase 1, 'Outmatched':**
+  - Corrado's combos are fast and fairly telegraphed: wind-up ≥ 0.45 s, unblockable ≥ 0.7 s with a red flash, punish window ≥ 0.5 s.
+  - He deflects about 75 % of light hits and 20 % of heavy hits: a parry spark, a shove back and a hitstop.
+  - His HP floor is 65 %; there is no HP-based phase change.
+  - The HUD faces escalate through strained, distressed and critical.
+- **Death guard:** the first time Elias would die in phase 1, or he is at ≤ 20 % HP after 40 s engaged, THE TURN plays instead of a game over.
+- **THE TURN** (~8 s, skippable after the first view):
+  - Elias is knocked down and his blade skids away; Corrado raises his sword.
+  - **Nuccio** (10, Corrado's son, with a slingshot; he followed his father) cries "Babbo!" from the gate.
+  - The burning gate timber (Guidaccio's fire) cracks. Corrado lunges and shields the boy, and the beam crushes his sword arm and shoulder: sparks, ash, a cry and a limp arm, no gore. Nuccio is pushed clear, unhurt.
+  - Mood `gate_beam`: fire light, embers, a backlit silhouette.
+- **Mercy beat** (3 s, no UI moralising): Corrado drags the boy clear with his back exposed.
+  - *Strike*: flags `corrado_struck_back` and `nuccio_hatred`, vice, a logged dishonour witnessed by Nuccio. Phase 2 starts at 30 % HP.
+  - *Wait*: flag `corrado_waited`, charity, karma mercy +1. Phase 2 starts at 50 % HP.
+- **Phase 2, 'Wounded':**
+  - He fights left-handed with the right arm hanging (generic arm IK) and a limp, at 0.82× animation speed.
+  - His moves: a left-hand cut, a desperate lunge (unblockable, 0.8 s wind-up) and a grapple.
+  - There is no auto-deflect, so every hit lands.
+  - At 0 HP he yields, and spare / bind / execute applies. "I owe you a son" now carries a double meaning.
+- **Tests:** `tests/test_corrado_turn.gd` covers:
+  - fairness;
+  - the HP floor;
+  - the death guard, facing both ways;
+  - the strike and wait flags;
+  - phase 2 hits landing and the yield;
+  - HUD faces reaching critical.
+- **Pending:** the Nuccio child model and portrait (DRAW / bible agent). A scaled placeholder figure stands in.

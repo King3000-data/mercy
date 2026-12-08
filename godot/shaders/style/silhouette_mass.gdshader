@@ -37,7 +37,9 @@ void fragment(){
 	}
 	vec2 p=abs(wn.y)>0.6?world.xz:(abs(wn.x)>abs(wn.z)?world.zy:world.xy);
 	vec3 col=pigment.rgb*COLOR.rgb;
-	col*=0.78+0.44*fbm(p*2.2);
+	// v0.5: foreground masses are deep coloured shade, not black: lift and tint toward violet-brown
+	col=max(col,vec3(0.10,0.08,0.09))*1.12;
+	col*=0.84+0.32*fbm(p*2.2);
 	// stone breakup: darker joints between irregular blocks
 	float j=smoothstep(0.42,0.5,abs(noise(p*vec2(3.0,5.0))-0.5));
 	col*=1.0-j*0.35;
@@ -51,5 +53,5 @@ void fragment(){
 void light(){
 	float nd=dot(NORMAL,LIGHT);
 	float band=0.5*smoothstep(-0.05,0.1,nd)+0.5*smoothstep(0.35,0.5,nd);
-	DIFFUSE_LIGHT+=mix(vec3(0.55,0.55,0.75),vec3(1.0),band)*(0.35+0.4*band)*LIGHT_COLOR*ATTENUATION/3.14159;
+	DIFFUSE_LIGHT+=mix(vec3(0.62,0.52,0.56),vec3(1.0),band)*(0.5+0.4*band)*LIGHT_COLOR*max(ATTENUATION,0.45)/3.14159;
 }

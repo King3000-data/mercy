@@ -1,0 +1,194 @@
+[
+  {
+    "name": "dark_critical",
+    "source": "C:\\Users\\Jared King\\.codex\\generated_images\\01a254df-361c-7642-946a-049ff09ab116\\exec-4680f632-4233-4f03-91c2-9062f54f61ec.png",
+    "sha256": "848dc00991fc8bf7d80feba19d85b79b82a1cde019c423d4710a8bbf5bd85537",
+    "session_verified": true
+  },
+  {
+    "name": "dark_critical_ouch",
+    "source": "C:\\Users\\Jared King\\.codex\\generated_images\\01a254e2-c8b1-7bf2-a845-69e84b3249a7\\exec-4f0ef77e-1fcf-4221-8a26-487764e01af3.png",
+    "sha256": "f16087c3ca30d33e38f0ea150f95fb5fa26e0d85c66678e28c097ff611dd163d",
+    "session_verified": true
+  },
+  {
+    "name": "dark_distressed",
+    "source": "C:\\Users\\Jared King\\.codex\\generated_images\\01a254d3-fc98-7413-9beb-239865d2140b\\exec-7cd1ffe2-fe60-478d-9046-7dd5e6728a37.png",
+    "sha256": "ccd00af17e81e8b7cce6938928fa28473996f5c59e546edc17aad61a8b21b026",
+    "session_verified": true
+  },
+  {
+    "name": "dark_distressed_ouch",
+    "source": "C:\\Users\\Jared King\\.codex\\generated_images\\01a254db-a019-7e82-9fdb-fb6950518c9d\\exec-08cb0eaf-cd60-4eef-bb0c-d0258699a893.png",
+    "sha256": "8c8df064ca80d28ac38247612adb842f78b0c56d4281045d8e95585bdd6ad936",
+    "session_verified": true
+  },
+  {
+    "name": "dark_healthy",
+    "source": "C:\\Users\\Jared King\\.codex\\generated_images\\01a254d0-a0a4-7f62-a2bf-2cb041052ec6\\exec-6b340851-b708-4d73-be3b-c62f3a51be76.png",
+    "sha256": "925fca80576dc0afa91781742cdb09283a44533c71af5d94add8c70e2ad25d9e",
+    "session_verified": true
+  },
+  {
+    "name": "dark_healthy_ouch",
+    "source": "C:\\Users\\Jared King\\.codex\\generated_images\\01a254d1-6f5f-7412-9aea-a740a3b9e9c7\\exec-ad63449d-4148-4c81-acc7-6634ed2e4a9a.png",
+    "sha256": "10bbf815327aec52ffdd34614d3370e2f0bd3952dc398a499bcf352835316cbb",
+    "session_verified": true
+  },
+  {
+    "name": "dark_strained",
+    "source": "C:\\Users\\Jared King\\.codex\\generated_images\\01a254d2-43c9-7f71-a555-e28331ed6e20\\exec-8c031edb-3a90-4393-9ea6-afde838dc7a4.png",
+    "sha256": "5f77a8bba442a84b835d88d1a7a99c7e0b1bc263bef04b718056ffe8ae5d4815",
+    "session_verified": true
+  },
+  {
+    "name": "dark_strained_ouch",
+    "source": "C:\\Users\\Jared King\\.codex\\generated_images\\01a254d3-27eb-7c90-8917-ec263e097a73\\exec-c9ca2f62-a4ac-4dc8-a49f-cddffe9a2775.png",
+    "sha256": "5ce8d0a1947339e56508ca9eb8f26f91599c1b088e29c7a23316034edbfe417c",
+    "session_verified": true
+  },
+  {
+    "name": "light_critical",
+    "source": "C:\\Users\\Jared King\\.codex\\generated_images\\01a254ce-795c-7d91-b861-d9fc709609ef\\exec-ed21c6bf-bf27-414f-a636-3b1de7936699.png",
+    "sha256": "982cb0e8d837b8fdb9e5cdf520fadaa950e1e715d0287935ff936459569015c2",
+    "session_verified": true
+  },
+  {
+    "name": "light_critical_ouch",
+    "source": "C:\\Users\\Jared King\\.codex\\generated_images\\01a254cf-8a3f-78e2-bf27-fd3bf538b20b\\exec-1694ee83-762e-4eb4-8c23-e87bac958fd2.png",
+    "sha256": "087f141f6dabb6cdfb6e3054c8ff8adf1e38cf512259fe32132fb7fa0e660374",
+    "session_verified": true
+  },
+  {
+    "name": "light_distressed",
+    "source": "C:\\Users\\Jared King\\.codex\\generated_images\\01a254cd-1a60-7e60-a117-72ef6d70702f\\exec-02d74035-37f7-4002-9ae1-f412bea6b4c3.png",
+    "sha256": "b48bab4425dd80bb00ca1994821934ee0093eaac5c152899cd9a0a41821aafac",
+    "session_verified": true
+  },
+  {
+    "name": "light_distressed_ouch",
+    "source": "C:\\Users\\Jared King\\.codex\\generated_images\\01a254cd-cf3a-7600-9fa2-374f099dc579\\exec-3cc70fcc-5bee-48e9-939a-0f94ba1e0b0c.png",
+    "sha256": "e43a3155a85dae23cbf32f7d1f93878091f9db01de78585a670170cc63d13346",
+    "session_verified": true
+  },
+  {
+    "name": "light_healthy",
+    "source": "C:\\Users\\Jared King\\.codex\\generated_images\\01a254ca-2059-7b43-8dda-bd36cd973289\\exec-baefd9b1-3b91-4076-bf0f-e34a8dfe29f1.png",
+    "sha256": "72a0f75bba70d5bccfcae5e0fa6d1f9f24815d02324cb40fd64c99376ba8827d",
+    "session_verified": true
+  },
+  {
+    "name": "light_healthy_ouch",
+    "source": "C:\\Users\\Jared King\\.codex\\generated_images\\01a254ca-dab8-7720-9205-322270dee4cf\\exec-54ca75bf-956f-4422-9056-66cf4b5eb721.png",
+    "sha256": "6b98eea9445595d0e76a70a737615d8a3f8c1a0a1bb108aae2730633766b37a8",
+    "session_verified": true
+  },
+  {
+    "name": "light_strained",
+    "source": "C:\\Users\\Jared King\\.codex\\generated_images\\01a254cb-72c0-7f70-97cd-fbeb9dad4da8\\exec-4bb4dfd1-d374-4d3c-8b5e-24cdb20a5d25.png",
+    "sha256": "e3617b4fcf42038898694366dae126e2275687e42a6f8e51e66e3e0601bc7f7d",
+    "session_verified": true
+  },
+  {
+    "name": "light_strained_ouch",
+    "source": "C:\\Users\\Jared King\\.codex\\generated_images\\01a254cc-21bd-7050-ac1b-0f7f1a9da5d1\\exec-051b6f9b-68ea-44ae-baa3-6ac754925683.png",
+    "sha256": "d966989c9069140191aac7ae8f47949238a55e1d77648122dc60e5459e7789b0",
+    "session_verified": true
+  },
+  {
+    "name": "neutral_critical",
+    "source": "C:\\Users\\Jared King\\.codex\\generated_images\\01a254c9-5d23-7390-ab5a-2f1be296a167\\exec-0ed8b28b-6c71-4f1b-870a-fa5a6bd33bb3.png",
+    "sha256": "953c54718e514971bd1d3864cea32d53e8194bbad564cb0172da5c8e40a18845",
+    "session_verified": true
+  },
+  {
+    "name": "neutral_critical_ouch",
+    "source": "C:\\Users\\Jared King\\.codex\\generated_images\\01a254f3-6b82-75c2-9372-4669ab5fc479\\exec-e6b8d480-64c4-4746-9415-213f3448ddb5.png",
+    "sha256": "4156acd3e4a9347f0daa6497cdb2260652469580072e0f5b0edb276b027c3cf8",
+    "session_verified": true
+  },
+  {
+    "name": "neutral_distressed",
+    "source": "C:\\Users\\Jared King\\.codex\\generated_images\\01a254bc-8c84-7c30-913e-ed8e651ab19f\\exec-69f13177-d250-4fd3-a050-2335822d33f9.png",
+    "sha256": "346bd18dd90e40318958737e3bbdd0487f3afa576a770bd5deeabcd02092c013",
+    "session_verified": true
+  },
+  {
+    "name": "neutral_distressed_ouch",
+    "source": "C:\\Users\\Jared King\\.codex\\generated_images\\01a254c8-a31b-73a0-8a64-a2a874e9c3c2\\exec-dfc229d1-8af7-43c3-904c-4730dac0993f.png",
+    "sha256": "65808d6e8e272e4bb7ce700f5562add3dbb26d306fa0f1ea2ceb5665b17dc573",
+    "session_verified": true
+  },
+  {
+    "name": "neutral_healthy",
+    "source": "C:\\Users\\Jared King\\.codex\\generated_images\\01a254a2-b9c5-79a2-9515-784760422bcd\\exec-298b39a4-eae1-4f2a-8e85-52b7d1d129d5.png",
+    "sha256": "4b4e7dfeff35f64249df73f44fce968df3ad0b4507a4417515f946516f809c4f",
+    "session_verified": true
+  },
+  {
+    "name": "neutral_healthy_ouch",
+    "source": "C:\\Users\\Jared King\\.codex\\generated_images\\01a254a9-e900-7340-acf5-1e2cb445fbfd\\exec-793b31fd-72f9-4928-b8f1-8cf44d5b48b8.png",
+    "sha256": "a2644b9db0e9254698d2b866bcdb13f49d49860c59571b83fc996fb298a15f72",
+    "session_verified": true
+  },
+  {
+    "name": "neutral_strained",
+    "source": "C:\\Users\\Jared King\\.codex\\generated_images\\01a254ac-0c90-7b63-9690-9b5d436ba901\\exec-b5f7a8c4-d3b0-4de1-86ab-a1b5922ad1da.png",
+    "sha256": "ebd7226834e3e7c039c25ccb1b65162c25c35b88c3c73432eb2232ecb65c01a3",
+    "session_verified": true
+  },
+  {
+    "name": "neutral_strained_ouch",
+    "source": "C:\\Users\\Jared King\\.codex\\generated_images\\01a254b0-bc7f-7522-9473-e9ae4c3bcb17\\exec-7d751baf-d53d-4873-82ed-77023e5c6575.png",
+    "sha256": "68f2460eb6376c63d438a3863e86b5ba17157d5e50ea9cd6fc2a6a9c7490f0c4",
+    "session_verified": true
+  },
+  {
+    "name": "penitent_critical",
+    "source": "C:\\Users\\Jared King\\.codex\\generated_images\\01a254e8-6a49-77d3-822e-da6940fb7027\\exec-a6390dfe-41a7-4138-980c-3723dd44accf.png",
+    "sha256": "db3c47e94c733e51ff7bf39ffb2dd2519b5904f5ecda47b1d794eb6eb96bb660",
+    "session_verified": true
+  },
+  {
+    "name": "penitent_critical_ouch",
+    "source": "C:\\Users\\Jared King\\.codex\\generated_images\\01a254e9-43c0-7a51-9d48-8200316ff60a\\exec-e0f2bf9e-f008-46e3-90d6-36063c61e563.png",
+    "sha256": "84793f873a119d471f4f48ef1c8ddf4714acc26cf29a6cfd1b78be3e5eda8deb",
+    "session_verified": true
+  },
+  {
+    "name": "penitent_distressed",
+    "source": "C:\\Users\\Jared King\\.codex\\generated_images\\01a254e6-c361-7f60-8a21-05968459bc00\\exec-f8227542-8bfc-4edc-986f-b6c0236db901.png",
+    "sha256": "ac1d1bd8c705cf10f07b6b83024ffe5d6289e83b1919e39a843dfe2132629a9a",
+    "session_verified": true
+  },
+  {
+    "name": "penitent_distressed_ouch",
+    "source": "C:\\Users\\Jared King\\.codex\\generated_images\\01a254e7-82e8-77c0-809b-f2227eea6c8a\\exec-ab56d591-a9a1-4d0f-9045-44fe5040d0a1.png",
+    "sha256": "fadad753dc44341bb256ea82583b34bf11c9fb8d4e7272588994ed8e9c56ef79",
+    "session_verified": true
+  },
+  {
+    "name": "penitent_healthy",
+    "source": "C:\\Users\\Jared King\\.codex\\generated_images\\01a254e3-9c22-7571-803c-191120ebe7d4\\exec-959598d3-6d9d-488f-aaf9-3f0116c145f7.png",
+    "sha256": "aaa909a1108388ddcbc83de29ac9774f0dc2304b66e033ca0a79ffb75cc3e651",
+    "session_verified": true
+  },
+  {
+    "name": "penitent_healthy_ouch",
+    "source": "C:\\Users\\Jared King\\.codex\\generated_images\\01a254e4-7e3a-7642-a1c2-a720a9d3f6ef\\exec-641cabd3-03da-4741-a0f1-2787645daed8.png",
+    "sha256": "2bcf62c33fa7177bf0d9f536e6c5622a60d38c5245c5c13e704f24776955c4c7",
+    "session_verified": true
+  },
+  {
+    "name": "penitent_strained",
+    "source": "C:\\Users\\Jared King\\.codex\\generated_images\\01a254e5-3b3d-7721-845e-eb4e3ba0cfbb\\exec-f3c1a936-b941-40db-9602-0e3766dbfdea.png",
+    "sha256": "c2b4da1612cb59b5a9337852841ee7869902539428abc2a88a4622e3415d52ba",
+    "session_verified": true
+  },
+  {
+    "name": "penitent_strained_ouch",
+    "source": "C:\\Users\\Jared King\\.codex\\generated_images\\01a254e6-12f9-7113-a9ea-9ff2631a3764\\exec-32abc88f-8611-47c4-b1f2-6595c022b008.png",
+    "sha256": "63ae3393863f5ab3e92b1e98f83527221893d64c727d24b08e3cadc65bb50178",
+    "session_verified": true
+  }
+]

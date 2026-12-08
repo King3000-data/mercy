@@ -38,6 +38,7 @@ var clock: GameClock
 var sun: DirectionalLight3D
 var key_light: DirectionalLight3D
 var world_env: WorldEnvironment
+var mood: MoodDirector
 var u_min := 0.0
 var u_max := 270.0
 var enemies: Array = []
@@ -48,6 +49,9 @@ var tomas_u := TOMAS_U + 3.0
 var shrine_nodes: Array = []
 var cam_u := 0.0
 var cam_shake := 0.0
+var cam_lead := 0.0
+var cam_y := 0.0
+var _cam_y_init := false
 var zone_music := "road"
 var boss: Enemy
 var busy := false ## scripted scene running
@@ -75,15 +79,21 @@ func _ready() -> void:
 	occlusion = OccluderFade.new()
 	add_child(occlusion)
 	occlusion.setup(self, cam, env)
+	if preload("res://scripts/camera/side_on_frame.gd").ortho_enabled():
+		var ob := OrthoBackdrop.new()
+		add_child(ob)
+		ob.setup(self, cam, world_env.environment)
+		cam.set_meta("ortho_backdrop", ob)
+		print("ORTHO backdrop ", ob.stats)
 	_build_ui()
 	_build_shrines()
 	_build_tomas()
 	_prewarm()
 	Game.shake_requested.connect(func(a): cam_shake = maxf(cam_shake, a))
 	SaveSystem.state["location"] = "Monteriggioni"
-	SaveSystem.state["chapter"] = "Slice: The Remnant at the gate"
-	SaveSystem.state["date_label"] = "Thursday 10 March 1300"
-	if args.has("styleout"):
+	SaveSystem.state["chapter"] = "Prologue: The gate"
+	SaveSystem.state["date_label"] = StoryDates.prologue("save_date_label", "Lent")
+	if args.has("styleout") or args.has("stations") or args.has("turnprobe"):
 		StoryState.set_flag("slice_intro_seen")
 		StoryState.set_flag("slice_tomas_done")
 	if not StoryState.flag("slice_intro_seen"):
@@ -99,6 +109,18 @@ func _ready() -> void:
 		add_child(auto)
 	elif args.has("spawnprobe"):
 		auto = preload("res://scripts/debug/spawn_probe.gd").new()
+		add_child(auto)
+	elif args.has("turnprobe"):
+		for enc in ENCOUNTERS:
+			if enc.id != "corrado":
+				StoryState.set_flag("enc_" + enc.id)
+		auto = preload("res://scripts/debug/turn_probe.gd").new()
+		add_child(auto)
+	elif args.has("stations"):
+		auto = preload("res://scripts/debug/station_shots.gd").new()
+		add_child(auto)
+	elif args.has("bossprobe"):
+		auto = preload("res://scripts/debug/boss_probe.gd").new()
 		add_child(auto)
 	elif args.has("autotest"):
 		auto = preload("res://scripts/debug/slice_autotest.gd").new()
@@ -201,7 +223,7 @@ func _build_world() -> void:
 	fill.name = "VioletBounce"
 	fill.rotation_degrees = Vector3(-25, 160, 0)
 	fill.light_color = Color("7f8fd6")
-	fill.light_energy = 0.35
+	fill.light_energy = 0.55 # v0.5: was 0.35
 	fill.shadow_enabled = false
 	fill.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_ONLY
 	add_child(fill)
@@ -221,6 +243,12 @@ func _build_world() -> void:
 	add_child(key_light)
 	sun.sky_mode = DirectionalLight3D.SKY_MODE_SKY_ONLY
 	sun.shadow_enabled = false
+	# v0.5 scene moods: honey sunlight / blue shadows by default (the sky Jared loves stays the base);
+	# combat, demon manifestation, Corrado and prayer blend in over 1-3 s. data/moods/moods.json
+	mood = MoodDirector.new()
+	add_child(mood)
+	mood.bind(e, key_light, fill, painted_sky, sun)
+	mood.set_layer("base", "town_peace", 0.01)
 
 
 func _build_player() -> void:
@@ -310,7 +338,8 @@ func _make_wayside_cross() -> Node3D:
 
 
 func _build_tomas() -> void:
-	if StoryState.flag("slice_tomas_done"):
+	# 1295 Option A: Tomas fell in the church; he is not at the gate. Kept for tests that ask.
+	if StoryState.flag("slice_tomas_done") or not args.has("legacy_tomas"):
 		return
 	tomas = CharacterModel.new()
 	add_child(tomas)
@@ -338,6 +367,63 @@ func lanes_at(_u: float) -> Array:
 func clamp_blockers(_old_u: float, new_u: float, _lat: float) -> float:
 	if lock.x >= 0.0:
 		return clampf(new_u, lock.x, lock.y)
+	return new_u
+
+
+## v0.5 boss QA: fighters keep a body's width apart along the rail. A move that would bring two
+## solid bodies closer than BODY_SEP stops at contact; bodies already overlapping (after a roll
+## through, a spawn, a knock-back) are eased apart, the enemy yielding first unless it is pinned
+## against the arena edge. Rolls pass through (that is what the roll is for); kneeling, broken
+## and departed enemies are not solid.
+const BODY_SEP := 0.85
+
+
+func _solid(a: Node) -> bool:
+	if a == null or not is_instance_valid(a) or a.dead:
+		return false
+	if a is Player:
+		return a.state not in ["roll", "cutscene", "dead"]
+	return a.state not in ["gone", "yield", "broken"] and not a.is_demon()
+
+
+func clamp_bodies(a: Node, old_u: float, new_u: float) -> float:
+	if not _solid(a):
+		return new_u
+	var others: Array = []
+	if a is Player:
+		others = enemies
+	else:
+		others = [player]
+	var lo := lock.x if lock.x >= 0.0 else u_min
+	var hi := lock.y if lock.x >= 0.0 else u_max
+	for b in others:
+		if b == a or not _solid(b):
+			continue
+		# a real jump (> 0.9 m) clears a body; a knock-back hop does not
+		if absf(b.lat - a.lat) > 1.0 or absf(b.y - a.y) > 0.9:
+			continue
+		var side: float = signf(old_u - b.u)
+		if side == 0.0:
+			side = -a.facing if a.facing != 0.0 else 1.0
+		var d_old: float = absf(old_u - b.u)
+		var d_new: float = absf(new_u - b.u)
+		if d_old >= BODY_SEP:
+			if d_new < BODY_SEP or signf(new_u - b.u) != side:
+				new_u = b.u + side * BODY_SEP
+		else:
+			# already overlapping: never move further in; enemies are eased out at 3 m/s
+			if d_new < d_old and signf(new_u - b.u) == side:
+				new_u = old_u
+			if not (a is Player):
+				var out: float = b.u + side * BODY_SEP
+				var pinned: bool = out < lo + 0.05 or out > hi - 0.05
+				if not pinned:
+					new_u = move_toward(new_u, out, 3.0 * get_physics_process_delta_time())
+			else:
+				# Elias is eased out only if the enemy cannot move (pinned at the arena edge)
+				var e_out: float = a.u + (-side) * BODY_SEP
+				if e_out < lo + 0.05 or e_out > hi - 0.05:
+					new_u = move_toward(new_u, b.u + side * BODY_SEP, 3.0 * get_physics_process_delta_time())
 	return new_u
 
 
@@ -369,6 +455,7 @@ func should_yield(e: Enemy) -> bool:
 # ------------------------------------------------------------------ main loop
 
 func _physics_process(delta: float) -> void:
+	_boss_turn_watch(delta)
 	if player == null:
 		return
 	_update_camera(delta)
@@ -449,8 +536,9 @@ func _process(delta: float) -> void:
 			var to_cam := rail.side(cam_u)
 			var to_light := (to_cam * 0.42 - rail.tangent(cam_u) * 0.78 + Vector3.UP * 0.42).normalized()
 			key_light.look_at_from_position(Vector3.ZERO, -to_light, Vector3.UP)
-			key_light.light_color = sun.light_color
-			key_light.light_energy = sun.light_energy * (1.0 if sun.visible else 0.0)
+			if mood == null:
+				key_light.light_color = sun.light_color
+				key_light.light_energy = sun.light_energy * (1.0 if sun.visible else 0.0)
 	_fps_t += delta
 	_dynres(delta)
 	if _fps_t >= 1.0:
@@ -465,18 +553,30 @@ func _process(delta: float) -> void:
 				_measuring = true
 				RenderingServer.viewport_set_measure_render_time(vp, true)
 			print("PERFTICK u=%.0f fps=%d nodes=%d draws=%d prims=%d proc=%.2f phys=%.2f rcpu=%.2f rgpu=%.2f enem=%d scale=%.2f" % [player.u if player else -1.0, Engine.get_frames_per_second(), Performance.get_monitor(Performance.OBJECT_NODE_COUNT), Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME), Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0, Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0, RenderingServer.viewport_get_measured_render_time_cpu(vp) + RenderingServer.get_frame_setup_time_cpu(), RenderingServer.viewport_get_measured_render_time_gpu(vp), enemies.size(), get_viewport().scaling_3d_scale])
+	if mood and player:
+		mood.drive(player, String(ENCOUNTERS[active_enc].id) if active_enc >= 0 else "")
 	if Input.is_action_just_pressed("pause") and not busy and not ended:
 		hud.toggle_pause()
 
 
 func _update_camera(delta: float) -> void:
-	var lead := player.facing * 1.6
-	cam_u = lerpf(cam_u, player.u + lead, 1.0 - exp(-delta * 3.2))
-	var frame: Dictionary = preload("res://scripts/camera/side_on_frame.gd").solve(rail, cam_u, player.y, player.lat)
+	# v0.5 anti-jitter: the look-ahead lead used to jump 3.2 m whenever Elias turned (every swing
+	# toward an enemy behind him), swinging the camera back and forth in fights. The lead now
+	# eases at a fixed rate and is short in combat; height follows a damped value so hit-hops
+	# and knock-backs do not bob the frame; shake is smooth noise instead of per-frame random.
+	var target_lead := player.facing * (0.6 if active_enc >= 0 else 1.6)
+	cam_lead = move_toward(cam_lead, target_lead, 2.4 * delta)
+	cam_u = lerpf(cam_u, player.u + cam_lead, 1.0 - exp(-delta * 3.2))
+	if not _cam_y_init:
+		cam_y = player.y
+		_cam_y_init = true
+	cam_y = lerpf(cam_y, player.y, 1.0 - exp(-delta * (6.0 if player.on_ground else 2.5)))
+	var frame: Dictionary = preload("res://scripts/camera/side_on_frame.gd").solve(rail, cam_u, cam_y, player.lat)
 	# Smooth arc position, not a world-space chord: never introduce a diagonal camera on bends.
 	var shake := Vector2.ZERO
 	if cam_shake > 0.0:
-		shake = Vector2(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)) * cam_shake * 0.016
+		var tt := Time.get_ticks_msec() * 0.001
+		shake = Vector2(sin(tt * 37.0) + 0.5 * sin(tt * 61.0 + 1.3), cos(tt * 43.0) + 0.5 * sin(tt * 71.0 + 0.4)) * 0.67 * cam_shake * 0.016
 		cam_shake = move_toward(cam_shake, 0.0, delta * 2.2)
 	cam.h_offset = 0.0
 	cam.v_offset = 0.0
@@ -692,7 +792,7 @@ func _beats() -> void:
 	if busy or ended or player.dead:
 		return
 	var u := player.u
-	if tomas and not StoryState.flag("slice_tomas_done") and u > TOMAS_U:
+	if not StoryState.flag("slice_tomas_done") and u > TOMAS_U:
 		_tomas_scene()
 		return
 	_stage_ahead(u)
@@ -732,12 +832,12 @@ func _start_encounter(i: int) -> void:
 	match enc.id:
 		"remnant_piazza":
 			Fx.sfx("env.bell.toll")
-			Game.show_toast("The Remnant! In the piazza!", 2.0)
+			Game.show_toast("Riders! In the piazza!", 2.0)
 			Fx.sfx("voice.alert", rail.pos(120.0, 0.0))
 		"manifestation":
 			_manifestation_intro()
 		"corrado":
-			hud.show_boss("Corrado da Cave", "Sergeant of the Remnant")
+			hud.show_boss("Corrado da Cave", "Sword for hire")
 			_corrado_intro()
 		_:
 			Fx.sfx("voice.alert.crossbow", rail.pos(214.0, 0.0))
@@ -801,8 +901,284 @@ func on_enemy_yield(e: Enemy) -> void:
 
 func on_boss_phase(e: Enemy, phase: int) -> void:
 	if phase == 2:
-		Game.show_toast("Corrado casts the buckler aside and takes up a billhook.", 2.0)
 		Fx.sfx("item.weapon.drop", e.center())
+		if mood:
+			mood.set_layer("boss", "boss_corrado_wounded", 1.5)
+
+
+# ---------------------------------------------------------------- 1295 gate: THE TURN
+## Corrado phase 1 is not winnable by design (a boy against a veteran). The first time Elias would
+## die in phase 1, or he is at <= guard_hp_frac after guard_min_time s engaged, the fight turns:
+## Nuccio cries out, the burning gate timber falls, Corrado shields his son and his sword arm is
+## crushed. Then a ~3 s mercy window (strike his exposed back / wait), then phase 2 'Wounded'.
+var turn_running := false
+var turn_seen := false
+var nuccio: CharacterModel
+
+
+func death_guard(p: Player) -> bool:
+	if not _boss_phase1_live():
+		return false
+	_start_turn.call_deferred()
+	p.iframes = 999.0
+	return true
+
+
+func _boss_phase1_live() -> bool:
+	return is_instance_valid(boss) and boss.phase == 1 and not boss.turned and not turn_running \
+		and boss.state not in ["yield", "gone"] and active_enc >= 0 and ENCOUNTERS[active_enc].id == "corrado"
+
+
+func _boss_turn_watch(delta: float) -> void:
+	if not _boss_phase1_live() or busy:
+		return
+	boss.fight_t += delta
+	var td: Dictionary = Enemy.boss_data().get("turn", {})
+	# the turn comes when Elias is worn down, or (a skilled player who never drops) after a hard cap
+	if (boss.fight_t >= float(td.get("guard_min_time", 40.0)) and player.hp <= player.max_hp * float(td.get("guard_hp_frac", 0.2))) \
+			or boss.fight_t >= float(td.get("max_time", 60.0)):
+		_start_turn()
+
+
+func _start_turn() -> void:
+	if turn_running or not is_instance_valid(boss):
+		return
+	turn_running = true
+	busy = true
+	var e := boss
+	var p := player
+	var td: Dictionary = Enemy.boss_data().get("turn", {})
+	var skip_ok: bool = bool(td.get("skip_after_first", true)) and bool(SaveSystem.state.get("corrado_turn_seen", false))
+	StoryState.set_flag("corrado_turn")
+	SaveSystem.state["corrado_turn_seen"] = true
+	e.state = "recover"
+	e.st_t = -99.0
+	e.vu = 0.0
+	if mood:
+		mood.set_layer("beat", "gate_beam", 0.6)
+	# 1. Elias knocked down, the staff/sword skids away, Corrado raises his sword
+	p.set_cutscene(true)
+	p.iframes = 999.0
+	p.hp = maxf(p.hp, 0.5)
+	p.visual.play("Death01" if p.visual.has_clip("Death01") else "Hit_Chest", 0.08)
+	var skid := Fx.make_sword()
+	add_child(skid)
+	skid.global_position = p.global_position + Vector3.UP * 0.1
+	var away := rail.pos(p.u - signf(e.u - p.u) * 2.6, 0.4) + Vector3.UP * 0.05
+	create_tween().tween_property(skid, "global_position", away, 0.5).set_ease(Tween.EASE_OUT)
+	Fx.sfx("item.weapon.drop", p.center())
+	var skipped := [false]
+	var waitf := func(t: float) -> void:
+		var k := 0.0
+		while k < t and not skipped[0]:
+			await get_tree().process_frame
+			k += get_process_delta_time()
+			if skip_ok and (Input.is_action_just_pressed("pause") or Input.is_action_just_pressed("interact")):
+				skipped[0] = true
+	e._face(signf(p.u - e.u))
+	e.visual.hold("Sword_Attack", 0.2, 0.05)
+	await waitf.call(1.4)
+	# 2. "Babbo!" Nuccio at the gate; the burning timber cracks above him
+	_spawn_nuccio(e.u + signf(e.u - p.u) * 3.2)
+	if not skipped[0]:
+		dialogue.play_scene("act1.corrado_turn")
+	Fx.sfx("env.fire.crack", rail.pos(nuccio_u, 0.0) + Vector3.UP * 4.0)
+	await waitf.call(1.2)
+	if dialogue.has_method("close"):
+		dialogue.close()
+	# 3. Corrado turns, lunges, shields the boy; the beam falls on his sword arm and shoulder
+	e._face(signf(nuccio_u - e.u))
+	e.visual.play("Jog_Fwd", 0.1, 1.4)
+	var to := rail.pos(nuccio_u - signf(nuccio_u - e.u) * 0.6, 0.0)
+	create_tween().tween_property(e, "global_position", Vector3(to.x, e.global_position.y, to.z), 0.45)
+	await waitf.call(0.5)
+	e.u = nuccio_u - signf(nuccio_u - e.u) * 0.6
+	var beam := _make_beam()
+	var hit_at := e.center() + Vector3.UP * 0.4
+	beam.global_position = hit_at + Vector3.UP * 5.0
+	beam.rotation = Vector3(0.0, rail_yaw(e.u), 1.25)   # falls from steep to resting nearly flat
+	var tw := create_tween()
+	tw.tween_property(beam, "global_position", Vector3(hit_at.x, ground_at(e.u, 0, 0) + 0.24, hit_at.z), 0.35).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+	tw.parallel().tween_property(beam, "rotation:z", 0.14, 0.35)
+	await waitf.call(0.36)
+	Game.shake(0.8)
+	Game.hitstop(0.12)
+	Fx.sfx("env.beam.fall", hit_at)
+	Fx.sfx("voice.hurt", e.center())
+	Fx.burst(level_root(), hit_at, Color(1.0, 0.55, 0.15), 60, 7.0, 0.9, 0.06)
+	Fx.burst(level_root(), hit_at, Color(0.35, 0.3, 0.3), 40, 2.0, 1.6, 0.12, 1.0, false)
+	Fx.flash_light(self, hit_at, Color(1.0, 0.5, 0.2), 3.0, 4.0, 0.35)
+	e.visual.play("Hit_Chest", 0.05, 0.8, true)
+	if is_instance_valid(nuccio):
+		var push := rail.pos(nuccio_u + signf(nuccio_u - e.u) * 1.6, 0.6)
+		create_tween().tween_property(nuccio, "global_position", Vector3(push.x, nuccio.global_position.y, push.z), 0.35)
+	e.wound(float(Enemy.boss_data().get("mercy", {}).get("wait_hp_frac", 0.5)))
+	e.state = "recover"
+	e.st_t = -99.0
+	if not skipped[0]:
+		Game.show_toast("The timber comes down on his sword arm.", 2.0)
+	await waitf.call(1.0)
+	# Elias rises; sword back in hand
+	if is_instance_valid(skid):
+		skid.queue_free()
+	p.hp = maxf(p.hp, p.max_hp * float(td.get("elias_hp_after", 0.45)))
+	p.hp_changed.emit(p.hp, p.max_hp)
+	p.set_cutscene(false)
+	p.iframes = 0.6
+	turn_seen = true
+	await _mercy_beat(e)
+	if mood:
+		mood.set_layer("beat", "", 1.2)
+	e.state = "recover"
+	e.st_t = 0.0
+	e.cooldown = 1.2
+	busy = false
+	turn_running = false
+
+
+var nuccio_u := 0.0
+
+
+func _spawn_nuccio(u: float) -> void:
+	nuccio_u = u
+	if is_instance_valid(nuccio):
+		return
+	# placeholder until DRAW's child model lands: a boy-proportioned scaled figure (age 10)
+	nuccio = CharacterModel.new()
+	add_child(nuccio)
+	nuccio.setup("res://assets/characters/elias/elias_modular.glb", ["Idle", "Idle_Talking"])
+	nuccio.scale = Vector3.ONE * 0.74
+	nuccio.global_position = rail.pos(u, 0.5)
+	nuccio.snap_to_ground.call_deferred()
+	nuccio.rotation.y = rail_yaw(u) + (PI if u > player.u else 0.0)
+	nuccio.play("Idle")
+	nuccio.name = "Nuccio"
+
+
+func rail_yaw(u: float) -> float:
+	var t := rail.tangent(u)
+	return atan2(t.x, t.z)
+
+
+func level_root() -> Node:
+	return self
+
+
+var beam_root: Node3D
+
+
+func _make_beam() -> Node3D:
+	var root := Node3D.new()
+	add_child(root)
+	var mi := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = Vector3(0.36, 0.34, 3.6)
+	mi.mesh = bm
+	mi.rotation.y = PI * 0.5
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color(0.09, 0.05, 0.035)   # charred timber; the glow is in the embers + light
+	m.emission_enabled = true
+	m.emission = Color(1.0, 0.36, 0.08)
+	m.emission_energy_multiplier = 0.55
+	m.roughness = 0.9
+	mi.material_override = m
+	root.add_child(mi)
+	var l := OmniLight3D.new()
+	l.light_color = Color(1.0, 0.5, 0.18)
+	# small, shadowed fire light: a wide unshadowed omni blew out the dithered foreground
+	# occluders into blocky white blobs (walk6 turn_sheet)
+	l.light_energy = 1.4
+	l.omni_range = 3.2
+	l.omni_attenuation = 1.6
+	l.shadow_enabled = true
+	l.position = Vector3(0, 0.5, 0)
+	root.add_child(l)
+	beam_root = root
+	var embers := CPUParticles3D.new()
+	embers.amount = 40
+	embers.lifetime = 1.4
+	embers.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	embers.emission_box_extents = Vector3(1.6, 0.1, 0.2)
+	embers.direction = Vector3.UP
+	embers.initial_velocity_min = 0.6
+	embers.initial_velocity_max = 1.8
+	embers.gravity = Vector3(0, 0.6, 0)
+	# billboarded CPU particles ignore scale_amount unless keep_scale is set: size the quad itself
+	# (a 1 m quad here rendered 40 additive squares = the blocky white blob in walk6/walk7)
+	embers.scale_amount_min = 0.6
+	embers.scale_amount_max = 1.0
+	var em := QuadMesh.new()
+	em.size = Vector2(0.06, 0.06)
+	var emm := StandardMaterial3D.new()
+	emm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	emm.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	emm.billboard_keep_scale = true
+	emm.vertex_color_use_as_albedo = true
+	emm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	var eg := Gradient.new()
+	eg.set_color(0, Color(1, 1, 1, 1))
+	eg.set_color(1, Color(1, 1, 1, 0))
+	var egt := GradientTexture2D.new()
+	egt.gradient = eg
+	egt.fill = GradientTexture2D.FILL_RADIAL
+	egt.fill_from = Vector2(0.5, 0.5)
+	egt.fill_to = Vector2(1.0, 0.5)
+	egt.width = 16
+	egt.height = 16
+	emm.albedo_texture = egt
+	emm.albedo_color = Color(1.0, 0.55, 0.15)
+	emm.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	em.material = emm
+	embers.mesh = em
+	root.add_child(embers)
+	get_tree().create_timer(14.0).timeout.connect(func(): if is_instance_valid(l): l.light_energy = 0.6)
+	return root
+
+
+## ~3 s: Corrado drags the boy clear, back exposed. Strike = dishonour (Nuccio sees); wait = mercy.
+## No moralising UI: only the attack hint is visible, as in any fight.
+func _mercy_beat(e: Enemy) -> void:
+	var md: Dictionary = Enemy.boss_data().get("mercy", {})
+	var window := float(md.get("window", 3.0))
+	e._face(signf(nuccio_u - e.u))
+	e.visual.play("Walk", 0.2, 0.6)
+	var t := 0.0
+	var struck := false
+	while t < window:
+		await get_tree().physics_frame
+		t += get_physics_process_delta_time()
+		if mercy_choice_override != "":
+			struck = mercy_choice_override == "strike"
+			break
+		if player.state == "attack" and absf(player.u - e.u) < 2.6 and signf(e.u - player.u) == player.facing:
+			struck = true
+			break
+	resolve_mercy_beat(e, struck)
+
+
+var mercy_choice_override := ""  # tests / autotest
+
+
+func resolve_mercy_beat(e: Enemy, struck: bool) -> void:
+	var md: Dictionary = Enemy.boss_data().get("mercy", {})
+	if struck:
+		StoryState.set_flag("corrado_struck_back")
+		StoryState.set_flag("nuccio_hatred")
+		StoryState.add_vice(2.0)
+		StoryState.log_consequence("dishonour", "corrado", "struck_back_shielding_son", LEVEL_ID, {"witnesses": ["nuccio"]})
+		if StoryState.has_method("change_rel"):
+			StoryState.change_rel("nuccio", -3)
+		e.hp = e.max_hp * float(md.get("strike_hp_frac", 0.3))
+		Fx.sfx("hit.flesh", e.center())
+		Fx.burst(self, e.center(), Color(0.5, 0.05, 0.03), 8, 3.0, 0.4, 0.04, -9.0, false)
+		e.visual.play("Hit_Chest", 0.05, 1.0, true)
+	else:
+		StoryState.set_flag("corrado_waited")
+		StoryState.add_virtue("charity", 2.0)
+		StoryState.karma["mercy"] = int(StoryState.karma.get("mercy", 0)) + 1
+		StoryState.log_consequence("mercy_context", "corrado", "let_him_save_son", LEVEL_ID, {"witnesses": ["nuccio"]})
+	if is_instance_valid(nuccio):
+		nuccio.visible = false   # the boy is clear, behind the gate post
 
 
 func on_demon_broken(e: Enemy) -> void:
@@ -827,7 +1203,9 @@ func spare_enemy(e: Enemy, how := "spared") -> void:
 	Fx.sfx("sacred.prayer.end", e.center())
 	if e.kind == "corrado":
 		StoryState.set_flag("corrado_spared")
-		Game.show_toast("Corrado rises slowly. \"I owe you a son.\" He walks out through the gate.", 3.2)
+		if how == "bound":
+			StoryState.set_flag("corrado_bound")
+		Game.show_toast("Corrado rises, his arm hanging, and takes his boy's hand. \"I owe you a son.\"", 3.2)
 	else:
 		Game.show_toast("Spared. He runs into the dark.", 1.8)
 	if how == "bound":
@@ -988,11 +1366,11 @@ func _codex_add(tab: String, id: String) -> void:
 func _intro_card() -> void:
 	busy = true
 	player.set_cutscene(true)
-	await hud.title_card("Monteriggioni, a castle of the Commune of Siena", "Thursday, the tenth day of March, in the Year of Our Lord 1300", 3.6)
+	await hud.title_card(StoryDates.prologue("town_card_place", "Monteriggioni"), StoryDates.prologue("town_card_date", "Lent"), 3.6)
 	StoryState.set_flag("slice_intro_seen")
 	player.set_cutscene(false)
 	busy = false
-	Game.show_toast(Devices.hint("{move} to walk   {jump} jump   {attack} strike   {roll} roll"), 4.0)
+	Game.show_toast(Devices.hint("{move} to walk   {jump} jump   {attack} strike   {guard} buckler: block, or deflect just before a hit   {roll} roll"), 5.0)
 
 
 func _tomas_scene() -> void:
@@ -1009,7 +1387,7 @@ func _tomas_scene() -> void:
 	prog["weapons"] = w
 	player.set_weapon("sword")
 	Fx.sfx("sword.draw", player.center())
-	hud.card("THE SWORD", Devices.hint("A three-strike chain. {heavy} thrusts. {guard} at the last instant parries."))
+	hud.card("THE SWORD", Devices.hint("A three-strike chain. {heavy} thrusts. {guard} raises your buckler: it blocks blows from the front. Raise it just before a hit to deflect and stagger the foe. Blows that flash red cannot be blocked: roll."))
 	StoryState.set_flag("slice_tomas_done")
 	StoryState.meet("tomas")
 	if tomas:
@@ -1051,8 +1429,15 @@ func _end_slice() -> void:
 	ended = true
 	busy = true
 	player.set_cutscene(true)
+	# 1295 Option A end: the riders are gone through the gate with Mira; five years pass.
 	var spared := StoryState.flag("corrado_spared")
-	await hud.title_card("End of the vertical slice", ("Corrado lives, and owes you a son." if spared else "Corrado lies at the gate."), 5.0, true)
+	var line := "Corrado lies at the gate."
+	if spared and not StoryState.flag("corrado_bound"):
+		line = "Corrado walks out through the gate with his boy. \"I owe you a son.\""
+	elif StoryState.flag("corrado_bound"):
+		line = "Corrado sits bound at the gate. His boy will not look at you."
+	await hud.end_card("The riders are gone into the dark with Mira.", line, 4.5)
+	await hud.end_card(StoryDates.time_skip("card", "Five years later."), "End of the demo", 4.0)
 	SaveSystem.save_slot(SaveSystem.active_slot, "manual")
 	get_tree().change_scene_to_file("res://scenes/main.tscn")
 

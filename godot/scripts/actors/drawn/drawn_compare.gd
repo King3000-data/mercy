@@ -7,13 +7,34 @@ extends Node3D
 var args := {}
 var cam: Camera3D
 var figs: Array = []   # [CharacterModel, DrawnLook or null]
+var _staffs: Array = []   # [staff (top_level), hand]
+
+
+func _process(_dt: float) -> void:
+	for p in _staffs:
+		var w: Node3D = p[0]
+		var h: Node3D = p[1]
+		# upright, foot on the ground (staff mesh spans root.y - 0.625 .. root.y + 1.125)
+		var fig: Node3D = p[2]
+		# gripped: the shaft passes through the fist centre (palm side of the hand bone), stays vertical, and the
+		# hand holds it at its own height - the foot follows the hand off the ground instead of the hand sliding
+		var fist := h.global_transform * Vector3(0.0, 0.045, 0.025)
+		fist += (fig.global_basis * Vector3(-1, 0, 0)).normalized() * 0.03
+		var grip_y := 1.02 - 0.625                  # staff-local height of the grip wrap
+		# lean the top ~7 degrees away from the body (target), pivoting at the grip, so it never crosses the face
+		var out_dir := (fig.global_basis * Vector3(-1, 0, 0) * Vector3(1, 0, 1)).normalized()   # his right side
+		var axis := (Vector3.UP + out_dir * 0.12).normalized()
+		var bas := Basis(Quaternion(Vector3.UP, axis))
+		w.global_transform = Transform3D(bas, fist - bas * Vector3(0, grip_y, 0))
+		if fig is CharacterModel and (fig as CharacterModel).hand_r != null:
+			pass
 
 
 func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
 		var kv := String(a).trim_prefix("--").split("=", true, 1)
 		args[kv[0]] = kv[1] if kv.size() == 2 else "1"
-	get_window().size = Vector2i(int(args.get("w", 1600)), int(args.get("h", 900)))
+	_capture_size(Vector2i(int(args.get("w", 1600)), int(args.get("h", 900))))
 	DrawnLook.outline_scale = float(args.get("ol", 1.0))
 	_stage()
 	var look := String(args.get("look", "both"))
@@ -60,6 +81,17 @@ func _ready() -> void:
 			await _strip("Sword_Attack", 8, 0.0)
 		"turn":
 			await _turn()
+		"ortho":
+			for f in figs:
+				f[0].play("Idle")
+			var tl := await _ortho_tiles(1.75, [0, 45, 90], func(y: float) -> void:
+				for f in figs:
+					f[0].rotation_degrees.y = y)
+			var sheet := Image.create(tl[0].get_width() * tl.size(), tl[0].get_height(), false, Image.FORMAT_RGBA8)
+			for i in tl.size():
+				sheet.blit_rect(tl[i], Rect2i(Vector2i.ZERO, tl[i].get_size()), Vector2i(i * tl[0].get_width(), 0))
+			sheet.save_png(String(args.get("out", "user://ortho.png")))
+			print("SAVED ", args.get("out", "user://ortho.png"))
 		"posetest":
 			await _posetest()
 		_:
@@ -110,6 +142,9 @@ func _fig(drawn: bool, at: Vector3) -> void:
 	var look := EliasLook.new()
 	look.character = cm.model
 	look.hood = args.get("hood", "0") == "1"
+	look.boots = args.get("boots", "1") == "1"
+	if args.has("rim"):
+		RenderingServer.global_shader_parameter_set("mercy_rim_color", Color(String(args["rim"])))
 	cm.model.add_child(look)
 	var dl: DrawnLook = null
 	if drawn:
@@ -121,6 +156,22 @@ func _fig(drawn: bool, at: Vector3) -> void:
 		cm.hand_r.add_child(w)
 		w.position = Vector3(0, 0.08, 0.02)
 		w.rotation_degrees = Vector3(90, 0, 0)
+		if args.get("weapon", "none") == "staff":
+			# approved target: the pilgrim staff stands upright in the right hand, foot on the ground
+			if not drawn or args.get("game_grip", "1") == "0":
+				w.top_level = true
+				_staffs.append([w, cm.hand_r, cm])
+			# else: the in-game StaffGrip modifier (added by DrawnLook) holds it - same code path as the game
+			if drawn:
+				var sm := ShaderMaterial.new()
+				sm.shader = DrawnLook.CEL
+				sm.set_shader_parameter("paint_tint", Color("#7a5234"))
+				var ol := ShaderMaterial.new()
+				ol.shader = DrawnLook.OUTLINE
+				ol.set_shader_parameter("width_px", 2.5)
+				sm.next_pass = ol
+				for m in w.find_children("*", "MeshInstance3D", true, false):
+					(m as MeshInstance3D).material_override = sm
 	cm.rotation_degrees.y = float(args.get("yaw", 25))
 	figs.append([cm, dl])
 
@@ -228,3 +279,47 @@ func _save_strip(tiles: Array[Image], out: String) -> void:
 		sheet.blit_rect(tiles[i], Rect2i((w - cw) / 2, 0, cw, h), Vector2i(i * cw, 0))
 	sheet.save_png(out)
 	print("SAVED ", out)
+
+
+## BC renders characters through an ORTHOGRAPHIC camera: front / 3-4 / side at the gameplay frame size (same visible
+## height as the side-on gameplay lens at its focus: 2 * DIST * tan(FOV / 2) = ~6.3 m over a 1080 px frame), eye at
+## EYE_H, no tilt. Each tile is the native-resolution crop around the figure (what the player sees), upscaled 2x
+## nearest so single pixels stay honest.
+func _ortho_tiles(fig_h: float, yaws: Array, set_yaw: Callable) -> Array[Image]:
+	const SOF = preload("res://scripts/camera/side_on_frame.gd")
+	_capture_size(Vector2i(1920, 1080))
+	var oc := Camera3D.new()
+	add_child(oc)
+	oc.projection = Camera3D.PROJECTION_ORTHOGONAL
+	oc.keep_aspect = Camera3D.KEEP_HEIGHT
+	oc.size = float(args.get("osize", 9.0))   # bc-style-research §3.5: size = hero_height / 0.19 (Elias ~19 % of frame)
+	oc.position = Vector3(0, SOF.EYE_H, SOF.DIST)
+	oc.current = true
+	var ppm := 1080.0 / oc.size
+	var ground := int(540.0 + SOF.EYE_H * ppm)
+	var ch := int((fig_h + 0.25) * ppm)
+	var cw := int(ch * 0.62)
+	var tiles: Array[Image] = []
+	for yaw in yaws:
+		set_yaw.call(float(yaw))
+		for i in 6:
+			await get_tree().process_frame
+		await RenderingServer.frame_post_draw
+		var img := get_viewport().get_texture().get_image()
+		img.convert(Image.FORMAT_RGBA8)
+		var crop := img.get_region(Rect2i(960 - cw / 2, ground + int(0.1 * ppm) - ch, cw, ch))
+		crop.resize(cw * 2, ch * 2, Image.INTERPOLATE_NEAREST)
+		tiles.append(crop)
+	print("ORTHO size ", snappedf(oc.size, 0.01), " px/m ", snappedf(ppm, 0.1))
+	return tiles
+
+
+## Captures run in a FULLSCREEN window (Jared). The root viewport renders at a fixed content-scale size so every
+## capture keeps its intended pixel size and framing whatever the monitor resolution (letterboxed on screen).
+func _capture_size(s: Vector2i) -> void:
+	var w := get_window()
+	if w.mode != Window.MODE_FULLSCREEN and w.mode != Window.MODE_EXCLUSIVE_FULLSCREEN:
+		w.size = s
+	w.content_scale_mode = Window.CONTENT_SCALE_MODE_VIEWPORT
+	w.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_KEEP
+	w.content_scale_size = s

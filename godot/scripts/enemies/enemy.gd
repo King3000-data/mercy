@@ -30,6 +30,10 @@ var has_token := false
 var atk := {}
 var atk_hit := false
 var phase := 1
+var turned := false     ## Corrado: THE TURN happened (phase 2 'Wounded', sword arm crushed)
+var fight_t := 0.0      ## Corrado: seconds engaged (death-guard timing)
+var deflects := 0
+static var _boss_db: Dictionary = {}
 var poise := 0.0
 var flash := 0.0
 var bob := 0.0
@@ -37,6 +41,7 @@ var aim_line: MeshInstance3D
 var smoke: CPUParticles3D
 var eye_light: OmniLight3D
 var cooldown := 0.0
+var poise_t := 0.0  # v0.5 anti-jitter: light hits flash but do not re-flinch while > 0
 var passive := false ## dark-path hook: demons do not attack their own instruments (06 §4b)
 var yield_timer := 0.0
 var spare_hold := 0.0
@@ -78,7 +83,7 @@ func setup_enemy(lvl: Node, k: String, at_u: float, at_lat := 0.0) -> Enemy:
 			max_hp = 4.0
 			who = "remnant_spearman"
 			_attach(Fx.make_spear(), true)
-			visual.set_tint(Color(0.5, 0.12, 0.1), 0.18) # faded Colonna red jack (placeholder for real Remnant kit)
+			visual.set_tint(Color.WHITE, 0.0) # faded Colonna red jack (placeholder for real Remnant kit)
 		"crossbow":
 			max_hp = 3.0
 			who = "remnant_crossbow"
@@ -104,7 +109,7 @@ func setup_enemy(lvl: Node, k: String, at_u: float, at_lat := 0.0) -> Enemy:
 			body_height = 1.9
 			_attach(Fx.make_sword(), true)
 			_attach(Fx.make_buckler(), false)
-			visual.set_tint(Color(0.55, 0.1, 0.08), 0.2)
+			pass  # v0.5: colours via StyleCast dye (oxblood surcoat), no flat overlay
 	set_meta("sfx_material", "demon" if is_demon() else ("mail" if kind == "corrado" else "gambeson"))
 	set_meta("sfx_armour", "mail" if kind == "corrado" else "cloth")
 	if is_demon():
@@ -229,6 +234,7 @@ func _physics_process(delta: float) -> void:
 	if state in ["approach", "windup", "attack"] and not passive:
 		threat_age = 0.0
 	cooldown -= delta
+	poise_t = maxf(0.0, poise_t - delta)
 	flash = maxf(0.0, flash - delta * 4.0)
 	var p: Player = level.player
 	var du := p.u - u
@@ -279,7 +285,8 @@ func _physics_process(delta: float) -> void:
 
 
 func _face(du: float) -> void:
-	if absf(du) > 0.3:
+	# deadzone: no turn-on-the-spot flicker when bodies are level (v0.5 anti-jitter)
+	if absf(du) > 0.5:
 		facing = signf(du)
 
 
@@ -306,8 +313,8 @@ func _ai_approach(p: Player, du: float, dist: float, lane_ok: bool, delta: float
 			speed = 4.4
 			reach = 3.4
 		"corrado":
-			speed = 3.0 if phase == 1 else 3.6
-			reach = 2.6
+			speed = float(boss_phase_data().get("speed", 3.0))
+			reach = 2.3  # v0.5: hit reach matches the visible blade (no phantom 2.8-4.2 m hits)
 	var target_vu := 0.0
 	if kind == "crossbow":
 		if dist < 5.5:
@@ -319,8 +326,10 @@ func _ai_approach(p: Player, du: float, dist: float, lane_ok: bool, delta: float
 	elif dist < 1.2:
 		target_vu = -signf(du) * 1.5
 	vu = move_toward(vu, target_vu, 18.0 * delta)
-	if absf(vu) > 0.4:
-		visual.play("Jog_Fwd" if absf(vu) > 2.5 else "Walk", 0.15, 1.0)
+	var moving: bool = absf(vu) > (0.2 if visual.current in ["Walk", "Jog_Fwd"] else 0.5)
+	if moving:
+		var jog: bool = absf(vu) > (2.2 if visual.current == "Jog_Fwd" else 2.7)
+		visual.play("Jog_Fwd" if jog else "Walk", 0.2, 1.0)
 	else:
 		visual.play("Sword_Idle" if kind == "corrado" else "Idle", 0.2)
 	if dist <= reach and lane_ok and cooldown <= 0.0 and absf(p.y - y) < 2.5:
@@ -329,44 +338,77 @@ func _ai_approach(p: Player, du: float, dist: float, lane_ok: bool, delta: float
 			_begin_attack(dist)
 
 
+var _last_moves: Array = []
+
+
+## v0.5: attack tables (data, so tests can check telegraph/fairness rules). Every wind-up is
+## >= 0.45 s (readable), unblockable moves wind up >= 0.7 s and flash red; Corrado phase 2 is
+## faster in recovery, not in telegraph. Every attack leaves a punish window (recover >= 0.5 s).
+static func boss_data() -> Dictionary:
+	if _boss_db.is_empty():
+		var t: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/bosses/corrado.json"))
+		_boss_db = t if t is Dictionary else {"phase1": {}, "phase2": {}, "turn": {}, "mercy": {}}
+	return _boss_db
+
+
+func boss_phase_data() -> Dictionary:
+	return boss_data().get("phase%d" % phase, {})
+
+
+static func attack_table(k: String, ph := 1) -> Array:
+	if k == "corrado" and boss_data().get("phase%d" % ph, {}).has("attacks"):
+		return (boss_data()["phase%d" % ph]["attacks"] as Array).duplicate(true)
+	match k:
+		"spearman":
+			return [{"name": "thrust", "windup": 0.55, "active": 0.18, "recover": 0.6, "dmg": 1.0, "reach": 2.7, "lunge": 5.0, "clip": "Punch_Jab"}]
+		"crossbow":
+			return [{"name": "bolt", "windup": 1.0, "active": 0.05, "recover": 1.6, "dmg": 1.0, "clip": "Spell_Simple_Shoot"}]
+		"larva":
+			return [{"name": "rake", "windup": 0.5, "active": 0.32, "recover": 0.7, "dmg": 1.0, "reach": 1.8, "lunge": 9.0, "clip": "Punch_Cross"}]
+		"corrado":
+			if ph == 1:
+				return [
+					{"name": "bash", "windup": 0.48, "active": 0.16, "recover": 0.8, "dmg": 1.0, "reach": 1.7, "lunge": 4.0, "clip": "Punch_Jab"},
+					{"name": "rising", "windup": 0.5, "active": 0.2, "recover": 0.7, "dmg": 1.0, "reach": 2.2, "lunge": 4.5, "clip": "Sword_Attack"},
+					{"name": "feint", "windup": 0.55, "active": 0.2, "recover": 0.8, "dmg": 1.0, "reach": 2.2, "lunge": 5.0, "clip": "Sword_Attack", "feint": true},
+				]
+			return [
+				{"name": "overhead", "windup": 0.75, "active": 0.22, "recover": 1.1, "dmg": 2.0, "reach": 2.4, "lunge": 4.0, "clip": "Sword_Attack", "unblockable": true},
+				{"name": "hook", "windup": 0.5, "active": 0.2, "recover": 0.8, "dmg": 1.0, "reach": 2.0, "lunge": 7.0, "clip": "Punch_Cross", "pull": true},
+				{"name": "rising", "windup": 0.45, "active": 0.2, "recover": 0.55, "dmg": 1.0, "reach": 2.2, "lunge": 5.0, "clip": "Sword_Attack"},
+			]
+	return [{"name": "swing", "windup": 0.5, "active": 0.2, "recover": 0.6, "dmg": 1.0, "reach": 2.0, "lunge": 3.0, "clip": "Punch_Jab"}]
+
+
 func _begin_attack(dist: float) -> void:
 	state = "windup"
 	st_t = 0.0
 	atk_hit = false
-	match kind:
-		"spearman":
-			atk = {"name": "thrust", "windup": 0.55, "active": 0.18, "recover": 0.6, "dmg": 1.0, "reach": 2.7, "lunge": 5.0, "clip": "Punch_Jab"}
-		"crossbow":
-			atk = {"name": "bolt", "windup": 1.0, "active": 0.05, "recover": 1.6, "dmg": 1.0, "clip": "Spell_Simple_Shoot"}
-		"larva":
-			atk = {"name": "rake", "windup": 0.5, "active": 0.32, "recover": 0.7, "dmg": 1.0, "reach": 1.8, "lunge": 9.0, "clip": "Punch_Cross"}
-		"corrado":
-			var opts: Array
-			if phase == 1:
-				opts = [
-					{"name": "bash", "windup": 0.3, "active": 0.16, "recover": 0.8, "dmg": 1.0, "reach": 1.9, "lunge": 4.0, "clip": "Punch_Jab"},
-					{"name": "rising", "windup": 0.37, "active": 0.2, "recover": 0.6, "dmg": 1.0, "reach": 2.5, "lunge": 4.5, "clip": "Sword_Attack"},
-					{"name": "feint", "windup": 0.45, "active": 0.2, "recover": 0.7, "dmg": 1.0, "reach": 2.5, "lunge": 5.0, "clip": "Sword_Attack", "feint": true},
-				]
-			else:
-				opts = [
-					{"name": "overhead", "windup": 0.53, "active": 0.22, "recover": 0.9, "dmg": 2.0, "reach": 2.8, "lunge": 4.0, "clip": "Sword_Attack"},
-					{"name": "hook", "windup": 0.43, "active": 0.2, "recover": 0.8, "dmg": 1.0, "reach": 4.2, "lunge": 2.0, "clip": "Punch_Cross", "pull": true},
-					{"name": "rising", "windup": 0.3, "active": 0.2, "recover": 0.5, "dmg": 1.0, "reach": 2.5, "lunge": 5.0, "clip": "Sword_Attack"},
-				]
-			atk = opts[randi() % opts.size()]
+	var opts := attack_table(kind, phase)
+	# v0.5 boss fairness: never the same Corrado move three times running
+	if opts.size() > 1 and _last_moves.size() >= 2 and _last_moves[-1] == _last_moves[-2]:
+		opts = opts.filter(func(a): return a.name != _last_moves[-1])
+	atk = (opts[randi() % opts.size()] as Dictionary).duplicate()
+	_last_moves.append(atk.name)
+	if _last_moves.size() > 4:
+		_last_moves.pop_front()
 	var clip: String = atk.clip
 	visual.hold(clip, 0.12, 0.1)
 	flash = 1.0
 	Fx.sfx("demon.growl" if is_demon() else ("voice.attack.crossbow" if kind == "crossbow" else "voice.attack"), center())
-	if kind == "corrado" and atk.name == "overhead":
-		Fx.flash_light(level, center() + Vector3.UP * 0.6, Color(1, 0.9, 0.7), 3.0, 3.0, 0.3)
+	if atk.get("unblockable", false):
+		# v0.5: unblockable blows flash RED (dodge, don't guard) - readable on both facings
+		Fx.flash_light(level, center() + Vector3.UP * 0.6, Color(1.0, 0.15, 0.1), 4.0, 3.5, 0.35)
+		Fx.burst(level, center() + Vector3.UP * 0.9, Color(1.0, 0.18, 0.1), 14, 3.0, 0.35, 0.05)
+		Fx.sfx("parry", center())  # metallic ring: the blade is lifted for a killing blow
 
 
 func _windup(p: Player, du: float, _delta: float) -> void:
 	var wt: float = atk.windup
-	if not is_demon():
-		visual.set_tint(Color(1.0, 0.9, 0.75), 0.25 * flash)
+	if atk.get("unblockable", false):
+		visual.set_tint(Color(1.0, 0.12, 0.08), 0.45 * (0.6 + 0.4 * sin(st_t * 30.0)))
+	elif not is_demon():
+		visual.set_tint(Color(1.0, 0.9, 0.75), (0.0 if kind == "corrado" else 0.12) * flash)
 	if kind == "crossbow" and aim_line:
 		_face(du)
 		aim_line.visible = true
@@ -401,7 +443,7 @@ func _windup(p: Player, du: float, _delta: float) -> void:
 		else:
 			Fx.sfx("demon.attack" if is_demon() else "swing.medium", center())
 		if not is_demon():
-			visual.set_tint(Color(0.5, 0.12, 0.1), 0.18)
+			visual.set_tint(Color.WHITE, 0.0)
 
 
 func _attack(p: Player, du: float, delta: float) -> void:
@@ -412,14 +454,14 @@ func _attack(p: Player, du: float, delta: float) -> void:
 			var reach: float = atk.get("reach", 2.0)
 			if signf(du) == facing and absf(du) <= reach and absf(p.lat - lat) < 1.2 and absf(p.y - y) < 1.7:
 				atk_hit = true
-				var landed: bool = p.take_hit(float(atk.dmg) * level.damage_mult(), u, self, false)
+				var landed: bool = p.take_hit(float(atk.dmg) * level.damage_mult(), u, self, bool(atk.get("unblockable", false)))
 				if landed and atk.get("pull", false):
 					p.vu = -facing * 7.0
 	else:
 		vu = move_toward(vu, 0.0, 30.0 * delta)
 		state = "recover"
 		st_t = 0.0
-		cooldown = 0.6 if kind == "corrado" else randf_range(0.8, 1.6)
+		cooldown = float(boss_phase_data().get("cooldown", 0.6)) if kind == "corrado" else randf_range(0.8, 1.6)
 
 
 func parried() -> void:
@@ -453,24 +495,47 @@ func take_damage(dmg: float, from_dir: float, knock: float, heavy: bool, holy :=
 		return holy
 	if is_demon() and holy:
 		dmg *= 3.0
+	# 1295 gate: Corrado is a veteran sword-for-hire; in phase 1 he turns most blows aside on his
+	# buckler, shoves the boy back, and cannot be worn below hp_floor (data/bosses/corrado.json).
+	if kind == "corrado" and state not in ["stagger", "yield"]:
+		var pd := boss_phase_data()
+		var chance := float(pd.get("deflect_heavy" if heavy else "deflect_light", 0.0))
+		if chance > 0.0 and randf() < chance:
+			_boss_deflect(from_dir, float(pd.get("shove", 4.0)))
+			return false
 	lethal_context = combat_context(false)
 	hp -= dmg
 	flash = 1.0
 	vu = from_dir * knock * 65.0 / mass
-	if not (kind == "corrado" and not heavy and state == "attack"):
-		if state != "attack" or heavy or kind != "corrado":
+	# v0.5 anti-jitter (Jared: fights looked jittery). Repeated light hits used to restart the
+	# flinch clip every swing and cancel each wind-up a few frames in (Hit_Chest <-> Sword_Attack
+	# thrash, 21 times in one Corrado fight). Now: a flinch is never restarted mid-flinch (the
+	# timer is extended instead), and after a flinch the enemy has a short poise window in which
+	# light hits only flash and push; Corrado also keeps hyper-armour while swinging.
+	var interrupt := true
+	if not heavy and kind == "corrado" and state == "attack":
+		interrupt = false
+	if not heavy and poise_t > 0.0 and state != "stagger":
+		interrupt = false
+	if interrupt:
+		if state == "stagger":
+			st_t = minf(st_t, 0.08)
+		else:
 			state = "stagger"
 			st_t = 0.0
-			atk["stagger_t"] = 0.32 if kind != "corrado" else 0.2
+			atk["stagger_t"] = 0.32 if kind != "corrado" else 0.28
 			_release()
-			visual.play("Hit_Chest", 0.03, 1.4, true)
+			visual.play("Hit_Chest", 0.06, 1.3, true)
+			poise_t = (1.1 if kind == "corrado" else 0.5) + float(atk.get("stagger_t", 0.3))
+			cooldown = maxf(cooldown, 0.35)
+	else:
+		vu *= 0.4  # armoured: a hit nudges but does not shove
 	if visual.layer:
 		visual.layer.kick(Vector2(-from_dir * 0.6, 1.0), 1.6 if heavy else 1.0)
 	if kind == "corrado":
-		if phase == 1 and hp <= max_hp * 0.6:
-			phase = 2
-			level.on_boss_phase(self, 2)
-		if hp <= max_hp * 0.25:
+		if phase == 1:
+			hp = maxf(hp, max_hp * float(boss_phase_data().get("hp_floor", 0.65)))
+		elif hp <= max_hp * float(boss_phase_data().get("yield_frac", 0.0)) + 0.001:
 			_yield()
 			return true
 	if hp <= 0.0:
@@ -483,6 +548,41 @@ func take_damage(dmg: float, from_dir: float, knock: float, heavy: bool, holy :=
 	elif can_yield and kind != "corrado" and hp <= max_hp * 0.3 and level.should_yield(self):
 		_yield()
 	return true
+
+
+func _boss_deflect(from_dir: float, shove: float) -> void:
+	deflects += 1
+	_face(-from_dir)
+	var hit_at: Vector3 = center() + Vector3.UP * 0.25 - level.rail.tangent(u) * from_dir * 0.4
+	Fx.sfx("parry", hit_at)
+	Fx.burst(level, hit_at, Color(1.0, 0.82, 0.45), 16, 5.0, 0.3, 0.045)
+	Fx.flash_light(level, hit_at, Color(1.0, 0.8, 0.5), 3.0, 4.0, 0.12)
+	Game.hitstop(0.05)
+	var p = level.player
+	if p and is_instance_valid(p) and not p.dead:
+		p.vu = -signf(u - p.u) * shove
+		if p.visual and p.visual.layer:
+			p.visual.layer.kick(Vector2(-1.0, 0.8), 1.2)
+	if visual.layer:
+		visual.layer.kick(Vector2(0.3, 0.4), 0.6)
+
+
+## THE TURN (called by the level after the beam): phase 2 'Wounded', left-handed and limping.
+func wound(hp_frac: float) -> void:
+	turned = true
+	phase = 2
+	hp = max_hp * hp_frac
+	state = "recover"
+	st_t = 0.0
+	cooldown = 1.5
+	poise_t = 0.0
+	_last_moves.clear()
+	visual.set_meta("wounded", true)
+	if visual.anim:
+		visual.anim.speed_scale = float(boss_phase_data().get("anim_speed", 0.85))
+	if visual.layer and "limp_arm" in visual.layer:
+		visual.layer.limp_arm = 1.0
+	level.on_boss_phase(self, 2)
 
 
 func _yield() -> void:

@@ -13,6 +13,31 @@ static func dress(visual: CharacterModel, kind: String) -> void:
 	look.sword_belt = kind == "corrado"
 	visual.add_child(look)
 	look._show(["paternoster", "badge", "cross", "surcoat_cross", "satchel", "satchel_strap"], false)
+	# v0.5: kit colours come from the cloth shader's dye (not a flat overlay tint, which flattened
+	# Corrado to a pale silhouette). Corrado: oxblood surcoat over grey mail (character bible).
+	var dyes := {
+		"corrado": {"surcoat": Color("8e2b22"), "mail": Color("a4a8b0"), "coif": Color("a4a8b0"), "gambeson": Color("5a4636"), "boots": Color("4a3226"), "belt": Color("3e2a1e")},
+		"spearman": {"surcoat": Color("8a3a2c"), "gambeson": Color("8c7556"), "boots": Color("4a3226")},
+		"crossbow": {"surcoat": Color("6e6248"), "gambeson": Color("7e6a4e"), "boots": Color("4a3226")},
+	}
+	if dyes.has(kind):
+		for n in look._meshes:
+			var mi2 = look._meshes[n]
+			if not (mi2 is MeshInstance3D):
+				continue
+			var d: Color = Color.WHITE
+			var found := false
+			for key in dyes[kind]:
+				if str(n).begins_with(key):
+					d = dyes[kind][key]
+					found = true
+					break
+			if not found:
+				continue
+			for si in mi2.get_surface_override_material_count():
+				var sm2 := mi2.get_surface_override_material(si) as ShaderMaterial
+				if sm2 and sm2.shader and "dye" in str(sm2.shader.code):
+					sm2.set_shader_parameter("dye", d)
 	# mail meshes (mail, mail_skirt, *_surcoated, coif) get the painted ring lattice
 	for n in look._meshes:
 		if (str(n).begins_with("mail") or str(n) == "coif") and look._meshes[n] is MeshInstance3D:

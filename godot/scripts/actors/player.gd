@@ -18,7 +18,7 @@ const ROLL_TIME := 0.46
 const ROLL_IFRAMES := 0.34
 const BACKDASH_SPEED := 8.0
 const BACKDASH_TIME := 0.3
-const PARRY_WINDOW := 0.18
+const PARRY_WINDOW := 0.15 # v0.5 buckler deflect: guard raised <=150 ms before the hit
 const STAMINA_MAX := 100.0
 
 ## name: [clip, clip_from(0..1), dur, w, e, dmg, reach, lunge, knockback, hitstop]
@@ -49,6 +49,7 @@ var flasks := 3
 var max_flasks := 3
 var has_sword := false
 var pray_hold := 0.0
+var kneeling := false   # v0.5: scripted kneel (prayer / confession cutscenes) keeps the pose
 var control := true
 var weapon_node: Node3D
 var appearance: Appearance
@@ -72,6 +73,34 @@ func setup_player(lvl: Node, glb: String) -> void:
 	flasks = max_flasks
 	cords = int(prog.get("cords", 3))
 	set_weapon("sword" if "sword" in prog.get("weapons", []) else "staff")
+	_attach_buckler()
+
+
+## v0.5 (Jared: "Elias needs a shield to deflect attacks with"): a c.1300 buckler held by its
+## central grip in the left fist (MS I.33). Face points out of the knuckles.
+var buckler: Node3D
+var buckler_xf := Transform3D(Basis.from_euler(Vector3(deg_to_rad(0), 0, deg_to_rad(-90))), Vector3(0.0, 0.07, 0.03))
+var last_defense := ""   # "parry" | "block" | "guard_break" | "hit" | "unblockable" (tests/HUD)
+
+
+func _attach_buckler() -> void:
+	if appearance == null or not appearance.sockets.has("hand_L"):
+		return
+	buckler = Fx.make_buckler()
+	appearance.sockets["hand_L"].add_child(buckler)
+	buckler.transform = buckler_xf
+
+
+func _buckler_flash(c: Color, amt: float) -> void:
+	if buckler == null:
+		return
+	var mi := buckler.get_node_or_null("BucklerMesh") as MeshInstance3D
+	if mi == null:
+		return
+	var m := mi.material_override as ShaderMaterial
+	m.set_shader_parameter("flash_col", c)
+	var tw := create_tween()
+	tw.tween_method(func(v: float): m.set_shader_parameter("flash", v), amt, 0.0, 0.25)
 
 
 func set_weapon(w: String) -> void:
@@ -84,6 +113,11 @@ func _physics_process(delta: float) -> void:
 	if level == null:
 		return
 	st_t += delta
+	if visual and visual.layer:
+		visual.layer.guard_target = 1.0 if state == "guard" else 0.0
+		visual.layer.guard_fwd = world_dir()
+		visual.layer.pray_target = 1.0 if (state == "pray" or kneeling) else 0.0
+		visual.layer.guard_face_local = buckler_xf.basis * Vector3.UP
 	iframes = maxf(0.0, iframes - delta)
 	lane_cooldown = maxf(0.0, lane_cooldown - delta)
 	stamina_delay -= delta
@@ -140,7 +174,8 @@ func _free_move(ix: float, delta: float) -> void:
 	if ix != 0.0:
 		facing = signf(ix)
 	if on_ground:
-		state = "run" if absf(vu) > 0.5 else "idle"
+		# hysteresis: no run/idle flicker around the threshold (v0.5 anti-jitter)
+		state = "run" if absf(vu) > (0.3 if state == "run" else 0.6) else "idle"
 		if state == "run":
 			visual.play("Jog_Fwd", 0.12, clampf(absf(vu) / RUN * 1.15, 0.5, 1.3))
 		else:
@@ -233,7 +268,8 @@ func _start_guard() -> void:
 	state = "guard"
 	st_t = 0.0
 	guard_t = 0.0
-	visual.play("Spell_Simple_Idle" if visual.has_clip("Spell_Simple_Idle") else "Idle", 0.08)
+	# v0.5: neutral stance underneath; the AnimLayer raises the buckler arm (guard_target)
+	visual.play("Sword_Idle" if has_sword and visual.has_clip("Sword_Idle") else "Idle", 0.08)
 
 
 func _start_attack(heavy: bool, chained := false) -> void:
@@ -340,21 +376,32 @@ func take_hit(dmg: float, from_u: float, attacker: Node = null, unblockable := f
 	var from_dir := signf(from_u - u) if from_u != u else facing
 	if state == "guard" and not unblockable and signf(from_dir) == signf(facing):
 		if st_t <= PARRY_WINDOW:
+			last_defense = "parry"
 			Game.hitstop(0.11)
 			Fx.sfx("parry", center())
 			Fx.burst(level, center() + world_dir() * 0.5, Color(1.0, 0.85, 0.5), 22, 6.0, 0.35, 0.05)
 			Fx.flash_light(level, center() + world_dir() * 0.5, Color(1, 0.8, 0.5), 4.0, 5.0, 0.15)
+			_buckler_flash(Color(1.0, 0.85, 0.5), 2.5)
 			if attacker and attacker.has_method("parried"):
 				attacker.parried()
 			Devices.rumble(0.2, 0.5, 0.12)
 			return false
-		if _use_stamina(16.0):
+		if _use_stamina(16.0 + 8.0 * maxf(dmg - 1.0, 0.0)):
+			last_defense = "block"
 			Fx.sfx("block", center())
 			Fx.burst(level, center() + world_dir() * 0.45, Color(1.0, 0.7, 0.4), 10, 4.0, 0.25, 0.04)
-			vu = -facing * 4.0
+			_buckler_flash(Color(1.0, 0.7, 0.4), 1.0)
+			vu = -facing * 2.6  # short guard skid (was 4.0: read as sliding)
 			Game.hitstop(0.04)
+			# chip: heavy blows bleed a little through the buckler (never the killing blow)
+			if dmg >= 2.0:
+				hp = maxf(minf(hp, 1.0), hp - dmg * 0.25)
+				hp_changed.emit(hp, max_hp)
 			return false
+		last_defense = "guard_break"
 		Game.show_toast("Guard broken", 0.8)
+	else:
+		last_defense = "unblockable" if (unblockable and state == "guard") else "hit"
 	hp = maxf(0.0, hp - dmg)
 	hp_changed.emit(hp, max_hp)
 	iframes = 0.85
@@ -372,6 +419,11 @@ func take_hit(dmg: float, from_u: float, attacker: Node = null, unblockable := f
 	Fx.sfx("voice.hurt", center())
 	Fx.burst(level, center(), Color(0.5, 0.05, 0.03), 8, 3.0, 0.4, 0.04, -9.0, false)
 	if hp <= 0.0:
+		# 1295 gate: a 16-year-old cannot out-fight Corrado; phase 1 ends in THE TURN, not a death
+		if level and level.has_method("death_guard") and level.death_guard(self):
+			hp = maxf(hp, 0.5)
+			hp_changed.emit(hp, max_hp)
+			return true
 		_die()
 	return true
 
@@ -404,7 +456,10 @@ func set_cutscene(on: bool) -> void:
 	if on:
 		state = "cutscene"
 		vu = 0.0
-		visual.play("Sword_Idle" if has_sword and visual.has_clip("Sword_Idle") else "Idle", 0.2)
+		if kneeling:
+			visual.play("Fixing_Kneeling" if visual.has_clip("Fixing_Kneeling") else "Crouch_Idle", 0.25)
+		else:
+			visual.play("Sword_Idle" if has_sword and visual.has_clip("Sword_Idle") else "Idle", 0.2)
 	elif state == "cutscene":
 		_to_free()
 

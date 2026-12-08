@@ -68,18 +68,18 @@ func _make_materials() -> void:
 	_mat("olive_bark", "bark", Color("6a645a"), 13) # olive: grey, fissured
 	for k in ["bark", "olive_bark"]:
 		(mats[k] as ShaderMaterial).set_shader_parameter("sway", 1.0)
-	_mat("cypress_core", "foliage", Color(0.06, 0.09, 0.06))
+	_mat("cypress_core", "foliage", Color(0.11, 0.15, 0.10)) # v0.5: lifted
 	var mass := preload("res://shaders/style/silhouette_mass.gdshader")
 	for k in ["sil_bark", "sil_bark_fade"]:
 		var sm := ShaderMaterial.new()
 		sm.shader = mass
-		sm.set_shader_parameter("pigment", Color(0.045, 0.04, 0.04))
+		sm.set_shader_parameter("pigment", Color(0.11, 0.09, 0.12)) # v0.5: was 0.045 (pure black)
 		sm.set_shader_parameter("catch_amt", 0.12)
 		sm.set_shader_parameter("edge_fade", 1.0 if k.ends_with("fade") else 0.0)
 		mats[k] = sm
 	_mat("lip", "lip", Color("6a5646"), 11)
-	_mat("lip_bank", "lip_bank", Color("2e2a22"), 12)
-	_mat("hole", "hole", Color("2a1c16"), 10)
+	_mat("lip_bank", "lip_bank", Color("4e4332"), 12) # v0.5: lifted from 2e2a22
+	_mat("hole", "hole", Color("3c2c2a"), 10) # v0.5: lifted from 2a1c16
 	_mat("wood", "wood", Color("6b5340"))
 	_mat("wood_dark", "wood", Color("4a3a2e"))
 	# v0.3: door leaves and shutters carry one painted board leaf each (drawn_door.png, mapped per part)
@@ -138,7 +138,7 @@ func _make_meshes() -> void:
 	meshes["shrub"] = _tree_mesh("shrub", 0)
 	meshes["shrub_dark"] = _tree_mesh("shrub_dark", 1)
 	meshes["grass"] = _grass_mesh(Color(0.14, 0.19, 0.09), Color(0.38, 0.46, 0.20), mats.leaf)
-	meshes["grass_dark"] = _grass_mesh(Color(0.08, 0.07, 0.08), Color(0.20, 0.17, 0.16), mats.leaf)
+	meshes["grass_dark"] = _grass_mesh(Color(0.14, 0.12, 0.15), Color(0.26, 0.22, 0.20), mats.leaf)
 	meshes["flowers"] = _flower_mesh()
 	# v0.4: hand-painted foliage sprites (AI-generated, edited) replace the procedural card trees
 	# where a painting exists; hero oaks and bare chestnuts stay procedural.
@@ -222,7 +222,7 @@ func _tree_mesh(kind: String, variant: int) -> ArrayMesh:
 			var lobe := Vector3(r.randf_range(-2.3, 2.3), r.randf_range(-0.5, 0.9), r.randf_range(-1.6, 1.6))
 			_blob(leaves, center + lobe, Vector3(1, 0.62, 1) * r.randf_range(0.55, 0.95), lo, hi, 1.8, 3.9, center, b + variant * 40)
 	elif kind == "holm_oak":
-		lo = Color(0.06, 0.10, 0.07); hi = Color(0.20, 0.27, 0.15)   # dark holm-oak green
+		lo = Color(0.10, 0.15, 0.10); hi = Color(0.24, 0.32, 0.18)   # dark holm-oak green (v0.5 lifted)
 		_limb(wood, Vector3.ZERO, Vector3(0.1, 2.2, 0), 0.32, 0.22)
 		_limb(wood, Vector3(0.1, 1.9, 0), Vector3(1.1, 3.0, 0.3), 0.15, 0.08)
 		_limb(wood, Vector3(0.1, 2.0, 0), Vector3(-0.9, 3.2, -0.4), 0.15, 0.08)
@@ -234,7 +234,7 @@ func _tree_mesh(kind: String, variant: int) -> ArrayMesh:
 	elif kind == "cypress":
 		# smooth flame silhouette: a lathed body whose radius swells in painted foliage clumps,
 		# widest a third of the way up and drawn to a soft point (no faceted cones)
-		lo = Color(0.05, 0.08, 0.05); hi = Color(0.17, 0.24, 0.11)
+		lo = Color(0.10, 0.14, 0.09); hi = Color(0.22, 0.30, 0.15) # v0.5: lifted
 		_limb(wood, Vector3.ZERO, Vector3(0, 1.0, 0), 0.2, 0.16)
 		var height := 9.0 + variant * 1.4
 		var rmax := 0.68 + variant * 0.06

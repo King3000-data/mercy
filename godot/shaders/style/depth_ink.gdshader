@@ -6,7 +6,7 @@ uniform sampler2D depth_tex : hint_depth_texture, repeat_disable, filter_nearest
 uniform sampler2D normals : hint_normal_roughness_texture, repeat_disable, filter_nearest;
 uniform sampler2D screen : hint_screen_texture, repeat_disable, filter_linear;
 uniform vec4 ink : source_color = vec4(0.13,0.07,0.12,1.0);
-uniform float width = 1.6;
+uniform float width = 1.4; // v0.5: was 1.6 (slightly lighter world line)
 void vertex(){POSITION=vec4(VERTEX.xy,1.0,1.0);}
 float linear_depth(vec2 uv,mat4 inv){float d=texture(depth_tex,uv).r;vec4 p=inv*vec4(uv*2.0-1.0,d,1.0);return -p.z/p.w;}
 void fragment(){
@@ -25,7 +25,7 @@ void fragment(){
   edge=max(edge,max(discontinuity,crease*0.6*(1.0-smoothstep(25.0,60.0,d))));
  }
  vec3 under=texture(screen,SCREEN_UV).rgb;
- vec3 line=mix(ink.rgb,under*vec3(0.30,0.24,0.30),0.55);
+ vec3 line=mix(ink.rgb*1.25,under*vec3(0.40,0.33,0.40),0.62); // v0.5: softer, less black
  ALBEDO=line;
  ALPHA=clamp(edge,0.0,1.0)*0.97*(1.0-smoothstep(70.0,220.0,nearest));
 }

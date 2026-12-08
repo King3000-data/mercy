@@ -16,16 +16,31 @@ const HULL := {"body": 3.0, "cloak": 3.6, "cloak_armoured": 3.6, "hood": 3.6, "t
 	"gambeson": 2.6, "gambeson_skirt": 2.6, "surcoat": 2.6, "surcoat_skirt": 2.6, "penitent_tunic": 2.6,
 	"penitent_skirt": 2.6, "gloves": 2.0, "scabbard": 1.8}
 ## painted marks replace these meshes (brows, lashes and stubble are painted on the face texture)
-const HIDE := ["eyebrows", "eyelashes", "stubble"]
+## "cross": the red cloth cross is not in the character bible (pilgrim badge only) - hidden in the drawn look
+const HIDE := ["eyebrows", "eyelashes", "stubble", "cross"]
 const EXPRESSIONS := ["neutral", "anger", "hurt"]
 
 static var outline_scale := 1.0
+## rim treatment of the approved target: stronger and wider than the v0.2c experiment
+const RIM_BOOST := 1.7
+const RIM_WIDTH := 0.30
 const HAIR_GLB := "res://assets/characters/elias_drawn/hair_drawn.glb"
+## lowered hood rolled around the neck + hood bag on the back (bible silhouette; tools/make_cowl.py)
+const COWL_GLB := "res://assets/characters/elias_drawn/cowl_drawn.glb"
+## Missing kit from the approved target: buckler (left forearm), pouch + trowel (hips), boot cuffs (calves).
+## [glb short name, bones to try] - rigidly bound like the cowl; one palette texture (textures/kit_drawn.png).
+const KIT := [["kit_buckler", ["lowerarm_l", "LeftLowerArm"]], ["kit_pouch", ["pelvis", "Hips"]],
+		["kit_trowel", ["pelvis", "Hips"]], ["kit_cuff_l", ["calf_l", "LeftLowerLeg"]],
+		["kit_cuff_r", ["calf_r", "RightLowerLeg"]]]
+var kit: Dictionary = {}   # short name -> MeshInstance3D
 ## heavy-wool drape (drawn_drape.gdshaderinc) per two-sided mesh: [fold_amp, folds, hang, hood_inflate]
 const DRAPE := {"cloak": [0.032, 7.0, 0.22, 0.0], "cloak_armoured": [0.03, 7.0, 0.2, 0.0],
 	"hood": [0.012, 5.0, 0.0, 0.028]}
 var root: Node3D
 var hair_drawn: MeshInstance3D
+var cowl_drawn: MeshInstance3D
+var _cloak: MeshInstance3D
+var _hood: MeshInstance3D
 var pose: DrawnPose
 var _body_mat: ShaderMaterial
 var _expr := "neutral"
@@ -57,6 +72,8 @@ func apply(model_root: Node3D) -> void:
 	for mi in root.find_children("*", "MeshInstance3D", true, false):
 		_skin(mi as MeshInstance3D)
 	_add_hair()
+	_add_cowl()
+	_add_kit()
 	_add_pose()
 
 
@@ -115,13 +132,123 @@ func _add_hair() -> void:
 	sm.set_shader_parameter("shadow_hue", 0.0)
 	sm.set_shader_parameter("mid_value", 0.78)
 	sm.set_shader_parameter("shadow_value", 0.55)
-	sm.set_shader_parameter("rim_amount", 1.0)
+	sm.set_shader_parameter("rim_amount", 1.0 * RIM_BOOST)
+	sm.set_shader_parameter("rim_width", RIM_WIDTH)
 	var ol := ShaderMaterial.new()
 	ol.shader = OUTLINE
-	ol.set_shader_parameter("width_px", 1.7 * outline_scale)
+	ol.set_shader_parameter("width_px", 2.0 * outline_scale)
+	# bible match round: with the 55 packed locks every hull overlaid its neighbours and the whole mass rendered
+	# as flat ink (#120d12) instead of dark-brown hair. Pushing the hulls back keeps the outer contour and the
+	# gaps between clumps inked while the painted brown shows on the locks themselves.
+	ol.set_shader_parameter("depth_push", 0.003)   # v2 hair is one solid shell (make_hair_shell.py)
 	sm.next_pass = ol
 	mi.set_surface_override_material(0, sm)
 	hair_drawn = mi
+
+
+## Rigidly skin a Blender-built GLB (same armature space as elias_modular) to one bone through `src`'s Skin.
+func _rigid_mesh(src: MeshInstance3D, glb: String, bones_try: Array, node_name: String) -> MeshInstance3D:
+	if src == null or src.skin == null or not ResourceLoader.exists(glb):
+		return null
+	var sk := src.get_node_or_null(src.skeleton) as Skeleton3D
+	if sk == null:
+		return null
+	var bind := -1
+	for bn in bones_try:
+		var b := sk.find_bone(bn)
+		for i in src.skin.get_bind_count():
+			# b < 0 (name not in the skeleton) must not match the skin's name-only binds (bind_bone == -1)
+			if (b >= 0 and src.skin.get_bind_bone(i) == b) or String(src.skin.get_bind_name(i)) == bn:
+				bind = i
+				break
+		if bind >= 0:
+			break
+	var inst := (load(glb) as PackedScene).instantiate()
+	var hm: MeshInstance3D = inst.find_children("*", "MeshInstance3D", true, false).front()
+	var arrays := hm.mesh.surface_get_arrays(0)
+	inst.free()
+	if bind < 0 or arrays.is_empty():
+		return null
+	var n: int = (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
+	var bones := PackedInt32Array()
+	var weights := PackedFloat32Array()
+	bones.resize(n * 4)
+	weights.resize(n * 4)
+	for v in n:
+		bones[v * 4] = bind
+		weights[v * 4] = 1.0
+	arrays[Mesh.ARRAY_BONES] = bones
+	arrays[Mesh.ARRAY_WEIGHTS] = weights
+	var am := ArrayMesh.new()
+	am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	var mi := MeshInstance3D.new()
+	mi.name = node_name
+	mi.mesh = am
+	mi.transform = src.transform
+	src.get_parent().add_child(mi)
+	mi.skin = src.skin
+	mi.skeleton = mi.get_path_to(sk)
+	return mi
+
+
+## The bible's lowered hood: a thick woad roll around the neck with the hood bag on the upper back. Shown whenever
+## the cloak is worn and the raised hood is not.
+func _add_cowl() -> void:
+	for mi in root.find_children("elias_*", "MeshInstance3D", true, false):
+		if String(mi.name) == "elias_cloak":
+			_cloak = mi
+		elif String(mi.name) == "elias_hood":
+			_hood = mi
+	cowl_drawn = _rigid_mesh(_cloak, COWL_GLB, ["UpperChest", "Chest", "Spine"], "elias_cowl_drawn")
+	if cowl_drawn == null:
+		return
+	var sm := ShaderMaterial.new()
+	sm.shader = CEL
+	sm.resource_name = "drawn_cowl_drawn"
+	sm.set_shader_parameter("paint_tex", _tex("cowl_drawn"))
+	sm.set_shader_parameter("rim_amount", 1.3)
+	var ol := ShaderMaterial.new()
+	ol.shader = OUTLINE
+	ol.set_shader_parameter("width_px", 3.0 * outline_scale)
+	sm.next_pass = ol
+	cowl_drawn.set_surface_override_material(0, sm)
+	_sync_cowl()
+
+
+func _add_kit() -> void:
+	var body: MeshInstance3D = null
+	for mi in root.find_children("elias_body*", "MeshInstance3D", true, false):
+		body = mi
+		break
+	if body == null:
+		return
+	var sm := ShaderMaterial.new()
+	sm.shader = CEL
+	sm.resource_name = "drawn_kit"
+	sm.set_shader_parameter("paint_tex", _tex("kit_drawn"))
+	var ol := ShaderMaterial.new()
+	ol.shader = OUTLINE
+	ol.set_shader_parameter("width_px", 2.5 * outline_scale)
+	sm.next_pass = ol
+	for k in KIT:
+		var mi := _rigid_mesh(body, "res://assets/characters/elias_drawn/%s.glb" % k[0], k[1], "elias_" + k[0])
+		if mi != null:
+			mi.set_surface_override_material(0, sm)
+			kit[k[0]] = mi
+
+
+## Hide the buckler when a real shield is carried (combat loadouts); the rest of the kit always shows.
+func show_buckler(on: bool) -> void:
+	if kit.has("kit_buckler"):
+		(kit["kit_buckler"] as MeshInstance3D).visible = on
+
+
+func _sync_cowl() -> void:
+	if cowl_drawn == null:
+		return
+	var cloak_on := _cloak != null and is_instance_valid(_cloak) and _cloak.visible
+	var hood_up := _hood != null and is_instance_valid(_hood) and _hood.visible
+	cowl_drawn.visible = cloak_on and not hood_up
 
 
 ## Contrapposto idle layer (see drawn_pose.gd); fades out on non-idle clips.
@@ -142,6 +269,11 @@ func _add_pose() -> void:
 		if c is FootIK:
 			sk.move_child(pose, c.get_index())
 			break
+	# in-game staff grip (staff_grip.gd): the equipped staff is held upright through the fist, clear of the face
+	var grip := StaffGrip.new()
+	grip.name = "StaffGrip"
+	grip.anim = pose.anim
+	sk.add_child(grip)
 
 
 func _skin(mi: MeshInstance3D) -> void:
@@ -160,7 +292,7 @@ func _skin(mi: MeshInstance3D) -> void:
 		var sm := ShaderMaterial.new()
 		sm.shader = CEL_2S if short in TWO_SIDED else CEL
 		if short in TWO_SIDED:
-			sm.set_shader_parameter("lining_color", Color("#b8a684"))   # undyed natural wool lining
+			sm.set_shader_parameter("lining_color", Color("#2a3354"))   # oatmeal undyed wool lining (bible)
 		sm.resource_name = "drawn_" + short
 		sm.set_shader_parameter("paint_tex", tex)
 		if short.begins_with("hair"):
@@ -174,7 +306,7 @@ func _skin(mi: MeshInstance3D) -> void:
 				sm.set_shader_parameter("shadow_value", 0.72)
 				sm.set_shader_parameter("mid_value", 0.86)
 				sm.set_shader_parameter("shadow_hue", 0.0)
-				sm.set_shader_parameter("rim_amount", 0.6)
+				sm.set_shader_parameter("rim_amount", 0.35)
 		if short == "body":
 			# skin: soft painted steps - a clean face, not a patchwork of bands on the facial planes. Round 3: the lit
 			# band blew out to a flat white patch, so the lit value is held below paper white and a narrow mid band
@@ -190,6 +322,10 @@ func _skin(mi: MeshInstance3D) -> void:
 			_body_mat = sm
 		if short.begins_with("cloak") or short == "hood":
 			sm.set_shader_parameter("rim_amount", 1.3)
+		# approved target (model_target_approved.png): a crisp coloured rim runs along the whole lit-side silhouette
+		var ra = sm.get_shader_parameter("rim_amount")
+		sm.set_shader_parameter("rim_amount", (1.0 if ra == null else float(ra)) * RIM_BOOST)
+		sm.set_shader_parameter("rim_width", RIM_WIDTH)
 		var drape: Array = DRAPE.get(short, [])
 		if HULL.has(short):
 			var ol := ShaderMaterial.new()
@@ -220,3 +356,4 @@ func _process(_dt: float) -> void:
 	for mi in _hidden:
 		if is_instance_valid(mi) and mi.visible:
 			mi.visible = false
+	_sync_cowl()

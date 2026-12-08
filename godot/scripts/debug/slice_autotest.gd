@@ -73,6 +73,10 @@ func _ready() -> void:
 	run.call_deferred()
 
 
+func _release(a: String) -> void:
+	Input.action_release(a)
+
+
 func _press(a: String) -> void:
 	Input.action_press(a)
 	held.append(a)
@@ -197,12 +201,38 @@ func _nearest_enemy() -> Node:
 
 
 ## Fight the current encounter. mercy: "spare" or "execute" for yielding men.
+var _strip_done := false
+
+
+## clip-strip for before/after comparisons: 16 frames, one every 4 physics frames (~1.07 s)
+func _strip_run() -> void:
+	for i in 16:
+		for k in 4:
+			await get_tree().physics_frame
+		await RenderingServer.frame_post_draw
+		var sp := str(level.args.get("strip")).path_join("strip_%02d.png" % i)
+		get_viewport().get_texture().get_image().save_png(sp)
+
+
 func _fight(mercy: String, timeout: float, shot_name := "", demon_shot := "") -> void:
 	var t0 := t
 	var shot_done := shot_name == ""
 	var dshot_done := demon_shot == ""
 	var encounter: int = level.active_enc
+	var jt: Node = null
+	if level.args.has("jitter"):
+		jt = preload("res://scripts/debug/jitter_trace.gd").new()
+		add_child(jt)
+		var csvp := ""
+		if str(level.args.get("jitter")) != "" and str(level.args.get("jitter")) != "true":
+			csvp = str(level.args.get("jitter")).path_join("fight_%d.csv" % encounter)
+		jt.begin("fight_%d" % encounter, level, csvp)
+	var strip_left := 12 if (level.args.has("strip") and not _strip_done) else 0
 	while level.active_enc == encounter and t - t0 < timeout:
+		if strip_left > 0 and _nearest_enemy() != null and str(_nearest_enemy().get("kind")) == "corrado" and absf(_nearest_enemy().u - _p().u) < 2.4 and t - t0 > 4.0:
+			_strip_done = true
+			strip_left = 0
+			_strip_run()
 		var e = _nearest_enemy()
 		if e == null:
 			await _wait(0.1)
@@ -230,20 +260,28 @@ func _fight(mercy: String, timeout: float, shot_name := "", demon_shot := "") ->
 				await _wait(1.4)
 				_release_all()
 			continue
-		if absf(du) > 1.7:
-			_release_all()
-			_press("move_right" if du > 0 else "move_left")
-			await _wait(0.08)
+		if absf(du) > 1.9:
+			# walk in and keep walking for a human-length beat (no 80 ms start/stop pulses)
+			var dir_a := "move_right" if du > 0 else "move_left"
+			var other := "move_left" if du > 0 else "move_right"
+			_release(other)
+			_release("guard")
+			_press(dir_a)
+			await _wait(0.25)
 		else:
 			_release_all()
-			_p().facing = signf(du) if du != 0 else 1.0
+			if signf(du) != _p().facing and absf(du) > 0.4:
+				# turn round the way a player does: a short tap toward the enemy
+				_press("move_right" if du > 0 else "move_left")
+				await _wait(0.1)
+				_release_all()
 			if e.state == "windup" and randf() < 0.5:
 				_press("guard")
 				await _wait(0.35)
 				_release_all()
 			else:
 				await _tap("attack")
-				await _wait(0.12)
+				await _wait(0.3)
 				if randf() < 0.15:
 					await _tap("heavy")
 					await _wait(0.3)
@@ -251,6 +289,9 @@ func _fight(mercy: String, timeout: float, shot_name := "", demon_shot := "") ->
 				shot_done = true
 				await shot(shot_name)
 	_release_all()
+	if jt:
+		print("JITTER ", JSON.stringify(jt.end()))
+		jt.queue_free()
 	print("FIGHT done active_enc=", level.active_enc, " t=", snappedf(t - t0, 0.1), " hp=", _p().hp)
 
 
@@ -300,7 +341,8 @@ func run() -> void:
 	print("BOSS started=", ok)
 	await _advance_dialogue()
 	await _wait(0.5)
-	await _fight("spare", 120.0, "11_corrado")
+	_turn_shots()
+	await _fight("spare", 220.0, "11_corrado")   # phase 1 (<=60 s) + THE TURN + phase 2
 	print("BOSS flags spared=", StoryState.flag("corrado_spared"), " executed=", StoryState.flag("corrado_executed"))
 	await shot("12_after_boss")
 	ok = await _walk_until(func(): return level.ended, 30.0)
@@ -322,3 +364,24 @@ func _report() -> void:
 	print("PHYSICS checks=%d penetrations=%d; OCCLUSION checks=%d opaque_failures=%d" % [body_checks, penetrations, visibility_checks, opaque_failures])
 	print("COMPLETE=", level.ended, " boss=", StoryState.flag("corrado_spared") or StoryState.flag("corrado_executed"))
 	print("KARMA ", StoryState.karma, " meter=", StoryState.meter(), " aid=", StoryState.holy_aid())
+
+
+## Captures THE TURN (beam, Nuccio) and the wounded phase 2 while the boss fight runs.
+func _turn_shots() -> void:
+	var t := 0.0
+	while not level.turn_running and t < 120.0:
+		await get_tree().process_frame
+		t += get_process_delta_time()
+	if not level.turn_running:
+		print("TURN never started")
+		return
+	print("TURN started t=", snappedf(t, 0.1), " hp=", _p().hp)
+	await _wait(3.2)
+	await shot("11b_turn_beam")
+	await _wait(2.6)
+	await shot("11c_turn_nuccio")
+	while level.turn_running:
+		await get_tree().process_frame
+	print("TURN done phase=", level.boss.phase if is_instance_valid(level.boss) else -1, " struck=", StoryState.flag("corrado_struck_back"), " waited=", StoryState.flag("corrado_waited"))
+	await _wait(4.0)
+	await shot("11d_phase2_wounded")

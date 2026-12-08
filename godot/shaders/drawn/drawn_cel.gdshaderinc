@@ -45,9 +45,14 @@ vec3 drawn_albedo(vec2 uv, out float alpha) {
 }
 
 vec3 drawn_rim(vec3 n_view, vec3 view) {
-	float fres = 1.0 - clamp(dot(n_view, view), 0.0, 1.0);
+	float nd = dot(n_view, view);
+	float fres = 1.0 - clamp(nd, 0.0, 1.0);
 	float side = dot(normalize(n_view.xy + vec2(1e-4)), normalize(rim_dir));
 	float edge = smoothstep(1.0 - rim_width, 1.0 - rim_width + 0.04, fres) * smoothstep(rim_spread - 0.05, rim_spread + 0.15, side);
+	// cloth panels seen past edge-on (normal turned away from the eye) would flood with rim: keep it on the silhouette
+	edge *= smoothstep(-0.25, -0.02, nd);
+	// a flat panel seen edge-on has a uniformly high fresnel; a true silhouette curves away fast (nd changes per pixel)
+	edge *= smoothstep(0.004, 0.03, fwidth(nd));
 	vec3 rc = rim_override.a > 0.0 ? rim_override.rgb : mercy_rim_color.rgb;
 	return rc * edge * rim_amount * mercy_rim_strength;
 }

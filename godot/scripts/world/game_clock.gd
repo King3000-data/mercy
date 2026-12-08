@@ -81,7 +81,8 @@ func apply() -> void:
 		sun.light_energy = (float(p.energy) if is_day else 0.6) * (1.0 - dim * 0.6)
 		env.ambient_light_color = (p.amb as Color).lerp(Color(0.12, 0.13, 0.26), 1.0 - minf(1.0, d * 4.0)).lerp(Color(0.10, 0.06, 0.10), dim * 0.5)
 	if env:
-		env.ambient_light_energy = lerpf(0.65, 0.95, d) * (1.0 - dim * 0.4)
+		# v0.5: painted style gets more fill so the town sits in the sky's value range
+		env.ambient_light_energy = lerpf(0.65, 0.95, d) * (1.0 - dim * 0.4) * (1.55 if env.has_meta("painted_style") else 1.0)
 		env.fog_light_color = Color(0.62, 0.66, 0.74).lerp(Color(0.75, 0.5, 0.35), dusk).lerp(Color(0.12, 0.13, 0.2), 1.0 - minf(1.0, d * 4.0))
 	if env and env.sky and env.sky.sky_material is ShaderMaterial:
 		var paint := env.sky.sky_material as ShaderMaterial

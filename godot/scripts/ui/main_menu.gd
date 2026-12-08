@@ -4,6 +4,7 @@ extends Control
 
 const GOLD := Color(0.86, 0.7, 0.36)
 const LEVEL := "res://scenes/slice/slice_level.tscn"
+const PROLOGUE := "res://scenes/church/church_level.tscn" # v0.5 prologue (church, Lent 1295)
 
 var buttons: VBoxContainer
 var info: Label
@@ -82,15 +83,23 @@ func _ready() -> void:
 		title.size = Vector2(760, 180)
 		title.add_theme_color_override("font_outline_color", Color(0.05, 0.03, 0.04))
 		title.add_theme_constant_override("outline_size", 14)
-	add_child(title)
-	var sub := _label("Tuscany  ·  Lent, 1300", 32, Color(0.9, 0.85, 0.75))
+	if TitleLogo.available():
+		# v0.5: bespoke gilded logotype replaces the font title
+		var logo := TitleLogo.new()
+		logo.set_anchors_preset(Control.PRESET_TOP_LEFT)
+		logo.size = Vector2(820, logo.height_for(820))
+		logo.position = Vector2(80, 70) if _painted_title else Vector2(550, 60)
+		add_child(logo)
+	else:
+		add_child(title)
+	var sub := _label(StoryDates.prologue("menu_subtitle", "Tuscany  ·  Lent"), 32, Color(0.9, 0.85, 0.75))
 	sub.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	sub.position = Vector2(-600, 300)
 	sub.size = Vector2(1200, 50)
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	if _painted_title:
 		sub.set_anchors_preset(Control.PRESET_TOP_LEFT)
-		sub.position = Vector2(110, 270)
+		sub.position = Vector2(110, 380 if TitleLogo.available() else 270)
 		sub.size = Vector2(760, 50)
 		sub.add_theme_color_override("font_outline_color", Color(0.05, 0.03, 0.04))
 		sub.add_theme_constant_override("outline_size", 8)
@@ -100,7 +109,7 @@ func _ready() -> void:
 	buttons.position = Vector2(-220, -40)
 	if _painted_title:
 		buttons.set_anchors_preset(Control.PRESET_TOP_LEFT)
-		buttons.position = Vector2(270, 420)
+		buttons.position = Vector2(270, 470 if TitleLogo.available() else 420)
 	buttons.custom_minimum_size = Vector2(440, 300)
 	buttons.add_theme_constant_override("separation", 14)
 	add_child(buttons)
@@ -140,7 +149,7 @@ func _ready() -> void:
 	controls.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	controls.visible = false
 	add_child(controls)
-	var ver := _label("Demo v0.4  ·  Godot %s" % Engine.get_version_info().string, 18, Color(0.6, 0.56, 0.5))
+	var ver := _label("Demo v0.5  ·  Godot %s" % Engine.get_version_info().string, 18, Color(0.6, 0.56, 0.5))
 	ver.position = Vector2(24, 1040)
 	add_child(ver)
 	loading = _label("", 34, GOLD)
@@ -153,7 +162,7 @@ func _ready() -> void:
 	Music.cue("title")
 	Devices.device_changed.connect(func(_d): controls.text = SliceHud.controls_text())
 	for a in OS.get_cmdline_user_args():
-		if a.begins_with("autotest") or a == "newgame":
+		if a.begins_with("autotest") or a == "newgame" or a == "bossprobe" or a == "stations" or a == "turnprobe":
 			_qa_new_game.call_deferred()
 			break
 
@@ -212,7 +221,8 @@ func _toggle_controls() -> void:
 
 func _new_game() -> void:
 	SaveSystem.new_game(1, "normal")
-	_go()
+	# v0.5: a new game opens with the church prologue (pass `skipprologue` to go straight to the street)
+	_go(LEVEL if OS.get_cmdline_user_args().has("skipprologue") or OS.get_cmdline_user_args().has("bossprobe") or OS.get_cmdline_user_args().has("stations") or OS.get_cmdline_user_args().has("turnprobe") else PROLOGUE)
 
 
 func _continue(latest: Dictionary) -> void:
@@ -221,10 +231,10 @@ func _continue(latest: Dictionary) -> void:
 	_go()
 
 
-func _go() -> void:
+func _go(scene := LEVEL) -> void:
 	Fx.sfx("ui.confirm")
 	buttons.visible = false
-	loading.text = "Monteriggioni…"
+	loading.text = "Santa Maria Assunta…" if scene == PROLOGUE else "Monteriggioni…"
 	await get_tree().process_frame
 	await get_tree().process_frame
-	get_tree().change_scene_to_file(LEVEL)
+	get_tree().change_scene_to_file(scene)

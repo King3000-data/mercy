@@ -6,16 +6,16 @@ import numpy as np
 from PIL import Image
 
 W, H = 64, 256
-base = np.array([0x2a, 0x21, 0x24], np.float32) / 255
-root = np.array([0x14, 0x0e, 0x12], np.float32) / 255
-sheen = np.array([0x5a, 0x55, 0x72], np.float32) / 255
-tip = np.array([0x3a, 0x2c, 0x2c], np.float32) / 255
+base = np.array([0x4f, 0x33, 0x28], np.float32) / 255
+root = np.array([0x24, 0x16, 0x10], np.float32) / 255
+sheen = np.array([0x8a, 0x5a, 0x3c], np.float32) / 255
+tip = np.array([0x5e, 0x3d, 0x2c], np.float32) / 255
 v = (np.arange(H, dtype=np.float32) + 0.5) / H
 u = (np.arange(W, dtype=np.float32) + 0.5) / W
 V, U = np.meshgrid(v, u, indexing="ij")
 img = np.empty((H, W, 3), np.float32)
 img[:] = base
-r = np.clip((0.2 - V) / 0.14, 0, 1)[..., None]
+r = np.clip((0.1 - V) / 0.06, 0, 1)[..., None]
 img = img * (1 - r) + root * r
 # sheen: hard-edged band, broken by a few strand gaps across u
 gap = (np.sin(U * np.pi * 2 * 3 + 0.7) > 0.75)

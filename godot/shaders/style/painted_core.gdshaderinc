@@ -350,7 +350,8 @@ vec3 drawn_world_albedo(float cam_dist){
  col=mix(col,col*pg/vec3(0.62,0.53,0.40),0.45);
  // r3: match the v0.2 value key (painted stone ~0.49 albedo): the bible palettes are authored as
  // lit colour; the engine's sun/key already adds the light, so the albedo sits a stop lower.
- col*=flat_?0.74:0.70;
+ // v0.5: ground lifted to lit-earth mid values (target lum ~70-110 in gameplay shots)
+ col*=flat_?1.12:0.78;
  if(!flat_&&drawn_base_dirt>0.0){
   // painted base: dry-brush dirt band + darker damp band above it (hard edges, not gradients)
   float hb=world.y-base_y;
@@ -371,7 +372,8 @@ void fragment(){
  ROUGHNESS=r-wetness*0.3;
  SPECULAR=drawn_global()?0.0:0.2;
  if(drawn_global())ROUGHNESS=1.0;
- if(family==10){EMISSION=vec3(0.0);}
+ // v0.5: window/door holes read as deep violet-brown shade (never pure black, lum >= ~35)
+ if(family==10){EMISSION=vec3(0.020,0.016,0.026);}
  if(mercy_debug>0.5){
   vec3 k[14]=vec3[14](vec3(1,0,0),vec3(1,.6,0),vec3(.5,.3,0),vec3(1,0,1),vec3(0,1,0),vec3(0,.5,0),vec3(.3,.3,.3),vec3(0,1,1),vec3(0,0,1),vec3(1,1,0),vec3(0,0,0),vec3(.5,0,1),vec3(1,1,1),vec3(.6,.4,.2));
   ALBEDO=vec3(0.0);EMISSION=k[clamp(family,0,13)];
@@ -416,8 +418,10 @@ void light(){
   float lit=smoothstep(0.33,0.37,lv);
   float mid=smoothstep(-0.12,-0.08,lv);
   float hue=family==5?0.7:0.6;
-  vec3 sh=mercy_shadow_tint.rgb*0.18*hue;
-  vec3 md=mix(vec3(0.52),mercy_shadow_tint.rgb*(0.52*1.6),hue*0.35);
+  // v0.5 (Jared: "the whole town just looks like dark contrast"): the shadow band was 0.18x the
+  // tint, i.e. near-black. BC shadows are deep COLOURED mid-darks: lift to a cool violet half-shade.
+  vec3 sh=mix(vec3(0.30,0.28,0.36),mercy_shadow_tint.rgb*0.62,0.5)*(0.82+hue*0.3);
+  vec3 md=mix(vec3(0.64),mercy_shadow_tint.rgb*(0.64*1.5),hue*0.35);
   vec3 v=mix(mix(sh,md,mid),vec3(1.0),lit);
   DIFFUSE_LIGHT+=LIGHT_COLOR/PI*v;
  } else {
@@ -429,6 +433,8 @@ void light(){
  if(family==5)band*=0.72;
  if(family==13)band=0.18+0.82*band;
  vec3 tint=mix(family==5?vec3(0.50,0.78,0.52):shade.rgb*1.6,vec3(1.0),band);
- DIFFUSE_LIGHT+=tint*band*LIGHT_COLOR/3.14159;
+ // v0.5: openings / foreground lip / bank never fall to black: a tinted floor of light
+ float flo=(family==10||family==11||family==12)?0.24:0.0;
+ DIFFUSE_LIGHT+=(tint*band+vec3(0.70,0.56,0.52)*flo*(1.0-band))*LIGHT_COLOR/3.14159;
  }
 }

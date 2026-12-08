@@ -226,6 +226,7 @@ func _process(delta: float) -> void:
 	flask_lbl.text = "Holy water  " + "◆".repeat(p.flasks) + "◇".repeat(maxi(0, p.max_flasks - p.flasks))
 	soul_bar.value = StoryState.meter()
 	if vitals:
+		vitals.bind_health_source(p)
 		vitals.set_values(p.hp, p.max_hp, stam.ratio, p.flasks, p.max_flasks)
 	aid_lbl.text = ""
 	if toast_t > 0.0:
@@ -333,6 +334,44 @@ func cutaway_end(t: float) -> void:
 	await tw.finished
 
 
+## v0.5 end card: the gilded MERCY logotype over black, then a line of text under it.
+func end_card(title: String, sub: String, hold: float) -> void:
+	black.color.a = 1.0
+	var box := Control.new()
+	box.set_anchors_preset(Control.PRESET_FULL_RECT)
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	black.get_parent().add_child(box)
+	var vp := get_viewport().get_visible_rect().size
+	if TitleLogo.available():
+		var logo := TitleLogo.new()
+		logo.fade_s = 2.4
+		var w := minf(vp.x * 0.52, 1000.0)
+		logo.size = Vector2(w, logo.height_for(w))
+		logo.position = Vector2((vp.x - w) * 0.5, vp.y * 0.16)
+		box.add_child(logo)
+	var t := _label(title, 40, GOLD)
+	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	t.position = Vector2(0, vp.y * 0.58)
+	t.size = Vector2(vp.x, 60)
+	box.add_child(t)
+	var s := _label(sub, 26, Color(0.92, 0.88, 0.8))
+	s.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	s.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	s.position = Vector2(vp.x * 0.15, vp.y * 0.58 + 70)
+	s.size = Vector2(vp.x * 0.7, 120)
+	box.add_child(s)
+	t.modulate.a = 0.0
+	s.modulate.a = 0.0
+	var tw := create_tween()
+	tw.tween_interval(1.6)
+	tw.tween_property(t, "modulate:a", 1.0, 0.9)
+	tw.parallel().tween_property(s, "modulate:a", 1.0, 1.2).set_delay(0.4)
+	tw.tween_interval(hold)
+	tw.tween_property(box, "modulate:a", 0.0, 1.0)
+	await tw.finished
+	box.queue_free()
+
+
 func death_screen() -> void:
 	card_title.text = "Elias has fallen"
 	card_sub.text = "He wakes at the last wayside cross."
@@ -368,7 +407,7 @@ func _show_controls() -> void:
 
 
 static func controls_text() -> String:
-	return Devices.hint("{move} move   {jump} jump   {attack} strike (chain)   {heavy} heavy / hold deliberate Strike\n{guard} guard (tap just before a hit: parry)   {roll} roll / backdash\n{holy_water} holy water   hold {pray} pray (crosses, spare, banish)   hold {interact} Bind (cord)   {pause} pause")
+	return Devices.hint("{move} move   {jump} jump   {attack} strike (chain)   {heavy} heavy / hold deliberate Strike\n{guard} buckler block (just before a hit: deflect; red flash = roll)   {roll} roll / backdash\n{holy_water} holy water   hold {pray} pray (crosses, spare, banish)   hold {interact} Bind (cord)   {pause} pause")
 
 
 func _quit_title() -> void:

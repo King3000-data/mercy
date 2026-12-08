@@ -4,15 +4,13 @@
 
 Canon per Jared (2026-12-08) and [timeline.md](../design/timeline.md) §3: the **1295 prologue is the demo** (Elias 16 beardless, Mira about 6); the main game is **Lent 1300 to the Easter Vigil** (Elias about 21 with a short real beard, Mira about 11). Mira is a child at both ages. Everything here is a reviewed **draft**, not owner approval.
 
-- Accepted jobs installed: 156. Background queue still pending: **486** jobs (one Codex generation at a time). Jobs that hit the 3-try cap: 0. Produced but not yet reviewed: 2.
+- Accepted jobs installed: 187. Background queue still pending: **456** jobs (one Codex generation at a time). Jobs that hit the 3-try cap: 0. Produced but not yet reviewed: 0.
 - Every Mira image in this pass was zoom-checked at full resolution (torso crops of the 11-year-old turnaround and portrait; the 6-year-old set): flat child's chest, loose child's dress, child proportions. **Pass.**
 
 ### Pending queue by group
 
 | Prefix | What | Pending |
 |---|---|---|
-| `b2_*` | Elias 21 / Mira 6 and 11 sheets | 1 |
-| `b3_*` | new revised-story cast (Count Ruggero, Costanza, Guidaccio, Vieri, Monna Berta, Don Bindo, Cecco at 12) | 28 |
 | `b5_*` | Tomas at ~40 and Anselm at ~55 (age fix) | 8 |
 | `b6_*` | 1300 creature sheets with bearded Elias at 21 as scale figure | 14 |
 | `c0_*` | line-ups (1295 prologue, Lent 1300, creatures) | 3 |
@@ -20,7 +18,6 @@ Canon per Jared (2026-12-08) and [timeline.md](../design/timeline.md) §3: the *
 | `p1_*` | dedicated sheets: principal/historical/angels | 37 |
 | `p2_*` | dedicated sheets: secondary cast | 214 |
 | `p4_*` | p4 | 100 |
-| `p5_*` | p5 | 1 |
 
 ## Lead QA round 2 (Mira ages, Elias b2, Nuccio, Corrado 1300)
 

@@ -232,3 +232,9 @@ Part of Legion goes into the wolves of the Montagnola (Mk 5:13), and that is the
 - Sienese year: it.wikipedia "Stile dell'Incarnazione".
 - Jubilee: Catholic Encyclopedia "Holy Year of Jubilee"; Thurston, *The Holy Year of Jubilee* (1900).
 - Theology: vatican.va CCC 391–395; CDF "Christian Faith and Demonology" (1975); Aquinas *ST* I q.110, 111, 114; II-II q.20; III q.66 a.9 (newadvent.org / ccel.org); Catholic Encyclopedia "Prayers for the Dead" (Lyon II).
+
+
+## Addendum (v0.5, Jared 2026-12-08): the gate, 1295
+- **Corrado da Cave** is in 1295 the Count's hired man in the chase to the Porta Fiorentina after Mira is taken; Tomas is already dead in the church.
+- **Nuccio**, Corrado's son (10 in 1295, so 15 in 1300), followed his father and was **present at the gate**. A burning gate timber fell toward him. Corrado shielded him and was **maimed there**: his right (sword) arm and shoulder were crushed, and from then on he fights left-handed.
+- Whether Elias struck Corrado's exposed back while he dragged the boy clear (`corrado_struck_back` → `nuccio_hatred`) or waited (`corrado_waited`) carries into Act 1 (1300).

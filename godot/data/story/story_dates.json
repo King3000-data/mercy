@@ -1,0 +1,22 @@
+{
+  "_note": "1295 prologue + 1300 main game (docs/design/timeline.md). Data-driven per docs/story-revision-handoff.md section A.",
+  "prologue": {
+    "year": 1295,
+    "save_date_label": "Thursday 10 March 1295",
+    "church_card_place": "Santa Maria Assunta, Monteriggioni",
+    "church_card_date": "Thursday in the third week of Lent, the tenth day of March, 1295",
+    "town_card_place": "Monteriggioni, a castle of the Commune of Siena",
+    "town_card_date": "Thursday in the third week of Lent, the tenth day of March, in the Year of Our Lord 1295",
+    "menu_subtitle": "Tuscany  ·  Lent, 1295 – 1300"
+  },
+  "time_skip": {
+    "card": "Five years later."
+  },
+  "ages": {
+    "elias": 16,
+    "mira": 6,
+    "elias_1300": 21,
+    "mira_1300": 11,
+    "nuccio": 10
+  }
+}

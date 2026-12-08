@@ -26,14 +26,14 @@
 
 ## Delivery inventory
 
-154 delivered JPGs; 131 roster records (including unit types, shared groups and backstory-only names). 120 records have an individual or shared image. 11 have no image. These are coverage records, not a claim of that many completed characters.
+185 delivered JPGs; 131 roster records (including unit types, shared groups and backstory-only names). 127 records have an individual or shared image. 4 have no image. These are coverage records, not a claim of that many completed characters.
 
 Legend: **D** = dedicated draft file exists; **—** = dedicated file missing. A combined chart may contain some views/poses/expressions but does not count as the dedicated sheet. No status means Jared has approved it.
 
 | Character | Role | Chapter | Age (canon) | Description | T | P | E | D | Coverage / sheets |
 |---|---|---|---|---|---|---|---|---|---|
 | Elias di Tomas at 16 (1295 prologue, DEMO) | Protagonist | P | 16 (10 Mar 1295 prologue) | 16-year-old apprentice mason, beardless; the definitive approved look | D | D | D | D | Draft: all four dedicated sheets: [buckler](elias_young/buckler.jpg) · [combat](elias_young/combat.jpg) · [details](elias_young/details.jpg) · [equipment](elias_young/equipment.jpg) · [expressions](elias_young/expressions.jpg) · [heater](elias_young/heater.jpg) · [moral_states](elias_young/moral_states.jpg) · [portrait](elias_young/portrait.jpg) · [poses](elias_young/poses.jpg) · [shields](elias_young/shields.jpg) · [turnaround](elias_young/turnaround.jpg) · [weapons](elias_young/weapons.jpg) |
-| Elias di Tomas at 21 (Lent 1300) | Protagonist | 1–12 | about 21 (Lent 1300); 16 in the 1295 prologue (see elias_young) | 21-year-old journeyman mason and armed pilgrim; short dark beard; same face grown up | D | — | D | D | Draft: 3 of 4 dedicated sheets: [buckler](elias/buckler.jpg) · [combat](elias/combat.jpg) · [details](elias/details.jpg) · [equipment](elias/equipment.jpg) · [expressions](elias/expressions.jpg) · [heater](elias/heater.jpg) · [moral_states](elias/moral_states.jpg) · [portrait](elias/portrait.jpg) · [turnaround](elias/turnaround.jpg) |
+| Elias di Tomas at 21 (Lent 1300) | Protagonist | 1–12 | about 21 (Lent 1300); 16 in the 1295 prologue (see elias_young) | 21-year-old journeyman mason and armed pilgrim; short dark beard; same face grown up | D | D | D | D | Draft: all four dedicated sheets: [buckler](elias/buckler.jpg) · [combat](elias/combat.jpg) · [details](elias/details.jpg) · [equipment](elias/equipment.jpg) · [expressions](elias/expressions.jpg) · [heater](elias/heater.jpg) · [moral_states](elias/moral_states.jpg) · [portrait](elias/portrait.jpg) · [poses](elias/poses.jpg) · [shields](elias/shields.jpg) · [turnaround](elias/turnaround.jpg) · [weapons](elias/weapons.jpg) |
 | Mira di Tomas at 6 (1295 prologue, DEMO) | Principal NPC | P | about 6 (1295 prologue) | Six-year-old gap-toothed sister, taken in the prologue; red dress, blue braid ribbon | D | D | D | D | Draft: all four dedicated sheets: [details](mira_young/details.jpg) · [expressions](mira_young/expressions.jpg) · [portrait](mira_young/portrait.jpg) · [poses](mira_young/poses.jpg) · [turnaround](mira_young/turnaround.jpg) |
 | Mira di Tomas at 11 (Lent 1300) | Principal NPC | 1–12 | about 11 (Lent 1300); about 6 in the 1295 prologue (see mira_young) | Eleven-year-old sister, held as the Count's "ward"; still a child; red dress, faded blue ribbon | D | D | D | D | Draft: all four dedicated sheets: [details](mira/details.jpg) · [expressions](mira/expressions.jpg) · [portrait](mira/portrait.jpg) · [poses](mira/poses.jpg) · [turnaround](mira/turnaround.jpg) |
 | Tomas di Vanni | Principal NPC | P | about 40 (dies in the 1295 prologue) | Master mason, father, Campaldino veteran; dies in the 1295 prologue | D | D | D | D | Draft: all four dedicated sheets: [details](tomas/details.jpg) · [expressions](tomas/expressions.jpg) · [poses](tomas/poses.jpg) · [turnaround](tomas/turnaround.jpg) |
@@ -61,13 +61,13 @@ Legend: **D** = dedicated draft file exists; **—** = dedicated file missing. A
 | Sara di Trevi | NPC | 6 | about 18 | Bride in the Tobit-parallel quest | — | — | — | — | Draft individual chart only: [chart](sara/chart.jpg) |
 | Ciuto | Possessed human / victim | 3 | about 25 | Farmhand to restrain and free, not a demon body | — | — | — | — | Draft individual chart only: [chart](ciuto/chart.jpg) |
 | Pope Boniface VIII | Principal historical NPC | 12 | about 65-70 | Easter Vigil; cannot die | — | — | — | — | Draft individual chart only: [chart](pope/chart.jpg) |
-| Count Ruggero of Castelselva | Antagonist behind the antagonists | P (silhouette) / 9–12 | about 38 (1295) / about 43 (1300) | Grieving minor count in mourning wool; consents to the 1295 raid; new rig (the old legacy rig now belongs to Bernardo) | — | — | — | — | Missing: Missing |
-| Guidaccio | Human boss | P / 12 | about 35 (1295) / about 40 (1300) | The Count's master of horse; sets the Casalino fire, takes Mira, kills Anselm; boss at the Lateran font | — | — | — | — | Missing: Missing |
-| Vieri di Neri | Mercy-test NPC | P / 9 | about 33 (1295) / about 38 (1300) | Deceived Casalino shepherd who kills Tomas; spared, not forgiven | — | — | — | — | Missing: Missing |
-| Monna Berta | NPC | 9 / 11 | about 55 (1295) / about 60 (1300) | Costanza's old nurse; keeps Mira's real name | — | — | — | — | Missing: Missing |
-| Don Bindo | NPC | 1 | about 35 (1300) | Pievano from 1296; gives Elias the letter and Anselm's bronze crucifix | — | — | — | — | Missing: Missing |
-| Costanza | Backstory (flashback) | Backstory / 9 | died aged 6 at Candlemas (2 Feb) 1295; flashback/memory only | The Count's daughter, died of fever at Candlemas 1295 aged 6; the green cloak was hers | — | — | — | — | Missing: Missing |
-| Cecco at 12 (1295 prologue, DEMO) | NPC / looter boy | P | 12 (1295 prologue) | Vieri's nephew who loots the church in 1295 (17 and with the Remnant in 1300) | — | — | — | — | Missing: Missing |
+| Count Ruggero of Castelselva | Antagonist behind the antagonists | P (silhouette) / 9–12 | about 38 (1295) / about 43 (1300) | Grieving minor count in mourning wool; consents to the 1295 raid; new rig (the old legacy rig now belongs to Bernardo) | D | D | D | D | Draft: all four dedicated sheets: [details](ruggero/details.jpg) · [expressions](ruggero/expressions.jpg) · [poses](ruggero/poses.jpg) · [turnaround](ruggero/turnaround.jpg) |
+| Guidaccio | Human boss | P / 12 | about 35 (1295) / about 40 (1300) | The Count's master of horse; sets the Casalino fire, takes Mira, kills Anselm; boss at the Lateran font | D | D | D | D | Draft: all four dedicated sheets: [details](guidaccio/details.jpg) · [expressions](guidaccio/expressions.jpg) · [poses](guidaccio/poses.jpg) · [turnaround](guidaccio/turnaround.jpg) |
+| Vieri di Neri | Mercy-test NPC | P / 9 | about 33 (1295) / about 38 (1300) | Deceived Casalino shepherd who kills Tomas; spared, not forgiven | D | D | D | D | Draft: all four dedicated sheets: [details](vieri/details.jpg) · [expressions](vieri/expressions.jpg) · [poses](vieri/poses.jpg) · [turnaround](vieri/turnaround.jpg) |
+| Monna Berta | NPC | 9 / 11 | about 55 (1295) / about 60 (1300) | Costanza's old nurse; keeps Mira's real name | D | D | D | D | Draft: all four dedicated sheets: [details](berta/details.jpg) · [expressions](berta/expressions.jpg) · [poses](berta/poses.jpg) · [turnaround](berta/turnaround.jpg) |
+| Don Bindo | NPC | 1 | about 35 (1300) | Pievano from 1296; gives Elias the letter and Anselm's bronze crucifix | D | D | D | D | Draft: all four dedicated sheets: [details](bindo/details.jpg) · [expressions](bindo/expressions.jpg) · [poses](bindo/poses.jpg) · [turnaround](bindo/turnaround.jpg) |
+| Costanza | Backstory (flashback) | Backstory / 9 | died aged 6 at Candlemas (2 Feb) 1295; flashback/memory only | The Count's daughter, died of fever at Candlemas 1295 aged 6; the green cloak was hers | D | D | D | D | Draft: all four dedicated sheets (flashback): [details](costanza/details.jpg) · [expressions](costanza/expressions.jpg) · [poses](costanza/poses.jpg) · [turnaround](costanza/turnaround.jpg) |
+| Cecco at 12 (1295 prologue, DEMO) | NPC / looter boy | P | 12 (1295 prologue) | Vieri's nephew who loots the church in 1295 (17 and with the Remnant in 1300) | D | D | D | D | Draft: all four dedicated sheets: [details](cecco_young/details.jpg) · [expressions](cecco_young/expressions.jpg) · [poses](cecco_young/poses.jpg) · [turnaround](cecco_young/turnaround.jpg) |
 | Meo | Secondary NPC | 1/2/12 | about 40 | Miller and Gano's kin; source conflicts brother/cousin | — | — | — | — | Draft individual chart only: [chart](meo/chart.jpg) |
 | Bice | Secondary NPC | 1 | about 30 | Gano's wife | — | — | — | — | Draft individual chart only: [chart](bice/chart.jpg) |
 | Cecco | Secondary NPC | P/1/6 | 12 (1295 prologue) / 17 (1300) | Remnant boy looter | — | — | — | — | Draft individual chart only: [chart](cecco/chart.jpg) |
@@ -304,7 +304,7 @@ One canonical age per character. Design documents win over approved portraits an
 
 ## All delivered images
 
-- [_lineups/consistency_overview.jpg](_lineups/consistency_overview.jpg) — 655 KiB
+- [_lineups/consistency_overview.jpg](_lineups/consistency_overview.jpg) — 1324 KiB
 - [abaddon_locusts/sheet.jpg](abaddon_locusts/sheet.jpg) — 856 KiB
 - [accuser/sheet.jpg](accuser/sheet.jpg) — 703 KiB
 - [acquasparta/details.jpg](acquasparta/details.jpg) — 796 KiB
@@ -331,10 +331,22 @@ One canonical age per character. Design documents win over approved portraits an
 - [berenguer/chart.jpg](berenguer/chart.jpg) — 794 KiB
 - [bernardo/poses.jpg](bernardo/poses.jpg) — 646 KiB
 - [bernardo/turnaround.jpg](bernardo/turnaround.jpg) — 693 KiB
+- [berta/details.jpg](berta/details.jpg) — 871 KiB
+- [berta/expressions.jpg](berta/expressions.jpg) — 715 KiB
+- [berta/poses.jpg](berta/poses.jpg) — 788 KiB
+- [berta/turnaround.jpg](berta/turnaround.jpg) — 730 KiB
 - [bice/chart.jpg](bice/chart.jpg) — 731 KiB
+- [bindo/details.jpg](bindo/details.jpg) — 842 KiB
+- [bindo/expressions.jpg](bindo/expressions.jpg) — 670 KiB
+- [bindo/poses.jpg](bindo/poses.jpg) — 744 KiB
+- [bindo/turnaround.jpg](bindo/turnaround.jpg) — 685 KiB
 - [bottini_captain/chart.jpg](bottini_captain/chart.jpg) — 784 KiB
 - [brute/chart.jpg](brute/chart.jpg) — 821 KiB
 - [cecco/chart.jpg](cecco/chart.jpg) — 752 KiB
+- [cecco_young/details.jpg](cecco_young/details.jpg) — 762 KiB
+- [cecco_young/expressions.jpg](cecco_young/expressions.jpg) — 676 KiB
+- [cecco_young/poses.jpg](cecco_young/poses.jpg) — 594 KiB
+- [cecco_young/turnaround.jpg](cecco_young/turnaround.jpg) — 594 KiB
 - [ciuto/chart.jpg](ciuto/chart.jpg) — 718 KiB
 - [corrado/details.jpg](corrado/details.jpg) — 762 KiB
 - [corrado/expressions.jpg](corrado/expressions.jpg) — 773 KiB
@@ -346,6 +358,10 @@ One canonical age per character. Design documents win over approved portraits an
 - [corrado_1300/turnaround.jpg](corrado_1300/turnaround.jpg) — 636 KiB
 - [corrado_widow/chart.jpg](corrado_widow/chart.jpg) — 739 KiB
 - [cortona_people/chart.jpg](cortona_people/chart.jpg) — 840 KiB
+- [costanza/details.jpg](costanza/details.jpg) — 717 KiB
+- [costanza/expressions.jpg](costanza/expressions.jpg) — 682 KiB
+- [costanza/poses.jpg](costanza/poses.jpg) — 683 KiB
+- [costanza/turnaround.jpg](costanza/turnaround.jpg) — 617 KiB
 - [dragon/sheet.jpg](dragon/sheet.jpg) — 847 KiB
 - [elias/buckler.jpg](elias/buckler.jpg) — 699 KiB
 - [elias/combat.jpg](elias/combat.jpg) — 783 KiB
@@ -355,7 +371,10 @@ One canonical age per character. Design documents win over approved portraits an
 - [elias/heater.jpg](elias/heater.jpg) — 801 KiB
 - [elias/moral_states.jpg](elias/moral_states.jpg) — 762 KiB
 - [elias/portrait.jpg](elias/portrait.jpg) — 555 KiB
+- [elias/poses.jpg](elias/poses.jpg) — 684 KiB
+- [elias/shields.jpg](elias/shields.jpg) — 822 KiB
 - [elias/turnaround.jpg](elias/turnaround.jpg) — 825 KiB
+- [elias/weapons.jpg](elias/weapons.jpg) — 751 KiB
 - [elias_young/buckler.jpg](elias_young/buckler.jpg) — 610 KiB
 - [elias_young/combat.jpg](elias_young/combat.jpg) — 716 KiB
 - [elias_young/details.jpg](elias_young/details.jpg) — 798 KiB
@@ -383,6 +402,10 @@ One canonical age per character. Design documents win over approved portraits an
 - [gemma/chart.jpg](gemma/chart.jpg) — 642 KiB
 - [giacomina_pietro/chart.jpg](giacomina_pietro/chart.jpg) — 722 KiB
 - [gualtieri/chart.jpg](gualtieri/chart.jpg) — 722 KiB
+- [guidaccio/details.jpg](guidaccio/details.jpg) — 860 KiB
+- [guidaccio/expressions.jpg](guidaccio/expressions.jpg) — 727 KiB
+- [guidaccio/poses.jpg](guidaccio/poses.jpg) — 747 KiB
+- [guidaccio/turnaround.jpg](guidaccio/turnaround.jpg) — 700 KiB
 - [hound/sheet.jpg](hound/sheet.jpg) — 681 KiB
 - [hovhannes/chart.jpg](hovhannes/chart.jpg) — 649 KiB
 - [ilario/chart.jpg](ilario/chart.jpg) — 697 KiB
@@ -442,6 +465,10 @@ One canonical age per character. Design documents win over approved portraits an
 - [rinaldo_siena/chart.jpg](rinaldo_siena/chart.jpg) — 760 KiB
 - [roman_priest/chart.jpg](roman_priest/chart.jpg) — 699 KiB
 - [ruffo/chart.jpg](ruffo/chart.jpg) — 748 KiB
+- [ruggero/details.jpg](ruggero/details.jpg) — 903 KiB
+- [ruggero/expressions.jpg](ruggero/expressions.jpg) — 709 KiB
+- [ruggero/poses.jpg](ruggero/poses.jpg) — 710 KiB
+- [ruggero/turnaround.jpg](ruggero/turnaround.jpg) — 672 KiB
 - [sara/chart.jpg](sara/chart.jpg) — 694 KiB
 - [sara_brothers/chart.jpg](sara_brothers/chart.jpg) — 727 KiB
 - [sara_cousins/chart.jpg](sara_cousins/chart.jpg) — 733 KiB
@@ -456,6 +483,10 @@ One canonical age per character. Design documents win over approved portraits an
 - [vanna/chart.jpg](vanna/chart.jpg) — 761 KiB
 - [vartan/poses.jpg](vartan/poses.jpg) — 604 KiB
 - [vartan/turnaround.jpg](vartan/turnaround.jpg) — 740 KiB
+- [vieri/details.jpg](vieri/details.jpg) — 825 KiB
+- [vieri/expressions.jpg](vieri/expressions.jpg) — 842 KiB
+- [vieri/poses.jpg](vieri/poses.jpg) — 737 KiB
+- [vieri/turnaround.jpg](vieri/turnaround.jpg) — 775 KiB
 - [whisperers/chart.jpg](whisperers/chart.jpg) — 708 KiB
 - [wild_man/chart.jpg](wild_man/chart.jpg) — 839 KiB
 
@@ -698,7 +729,7 @@ The detailed lead-cast notes above describe the intended reference design; numer
 - **Definitive look (approved by Jared): [elias/model_target_approved.png](elias/model_target_approved.png).** Every Elias sheet must match it; the 21-year-old sheets show the same face grown up with a short real beard.
 - Story: 21-year-old journeyman mason and armed pilgrim; short dark beard; same face grown up (1–12).
 - Age (canon): about 21 (Lent 1300); 16 in the 1295 prologue (see elias_young) — source: docs/design/timeline.md §3 (canon table, Dec 2026); docs/design/02-characters-npcs.md lines 10-12 (1.76 m, short dark beard).
-- Coverage: Draft: 3 of 4 dedicated sheets. Dedicated missing: poses.
+- Coverage: Draft: all four dedicated sheets. Dedicated missing: none.
 - Secondary motion (cloth/hair physics; also printed on the details sheet):
   - Short dark beard — almost no motion
   - Faded, frayed woad-blue hooded wool cloak (mid-calf) — heavy — slow swing, lags 2-3 frames, flares on run/jump/dodge
@@ -1083,50 +1114,91 @@ The detailed lead-cast notes above describe the intended reference design; numer
 ### Count Ruggero of Castelselva
 - Story: Grieving minor count in mourning wool; consents to the 1295 raid; new rig (the old legacy rig now belongs to Bernardo) (P (silhouette) / 9–12).
 - Age (canon): about 38 (1295) / about 43 (1300) — source: docs/design/timeline.md §3 (canon table, Dec 2026); docs/design/02-characters-npcs.md lines 71-72 (antagonist again, new mourning-noble rig).
-- Coverage: Missing. Dedicated missing: turnaround, poses, expressions, details.
+- Coverage: Draft: all four dedicated sheets. Dedicated missing: none.
+- Secondary motion (cloth/hair physics; also printed on the details sheet):
+  - Cloak / mantle (wool) — heavy — slow swing, lags behind turns, flares on run
+  - Short hair — light — minimal, flicks on hits
 - Generated design proposal (not additional story canon): COUNT RUGGERO OF CASTELSELVA: lean, tall, grief-hollowed, clean-shaven, grey at the temples, ink-stained fingers; deep black-brown mourning wool, no heraldry, no crown, no sorcery; carries Costanza's small fur-edged green cloak.
+- Sampled illustration palette: #3A2116, #5A3720, #834B24, #C0956B, #92704E, #ECC496.
 - Do: preserve the approved identity, chapter role, period clothing, full-body proportions and reverent prayer where appropriate. Do not: substitute another face, invent heraldry as canon, modernize clothing, use occult marks, or copy unresolved errors. Human eyes never glow; fallen Elias remains human.
 
 ### Guidaccio
 - Story: The Count's master of horse; sets the Casalino fire, takes Mira, kills Anselm; boss at the Lateran font (P / 12).
 - Age (canon): about 35 (1295) / about 40 (1300) — source: docs/design/timeline.md §3 (canon table, Dec 2026); docs/design/02-characters-npcs.md lines 90-91.
-- Coverage: Missing. Dedicated missing: turnaround, poses, expressions, details.
+- Coverage: Draft: all four dedicated sheets. Dedicated missing: none.
+- Secondary motion (cloth/hair physics; also printed on the details sheet):
+  - Cloak / mantle (wool) — heavy — slow swing, lags behind turns, flares on run
+  - Beard — light — minimal
+  - Surcoat / tabard — medium — hem swings, side flaps on run
+  - Mail — stiff and heavy — no cloth sim, slight hem jingle
+  - Short hair — light — minimal, flicks on hits
 - Generated design proposal (not additional story canon): GUIDACCIO: the Count's master of horse; weathered square face, short dark beard; knee-length mail, dark surcoat without arms, arming sword and dagger, riding boots and spurs, dark riding cloak.
+- Sampled illustration palette: #F2CBA1, #492D22, #7F442B, #76695A, #BA733F, #BF9E7C.
 - Do: preserve the approved identity, chapter role, period clothing, full-body proportions and reverent prayer where appropriate. Do not: substitute another face, invent heraldry as canon, modernize clothing, use occult marks, or copy unresolved errors. Human eyes never glow; fallen Elias remains human.
 
 ### Vieri di Neri
 - Story: Deceived Casalino shepherd who kills Tomas; spared, not forgiven (P / 9).
 - Age (canon): about 33 (1295) / about 38 (1300) — source: docs/design/timeline.md §3 (canon table, Dec 2026); docs/design/02-characters-npcs.md lines 96-97.
-- Coverage: Missing. Dedicated missing: turnaround, poses, expressions, details.
+- Coverage: Draft: all four dedicated sheets. Dedicated missing: none.
+- Secondary motion (cloth/hair physics; also printed on the details sheet):
+  - Hood — medium — bounces on landing
+  - Beard — light — minimal
+  - Tunic skirt — medium — swings with stride
 - Generated design proposal (not additional story canon): VIERI DI NERI: gaunt, haunted shepherd-turned-charcoal-burner, greying unkempt beard; patched undyed wool tunic and hood, sheepskin vest, wrapped legs, staff and knife.
+- Sampled illustration palette: #724530, #925E40, #AD7D58, #CB9A70, #462C1E, #F2CBA2.
 - Do: preserve the approved identity, chapter role, period clothing, full-body proportions and reverent prayer where appropriate. Do not: substitute another face, invent heraldry as canon, modernize clothing, use occult marks, or copy unresolved errors. Human eyes never glow; fallen Elias remains human.
 
 ### Monna Berta
 - Story: Costanza's old nurse; keeps Mira's real name (9 / 11).
 - Age (canon): about 55 (1295) / about 60 (1300) — source: docs/design/timeline.md §3 (canon table, Dec 2026); docs/design/02-characters-npcs.md lines 103-104.
-- Coverage: Missing. Dedicated missing: turnaround, poses, expressions, details.
+- Coverage: Draft: all four dedicated sheets. Dedicated missing: none.
+- Secondary motion (cloth/hair physics; also printed on the details sheet):
+  - Veil / wimple (linen) — light — flutters at edges, follows head turns
+  - Apron — medium-heavy — single panel flap
+  - Long gown / robe hem — medium-heavy — sways with stride, drags slightly
+  - Belt end / cord — light pendulum
+  - Bead cord / pendant cross — light pendulum
 - Generated design proposal (not additional story canon): MONNA BERTA: small sturdy old nurse; white linen wimple and veil, dark blue-grey wool gown, white apron, keys and wooden paternoster at the belt.
+- Sampled illustration palette: #3E393D, #83614C, #6F3222, #9F8E7D, #CB875A, #E2B38C.
 - Do: preserve the approved identity, chapter role, period clothing, full-body proportions and reverent prayer where appropriate. Do not: substitute another face, invent heraldry as canon, modernize clothing, use occult marks, or copy unresolved errors. Human eyes never glow; fallen Elias remains human.
 
 ### Don Bindo
 - Story: Pievano from 1296; gives Elias the letter and Anselm's bronze crucifix (1).
 - Age (canon): about 35 (1300) — source: docs/design/02-characters-npcs.md lines 109-110.
-- Coverage: Missing. Dedicated missing: turnaround, poses, expressions, details.
+- Coverage: Draft: all four dedicated sheets. Dedicated missing: none.
+- Secondary motion (cloth/hair physics; also printed on the details sheet):
+  - Cloak / mantle (wool) — heavy — slow swing, lags behind turns, flares on run
+  - Tunic skirt — medium — swings with stride
+  - Belt end / cord — light pendulum
+  - Stole ends — light-medium — swing in front
+  - Short hair — light — minimal, flicks on hits
 - Generated design proposal (not additional story canon): DON BINDO: tonsured, clean-shaven secular priest; black pull-over clerical tunic with cord (no buttons, no collar), black cappa, surplice and violet stole when ministering; carries Anselm's bronze crucifix with corpus.
+- Sampled illustration palette: #3C241C, #CA9465, #854025, #9C6E4E, #5F3C3E, #EDC49A.
 - Do: preserve the approved identity, chapter role, period clothing, full-body proportions and reverent prayer where appropriate. Do not: substitute another face, invent heraldry as canon, modernize clothing, use occult marks, or copy unresolved errors. Human eyes never glow; fallen Elias remains human.
 
 ### Costanza
 - Story: The Count's daughter, died of fever at Candlemas 1295 aged 6; the green cloak was hers (Backstory / 9).
 - Age (canon): died aged 6 at Candlemas (2 Feb) 1295; flashback/memory only — source: docs/design/timeline.md §3 (canon table, Dec 2026); 02-characters-npcs.md line 75.
-- Coverage: Missing. Dedicated missing: turnaround, poses, expressions, details.
+- Coverage: Draft: all four dedicated sheets (flashback). Dedicated missing: none.
+- Secondary motion (cloth/hair physics; also printed on the details sheet):
+  - Cloak / mantle (wool) — heavy — slow swing, lags behind turns, flares on run
+  - Braid — medium rope — swings with head and run
+  - Long gown / robe hem — medium-heavy — sways with stride, drags slightly
+  - Short hair — light — minimal, flicks on hits
 - Generated design proposal (not additional story canon): COSTANZA: the Count's late daughter, a child of 6 (flashback/memory only); fair-skinned noble child, auburn-brown hair in two short braids, a gap tooth; fine madder-rose wool gown and the small fur-edged green cloak; she resembles Mira in age and colouring but has her own face.
+- Sampled illustration palette: #F7D1A7, #9E3723, #5B391B, #C9976C, #AB7049, #EAB482.
 - Do: preserve the approved identity, chapter role, period clothing, full-body proportions and reverent prayer where appropriate. Do not: substitute another face, invent heraldry as canon, modernize clothing, use occult marks, or copy unresolved errors. Human eyes never glow; fallen Elias remains human.
 
 ### Cecco at 12 (1295 prologue, DEMO)
 - Story: Vieri's nephew who loots the church in 1295 (17 and with the Remnant in 1300) (P).
 - Age (canon): 12 (1295 prologue) — source: docs/design/timeline.md §3 (canon table, Dec 2026).
-- Coverage: Missing. Dedicated missing: turnaround, poses, expressions, details.
+- Coverage: Draft: all four dedicated sheets. Dedicated missing: none.
+- Secondary motion (cloth/hair physics; also printed on the details sheet):
+  - Tunic skirt — medium — swings with stride
+  - Belt end / cord — light pendulum
+  - Short hair — light — minimal, flicks on hits
 - Generated design proposal (not additional story canon): CECCO AT 12: thin frightened shepherd boy; ragged undyed tunic, rope belt, rag-wrapped shins, sling.
+- Sampled illustration palette: #7D4B2B, #F2CCA4, #9D7452, #C3A07C, #4C2E19, #E0925B.
 - Do: preserve the approved identity, chapter role, period clothing, full-body proportions and reverent prayer where appropriate. Do not: substitute another face, invent heraldry as canon, modernize clothing, use occult marks, or copy unresolved errors. Human eyes never glow; fallen Elias remains human.
 
 ### Meo
