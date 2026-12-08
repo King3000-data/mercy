@@ -222,3 +222,22 @@ paints a dusk sky, ridge and distant tower.
 idle (the cloak gust reads well), Anselm's skullcap barely shows under the low camera, Tomas's beard is a black
 mass under grey hair, and the overall finish still reads as "stylised 3D". Installed portraits remain pt4.
 
+## Canva portrait method (approved by Jared)
+
+Elias's dialogue portrait is now an AI-generated painting made in Jared's Canva account (Magic Media), then edited.
+It is credited in `CREDITS.md`.
+- The source is `assets/portraits/source/elias_canva.png` (2688x3840). The folder has a `.gdignore` and is in the
+  export `exclude_filter`.
+- Matte: `py -3.12 assets/portraits/tools/cutout.py <src> <cut.png> --work 1400 --thr 14 --ink 9 --seal 5
+  --bgrect 0,640,780,1850 --bgrect 2380,0,2688,480 --fgrect 2150,1950,2560,3600 --fgrect 70,3020,300,3840`.
+  It flood-fills from the frame through a background colour model, stopping at the painting's ink outline.
+  GrabCut cleans up the edge and a guided filter gives a soft alpha. The rects are per-image hints.
+- Set: `py -3.12 assets/portraits/tools/canva_set.py <cut.png> assets/portraits/elias --crop 90,30,2190,2655
+  --hud 590,200,1690,1300 --eye 1002,697,54,19 --eye 1250,669,52,18`. This writes `neutral`, `neutral_blink`,
+  `hud` and `hud_hurt` at 800x1000 and 256x256. The blink paints the lids closed from the image's own colours,
+  and the sides and bottom are faded.
+- The pt4 Elias expression files were removed so every expression falls back to the new neutral. A backup is at
+  `%LOCALAPPDATA%/hermes/cache/scratch/draw/pt4_elias_backup`; the files are also in git history. The other five
+  characters keep pt4.
+- Live capture: `docs/shots/canva_portrait_dialogue.png` (from `ui_capture.tscn`).
+

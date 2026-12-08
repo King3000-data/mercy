@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ct1kgv81wbu63"
-path="res://.godot/imported/grief.png-7a5ba760e9b3d543c52b6836c04797a6.ctex"
+uid="uid://bxilm657shnp5"
+path="res://.godot/imported/slice_09_expulsus.png-2b473f41d12eca70ca6932ef55be7ea0.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/portraits/elias/grief.png"
-dest_files=["res://.godot/imported/grief.png-7a5ba760e9b3d543c52b6836c04797a6.ctex"]
+source_file="res://docs/shots/release-v03/slice_09_expulsus.png"
+dest_files=["res://.godot/imported/slice_09_expulsus.png-2b473f41d12eca70ca6932ef55be7ea0.ctex"]
 
 [params]
 

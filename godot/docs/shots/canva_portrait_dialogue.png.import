@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cuc26oryfjm2k"
-path="res://.godot/imported/resolve.png-a546e774656d75895be5f4d80cd6108b.ctex"
+uid="uid://dclwpo8teyym6"
+path="res://.godot/imported/canva_portrait_dialogue.png-80939d01fb57b6e904ee5e7319e521b3.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/portraits/elias/resolve.png"
-dest_files=["res://.godot/imported/resolve.png-a546e774656d75895be5f4d80cd6108b.ctex"]
+source_file="res://docs/shots/canva_portrait_dialogue.png"
+dest_files=["res://.godot/imported/canva_portrait_dialogue.png-80939d01fb57b6e904ee5e7319e521b3.ctex"]
 
 [params]
 

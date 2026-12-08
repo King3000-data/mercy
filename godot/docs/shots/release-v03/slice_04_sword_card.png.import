@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://btepmmbltgjon"
-path="res://.godot/imported/prayer.png-94582594a28e33089ca92af8aa4b5d2f.ctex"
+uid="uid://c8mcyejv5g7mu"
+path="res://.godot/imported/slice_04_sword_card.png-26af598db450064438115e8084f0ee4b.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/portraits/elias/prayer.png"
-dest_files=["res://.godot/imported/prayer.png-94582594a28e33089ca92af8aa4b5d2f.ctex"]
+source_file="res://docs/shots/release-v03/slice_04_sword_card.png"
+dest_files=["res://.godot/imported/slice_04_sword_card.png-26af598db450064438115e8084f0ee4b.ctex"]
 
 [params]
 

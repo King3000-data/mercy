@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dig37a6njdqi5"
-path="res://.godot/imported/anger.png-235fddefc66b0751535c06ba4df205b6.ctex"
+uid="uid://2uksmvnvwtyw"
+path="res://.godot/imported/wayside_crucifix_check.png-df48f9bfe2690f459bea978e56d85662.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/portraits/elias/anger.png"
-dest_files=["res://.godot/imported/anger.png-235fddefc66b0751535c06ba4df205b6.ctex"]
+source_file="res://docs/shots/release-v03/wayside_crucifix_check.png"
+dest_files=["res://.godot/imported/wayside_crucifix_check.png-df48f9bfe2690f459bea978e56d85662.ctex"]
 
 [params]
 

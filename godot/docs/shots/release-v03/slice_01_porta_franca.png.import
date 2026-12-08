@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c08d2wpxktu7l"
-path="res://.godot/imported/fear_blink.png-336127602cd3b9a5e34acedc24beb51b.ctex"
+uid="uid://bger0hvnyc41s"
+path="res://.godot/imported/slice_01_porta_franca.png-b074cdd41e679d985a9796da0e468f0b.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/portraits/elias/fear_blink.png"
-dest_files=["res://.godot/imported/fear_blink.png-336127602cd3b9a5e34acedc24beb51b.ctex"]
+source_file="res://docs/shots/release-v03/slice_01_porta_franca.png"
+dest_files=["res://.godot/imported/slice_01_porta_franca.png-b074cdd41e679d985a9796da0e468f0b.ctex"]
 
 [params]
 

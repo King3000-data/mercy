@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dn8ydp1pcdy88"
-path="res://.godot/imported/fear.png-3dcb9607f4b09654a780f34f9594d4eb.ctex"
+uid="uid://bab8u4wss17b4"
+path="res://.godot/imported/slice_11_corrado.png-f212870256056e3ff77cb0c3b7045998.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/portraits/elias/fear.png"
-dest_files=["res://.godot/imported/fear.png-3dcb9607f4b09654a780f34f9594d4eb.ctex"]
+source_file="res://docs/shots/release-v03/slice_11_corrado.png"
+dest_files=["res://.godot/imported/slice_11_corrado.png-f212870256056e3ff77cb0c3b7045998.ctex"]
 
 [params]
 

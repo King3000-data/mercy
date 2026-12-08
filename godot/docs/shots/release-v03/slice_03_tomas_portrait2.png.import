@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://betvu2mgivphp"
-path="res://.godot/imported/anger_blink.png-51f0f5328abd9aac4f4e0edbb80eaca4.ctex"
+uid="uid://bi5hmtiivrwfe"
+path="res://.godot/imported/slice_03_tomas_portrait2.png-27acacfe8661992f5808e3faf15f61d1.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/portraits/elias/anger_blink.png"
-dest_files=["res://.godot/imported/anger_blink.png-51f0f5328abd9aac4f4e0edbb80eaca4.ctex"]
+source_file="res://docs/shots/release-v03/slice_03_tomas_portrait2.png"
+dest_files=["res://.godot/imported/slice_03_tomas_portrait2.png-27acacfe8661992f5808e3faf15f61d1.ctex"]
 
 [params]
 

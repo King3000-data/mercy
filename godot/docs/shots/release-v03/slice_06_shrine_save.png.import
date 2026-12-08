@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cy75skr8yy4i"
-path="res://.godot/imported/resolve_blink.png-d003e48b8ba818d97ae2d561f3ea85cb.ctex"
+uid="uid://cyfycmfdsyodj"
+path="res://.godot/imported/slice_06_shrine_save.png-599607c6de2089313d3eaa2466d925fd.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/portraits/elias/resolve_blink.png"
-dest_files=["res://.godot/imported/resolve_blink.png-d003e48b8ba818d97ae2d561f3ea85cb.ctex"]
+source_file="res://docs/shots/release-v03/slice_06_shrine_save.png"
+dest_files=["res://.godot/imported/slice_06_shrine_save.png-599607c6de2089313d3eaa2466d925fd.ctex"]
 
 [params]
 

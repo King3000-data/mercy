@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cm3nuhi3p54sf"
-path="res://.godot/imported/grief_blink.png-4fe995584739a18cb5fd3ff68785ae97.ctex"
+uid="uid://1w8r8kbn8eda"
+path="res://.godot/imported/slice_05_remnant_fight.png-e672fd395f3760052a5cd9a8fb09adfe.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/portraits/elias/grief_blink.png"
-dest_files=["res://.godot/imported/grief_blink.png-4fe995584739a18cb5fd3ff68785ae97.ctex"]
+source_file="res://docs/shots/release-v03/slice_05_remnant_fight.png"
+dest_files=["res://.godot/imported/slice_05_remnant_fight.png-e672fd395f3760052a5cd9a8fb09adfe.ctex"]
 
 [params]
 
