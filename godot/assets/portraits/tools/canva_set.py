@@ -96,6 +96,20 @@ def lift(src, floor, gamma):
     return np.clip(a, 0, 255).astype(np.uint8)
 
 
+def src_fade(src, side, bottom):
+    # half-body crops can run past the painting's own frame: soften the figure where the source image ends
+    # (sides and bottom) so no hard vertical/horizontal cut shows inside the crop
+    a = src.astype(np.float32)
+    h, w = a.shape[:2]
+    x = np.arange(w, dtype=np.float32)
+    y = np.arange(h, dtype=np.float32)
+    fx = np.clip(np.minimum(x, w - 1 - x) / max(1.0, w * side), 0, 1) if side > 0 else np.ones(w, np.float32)
+    fy = np.clip((h - 1 - y) / max(1.0, h * bottom), 0, 1) if bottom > 0 else np.ones(h, np.float32)
+    f = np.outer(fy * fy * (3 - 2 * fy), np.ones(w)) * (fx * fx * (3 - 2 * fx))[None, :]
+    a[..., 3] *= f
+    return a.astype(np.uint8)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("cut")
@@ -107,11 +121,15 @@ def main():
     ap.add_argument("--noblink", action="store_true")
     ap.add_argument("--nohurt", action="store_true", help="only the player needs hud_hurt")
     ap.add_argument("--mirror", action="store_true", help="flip so the figure faces screen-left (the UI flips busts to face into the box)")
+    ap.add_argument("--srcfade", default="", help="side,bottom fractions faded at the SOURCE edges (e.g. 0.03,0.04)")
     ap.add_argument("--floor", type=float, default=0.0, help="black floor 0..1 (e.g. 0.04)")
     ap.add_argument("--gamma", type=float, default=1.0, help="<1 opens shadows (e.g. 0.88)")
     a = ap.parse_args()
     w, h = [int(v) for v in a.size.split("x")]
     src = lift(np.asarray(Image.open(a.cut).convert("RGBA")), a.floor, a.gamma)
+    if a.srcfade:
+        sf, bf = [float(v) for v in a.srcfade.split(",")]
+        src = src_fade(src, sf, bf)
     os.makedirs(a.out, exist_ok=True)
     W0 = src.shape[1]
 

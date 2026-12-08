@@ -27,8 +27,8 @@ const EXPR_FALLBACK := {
 ## sits in the bottom-left corner, cropped by the screen's bottom edge and drawn in front of the box's left end;
 ## the low wide box runs from the bust's shoulder to 80% of the width; the name sits above the box beside the bust.
 const SLOT := -1.0                      ## every speaker uses the same bottom-left slot; the speaker swaps
-const PORTRAIT_VIS := 0.35              ## visible bust height (head top at 65% down the screen)
-const PORTRAIT_SHOW := 0.62             ## share of the half-body portrait image above the screen's bottom edge
+const PORTRAIT_VIS := 0.36              ## visible bust height (head top ~64% down the screen)
+const PORTRAIT_SHOW := 0.80             ## share of the half-body portrait image above the screen's bottom edge
 const PORTRAIT_X := 0.055               ## bust left edge (fraction of width)
 const BOX_RIGHT := 0.80                 ## box right edge (fraction of width)
 const BOX_HF := 0.19                    ## box height (fraction of height)
@@ -70,6 +70,7 @@ var box_w := 1060.0
 var box_h := 206.0
 var text_mark: LineMark
 var flecks: ShardFlecks
+var _por_base := Vector2.ZERO
 
 
 static func lines_for(scene_id: String, language := "en") -> Array:
@@ -178,7 +179,9 @@ func _ready() -> void:
 	# the bust (and its gold flecks) is drawn IN FRONT of the box's left end
 	flecks = ShardFlecks.new()
 	flecks.modulate.a = 0.0
+	flecks.visible = false
 	root.add_child(flecks)
+	visibility_changed.connect(_on_layer_visibility)
 	portrait_holder = Control.new()
 	portrait_holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	portrait_holder.modulate.a = 0.0
@@ -254,8 +257,13 @@ func _set_layout(s: float, instant := false) -> void:
 	portrait_b.flip_h = true
 	portrait_holder.size = _portrait_size()
 	var ph := portrait_holder.size
-	flecks.size = Vector2(ph.x * 0.95, ph.y * 0.42)          # ring around the head, clear of the box and name
-	flecks.position = Vector2(lay.por_x - ph.x * 0.08, lay.por_y - ph.y * 0.06)
+	_por_base = Vector2(lay.por_x, lay.por_y)
+	# motes live around the bust only: from just left of it to well short of the text / name column
+	var mx0 := maxf(0.0, lay.por_x - ph.x * 0.10)
+	var mx1 := box.position.x + tx - fs * 1.6
+	flecks.position = Vector2(mx0, lay.por_y - ph.y * 0.10)
+	flecks.size = Vector2(maxf(40.0, mx1 - mx0), vp.y - flecks.position.y)
+	flecks.scale_k = vp.y / 1080.0
 	panel.queue_redraw()
 	if instant:
 		panel.position = _panel_base
@@ -303,6 +311,8 @@ func close() -> void:
 	tw.tween_property(bar_bottom, "offset_top", 0.0, 0.34).set_delay(0.08).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
 	await tw.finished
 	panel.visible = false
+	portrait_holder.modulate.a = 0.0
+	_hide_flecks()
 	get_tree().call_group("mercy_huds", "set_cinematic", false)
 	active_speaker = ""
 	active_expr = ""
@@ -350,11 +360,51 @@ func show_speaker(who: String, expr: String, display_name: String) -> void:
 	active_expr = expr
 
 
+## Gold motes follow the bust's fade only while a dialogue is really on screen. Checked every frame (this node
+## processes ALWAYS), so every way a dialogue can end - normal end, skip, choice, close mid-line, the layer being
+## hidden by a cutscene, the tree pausing, the box leaving the tree - leaves no motes behind.
+func _flecks_active() -> bool:
+	return is_open and visible and panel != null and panel.visible and is_inside_tree() and not get_tree().paused
+
+
+func _update_flecks(dt: float) -> void:
+	if flecks == null:
+		return
+	if _flecks_active():
+		flecks.modulate.a = minf(portrait_holder.modulate.a, panel.modulate.a)
+	else:
+		flecks.modulate.a = move_toward(flecks.modulate.a, 0.0, dt * 5.0)   # ~0.2 s, with the box
+	flecks.visible = flecks.modulate.a > 0.01
+	if flecks.visible:
+		flecks.t = _t
+		flecks.parallax = Vector2(sin(_t * 0.21) * 7.0 + (portrait_holder.position.x - _por_base.x) * 0.5, cos(_t * 0.17) * 3.0)
+		flecks.step(dt)
+		flecks.queue_redraw()
+
+
+func _hide_flecks() -> void:
+	if flecks == null:
+		return
+	flecks.modulate.a = 0.0
+	flecks.visible = false
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_EXIT_TREE:
+		_hide_flecks()
+
+
+func _on_layer_visibility() -> void:
+	if not visible:
+		_hide_flecks()
+
+
 func _process(dt: float) -> void:
 	_t += dt
 	if voice and voice.playing:
 		var bus := AudioServer.get_bus_index("VO")
 		mouth_amplitude.emit(active_speaker, clampf(db_to_linear(AudioServer.get_bus_peak_volume_left_db(bus, 0)), 0, 1))
+	_update_flecks(dt)
 	if not is_open:
 		return
 	# idle life: slow breathing anchored at the bottom edge, a slight sway, and blinks
@@ -370,9 +420,6 @@ func _process(dt: float) -> void:
 		elif _blink_t <= 0.0:
 			portrait.texture = _open_tex
 			_blink_t = randf_range(2.6, 5.2)
-	flecks.modulate.a = portrait_holder.modulate.a
-	flecks.t = _t
-	flecks.queue_redraw()
 	var waiting := not typing and _choice_items.is_empty() and panel.visible
 	cont.visible = false                 # BC: only the bottom-centre glyph prompts
 	cont_glyph.visible = waiting
@@ -827,26 +874,73 @@ class LineMark:
 
 class ShardFlecks:
 	extends Control
-	## A few small gold shards drifting around the speaker's bust (subtle).
+	## Gold motes / embers drifting up around the speaker's bust: each has its own random lifetime and respawns
+	## seamlessly (fade in, float up with a slight sway, twinkle, fade out), varied size, soft glow, and a depth
+	## that scales speed/size and adds a little parallax. Subtle by design; confined to this control's rect.
+	const COUNT := 14
 	var t := 0.0
+	var parallax := Vector2.ZERO
+	var scale_k := 1.0
+	var motes: Array[Dictionary] = []
+	var rng := RandomNumberGenerator.new()
 
 	func _init() -> void:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		rng.seed = 1300
+
+	func _spawn(m: Dictionary, fresh: bool) -> void:
+		m.depth = rng.randf_range(0.55, 1.35)
+		# rise past the sides of the head rather than across the face: spawn in the outer bands, low
+		var band := rng.randf_range(0.0, 0.32) if rng.randf() < 0.5 else rng.randf_range(0.66, 1.0)
+		var y0 := rng.randf_range(0.15, 1.0) if fresh else rng.randf_range(0.55, 1.0)
+		m.pos = Vector2(band * size.x, y0 * size.y)
+		m.life = rng.randf_range(4.0, 9.5)
+		m.age = rng.randf() * m.life if fresh else 0.0
+		m.rise = rng.randf_range(9.0, 22.0) * m.depth * scale_k
+		m.sway = rng.randf_range(3.0, 10.0) * scale_k
+		m.sway_f = rng.randf_range(0.25, 0.65)
+		m.phase = rng.randf() * TAU
+		m.r = rng.randf_range(1.1, 2.9) * m.depth * scale_k
+		m.tw_f = rng.randf_range(1.4, 3.6)
+		m.shard = rng.randf() < 0.3
+		m.rot = rng.randf() * TAU
+		m.spin = rng.randf_range(-0.8, 0.8)
+
+	func step(dt: float) -> void:
+		if size.x <= 1.0 or size.y <= 1.0:
+			return
+		if motes.is_empty():
+			for i in COUNT:
+				var m := {}
+				_spawn(m, true)
+				motes.append(m)
+		for m in motes:
+			m.age += dt
+			m.pos.y -= m.rise * dt
+			m.pos.x += cos(t * m.sway_f + m.phase) * m.sway * m.sway_f * dt
+			m.rot += m.spin * dt
+			if m.age >= m.life or m.pos.y < -8.0:
+				_spawn(m, false)
 
 	func _draw() -> void:
-		var rng := RandomNumberGenerator.new()
-		rng.seed = 1300
-		for i in 9:
-			# keep to the bust's outer ring: upper-right arc and the gap above the box
-			var ang := rng.randf_range(-PI * 1.05, PI * 0.05)
-			var rad := rng.randf_range(0.40, 0.50)
-			var c := size * Vector2(0.5, 0.62) + Vector2(cos(ang), sin(ang)) * size * Vector2(rad, rad * 1.3)
-			c += Vector2(sin(t * 0.6 + i), cos(t * 0.45 + i * 1.7)) * 3.0
-			var sz := rng.randf_range(3.0, 7.5)
-			var rot := rng.randf_range(0, TAU) + t * rng.randf_range(-0.4, 0.4)
-			var tri := PackedVector2Array()
-			for q in [Vector2(0, -1.4), Vector2(0.55, 0.6), Vector2(-0.45, 0.8)]:
-				tri.append(c + (q * sz).rotated(rot))
-			var glint := 0.55 + 0.45 * sin(t * 1.7 + i * 2.3)
-			MercyUI.fill_polygon(self, tri, Color(MercyUI.GOLD.lerp(MercyUI.GOLD_HI, glint * 0.5), 0.55 + 0.3 * glint))
-
+		for m in motes:
+			var a: float = m.age / m.life
+			var env := smoothstep(0.0, 0.18, a) * (1.0 - smoothstep(0.62, 1.0, a))
+			var tw := 0.62 + 0.38 * sin(t * m.tw_f + m.phase)
+			tw += 0.35 * pow(maxf(0.0, sin(t * m.tw_f * 0.37 + m.phase * 2.0)), 24.0)   # rare glint
+			var depth: float = m.depth
+			var alpha: float = env * clampf(tw, 0.0, 1.2) * (0.30 + 0.32 * depth)
+			if alpha < 0.01:
+				continue
+			var p: Vector2 = m.pos + parallax * (m.depth - 1.0)
+			p.x = clampf(p.x, 0.0, size.x)
+			var r: float = m.r * (0.85 + 0.25 * tw)
+			draw_circle(p, r * 3.4, Color(MercyUI.GOLD_HI, alpha * 0.07))      # soft glow
+			draw_circle(p, r * 1.9, Color(MercyUI.GOLD, alpha * 0.18))
+			if m.shard:
+				var tri := PackedVector2Array()
+				for q in [Vector2(0, -1.5), Vector2(0.6, 0.7), Vector2(-0.5, 0.8)]:
+					tri.append(p + (q * r * 1.5).rotated(m.rot))
+				draw_colored_polygon(tri, Color(MercyUI.GOLD.lerp(MercyUI.GOLD_HI, 0.5 * tw), alpha))
+			else:
+				draw_circle(p, r, Color(MercyUI.GOLD_HI.lerp(Color(1, 0.97, 0.85), 0.35), alpha))

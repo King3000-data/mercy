@@ -68,6 +68,39 @@ func test_dialogue_skip_requires_second_advance() -> void:
 	check(not d.panel.visible)
 	d.queue_free()
 
+func test_dialogue_motes_hidden_after_every_close() -> void:
+	var d := DialogueBox.new()
+	add_child(d)
+	await d.open(false)
+	await d.show_speaker("elias", "neutral", "Elias")
+	await get_tree().create_timer(0.5).timeout
+	check(d.flecks.visible and d.flecks.modulate.a > 0.5, "Motes show with the bust")
+	check(d.flecks.motes.size() == DialogueBox.ShardFlecks.COUNT, "Motes spawned")
+	var text_left := d.text_lbl.get_global_rect().position.x
+	check(d.flecks.get_global_rect().end.x <= text_left, "Motes stay clear of the text column")
+	var p0: Vector2 = d.flecks.motes[0].pos
+	await frames(10)
+	check(d.flecks.motes[0].pos != p0, "Motes float")
+	# normal close
+	await d.close()
+	check(not d.flecks.visible and d.flecks.modulate.a < 0.01, "Motes hidden after close")
+	await frames(5)
+	check(not d.flecks.visible, "Motes stay hidden after close")
+	# the layer hidden mid-dialogue (cutscene interrupt)
+	await d.open(false)
+	await d.show_speaker("tomas", "neutral", "Tomas")
+	await get_tree().create_timer(0.4).timeout
+	check(d.flecks.visible, "Motes back on reopen")
+	d.visible = false
+	await frames(2)
+	check(not d.flecks.visible, "Motes hidden with the layer")
+	d.visible = true
+	# dialogue ended without the close tween (is_open dropped, e.g. aborted scene)
+	d.is_open = false
+	await get_tree().create_timer(0.3).timeout
+	check(not d.flecks.visible, "Motes fade out when no dialogue is active")
+	d.queue_free()
+
 func test_dialogue_punctuation_pauses() -> void:
 	check(DialogueBox.pause_after("Wait, pilgrim.", 4) > 0.0)
 	near(DialogueBox.pause_after("3.14", 1), 0.0, 0.001)
