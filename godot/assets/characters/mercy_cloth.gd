@@ -47,6 +47,7 @@ const LAND_IMPULSE := 3.0    # m/s^2 for one physics frame on take-off / landing
 @export var wind_scale := 1.0
 ## dev/test A/B only: rotating the force into skeleton space made mirroring WORSE (external_force is world-space)
 var world_force := false
+static var dev := {}
 
 var sim: SpringBoneSimulator3D
 var skel: Skeleton3D
@@ -61,6 +62,7 @@ var _prev_vel := Vector3.ZERO
 var _have_prev := 0
 var _facing := 0.0
 var _grounded := true
+var _ticks := 0
 
 
 func _ready() -> void:
@@ -124,12 +126,12 @@ func _ready() -> void:
 		col.position_offset = Vector3(o[0], o[1], o[2])
 		var rr: Array = cap.get("rot", [0, 0, 0])
 		col.rotation_offset = Quaternion.from_euler(Vector3(deg_to_rad(rr[0]), deg_to_rad(rr[1]), deg_to_rad(rr[2])))
-		sim.add_child(col)
+		if not dev.has("nocaps"): sim.add_child(col)
 	# ground plane, re-placed every physics tick under the character's feet
 	plane = SpringBoneCollisionPlane3D.new()
 	plane.name = "Ground"
 	plane.bone = 0
-	sim.add_child(plane)
+	if not dev.has("noplane"): sim.add_child(plane)
 	if held_15hz:
 		var h := HoldModifier.new()
 		h.cloth = self
@@ -161,9 +163,15 @@ func _physics_process(delta: float) -> void:
 	if sim == null:
 		return
 	_t += delta
+	# start from the animated pose, not the bind pose: the first ticks after spawn see the rig jump
+	# from T-pose to the clip (and any initial facing), which otherwise launches the cloth and makes
+	# two otherwise identical characters swing differently for ~1 s (test_cloth mirror check)
+	_ticks += 1
+	if _ticks == 2:
+		sim.reset()
 	# facing flip -> reset so the cape does not swing through the body
 	var f := _sign_facing()
-	if f != 0.0 and _facing != 0.0 and f != _facing:
+	if f != 0.0 and _facing != 0.0 and f != _facing and not dev.has("noreset"):
 		reset()
 	if f != 0.0:
 		_facing = f
@@ -189,6 +197,7 @@ func _physics_process(delta: float) -> void:
 	force += external_force
 	last_force = force
 	# external_force is world-space (A/B in test_cloth: rotating it into skeleton space broke mirroring)
+	if dev.has("noforce"): force = Vector3.ZERO
 	sim.external_force = skel.global_transform.basis.orthonormalized().inverse() * force if world_force else force
 	_place_ground()
 

@@ -80,6 +80,7 @@
   ST.cam = function (want, look, dt, nx, nz, tx, tz) {
     if (!window.V3API) return;
     if (window.CHURCH && CHURCH.cam && G().E.br === "church") CHURCH.cam(want, look, dt, nx, nz, tx, tz);
+    if (window.CHURCH && CHURCH.extCam) CHURCH.extCam(want, look, dt); // [church r5] walking out of the church door onto the road
     if (ST.focus && ST.focusK > .001) { const d = ST.focus.clone().sub(look).multiplyScalar(ST.focusK * .7); look.add(d); want.x += d.x; want.z += d.z; want.y += d.y * .5; }
     if (Math.abs(ST.zoom - 1) > .002) { want.sub(look).multiplyScalar(ST.zoom).add(look); }
   };
@@ -97,9 +98,14 @@
         g.textAlign = "center"; g.globalAlpha = 1; g.font = (L[3] ? "italic " : "") + "22px Georgia, serif"; g.fillStyle = "rgba(0,0,0,.7)"; wrapC(g, L[2], W / 2 + 1, H * .3 + 1, Math.min(820, W - 60), 30);
         g.fillStyle = L[3] ? "#f0d9a0" : "#f2e6cc"; wrapC(g, L[2], W / 2, H * .3, Math.min(820, W - 60), 30);
         if (L[1]) { g.font = "600 14px Georgia"; g.fillStyle = "#d8a850"; g.fillText(L[1], W / 2, H * .3 - 34); } g.textAlign = "left"; }
-      const cx = W / 2, cy = H * .8, k = h.p / h.total; g.lineWidth = 4; g.strokeStyle = "rgba(255,255,255,.15)"; g.beginPath(); g.arc(cx, cy, 22, 0, 7); g.stroke();
+      // [church r5] the prompt sits low in the frame on its own dark plate (it used to float faint on the actors' chests)
+      const txt = window.INPUT && INPUT.device === "touch" ? "Hold \u270b or your finger anywhere to " + h.label : "Hold " + lbl("pry") + " to " + h.label;
+      g.font = "italic 18px Georgia"; const tw = g.measureText(txt).width, cx = W / 2 - tw / 2 - 8, cy = H - Math.max(42, H * .075), k = h.p / h.total;
+      g.fillStyle = "rgba(4,2,6,.78)"; g.beginPath(); if (g.roundRect) g.roundRect(cx - 34, cy - 30, tw + 92, 60, 30); else g.rect(cx - 34, cy - 30, tw + 92, 60); g.fill();
+      g.strokeStyle = "rgba(232,192,96,.35)"; g.lineWidth = 1; g.stroke(); g.textAlign = "left"; g.fillStyle = `rgba(246,236,212,${.85 + .15 * Math.sin(ST.t * 3)})`; g.fillText(txt, cx + 34, cy + 6);
+      g.lineWidth = 4; g.strokeStyle = "rgba(255,255,255,.15)"; g.beginPath(); g.arc(cx, cy, 22, 0, 7); g.stroke();
       g.strokeStyle = "#e8c060"; g.beginPath(); g.arc(cx, cy, 22, -Math.PI / 2, -Math.PI / 2 + k * Math.PI * 2); g.stroke();
-      g.font = "600 14px Georgia"; g.textAlign = "center"; g.fillStyle = "#f2e6cc"; g.fillText(lbl("pry"), cx, cy + 5); g.font = "italic 16px Georgia"; g.fillStyle = `rgba(242,230,204,${.6 + .4 * Math.sin(ST.t * 3)})`; g.fillText(window.INPUT && INPUT.device === "touch" ? "Hold ✋ or your finger anywhere to " + h.label : "Hold " + lbl("pry") + " to " + h.label, cx, cy + 50); g.textAlign = "left"; }
+      g.font = "600 14px Georgia"; g.textAlign = "center"; g.fillStyle = "#f2e6cc"; g.fillText(lbl("pry"), cx, cy + 5); g.textAlign = "left"; }
     if (ST.prompt) { const p = ST.prompt, E = G().E; const near = E.br === p.br && Math.abs(E.s - p.s) < p.r;
       const v = G().wpos({ br: p.br, s: p.s, lat: 0, y: 2.3 }), q = new T.Vector3(v.x, v.y, v.z).project(G().cam);
       if (q.z < 1) { const x = (q.x * .5 + .5) * W, y = (-q.y * .5 + .5) * H; g.textAlign = "center"; g.globalAlpha = near ? 1 : .55;
@@ -196,7 +202,7 @@
     yield* ST.holdSeq("pray", [[0, "", "Pater noster, qui es in caelis, sanctificetur nomen tuum.", 1], [2.6, "", "Our Father, who art in heaven, hallowed be Thy name.", 1],
       [5.2, "", "…et ne nos inducas in tentationem, sed libera nos a malo.", 1], [7.8, "", "…and lead us not into temptation, but deliver us from evil.", 1]], 10.4,
       { onP: (p) => { ST.zoomT = 1 - p * .25; } });
-    yield* ST.say([["ELIAS", "The fire is out. The bells of St Lucy are silent until the Gloria of the Easter Vigil, as they always are."], ["ELIAS", "Christ was laid in the tomb, and on the third day He rose. Let the valley rise with Him."],
+    yield* ST.say([["ELIAS", "The fire is out. The bells of St Lucy were bound at last night's Gloria, as every year, until the Gloria of the Easter Vigil. Yet one rang in the dark, and no man's hand was on the rope."], ["ELIAS", "Today He goes to the Cross. On the third day He will rise. Let the valley rise with Him."],
       ["", "Rome lies far to the south. The Count's riders are already on the road."], ["", "Somewhere on that road, Mira is still praying. For you. And for the man who took her."]]);
     ST.boxT = 0; yield 1;
     const D = window.V3DBG; document.getElementById("endc").hidden = false; const es = document.getElementById("endstats");

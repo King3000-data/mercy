@@ -283,8 +283,8 @@ noarm = dup(src_body, "_noarm"); apply_xf(noarm)
 mg.keep_verts(noarm, lambda p, v: not ctx.is_arm(p) or abs(p.x) < B["upperarm_l"][0].x + 0.05)
 torso_noarm_bvh = mg.body_bvh([noarm, tunic])
 cape = mg.make_cape("cape", torso_noarm_bvh, NECK_Z + 0.005, SHOULDER_Z, abs(B["upperarm_l"][0].x) + 0.085, 0.30,
-                    open_front_deg=40, lower_phi=142, hem_rx=0.30, hem_ry=0.22, folds=9, fold_amp=0.020,
-                    nu=44, nv=20, clearance=0.03, seed=7, yc_low=0.06, flare_pow=2.2, ry_pow=1.6)   # d1: drape, not a cone
+                    open_front_deg=40, lower_phi=142, hem_rx=0.31, hem_ry=0.27, folds=9, fold_amp=0.022,
+                    nu=44, nv=20, clearance=0.03, seed=7, yc_low=0.13, flare_pow=2.0, ry_pow=1.15)   # d1/d3: narrow from the front (drape, not a cone), room behind for the stride
 # the hem is uneven and dips at the back (target): lower the back, lift the front edges a little
 for v in cape.data.vertices:
     t = max(0.0, (SHOULDER_Z - v.co.z) / (SHOULDER_Z - 0.34))
@@ -376,7 +376,7 @@ for o in (cape, hood):
                     w = ga.weight(v.index)
                 except RuntimeError:
                     continue
-                ga.add([v.index], w * 0.35, 'REPLACE')
+                ga.add([v.index], w * 0.12, 'REPLACE')   # d2: 0.35 dragged the cloak edge out with the staff arm
     mg.finalize_weights(o)
 
 # ------------------------------------------------------------------ spring-bone chains (cape, hood, hair)

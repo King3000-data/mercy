@@ -1,6 +1,6 @@
 {
  "character": "mira",
- "height_m": 1.13,
+ "height_m": 1.191,
  "bones": [
   "Root",
   "pelvis",
@@ -105,12 +105,16 @@
    "material": "cloth_mira_keepsake.001",
    "tris": 44
   },
+  "mira_kerchief": {
+   "material": "cloth_mira_kerchief.001",
+   "tris": 2784
+  },
   "mira_ribbon": {
    "material": "cloth_mira_ribbon.001",
    "tris": 368
   }
  },
  "tris": {
-  "LOD0": 26626
+  "LOD0": 29410
  }
 }

@@ -684,22 +684,67 @@ func _unstage(e: Enemy) -> void:
 # encounter kind and every FX material variant, draw them for a few frames at 1/50 scale just in front
 # of the camera (a few pixels, under the fade-in), then free them. Retarget libraries stay cached.
 
-func _prewarm() -> void:
-	if args.has("noprewarm"):
-		return
-	var t0 := Time.get_ticks_msec()
+## Kinds to warm: every encounter spawn (overridden by ChurchLevel).
+func _prewarm_kinds() -> Array:
 	var kinds := {}
 	for enc in ENCOUNTERS:
-		for s in enc.spawn:
-			kinds[s[0]] = true
+		for sp in enc.spawn:
+			kinds[sp[0]] = true
+	return kinds.keys()
+
+
+## Level-specific set pieces to warm (the TURN's burning beam + Nuccio placeholder in the town).
+func _prewarm_extras(holder: Node3D) -> void:
+	var b := _make_beam()
+	beam_root = null
+	b.get_parent().remove_child(b)
+	holder.add_child(b)
+	var nm := CharacterModel.new()
+	nm.set_meta("no_cloth", true)
+	holder.add_child(nm)
+	nm.setup("res://assets/characters/elias/elias_modular.glb", ["Idle"])
+
+
+var prewarm_done := false
+var _veil: CanvasLayer
+
+
+## v0.5: shader/pipeline warm-up BEHIND a loading veil. The veil (opaque, "…" in the menu's gold)
+## covers the first frames while one of every enemy kind, FX variant, weapon, the TURN beam and
+## Nuccio are drawn tiny in front of the camera with the level's real lights and environment, so
+## their pipelines compile now instead of hitching mid-fight. The veil lifts when the warm frames
+## are done (title cards then play as before).
+func _prewarm() -> void:
+	if args.has("noprewarm"):
+		prewarm_done = true
+		return
+	var t0 := Time.get_ticks_msec()
+	_veil = CanvasLayer.new()
+	_veil.layer = 120
+	_veil.name = "LoadVeil"
+	var bg := ColorRect.new()
+	bg.color = Color(0.02, 0.016, 0.012)
+	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_veil.add_child(bg)
+	var lb := Label.new()
+	lb.text = "…"
+	lb.add_theme_font_size_override("font_size", 34)
+	lb.add_theme_color_override("font_color", Color(0.85, 0.7, 0.4))
+	lb.set_anchors_preset(Control.PRESET_CENTER)
+	lb.position = Vector2(-400, 220)
+	lb.size = Vector2(800, 60)
+	lb.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	bg.add_child(lb)
+	add_child(_veil)
 	_stage_all()
 	var holder := Node3D.new()
 	holder.name = "Prewarm"
 	add_child(holder)
 	var warm: Array = []
-	for k in kinds:
+	for k in _prewarm_kinds():
 		var e := Enemy.new()
-		e.name = "Prewarm_" + k
+		e.name = "Prewarm_" + str(k)
 		holder.add_child(e)
 		e.setup_enemy(self, k, player.u, 0.0)
 		e.process_mode = Node.PROCESS_MODE_DISABLED
@@ -710,31 +755,37 @@ func _prewarm() -> void:
 			for clip in ["Walk", "Run", "Attack", "Hit", "Death01"]:
 				if e.visual.anim and e.visual.anim.has_animation(clip):
 					e.visual.play(clip, 0.0)
-	# FX material variants (emissive / non-emissive particles, flash light)
+	# FX material variants (emissive / non-emissive particles, flash light, sprite)
 	Fx.burst(holder, player.global_position, Color(0.8, 0.1, 0.05), 4, 1.0, 0.3, 0.05, -9.0, true)
 	Fx.burst(holder, player.global_position, Color(0.4, 0.35, 0.3), 4, 1.0, 0.3, 0.05, -9.0, false)
 	Fx.flash_light(holder, player.global_position + Vector3.UP, Color(1, 0.8, 0.5), 0.01, 0.5, 0.2)
+	Fx.flash_sprite(holder, player.global_position + Vector3.UP, Color(1, 0.8, 0.5), 0.2, 0.3)
 	for w in [Fx.make_spear(), Fx.make_crossbow(), Fx.make_sword(), Fx.make_buckler(), Fx.make_staff()]:
 		holder.add_child(w)
+	_prewarm_extras(holder)
 	_prewarm_place.call_deferred(holder, warm, t0)
 
 
 func _prewarm_place(holder: Node3D, warm: Array, t0: int) -> void:
 	var c := get_viewport().get_camera_3d()
-	if c == null:
-		holder.queue_free()
-		return
-	var i := 0
-	for n in holder.get_children():
-		if n is Node3D:
-			var nd := n as Node3D
-			nd.top_level = true
-			var fwd := -c.global_basis.z
-			nd.global_transform = Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * 0.02), c.global_position + fwd * 1.2 + c.global_basis.x * (float(i) * 0.03 - 0.1) - c.global_basis.y * 0.3)
-			i += 1
-	for f in 4:
-		await get_tree().process_frame
+	if c != null:
+		var i := 0
+		for n in holder.get_children():
+			if n is Node3D:
+				var nd := n as Node3D
+				nd.top_level = true
+				var fwd := -c.global_basis.z
+				nd.global_transform = Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * 0.02), c.global_position + fwd * 1.2 + c.global_basis.x * (float(i) * 0.03 - 0.1) - c.global_basis.y * 0.3)
+				i += 1
+		for f in 6:
+			await get_tree().process_frame
 	holder.queue_free()
+	await get_tree().process_frame
+	if is_instance_valid(_veil):
+		var tw := create_tween()
+		tw.tween_property(_veil.get_child(0), "modulate:a", 0.0, 0.25)
+		tw.tween_callback(_veil.queue_free)
+	prewarm_done = true
 	print("PREWARM kinds=%d ms=%d" % [warm.size(), Time.get_ticks_msec() - t0])
 
 

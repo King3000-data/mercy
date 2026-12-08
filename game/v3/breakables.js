@@ -23,7 +23,7 @@
         out.push({ br: b.id, s, lat });
       }
     }
-    return out;
+    return out.concat((L.secrets || []).map((q) => ({ br: q.br, s: q.s, lat: q.lat != null ? q.lat : -2, drops: q.drops, secret: q.kind || 1 }))); // [world r5] hidden fork rewards
   }
   function build() {
     const A = window.V3API, S = window.V3S; if (!A || !A.scene || !S || !window.W3 || !W3.samples) return false;
@@ -68,7 +68,11 @@
     const x = it.w.x, y = it.w.y + LANT_Y, z = it.w.z;
     if (A.FX) { A.FX.spark(x, y, z, 16, [1, .72, .32], 4); if (A.FX.flash) A.FX.flash(x, y, z, 0xff9a40, 6, .25, 7); }
     if (A.sfx) A.sfx("block", .55);
-    if (S && S.mkPickup && S.pickups) S.pickups.push(S.mkPickup(it.br, it.s, it.drop, { lat: 0, y: .9 }));
+    if (S && S.mkPickup && S.pickups) {
+      if (it.drops) { it.drops.forEach((d, k) => { const o = typeof d === "string" ? { kind: d } : d; if (o.kind === "bead" && S.RS && S.RS.owned.includes(o.id)) return; // a secret bead is found once
+          S.pickups.push(S.mkPickup(it.br, it.s + (k - (it.drops.length - 1) / 2) * .8, o.kind, { lat: -.5, y: .9, id: o.id })); });
+        if (A.FX && A.FX.holy) A.FX.holy(x, y, z, 30, 2.2, [1, .85, .5]); if (A.sfx) A.sfx("bell", .5); }
+      else S.pickups.push(S.mkPickup(it.br, it.s, it.drop, { lat: 0, y: .9 })); }
   }
   BRK.reset = function () { if (!lamp) return; for (const it of BRK.list) { it.broken = 0; _m.compose(_v.set(it.w.x, it.w.y + LANT_Y, it.w.z), _q.setFromAxisAngle(_up, it.w.ry), _s.set(1, 1, 1)); lamp.setMatrixAt(it.i, _m); } lamp.instanceMatrix.needsUpdate = true; };
   // build once the world and the game scene exist (no coupling to game.js start-up order)

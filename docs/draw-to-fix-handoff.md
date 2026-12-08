@@ -2,7 +2,16 @@
 
 From: DRAW (character art). To: FIX (owns `scripts/actors/style_figure.gd`, `shaders/style/*`, `slice_level.gd`, `enemy.gd`, `church_level.gd` and shared physics). Routed by Jared.
 Spec: `docs/bc-style-research.md`, the BC research spec. DRAW will not edit any file listed here; each item is a request.
-Status 2026-12-08: requests only. Nothing in this file is applied yet.
+## Integration status — recovered 2026-12-08 (source inspection only)
+
+The request/spec text below is preserved as the original handoff, **not a current implementation inventory**. See `docs/FIX-V05-STATUS.md` and `docs/FIX-V05-RECOVERY.md` for evidence and unresolved gates.
+
+- **§1 applied in source:** `style_figure.gd` uses `drawn_outline`, 1.2 px / 6 mm cap, room ink, hair/transparency skips and per-surface COLOR detection. Historical Mira comparison is recorded in FIX status. The old fixed-1.2-cm description below is superseded; current rendered acceptance was not rerun.
+- **§2 applied in source:** `slice_level._build_player()` skips `dye_elias` / `_strong_rim` when drawn look is enabled and sets `Game.key_dir_screen` per room. This does not verify the not-yet-wired Elias BC 90-degree view.
+- **§3 PARTIAL:** `CharacterModel.setup()` now auto-attaches MercyCloth for matching sibling cloth JSON; presets, collisions, forces, turn reset and optional held updates exist. Simulation uses the idle modifier callback, not the requested physics callback; force/reset calculation runs in physics. Elias BC and Mira JSON both exist. Current player spawn remains `elias_modular.glb`; Elias BC integration is still open.
+- **§3 symmetry OPEN:** the historical same-facing control completed with zero reported error; the later experiment was interrupted. Startup-reset changes remain in the tree, but the recovered opposite-facing run still reported 0.677 m worst centroid discrepancy. Existing tests use an early process-sample window and centroid metric, so a passing suite does not satisfy per-chain mirrored-motion acceptance. AC budget must be rechecked; no tolerance was widened in recovery.
+- **§4:** ortho remains opt-in (`ORTHO := false`, `proj=ortho`); the failed in-game framing is not resolved by the capture size.
+- **Release state:** shader warm-up/loading is PARTIAL; final boss/church polish, current native walkthrough and new export/ZIP remain open. Existing exports are stale. Recovery launched no engine/tests/perf and changed documentation only.
 
 ## 1. Ink outline: thin, coloured from the palette, no hull on hair, no hull on faces
 

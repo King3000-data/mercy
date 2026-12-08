@@ -51,7 +51,7 @@ def kerchief(ctx, parts):
         row = []
         for i in range(NU + 1):
             # front edge sits back from the hairline: ~+-95 deg at the ears, pulled to +-70 over the crown
-            half = 95 - 25 * max(0.0, math.sin(el))
+            half = 104 - 34 * max(0.0, math.sin(el))   # m1: frames the face (target coif), hair shows in front
             az = math.radians(-half + 2 * half * i / NU)
             d = Vector((math.sin(az) * math.cos(el), math.cos(az) * math.cos(el), math.sin(el)))
             fold = 0.006 * (0.5 + 0.5 * math.sin(az * 9 + el * 2)) * (1 - j / NV)   # soft linen folds
@@ -59,7 +59,7 @@ def kerchief(ctx, parts):
                 d = Vector((0, 0.15, 1)).normalized()
             hit = bvh.ray_cast(hc + d * 0.3, -d)[0]
             hit = hit if hit is not None and (hit - hc).length < 0.3 else hc + d * 0.08
-            row.append(hit + d * (0.022 + fold + 0.010 * max(0.0, -math.sin(el))))   # clears the hair cards
+            row.append(hit + d * (0.030 + 1.6 * fold + 0.016 * max(0.0, -math.sin(el))))   # m1: looser, softer linen
         rows.append(row)
     # loose tail: two more rows hanging from the nape edge onto the upper back
     for extra in (1, 2):
@@ -68,7 +68,7 @@ def kerchief(ctx, parts):
     mg.recalc_normals_outside(k)
     mg.smooth_mesh(k, 0.5, 3)
     mg.shade_smooth(k)
-    mg.assign(k, mg.procedural_cloth(f"cloth_{bc.CHAR}_kerchief", srgb("#d8c6a2"), kind="linen", dirt=0.15,
+    mg.assign(k, mg.procedural_cloth(f"cloth_{bc.CHAR}_kerchief", srgb("#e4d9c0"), kind="linen", dirt=0.08,
                                      dirt_height=1.0))
     mg.uv_unwrap(k)
     mg.bake_material(k, bc.CHAR, size=512)
@@ -210,7 +210,7 @@ def dress_mira6(ctx):
     mg.rigid_bind(cr, ctx.arm, "spine_03")
     cr.name = f"{bc.CHAR}_keepsake"
     parts.append(cr)
-    # kerchief(ctx, parts)   # read as a helmet at gameplay size; bible option "braids": bare auburn plait instead
+    kerchief(ctx, parts)   # m1 (lead): soft coif back on, now set back from the hairline and looser (not a helmet)
     cover = lambda p, w: p.z < ctx.neck_z - 0.03 and not (ctx.is_arm(p) and ctx.arm_t(p) > 1.9)
     # auburn-red hair (bible: long wavy auburn-red)
     return parts, cover, bc.grade_skin(0.7, 0.95, 0.97), bc.grade_hair((0.46, 0.17, 0.07))
@@ -482,6 +482,32 @@ def paint_child_eyes(body):
     print("EYEPAINT eyes", [tuple(round(v, 3) for v in e) for e in eyes])
 
 
+HEAD_SCALE = 1.24   # m1 (lead c4): a 6-year-old's head is ~1/4.5 of the height; the MPFB child read ~1/6 at 30 px
+
+
+def scale_head(arm, meshes, k=HEAD_SCALE):
+    """Scale everything the head bone carries about the neck joint, blended by the head weight, so the skeleton,
+    the weights and the animations stay as they are (only the skin moves)."""
+    piv = arm.matrix_world @ arm.data.bones["head"].head_local
+    n = 0
+    for m in meshes:
+        g = m.vertex_groups.get("head")
+        if g is None:
+            continue
+        mw = m.matrix_world; inv = mw.inverted()
+        for v in m.data.vertices:
+            try:
+                w = g.weight(v.index)
+            except RuntimeError:
+                continue
+            p = mw @ v.co
+            f = 1.0 + (k - 1.0) * min(1.0, w) ** 1.5
+            v.co = inv @ (piv + (p - piv) * f)
+            n += 1
+        m.data.update()
+    print("HEADSCALE", k, "verts", n, "pivot", tuple(round(c, 3) for c in piv))
+
+
 def _lae_face(char, arm, meshes, out_dir, variant=""):
     for m in meshes:
         if m.name.endswith("_body"):
@@ -494,6 +520,7 @@ def _lae_face(char, arm, meshes, out_dir, variant=""):
             paint_child_eyes(m)
     # painted eyes/brows replace the realistic eyeball, lash and brow meshes (they read as dark holes at 30 px)
     meshes = [m for m in meshes if not any(m.name.endswith(k) for k in ("_eyes", "_eyelashes", "_eyebrows"))]
+    scale_head(arm, meshes)
     return _lae(char, arm, meshes, out_dir, variant)
 
 

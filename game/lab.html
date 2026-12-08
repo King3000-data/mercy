@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MERCY — Character Lab</title>
+<style>
+html,body{margin:0;height:100%;background:#07050b;overflow:hidden;font:13px Georgia,"Times New Roman",serif;color:#efe2c4}
+[hidden]{display:none!important}
+canvas#gl{position:fixed;left:0;top:0;width:100%;height:100%;display:block}
+#hud,#title,#rosary,#endc{display:none!important}
+#loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#07050b}
+#lab{position:fixed;right:0;top:0;bottom:0;width:300px;overflow:auto;background:rgba(10,7,12,.86);border-left:1px solid #3a2c26;padding:8px 10px;box-sizing:border-box}
+#lab h1{font-size:15px;letter-spacing:.18em;color:#e9c46a;margin:2px 0 6px;font-weight:400}
+#lab h2{font-size:12px;color:#c8a060;margin:10px 0 4px;letter-spacing:.08em;font-weight:400;text-transform:uppercase}
+#lab button{background:#1c1420;color:#e4d6b4;border:1px solid #5a4630;padding:3px 7px;margin:2px 1px;font:inherit;font-size:12px;cursor:pointer;border-radius:2px}
+#lab button.on{background:#5a1a22;border-color:#e9c46a}
+#lab select{width:100%;background:#1c1420;color:#e4d6b4;border:1px solid #5a4630;font:inherit}
+#lab input[type=range]{width:100%}
+#info{position:fixed;left:10px;bottom:8px;color:#d8ccb0;text-shadow:0 1px 2px #000;pointer-events:none;font-size:13px;white-space:pre}
+#lab small{color:#9a8a70}
+</style></head><body>
+<canvas id="gl"></canvas><canvas id="hud"></canvas>
+<div id="loading"><p id="loadmsg">Loading…</p></div>
+<div id="title" hidden></div><div id="rosary" hidden><canvas id="rcv" width="8" height="8"></canvas><div id="rlist"></div></div><div id="endc" hidden><p id="endstats"></p></div>
+<div id="lab" hidden>
+  <h1>MERCY · CHARACTER LAB</h1>
+  <small>The game's own builders (VCHAR, mkHuman, KIND factories, STORY actors), the game's own player code (MOVES, stances, trail).</small>
+  <h2>Character</h2><div id="chars"></div>
+  <h2>Player moves (real game code)</h2><div id="moves"></div>
+  <h2>Clip</h2><select id="clip"></select>
+  <input id="scrub" type="range" min="0" max="1" step="0.001" value="0">
+  <div><button id="play">Pause</button><button data-sp="1" class="on">1×</button><button data-sp=".5">½×</button><button data-sp=".25">¼×</button><button data-sp=".1">⅒×</button><button id="step">Step</button></div>
+  <h2>Scenes / poses</h2><div id="poses"></div>
+  <h2>Camera</h2><div id="cams"></div>
+  <h2>Look</h2><div id="looks"></div>
+  <small>Drag on the view to orbit (studio camera), wheel to zoom. URL: ?c=key&amp;cam=game&amp;look=game</small>
+</div>
+<div id="info"></div>
+<script src="vchar/three.min.js"></script>
+<script src="vchar/vchar.js"></script><script src="vchar/poses.js"></script><script src="v3/cloth.js"></script>
+<script src="v3/save.js"></script><script src="v3/input.js"></script><script src="v3/quality.js"></script>
+<script src="v3/fx.js"></script><script src="v3/audio.js"></script>
+<script src="v3/pbr.js"></script>
+<script src="v3/levels/act1.js"></script>
+<script src="v3/world.js"></script><script src="v3/breakables.js"></script><script src="v3/crucifix.js"></script>
+<script src="v3/game.js"></script><script src="v3/mercy.js"></script>
+<script src="v3/story.js"></script>
+<script src="v3/legion.js"></script><script src="v3/church.js"></script>
+<script src="v3/bosses.js"></script><script src="v3/enemies.js"></script>
+<script src="v3/lab.js"></script>
+</body></html>

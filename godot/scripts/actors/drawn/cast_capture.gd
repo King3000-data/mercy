@@ -220,13 +220,14 @@ func _stand(c: CharacterModel) -> void:
 		var grip := StaffGrip.new()
 		grip.name = "StaffGrip"
 		grip.anim = c.anim
-		grip.arm_out = float(args.get("grip_out", 26))   # key-art stand: staff close at his side (target)
-		grip.lean_out = float(args.get("grip_lean", 0.08))
+		grip.arm_out = float(args.get("grip_out", 24))   # key-art stand: staff close at his side (target)
+		grip.lean_out = float(args.get("grip_lean", 0.12))
 		grip.curl_sign = float(args.get("curl", 1.0))
 		grip.fist_along = float(args.get("fist_along", grip.fist_along))
 		grip.fist_palm = float(args.get("fist_palm", grip.fist_palm))
-		grip.elbow_bend = float(args.get("grip_elbow", 34))   # fist at hip height, forearm forward-down (target)
-		grip.arm_fwd = float(args.get("grip_fwd", 12))
+		grip.elbow_bend = float(args.get("grip_elbow", 12))   # fist at hip height, forearm forward-down (target)
+		grip.arm_fwd = float(args.get("grip_fwd", 4))
+		grip.fist_along = 0.035
 		grip.thumb_wrap = float(args.get("thumb", grip.thumb_wrap))
 		c.skel.add_child(grip)
 

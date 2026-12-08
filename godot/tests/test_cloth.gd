@@ -64,10 +64,11 @@ func after_each() -> void:
 	super.after_each()
 
 
-func _spawn(x: float) -> Dictionary:
+func _spawn(x: float, f := 1.0) -> Dictionary:
 	var m := Mock.new()
 	root3d.add_child(m)
 	m.position = Vector3(x, 0, 0)
+	m.facing = f
 	var cm := CharacterModel.new()
 	m.add_child(cm)
 	cm.set_meta("no_cloth", true)
@@ -76,6 +77,7 @@ func _spawn(x: float) -> Dictionary:
 	cloth.character = m
 	cloth.json_path = JSON_PATH
 	cloth.wind_scale = 0.0
+	cm.rotation.y = 0.0 if f > 0.0 else PI   # facing is set before the cloth starts, as in game
 	m.add_child(cloth)
 	return {"m": m, "cm": cm, "cloth": cloth}
 
@@ -180,8 +182,9 @@ func test_no_nan_no_stretch_and_turn_resets() -> void:
 
 
 func test_mirrored_input_mirrored_result() -> void:
+	for k in OS.get_environment("CLOTHDEV").split(",", false): MercyCloth.dev[k] = true
 	var a := _spawn(0.0)
-	var b := _spawn(40.0)
+	var b := _spawn(40.0, -1.0)
 	await frames(3)
 	var recs := [[], []]
 	await _run_sequence([a, b], [1.0, -1.0], recs)
@@ -196,6 +199,7 @@ func test_mirrored_input_mirrored_result() -> void:
 	var worst := 0.0
 	var good := 0
 	var pre_worst := 0.0
+	var first_bad := -1
 	var cmp := 0
 	for e in ra:
 		if not mb.has(e[0]):
@@ -223,6 +227,8 @@ func test_mirrored_input_mirrored_result() -> void:
 		worst = maxf(worst, dd)
 		if dd < 0.03:
 			good += 1
+		if dd > 0.03 and first_bad < 0:
+			first_bad = cmp
 		if cmp < 125:   # idle + jog + sprint, before the first facing flip
 			pre_worst = maxf(pre_worst, dd)
 		cmp += 1
@@ -230,7 +236,7 @@ func test_mirrored_input_mirrored_result() -> void:
 	# Collision contacts make the spring solve mildly chaotic: two mirrored runs track each other
 	# to < 1 mm for most of the sequence but can diverge transiently in sprint/turn contacts.
 	var frac := float(good) / maxi(cmp, 1)
-	print("CLOTH mirror: %.1f%% of %d frames within 3 cm (worst %.3f m)" % [frac * 100.0, cmp, worst])
+	print("CLOTH mirror: %.1f%% of %d frames within 3 cm (worst %.3f m, first >3 cm at sample %d)" % [frac * 100.0, cmp, worst, first_bad])
 	print("CLOTH mirror before first turn: worst %.4f m" % pre_worst)
 	# OPEN (FIX-V05-STATUS): mirrored runs already differ by ~10 cm before the first turn; cause not
 	# found yet (not the force space, see MercyCloth.world_force). Bound it so regressions show.

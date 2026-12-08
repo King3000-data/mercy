@@ -67,6 +67,13 @@
     // the act boss: entering `br` starts it; it spawns `ahead` metres in front of the player
     boss: { br: "ring", kind: "boss", ahead: 45 },
     finale: { br: "calvary", fromEnd: 4 },
+    // [world r5] hidden fork rewards (Castlevania secrets): one on each SIDE way, tucked on the far verge behind cover, a lit
+    // lantern to strike. world.js dresses the nook (kind), breakables.js makes the lantern and spills `drops` when it breaks.
+    // orchard: a roadside edicola (stone shrine with a votive lamp) among the olive terraces; hollow: a hermit's cache in the rocks.
+    secrets: [
+      { br: "orchard", s: 56, lat: -2.1, kind: "shrine", drops: ["ave", "ave", { kind: "bead", id: "amber" }, "ave", "flask"] },
+      { br: "hollow", s: 57, lat: -2.1, kind: "cache", drops: ["bread", "ave", { kind: "bead", id: "bone" }, "ave", "flask"] },
+    ],
     // scatter density multipliers for the generic vegetation / rock passes (1 = as authored; QUAL presets still apply)
     props: { trees: 1, scatter: 1 },
   };

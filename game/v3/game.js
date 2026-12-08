@@ -1174,7 +1174,7 @@
     if (!skipR) { if (window.QUAL) QUAL.preRender(cam, foes); R.render(scene, cam); if (window.QUAL) { QUAL.postRender(); QUAL.afterRender(); } } }
   function finale() { if (window.STORY && STORY.finale) { fin = 1; ctrl = 0; E.vs = 0; STORY.finale(); return; } // [story hook]
     fin = 1; ctrl = 0; E.vs = 0; E.st = "free"; E.f = 1; MUS.cue("dawn"); setTimeout(() => { E.anim.play("Fixing_Kneeling", { speed: 0, at: .18 }); }, 800);
-    say([["ELIAS", "The fire is out. The bells of St Lucy are silent until the Gloria of the Easter Vigil, as they always are."], ["ELIAS", "Christ was laid in the tomb, and on the third day He rose. Let the valley rise with Him."]]);
+    say([["ELIAS", "The fire is out. The bells of St Lucy were bound at last night's Gloria, as every year, until the Gloria of the Easter Vigil. Yet one rang in the dark, and no man's hand was on the rope."], ["ELIAS", "Today He goes to the Cross. On the third day He will rise. Let the valley rise with Him."]]);
     dlg.cb = () => { $("endc").hidden = false; $("endstats").textContent = `Foes laid low: ${E.kills} · Aves gathered: ${RS.aves} · Beads strung: ${RS.eq.map((b) => BEADS[b].name).join(", ") || "none"}`; }; }
 
   function startGame() {
@@ -1203,6 +1203,7 @@
       // active): R.compile skips invisible ones, so ~30 programs compiled on first sight instead (multi-frame hitches)
       { const hid = []; scene.traverse((o) => { if (!o.visible) { hid.push(o); o.visible = true; } });
         try { R.compile(scene, cam); } finally { for (const o of hid) o.visible = false; } }
+      if (W3.warm) W3.warm(R, scene, cam); // [world r5] also build shadow programs, textures and geometry for the whole valley at load (first-sight freezes)
       mode = "title"; $("loading").hidden = true; $("title").hidden = false; anyKey = 0;
       // [bosses.js hook] internal API for game/v3/bosses.js (loaded after this file)
       window.V3API = { T, scene, cam, A, KIND, FX, MUS, PRAYERS, spawn, baseFoe, mkHuman, mkBeast, foeLook, destroyFoe, wpos, dS, boneW, hurtPlayer, hitFoe, sfx, toast, floatText, explode, gainFervor, enterBranch,

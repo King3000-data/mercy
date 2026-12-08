@@ -76,9 +76,9 @@ static func bc_material(src: BaseMaterial3D) -> ShaderMaterial:
 	sm.set_shader_parameter("paint_tex", src.albedo_texture)
 	match role:
 		"body":
-			sm.set_shader_parameter("shadow_hue", 0.12)    # d1: warm shadow (target 188/119/79; 0.35 went grey-blue)
+			sm.set_shader_parameter("shadow_hue", 0.04)    # d1: warm shadow (target 188/119/79; 0.35 went grey-blue)
 			sm.set_shader_parameter("mid_value", 0.90)
-			sm.set_shader_parameter("shadow_value", 0.86)
+			sm.set_shader_parameter("shadow_value", 0.90)
 			sm.set_shader_parameter("band_lit", 0.42)
 			sm.set_shader_parameter("band_mid", -0.2)
 			sm.set_shader_parameter("band_soft", 0.06)

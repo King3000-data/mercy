@@ -1,17 +1,19 @@
 # Character Bible — QA and handoff
 
+> **Recovery snapshot and holds:** [RECOVERY-2026-12-08.md](RECOVERY-2026-12-08.md) supersedes the generated counts and historical pending/restart prose below. At 08:40:10 CST: 331 pending jobs, one existing runner (PID 41236), 305 accepted IDs but 280 unique installed images verified. New footwear/vestment holds are recorded there. Do not launch another runner.
+
 ## Status (2026-12-08)
 
 Canon per Jared (2026-12-08) and [timeline.md](../design/timeline.md) §3: the **1295 prologue is the demo** (Elias 16 beardless, Mira about 6); the main game is **Lent 1300 to the Easter Vigil** (Elias about 21 with a short real beard, Mira about 11). Mira is a child at both ages. Everything here is a reviewed **draft**, not owner approval.
 
-- Accepted jobs installed: 292. Background queue still pending: **350** jobs (one Codex generation at a time). Jobs that hit the 3-try cap: 0. Produced but not yet reviewed: 1.
+- Accepted jobs installed: 305. Background queue still pending: **332** jobs (one Codex generation at a time). Jobs that hit the 3-try cap: 0. Produced but not yet reviewed: 4.
 - Every Mira image in this pass was zoom-checked at full resolution (torso crops of the 11-year-old turnaround and portrait; the 6-year-old set): flat child's chest, loose child's dress, child proportions. **Pass.**
 
 ### Pending queue by group
 
 | Prefix | What | Pending |
 |---|---|---|
-| `p1_*` | dedicated sheets: principal/historical/angels | 36 |
+| `p1_*` | dedicated sheets: principal/historical/angels | 18 |
 | `p2_*` | dedicated sheets: secondary cast | 214 |
 | `p4_*` | p4 | 100 |
 

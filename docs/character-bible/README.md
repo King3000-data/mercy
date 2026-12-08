@@ -1,5 +1,7 @@
 # MERCY — Character Reference Bible
 
+> **Current curation holds:** see [recovery audit, 8 December 2026](RECOVERY-2026-12-08.md). It overrides stale generated pending counts and earlier blanket acceptance notes, especially Bindo/Vieri footwear, locust vestment details, and incomplete per-pose dragon horn certification.
+
 ## Review gates and unresolved issues
 
 **This is an extensive generated draft, not a completed or historically certified production bible.** A composite chart or a shared faction sheet does not satisfy all four requested dedicated sheets. Missing columns below are deliberate, not forgotten approvals. Background generation is still running; see [QA.md](QA.md) for the live queue.
@@ -26,7 +28,7 @@
 
 ## Delivery inventory
 
-268 delivered JPGs; 131 roster records (including unit types, shared groups and backstory-only names). 127 records have an individual or shared image. 4 have no image. These are coverage records, not a claim of that many completed characters.
+281 delivered JPGs; 131 roster records (including unit types, shared groups and backstory-only names). 129 records have an individual or shared image. 2 have no image. These are coverage records, not a claim of that many completed characters.
 
 Legend: **D** = dedicated draft file exists; **—** = dedicated file missing. A combined chart may contain some views/poses/expressions but does not count as the dedicated sheet. No status means Jared has approved it.
 
@@ -44,7 +46,7 @@ Legend: **D** = dedicated draft file exists; **—** = dedicated file missing. A
 | Bernardo di Pietro, il Salato | Principal antagonist | 9/12 | about 39 (1295, offstage) / 44 (1300) | Gaunt Palestrina captain bound to the Count by debt (not possessed, no pact); burnt left hand, salt sack; no part in 1295 | D | D | — | — | Draft: 2 of 4 dedicated sheets: [poses](bernardo/poses.jpg) · [turnaround](bernardo/turnaround.jpg) |
 | Fra Bartolo | Companion / redemption opponent | 3–10 | about 50 | Short heavy Franciscan confessor | D | D | — | — | Draft: 2 of 4 dedicated sheets: [poses](bartolo/poses.jpg) · [turnaround](bartolo/turnaround.jpg) |
 | Vartan of Sis | Companion / redemption opponent | 4–11 | about 30 | Armenian archer in lamellar | D | D | — | — | Draft: 2 of 4 dedicated sheets: [poses](vartan/poses.jpg) · [turnaround](vartan/turnaround.jpg) |
-| Azarias / Raphael | Guide / angel | 6 | looks about 20 (an angel: ageless) | Unassuming traveller; revelation only at Act 6 end | — | — | — | — | Draft individual chart only: [chart](azarias/chart.jpg) |
+| Azarias / Raphael | Guide / angel | 6 | looks about 20 (an angel: ageless) | Unassuming traveller; revelation only at Act 6 end | D | D | D | D | Draft: all four dedicated sheets: [chart](azarias/chart.jpg) · [details](azarias/details.jpg) · [expressions](azarias/expressions.jpg) · [poses](azarias/poses.jpg) · [turnaround](azarias/turnaround.jpg) |
 | Nuccio at 10 (1295 prologue, DEMO) | NPC | P | 10 (1295 prologue, the gate scene) | Corrado's ten-year-old son at the gate scene; patched oatmeal tunic, moss-green hood, leather sling | D | D | D | D | Draft: all four dedicated sheets: [details](nuccio_young/details.jpg) · [expressions](nuccio_young/expressions.jpg) · [portrait](nuccio_young/portrait.jpg) · [poses](nuccio_young/poses.jpg) · [turnaround](nuccio_young/turnaround.jpg) |
 | Nuccio at 15 (Lent 1300) | NPC / vendetta opponent | 1/9/12 | 10 (1295) / 15 (1300) | Corrado's fifteen-year-old son; same face, gangly, Remnant armband, sling and stick | D | D | D | D | Draft: all four dedicated sheets: [chart](nuccio/chart.jpg) · [details](nuccio/details.jpg) · [expressions](nuccio/expressions.jpg) · [portrait](nuccio/portrait.jpg) · [poses](nuccio/poses.jpg) · [turnaround](nuccio/turnaround.jpg) |
 | Fra Ugolino | Antagonist | P (offstage) / 4/11/12 | about 45 (1295) / about 50 (1300) | Apostate Apostolic and Count Ruggero's chaplain; seals the pact in the Count's name (1298-99) | — | — | — | — | Draft individual chart only: [chart](ugolino/chart.jpg) |
@@ -105,7 +107,7 @@ Legend: **D** = dedicated draft file exists; **—** = dedicated file missing. A
 | Possessed crowd at Trasimeno | Possessed human / victim | 4 | about 30 | Human victim variant | — | — | — | — | Draft individual chart only: [chart](trasimeno_possessed/chart.jpg) |
 | Possessed Remnant crossbowman | Possessed human / victim | 8 | about 30 | Human victim variant | — | — | — | — | Draft individual chart only: [chart](farfa_possessed/chart.jpg) |
 | Corrado's widow | Secondary NPC | 9/12 | about 35 | Unnamed pax witness | — | — | — | — | Draft individual chart only: [chart](corrado_widow/chart.jpg) |
-| Giacomina | NPC | P/1/2/10 | about 35 | Devout widow, Pietro's mother | — | — | — | — | Shared chart only: [chart](giacomina_pietro/chart.jpg) |
+| Giacomina | NPC | P/1/2/10 | about 35 | Devout widow, Pietro's mother | D | D | D | — | Draft: 3 of 4 dedicated sheets: [expressions](giacomina/expressions.jpg) · [poses](giacomina/poses.jpg) · [turnaround](giacomina/turnaround.jpg) · [chart](giacomina_pietro/chart.jpg) |
 | Pietro | NPC | P/1/10 | 6 (1295) / 11 (1300) | Her eleven-year-old son | — | — | — | — | Shared chart only: [chart](giacomina_pietro/chart.jpg) |
 | Fra Guglielmo | Lawful boss | 5/12 | about 40 | Hospitaller serving brother | — | — | — | — | Shared chart only: [chart](orders/chart.jpg) |
 | Fra Ottone | Lawful boss | 5 | about 45 | Templar knight | — | — | — | — | Shared chart only: [chart](orders/chart.jpg) |
@@ -127,7 +129,7 @@ Legend: **D** = dedicated draft file exists; **—** = dedicated file missing. A
 | Village dog | Animal | Regional | adult animal | Village dog | — | — | — | — | Shared chart only: [sheet](beasts/sheet.jpg) |
 | Crawling eye-cluster | Demonic manifestation | Regional | n/a: a fallen angel (pure spirit) in an assumed shape | Crawling eye-cluster | D | D | D | D | Draft: all four dedicated sheets: [details](eye_cluster/details.jpg) · [expressions](eye_cluster/expressions.jpg) · [poses](eye_cluster/poses.jpg) · [turnaround](eye_cluster/turnaround.jpg) · [sheet](larvae/sheet.jpg) |
 | Smoke-dog | Demonic manifestation | Regional | n/a: a fallen angel (pure spirit) in an assumed shape | Smoke-dog | D | D | D | D | Draft: all four dedicated sheets: [details](smoke_dog/details.jpg) · [expressions](smoke_dog/expressions.jpg) · [poses](smoke_dog/poses.jpg) · [turnaround](smoke_dog/turnaround.jpg) · [sheet](larvae/sheet.jpg) |
-| Bird that flies wrong | Demonic manifestation | Regional | n/a: a fallen angel (pure spirit) in an assumed shape | Bird that flies wrong | — | D | D | D | Draft: 3 of 4 dedicated sheets: [details](wrong_bird/details.jpg) · [expressions](wrong_bird/expressions.jpg) · [poses](wrong_bird/poses.jpg) · [sheet](larvae/sheet.jpg) |
+| Bird that flies wrong | Demonic manifestation | Regional | n/a: a fallen angel (pure spirit) in an assumed shape | Bird that flies wrong | D | D | D | D | Draft: all four dedicated sheets: [details](wrong_bird/details.jpg) · [expressions](wrong_bird/expressions.jpg) · [poses](wrong_bird/poses.jpg) · [turnaround](wrong_bird/turnaround.jpg) · [sheet](larvae/sheet.jpg) |
 | Faceless child-shaped shadow | Demonic manifestation | Regional | n/a: a fallen angel (pure spirit) in an assumed shape | Faceless child-shaped shadow | D | D | D | D | Draft: all four dedicated sheets: [details](faceless_child/details.jpg) · [expressions](faceless_child/expressions.jpg) · [poses](faceless_child/poses.jpg) · [turnaround](faceless_child/turnaround.jpg) · [sheet](larvae/sheet.jpg) |
 | Hands from a well | Demonic manifestation | Regional | n/a: a fallen angel (pure spirit) in an assumed shape | Hands from a well | D | D | D | D | Draft: all four dedicated sheets: [details](well_hands/details.jpg) · [expressions](well_hands/expressions.jpg) · [poses](well_hands/poses.jpg) · [turnaround](well_hands/turnaround.jpg) · [sheet](larvae/sheet.jpg) |
 | The Gaoler | Demonic manifestation | Regional | n/a: a fallen angel (pure spirit) in an assumed shape | The Gaoler | D | D | D | D | Draft: all four dedicated sheets: [details](gaoler/details.jpg) · [expressions](gaoler/expressions.jpg) · [poses](gaoler/poses.jpg) · [turnaround](gaoler/turnaround.jpg) · [sheet](elites/sheet.jpg) |
@@ -160,8 +162,8 @@ Legend: **D** = dedicated draft file exists; **—** = dedicated file missing. A
 | Malacoda | Explicitly cut legacy name | CUT | TBD | Not generated: 01-story and 13-liturgy explicitly forbid using Dante's later literary demon as real | — | — | — | — | Excluded: explicitly cut: Missing |
 | Agnese | Backstory (flashback) | Backstory | about 38 at death (backstory/flashback only) | Bernardo's deceased wife; flashback/memory sheets only | D | D | D | D | Draft: all four dedicated sheets (flashback): [details](agnese/details.jpg) · [expressions](agnese/expressions.jpg) · [poses](agnese/poses.jpg) · [turnaround](agnese/turnaround.jpg) |
 | Pietruccio | Backstory (flashback) | Backstory | 7 (died winter 1298-99; backstory/flashback only) | Bernardo's son, died aged seven; flashback/memory sheets only | — | — | — | — | Missing: Missing |
-| Chiara | Backstory (flashback) | Backstory | 4 (died winter 1298-99; backstory/flashback only) | Bernardo's daughter, died aged four; flashback/memory sheets only | — | — | — | — | Missing: Missing |
-| Fulco | Backstory (flashback) | 1 backstory | about 32 at death (backstory/flashback only) | Monna Lena's deceased husband, a Remnant deserter; flashback/memory sheets only | — | — | — | — | Missing: Missing |
+| Chiara | Backstory (flashback) | Backstory | 4 (died winter 1298-99; backstory/flashback only) | Bernardo's daughter, died aged four; flashback/memory sheets only | D | D | D | D | Draft: all four dedicated sheets (flashback): [details](chiara/details.jpg) · [expressions](chiara/expressions.jpg) · [poses](chiara/poses.jpg) · [turnaround](chiara/turnaround.jpg) |
+| Fulco | Backstory (flashback) | 1 backstory | about 32 at death (backstory/flashback only) | Monna Lena's deceased husband, a Remnant deserter; flashback/memory sheets only | — | — | D | — | Draft: 1 of 4 dedicated sheets (flashback): [expressions](fulco/expressions.jpg) |
 | Cardinal Matteo d'Acquasparta | Historical cardinal / Major Penitentiary | 11/12 | about 60 | Franciscan cardinal (c.1240–1302), head of the Penitentiary in 1300 (01-story line 217); Fra Matteo serves his household | D | D | D | D | Draft: all four dedicated sheets: [details](acquasparta/details.jpg) · [expressions](acquasparta/expressions.jpg) · [poses](acquasparta/poses.jpg) · [turnaround](acquasparta/turnaround.jpg) |
 
 ## Canonical ages and sources
@@ -304,7 +306,7 @@ One canonical age per character. Design documents win over approved portraits an
 
 ## All delivered images
 
-- [_lineups/consistency_overview.jpg](_lineups/consistency_overview.jpg) — 1346 KiB
+- [_lineups/consistency_overview.jpg](_lineups/consistency_overview.jpg) — 1357 KiB
 - [_lineups/lineup_1300_v2.jpg](_lineups/lineup_1300_v2.jpg) — 791 KiB
 - [_lineups/lineup_creatures.jpg](_lineups/lineup_creatures.jpg) — 611 KiB
 - [_lineups/lineup_prologue_v2.jpg](_lineups/lineup_prologue_v2.jpg) — 633 KiB
@@ -339,6 +341,10 @@ One canonical age per character. Design documents win over approved portraits an
 - [asmodeus/sheet.jpg](asmodeus/sheet.jpg) — 796 KiB
 - [asmodeus/turnaround.jpg](asmodeus/turnaround.jpg) — 663 KiB
 - [azarias/chart.jpg](azarias/chart.jpg) — 685 KiB
+- [azarias/details.jpg](azarias/details.jpg) — 764 KiB
+- [azarias/expressions.jpg](azarias/expressions.jpg) — 821 KiB
+- [azarias/poses.jpg](azarias/poses.jpg) — 679 KiB
+- [azarias/turnaround.jpg](azarias/turnaround.jpg) — 606 KiB
 - [baldo/chart.jpg](baldo/chart.jpg) — 721 KiB
 - [bartolo/poses.jpg](bartolo/poses.jpg) — 736 KiB
 - [bartolo/turnaround.jpg](bartolo/turnaround.jpg) — 687 KiB
@@ -367,6 +373,10 @@ One canonical age per character. Design documents win over approved portraits an
 - [cecco_young/expressions.jpg](cecco_young/expressions.jpg) — 676 KiB
 - [cecco_young/poses.jpg](cecco_young/poses.jpg) — 594 KiB
 - [cecco_young/turnaround.jpg](cecco_young/turnaround.jpg) — 594 KiB
+- [chiara/details.jpg](chiara/details.jpg) — 840 KiB
+- [chiara/expressions.jpg](chiara/expressions.jpg) — 734 KiB
+- [chiara/poses.jpg](chiara/poses.jpg) — 712 KiB
+- [chiara/turnaround.jpg](chiara/turnaround.jpg) — 704 KiB
 - [ciuto/chart.jpg](ciuto/chart.jpg) — 718 KiB
 - [corrado/details.jpg](corrado/details.jpg) — 762 KiB
 - [corrado/expressions.jpg](corrado/expressions.jpg) — 773 KiB
@@ -430,12 +440,16 @@ One canonical age per character. Design documents win over approved portraits an
 - [false_pilgrim/chart.jpg](false_pilgrim/chart.jpg) — 812 KiB
 - [farfa_possessed/chart.jpg](farfa_possessed/chart.jpg) — 751 KiB
 - [feo/chart.jpg](feo/chart.jpg) — 642 KiB
+- [fulco/expressions.jpg](fulco/expressions.jpg) — 685 KiB
 - [gano/chart.jpg](gano/chart.jpg) — 711 KiB
 - [gaoler/details.jpg](gaoler/details.jpg) — 759 KiB
 - [gaoler/expressions.jpg](gaoler/expressions.jpg) — 707 KiB
 - [gaoler/poses.jpg](gaoler/poses.jpg) — 751 KiB
 - [gaoler/turnaround.jpg](gaoler/turnaround.jpg) — 557 KiB
 - [gemma/chart.jpg](gemma/chart.jpg) — 642 KiB
+- [giacomina/expressions.jpg](giacomina/expressions.jpg) — 712 KiB
+- [giacomina/poses.jpg](giacomina/poses.jpg) — 655 KiB
+- [giacomina/turnaround.jpg](giacomina/turnaround.jpg) — 635 KiB
 - [giacomina_pietro/chart.jpg](giacomina_pietro/chart.jpg) — 722 KiB
 - [gualtieri/chart.jpg](gualtieri/chart.jpg) — 722 KiB
 - [guidaccio/details.jpg](guidaccio/details.jpg) — 860 KiB
@@ -572,6 +586,7 @@ One canonical age per character. Design documents win over approved portraits an
 - [wrong_bird/details.jpg](wrong_bird/details.jpg) — 742 KiB
 - [wrong_bird/expressions.jpg](wrong_bird/expressions.jpg) — 636 KiB
 - [wrong_bird/poses.jpg](wrong_bird/poses.jpg) — 646 KiB
+- [wrong_bird/turnaround.jpg](wrong_bird/turnaround.jpg) — 421 KiB
 
 ## Archived (superseded, kept for history; do not use)
 
@@ -998,14 +1013,14 @@ The detailed lead-cast notes above describe the intended reference design; numer
 ### Azarias / Raphael
 - Story: Unassuming traveller; revelation only at Act 6 end (6).
 - Age (canon): looks about 20 (an angel: ageless) — source: docs/design/02-characters-npcs.md line 62.
-- Coverage: Draft individual chart only. Dedicated missing: turnaround, poses, expressions, details.
+- Coverage: Draft: all four dedicated sheets. Dedicated missing: none.
 - Secondary motion (cloth/hair physics; also printed on the details sheet):
   - Travelling cloak — medium — normal cloth
   - Hair — light
   - Staff — rigid
   - Wings (only when revealed) — large, slow
 - Generated design proposal (not additional story canon): AZARIAS (the archangel Raphael in disguise), a plain kind young traveller who looks about 20, ordinary face, short brown hair, calm brown eyes, no halo, no wings, no glow; costume: short undyed traveller's tunic, brown cloak, broad-brimmed straw-felt hat, walking staff, a fish slung on a cord; his clothes are spotless with no dust. Also shown once in his REVEALED state: the same face in a plain white robe with great white feathered wings and soft golden light (holy), calm, eyes downcast.
-- Sampled illustration palette: #69432B, #412A1B, #D7A87B, #836449, #B28258, #9F917F.
+- Sampled illustration palette: #F0CA9D, #854B26, #DEA772, #502914, #B37845, #AA9074.
 - Do: preserve the approved identity, chapter role, period clothing, full-body proportions and reverent prayer where appropriate. Do not: substitute another face, invent heraldry as canon, modernize clothing, use occult marks, or copy unresolved errors. Human eyes never glow; fallen Elias remains human.
 
 ### Nuccio at 10 (1295 prologue, DEMO)
@@ -1796,7 +1811,7 @@ The detailed lead-cast notes above describe the intended reference design; numer
 ### Giacomina
 - Story: Devout widow, Pietro's mother (P/1/2/10).
 - Age (canon): about 35 — source: proposal (no age in docs).
-- Coverage: Shared chart only. Dedicated missing: turnaround, poses, expressions, details.
+- Coverage: Draft: 3 of 4 dedicated sheets. Dedicated missing: details.
 - Secondary motion (cloth/hair physics; also printed on the details sheet):
   - Veil / wimple (linen) — light — flutters at edges, follows head turns
   - Apron — medium-heavy — single panel flap
@@ -1804,7 +1819,7 @@ The detailed lead-cast notes above describe the intended reference design; numer
   - Sleeves — light-medium — flutter on arm swings
   - Loose cloth prop — light
 - Generated design proposal (not additional story canon): GIACOMINA, a devout widow about 35 in a dark brown wool gown and white linen wimple and veil, and her son PIETRO, a boy of 11 (6 heads) in a short brown tunic and hose; both shown together on one sheet at correct relative scale.
-- Sampled illustration palette: #513427, #36251D, #6C462E, #A58A71, #806753, #D6A279.
+- Sampled illustration palette: #ECC79F, #D69F73, #462E1D, #7F593D, #9B8A74, #BD7B4E.
 - Do: preserve the approved identity, chapter role, period clothing, full-body proportions and reverent prayer where appropriate. Do not: substitute another face, invent heraldry as canon, modernize clothing, use occult marks, or copy unresolved errors. Human eyes never glow; fallen Elias remains human.
 
 ### Pietro
@@ -2079,7 +2094,7 @@ The detailed lead-cast notes above describe the intended reference design; numer
 ### Bird that flies wrong
 - Story: Bird that flies wrong (Regional).
 - Age (canon): n/a: a fallen angel (pure spirit) in an assumed shape — source: docs/design/13-liturgy-and-orthodoxy.md (demons are fallen angels).
-- Coverage: Draft: 3 of 4 dedicated sheets. Dedicated missing: turnaround.
+- Coverage: Draft: all four dedicated sheets. Dedicated missing: none.
 - Secondary motion (cloth/hair physics; also printed on the details sheet):
   - Smoke / ash wisps — very light — continuous rising drift, faster when it attacks, bursts on banishment
   - Ragged membranes or tattered shapes — light — flutter erratically, never like real cloth
@@ -2484,15 +2499,26 @@ The detailed lead-cast notes above describe the intended reference design; numer
 ### Chiara
 - Story: Bernardo's daughter, died aged four; flashback/memory sheets only (Backstory).
 - Age (canon): 4 (died winter 1298-99; backstory/flashback only) — source: docs/design/02-characters-npcs.md line 40.
-- Coverage: Missing. Dedicated missing: turnaround, poses, expressions, details.
+- Coverage: Draft: all four dedicated sheets (flashback). Dedicated missing: none.
+- Secondary motion (cloth/hair physics; also printed on the details sheet):
+  - Long gown / robe hem — medium-heavy — sways with stride, drags slightly
+  - Loose cloth prop — light
+  - Short hair — light — minimal, flicks on hits
 - Appearance not specified in detail here; follow source documents. Height, build, age, hair/eyes, layers and equipment not established by a linked individual chart remain TBD, not inferred from a shared silhouette.
+- Sampled illustration palette: #F8D4A4, #575759, #E3AD76, #AC8A66, #94512F, #412E27.
 - Do: preserve the approved identity, chapter role, period clothing, full-body proportions and reverent prayer where appropriate. Do not: substitute another face, invent heraldry as canon, modernize clothing, use occult marks, or copy unresolved errors. Human eyes never glow; fallen Elias remains human.
 
 ### Fulco
 - Story: Monna Lena's deceased husband, a Remnant deserter; flashback/memory sheets only (1 backstory).
 - Age (canon): about 32 at death (backstory/flashback only) — source: proposal (no age in docs).
-- Coverage: Missing. Dedicated missing: turnaround, poses, expressions, details.
+- Coverage: Draft: 1 of 4 dedicated sheets (flashback). Dedicated missing: turnaround, poses, details.
+- Secondary motion (cloth/hair physics; also printed on the details sheet):
+  - Beard — light — minimal
+  - Padded jack / gambeson — stiff — almost no secondary motion
+  - Loose cloth prop — light
+  - Short hair — light — minimal, flicks on hits
 - Appearance not specified in detail here; follow source documents. Height, build, age, hair/eyes, layers and equipment not established by a linked individual chart remain TBD, not inferred from a shared silhouette.
+- Sampled illustration palette: #70432A, #A4603B, #3F2414, #DB8D58, #F9D4A8, #878D85.
 - Do: preserve the approved identity, chapter role, period clothing, full-body proportions and reverent prayer where appropriate. Do not: substitute another face, invent heraldry as canon, modernize clothing, use occult marks, or copy unresolved errors. Human eyes never glow; fallen Elias remains human.
 
 ### Cardinal Matteo d'Acquasparta

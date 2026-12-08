@@ -36,6 +36,12 @@ func _process_modification() -> void:
 	var sk := get_skeleton()
 	if sk == null:
 		return
+	if OS.get_cmdline_user_args().has("pose_dbg") and Engine.get_process_frames() % 30 == 5:
+		for bi in sk.get_bone_count():
+			var bn := sk.get_bone_name(bi)
+			if bn.begins_with("cloak") or bn.begins_with("thigh") or bn.begins_with("spine"):
+				var d := sk.get_bone_pose_rotation(bi).angle_to(sk.get_bone_rest(bi).basis.get_rotation_quaternion())
+				print("CHAIN ", bn, " rotdiff_deg=", snappedf(rad_to_deg(d), 0.1), " par=", sk.get_bone_name(sk.get_bone_parent(bi)))
 	for side in ["Left", "Right"]:
 		var ua := sk.find_bone(side + "UpperArm")
 		if ua < 0:

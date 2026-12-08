@@ -342,23 +342,22 @@
     "shared": null,
     "proposal": "AZARIAS (the archangel Raphael in disguise), a plain kind young traveller who looks about 20, ordinary face, short brown hair, calm brown eyes, no halo, no wings, no glow; costume: short undyed traveller's tunic, brown cloak, broad-brimmed straw-felt hat, walking staff, a fish slung on a cord; his clothes are spotless with no dust. Also shown once in his REVEALED state: the same face in a plain white robe with great white feathered wings and soft golden light (holy), calm, eyes downcast.",
     "images": [
-      "azarias/chart.jpg"
+      "azarias/chart.jpg",
+      "azarias/details.jpg",
+      "azarias/expressions.jpg",
+      "azarias/poses.jpg",
+      "azarias/turnaround.jpg"
     ],
     "dedicated": {
-      "turnaround": false,
-      "poses": false,
-      "expressions": false,
-      "details": false
+      "turnaround": true,
+      "poses": true,
+      "expressions": true,
+      "details": true
     },
-    "status": "Draft individual chart only",
+    "status": "Draft: all four dedicated sheets",
     "age_canon": "looks about 20 (an angel: ageless)",
     "age_source": "docs/design/02-characters-npcs.md line 62",
-    "missing_dedicated": [
-      "turnaround",
-      "poses",
-      "expressions",
-      "details"
-    ]
+    "missing_dedicated": []
   },
   {
     "id": "nuccio_young",
@@ -2030,21 +2029,21 @@
     "shared": "giacomina_pietro/chart.jpg",
     "proposal": "GIACOMINA, a devout widow about 35 in a dark brown wool gown and white linen wimple and veil, and her son PIETRO, a boy of 11 (6 heads) in a short brown tunic and hose; both shown together on one sheet at correct relative scale.",
     "images": [
+      "giacomina/expressions.jpg",
+      "giacomina/poses.jpg",
+      "giacomina/turnaround.jpg",
       "giacomina_pietro/chart.jpg"
     ],
     "dedicated": {
-      "turnaround": false,
-      "poses": false,
-      "expressions": false,
+      "turnaround": true,
+      "poses": true,
+      "expressions": true,
       "details": false
     },
-    "status": "Shared chart only",
+    "status": "Draft: 3 of 4 dedicated sheets",
     "age_canon": "about 35",
     "age_source": "proposal (no age in docs)",
     "missing_dedicated": [
-      "turnaround",
-      "poses",
-      "expressions",
       "details"
     ]
   },
@@ -2638,20 +2637,19 @@
       "wrong_bird/details.jpg",
       "wrong_bird/expressions.jpg",
       "wrong_bird/poses.jpg",
+      "wrong_bird/turnaround.jpg",
       "larvae/sheet.jpg"
     ],
     "dedicated": {
-      "turnaround": false,
+      "turnaround": true,
       "poses": true,
       "expressions": true,
       "details": true
     },
-    "status": "Draft: 3 of 4 dedicated sheets",
+    "status": "Draft: all four dedicated sheets",
     "age_canon": "n/a: a fallen angel (pure spirit) in an assumed shape",
     "age_source": "docs/design/13-liturgy-and-orthodoxy.md (demons are fallen angels)",
-    "missing_dedicated": [
-      "turnaround"
-    ]
+    "missing_dedicated": []
   },
   {
     "id": "faceless_child",
@@ -3539,22 +3537,22 @@
     "folder": "chiara",
     "shared": null,
     "proposal": "",
-    "images": [],
+    "images": [
+      "chiara/details.jpg",
+      "chiara/expressions.jpg",
+      "chiara/poses.jpg",
+      "chiara/turnaround.jpg"
+    ],
     "dedicated": {
-      "turnaround": false,
-      "poses": false,
-      "expressions": false,
-      "details": false
+      "turnaround": true,
+      "poses": true,
+      "expressions": true,
+      "details": true
     },
-    "status": "Missing",
+    "status": "Draft: all four dedicated sheets (flashback)",
     "age_canon": "4 (died winter 1298-99; backstory/flashback only)",
     "age_source": "docs/design/02-characters-npcs.md line 40",
-    "missing_dedicated": [
-      "turnaround",
-      "poses",
-      "expressions",
-      "details"
-    ]
+    "missing_dedicated": []
   },
   {
     "id": "fulco",
@@ -3565,20 +3563,21 @@
     "folder": "fulco",
     "shared": null,
     "proposal": "",
-    "images": [],
+    "images": [
+      "fulco/expressions.jpg"
+    ],
     "dedicated": {
       "turnaround": false,
       "poses": false,
-      "expressions": false,
+      "expressions": true,
       "details": false
     },
-    "status": "Missing",
+    "status": "Draft: 1 of 4 dedicated sheets (flashback)",
     "age_canon": "about 32 at death (backstory/flashback only)",
     "age_source": "proposal (no age in docs)",
     "missing_dedicated": [
       "turnaround",
       "poses",
-      "expressions",
       "details"
     ]
   },

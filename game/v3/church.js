@@ -250,7 +250,7 @@
       mbox(32.4, CUT_Y, .8, M.ashlar, 14.6, CUT_Y / 2, 3.8, {}, 1.2); mbox(32.4, .03, .82, M.stoneB, 14.6, CUT_Y + .012, 3.8, { cast: false }, .6); }
 
     // ---- west wall with the great door ----
-    const wsh = new T.Shape(); wsh.moveTo(-8.4, 0); wsh.lineTo(-1.15, 0); wsh.lineTo(-1.15, 2.6); wsh.absarc(0, 2.6, 1.15, Math.PI, 0, true); wsh.lineTo(13, 0); wsh.lineTo(13, 13.4); wsh.lineTo(-8.4, 13.4); wsh.lineTo(-8.4, 0);
+    const wsh = new T.Shape(); wsh.moveTo(-8.4, 0); wsh.lineTo(-1.15, 0); wsh.lineTo(-1.15, 2.6); wsh.absarc(0, 2.6, 1.15, Math.PI, 0, true); wsh.lineTo(1.15, 0); wsh.lineTo(13, 0); wsh.lineTo(13, 13.4); wsh.lineTo(-8.4, 13.4); wsh.lineTo(-8.4, 0); // [r5] jamb down to the sill (lineTo(1.15,0)): without it a triangle south of the door was open to the void
     mesh(uvS(new T.ExtrudeGeometry(wsh, { depth: .7, bevelEnabled: false, curveSegments: 20 }), 1 / 3, 1 / 3), [M.plaster, M.ashlar], -1.6, 0, 0, { ry: -Math.PI / 2 });
     { const g = new T.Group(); g.position.set(CX - 1.58, 0, CZ); g.rotation.y = -Math.PI / 2; root.add(g); voussoirs(g, 0, 2.6, 1.15, 1.6, 11, .74, M.stone, M.stoneB); }
     const leafSh = new T.Shape(); leafSh.moveTo(0, 0); leafSh.lineTo(1.13, 0); leafSh.lineTo(1.13, 2.6); leafSh.absarc(0, 2.6, 1.13, 0, Math.PI / 2, false); leafSh.lineTo(0, 0);
@@ -290,6 +290,9 @@
       const cg = new T.SphereGeometry(3.25, 48, 16, Math.PI / 2, Math.PI, 0, Math.PI / 2); uvS(cg, -1, 1, 1, 0); mesh(cg, cm, 34.6, 6.56, -.4, { cast: false });  }
     // the night outside, beyond the chancel and above the aisle roof (never a sky-blue void)
     { const nm = new T.MeshBasicMaterial({ color: 0x07060a, fog: false }); mesh(new T.PlaneGeometry(30, 22), nm, 38.3, 8, -.4, { ry: -Math.PI / 2, cast: false }); mesh(new T.PlaneGeometry(50, 14), nm, 18, 9, -8.8, { cast: false }); }
+    // [r5] the chancel's south return, in section like the nave wall: beyond the apse the eye met a flat black void; now
+    // the masonry of the chancel flank closes it (ashlar, unlit but textured), behind the apse's outer face
+    mbox(.8, 13.4, 5.2, M.ashlar, 38.2, 6.7, 3.0, { cast: false }, 1.2);
     // a narrow round-headed window in the apse: the church's one coloured window (a small lancet of pot-metal glass:
     // blue ground, red border, white beading, a cross in a medallion — the glazier's simplest ornamental scheme)
     { const sgT = ctex(64, 224, (g, w, h) => { g.fillStyle = "#1d2e6a"; g.fillRect(0, 0, w, h); g.fillStyle = "#8a1a16"; g.fillRect(0, 0, 9, h); g.fillRect(w - 9, 0, 9, h);
@@ -298,20 +301,24 @@
         g.strokeStyle = "#141414"; g.lineWidth = 2; for (const y of [30, 106, 120, 194]) { g.beginPath(); g.moveTo(9, y); g.lineTo(w - 9, y); g.stroke(); } g.strokeRect(9, 0, w - 18, h); });
       mesh(new T.PlaneGeometry(.42, 1.5), new T.MeshBasicMaterial({ map: sgT, color: 0x8a90a8, fog: false }), 37.8, 3.9, -.4, { ry: -Math.PI / 2, cast: false });
       mesh(new T.CircleGeometry(.21, 16, 0, Math.PI), new T.MeshBasicMaterial({ color: 0x1d2e6a, fog: false }), 37.8, 4.65, -.4, { ry: -Math.PI / 2, cast: false }); }
-    // the altar: a stone mensa on a block, linen, a painted antependium (Guido di Graziano's St Peter frontal, Siena, c.1280)
+    // the altar: a stone mensa on a block. [r5] Holy Thursday night: after Vespers the altars were stripped (denudatio
+    // altarium) of cloths, frontal and ornaments until the Easter Vigil; only the cross and the candlesticks, the candles
+    // put out, stay on the bare stone (docs/church-accuracy.md s.4). So no linen and no antependium tonight.
     mbox(.95, 1.0, 2.0, M.stone, 33.6, .86, -.6, {}, 1.2); mbox(1.2, .12, 2.36, M.stone, 33.6, 1.42, -.6, {}, 1.2);
-    mbox(1.22, .015, 2.4, M.linen, 33.6, 1.487, -.6, { cast: false }, 1); mesh(new T.PlaneGeometry(2.4, .22), M.linen, 32.995, 1.38, -.6, { ry: -Math.PI / 2, cast: false });
-    mesh(new T.PlaneGeometry(1.92, .86), artMat("antependium_guido", { envMapIntensity: .8 }), 33.115, .84, -.6, { ry: -Math.PI / 2, cast: false });
     // the dossal behind the mensa: Meliore's Christ blessing between the Virgin, St John, St Peter and St Paul (1271)
     { const W = 2.3, H = W / 2.4395 * 1.0; const d = panel3D({ outer: DOSSAL_O, W, H, depth: .07, mat: artMat("dossal_meliore") }); d.position.set(CX + 33.98, 1.5 + H / 2, CZ - .6); d.rotation.y = -Math.PI / 2; root.add(d); }
-    CH.altarC = []; for (const z of [-1.55, .35]) { const prof = [[0, 0], [.09, 0], [.09, .03], [.03, .06], [.022, .26], [.05, .28], [.06, .31], [0, .31]].map(([r, y]) => new T.Vector2(r, y)); mesh(new T.LatheGeometry(prof, 14), M.brass, 33.75, 1.495, z); CH.altarC.push(candle(33.75, 1.8, z, "lamp", 1, .32)); }
+    CH.altarC = []; for (const z of [-1.55, .35]) { const prof = [[0, 0], [.09, 0], [.09, .03], [.03, .06], [.022, .26], [.05, .28], [.06, .31], [0, .31]].map(([r, y]) => new T.Vector2(r, y)); mesh(new T.LatheGeometry(prof, 14), M.brass, 33.75, 1.495, z); const ac = candle(33.75, 1.8, z, "lamp", 0, .32); ac.stripped = 1; CH.altarC.push(ac); } // put out after Vespers
     // great iron standing candlesticks at the chancel step
     for (const z of [-2.7, 1.7]) { const k = kit("CandleStick_Stand", 30.9, .36, z, 0, 1, M.iron); if (!k) { mesh(new T.CylinderGeometry(.03, .045, 1.3, 8), M.iron, 30.9, 1.0, z); mesh(new T.CylinderGeometry(.22, .26, .06, 10), M.iron, 30.9, .39, z); } candle(30.9, .36 + 1.32, z, "candle", 1, .36); }
     // the altar cross: gilt copper on a foot, with its corpus, standing on the mensa between the two candlesticks (crucifix.js)
     // Innocent III, De sacro altaris mysterio II.21 (c.1198), "De candelabro et cruce, quae super medio collocantur altaris" (PL 217, col. 811)
-    if (window.CRUCIFIX) { const cg = CRUCIFIX.altar(.62); cg.position.set(CX + 33.72, 1.495, CZ - .6); cg.rotation.y = -Math.PI / 2; root.add(cg); CH.altarCross = cg; }
-    // the missal, closed, on a cushion at the Epistle (south) end of the mensa, ready for the morning Mass
-    mbox(.34, .07, .44, new T.MeshStandardMaterial({ color: 0x6a1a18, roughness: .85 }), 33.5, 1.53, .05, {}, .5); { const bk = mbox(.24, .06, .32, new T.MeshStandardMaterial({ color: 0x4a2a1a, roughness: .7 }), 33.5, 1.59, .05, {}, .5); bk.rotation.z = .18; }
+    if (window.CRUCIFIX) { const cg = CRUCIFIX.altar(.62); cg.position.set(CX + 33.72, 1.495, CZ - .6); cg.rotation.y = -Math.PI / 2; root.add(cg); CH.altarCross = cg;
+      // [r5] Lent: "the crosses are covered" until Good Friday (Durandus, Rationale I.iii.34-35): a plain linen veil, tied at the foot
+      const vm = new T.MeshStandardMaterial({ color: 0xd8cfbd, roughness: 1, side: T.DoubleSide }), vg = new T.Group(); vg.position.copy(cg.position); vg.rotation.y = cg.rotation.y; root.add(vg);
+      const sh = new T.CylinderGeometry(.06, .14, .6, 10, 1, true); sh.translate(0, .36, 0); vg.add(new T.Mesh(sh, vm)); const ar = new T.CylinderGeometry(.05, .07, .36, 8, 1, true); ar.rotateZ(Math.PI / 2); ar.translate(0, .5, 0); vg.add(new T.Mesh(ar, vm));
+      const tp = new T.SphereGeometry(.065, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2); tp.translate(0, .66, 0); vg.add(new T.Mesh(tp, vm)); const cd = new T.TorusGeometry(.09, .008, 4, 12); cd.rotateX(Math.PI / 2); cd.translate(0, .14, 0); vg.add(new T.Mesh(cd, M.woodD));
+      cg.visible = false; CH.altarVeil = vg; }
+    // [r5] no missal on the bare altar: there is no Mass on Good Friday (the Mass of the Presanctified uses the Host reserved tonight)
     // the chancel enclosure: low marble plutei either side of the opening, inlaid with green serpentine in the Tuscan
     // Romanesque manner (cf. the chancel screen of San Miniato al Monte, 1207); the people stand in the nave, the clergy within
     { const pT = ctex(256, 128, (g, w, h) => { g.fillStyle = "#e4dccb"; g.fillRect(0, 0, w, h); g.fillStyle = "#24382c"; g.fillRect(8, 8, w - 16, 6); g.fillRect(8, h - 14, w - 16, 6); g.fillRect(8, 8, 6, h - 16); g.fillRect(w - 14, 8, 6, h - 16);
@@ -356,8 +363,16 @@
     for (let i = 0; i < 3; i++) { const a = i / 3 * 6.28; chain(new T.Vector3(28.95 + Math.cos(a) * .1, 2.84, -2.5 + Math.sin(a) * .1), new T.Vector3(28.95, 3.4, -2.5), .05); } chain(new T.Vector3(28.95, 3.4, -2.5), new T.Vector3(28.95, 9.7, -2.5), .09);
     CH.lamp = candle(28.95, 2.72, -2.5, "candle", 1, .02); CH.lamp.wax.visible = false;
     // ---- Our Lady's side altar: Coppo's Madonna in a gabled frame, a frontal, the iron candle tree with Mamma's candle at the top ----
-    mbox(1.3, .95, .7, M.stone, 13.0, .475, -2.95, {}, 1.2); mbox(1.42, .08, .8, M.stone, 13.0, .99, -2.95, {}, 1.2); mbox(1.44, .015, .82, M.linen, 13.0, 1.037, -2.95, { cast: false }, 1);
-    mesh(new T.PlaneGeometry(1.42, .2), M.linen, 13.0, .95, -2.539, { cast: false });
+    // [r5] a built altar, not a box: wooden footpace, moulded plinth, a block whose front is carved with a blind arcade
+    // (Tuscan Romanesque altars: S. Pietro a Grado, S. Miniato), a projecting mensa with a chamfered edge. Stripped tonight like
+    // the high altar (no cloth, no frontal); the image is veiled for Passiontide (docs/church-accuracy.md s.4).
+    mbox(1.9, .12, 1.45, M.wood, 13.0, .06, -2.75, {}, 1); mbox(1.42, .14, .82, M.stone, 13.0, .19, -2.95, {}, 1.2); mbox(1.36, .05, .76, M.stoneB || M.stone, 13.0, .285, -2.95, {}, 1.2);
+    mbox(1.24, .66, .66, M.stone, 13.0, .64, -2.95, {}, 1.2); mbox(1.32, .06, .72, M.stoneB || M.stone, 13.0, .94, -2.95, {}, 1.2);
+    mbox(1.46, .09, .86, M.stone, 13.0, 1.015, -2.95, {}, 1.2);
+    { const ca = new T.CylinderGeometry(.028, .028, .4, 8), ar = new T.TorusGeometry(.13, .026, 5, 10, Math.PI), cp = new T.BoxGeometry(.075, .04, .075);
+      for (let i = 0; i < 4; i++) { const xx = 13.0 - .45 + i * .3; mesh(ca, M.stone, xx, .55, -2.6, { cast: false }); mesh(cp, M.stone, xx, .76, -2.6, { cast: false }); mesh(cp, M.stone, xx, .33, -2.6, { cast: false }); }
+      for (let i = 0; i < 3; i++) mesh(ar, M.stone, 13.0 - .3 + i * .3, .76, -2.6, { cast: false });
+      const rc = new T.MeshStandardMaterial({ color: 0x2c2622, roughness: 1 }); for (let i = 0; i < 3; i++) mesh(new T.PlaneGeometry(.22, .5), rc, 13.0 - .3 + i * .3, .6, -2.615, { cast: false }); } // the shadowed recesses
     { const W = .86, Hp = W / (561 / 1024), Hg = .36, Ht = Hp + Hg; // panel + gable
       const outer = [0, 1, 1, 1, 1, Hg / Ht, .5, 0, 0, Hg / Ht]; const g = panel3D({ outer, W: W + .1, H: Ht + .06, depth: .07, mat: new T.MeshStandardMaterial({ color: 0xc89a48, metalness: 1, roughness: .38, envMap: E_, envMapIntensity: 1.2 }) });
       const ph = new T.Mesh(new T.PlaneGeometry(W, Hp), artMat("madonna_coppo")); ph.position.set(0, -(Ht + .06) / 2 + .03 + Hp / 2, .004); g.add(ph);
@@ -365,10 +380,12 @@
       const mk = (w, h, x, y, rz = 0) => { const b = new T.Mesh(new T.BoxGeometry(w, h, .03), M.gilt); b.position.set(x, y, .015); b.rotation.z = rz; b.castShadow = true; g.add(b); };
       const yb = -(Ht + .06) / 2, yt = yb + .03 + Hp; mk(W + .1, .05, 0, yb + .025); mk(W + .1, .04, 0, yt); mk(.05, Hp + .06, -(W + .05) / 2, yb + Hp / 2 + .03); mk(.05, Hp + .06, (W + .05) / 2, yb + Hp / 2 + .03);
       const gl = Math.hypot((W + .1) / 2, Hg + .03), ga = Math.atan2(Hg + .03, (W + .1) / 2); mk(gl, .045, -(W + .1) / 4, yt + (Hg + .03) / 2, ga); mk(gl, .045, (W + .1) / 4, yt + (Hg + .03) / 2, -ga);
-      g.position.set(CX + 13.0, 1.045 + (Ht + .06) / 2, CZ - 3.18); root.add(g); CH.madonna = g; }
-    // a plain painted frontal (blue and gold, the Virgin's colours), aged
-    mesh(new T.PlaneGeometry(1.24, .84), new T.MeshStandardMaterial({ map: ctex(256, 176, (g, w, h) => { g.fillStyle = "#23345e"; g.fillRect(0, 0, w, h); for (let i = 0; i < 800; i++) { g.fillStyle = `rgba(${Math.random() < .5 ? "10,10,20" : "200,190,160"},${Math.random() * .12})`; g.fillRect(Math.random() * w, Math.random() * h, 2, 2); }
-      g.strokeStyle = "#b8903c"; g.lineWidth = 8; g.strokeRect(6, 6, w - 12, h - 12); g.lineWidth = 2; g.strokeRect(18, 18, w - 36, h - 36); g.fillStyle = "#b8903c"; g.font = "600 18px Georgia"; g.textAlign = "center"; g.fillText("AVE MARIA GRATIA PLENA", w / 2, h / 2 + 6); }), roughness: .85 }), 13.0, .47, -2.598, { cast: false });
+      g.position.set(CX + 13.0, 1.045 + (Ht + .06) / 2, CZ - 3.18); root.add(g); CH.madonna = g;
+      // [r5] Passiontide: the image is veiled (Durandus I.iii.34: all ornament "removed or covered over"; veils come off on Good
+      // Friday). A plain linen veil hung from the frame's top moulding, its folds baked once; the gilt gable shows above it.
+      { const vg = new T.PlaneGeometry(W + .2, Hp + .12, 18, 10), pv = vg.attributes.position; for (let i = 0; i < pv.count; i++) { const vx = pv.getX(i), vy = pv.getY(i), dn = (Hp / 2 - vy) / Hp; pv.setZ(i, (Math.sin(vx * 26) * .018 + Math.sin(vx * 9 + 1) * .01) * (.3 + dn)); pv.setX(i, vx * (1 + .05 * dn)); } vg.computeVertexNormals();
+        const vm = new T.MeshStandardMaterial({ color: 0x8a8070, roughness: 1, side: T.DoubleSide }), vl = new T.Mesh(vg, vm); vl.position.set(0, yb + .03 + Hp / 2 - .04, .06); vl.castShadow = true; g.add(vl); CH.maryVeil = vl; } }
+    // [r5] no painted frontal tonight: the altars are stripped (the carved arcade above is the altar's own stone)
     // candle tree (wrought iron)
     mesh(new T.CylinderGeometry(.022, .028, 2.25, 8), M.iron, 14.45, 1.12, -1.5); mesh(new T.CylinderGeometry(.2, .26, .05, 12), M.iron, 14.45, .03, -1.5);
     for (let k = 0; k < 3; k++) { const leg = mbox(.03, .03, .4, M.iron, 14.45 + Math.cos(k * 2.09) * .15, .1, -1.5 + Math.sin(k * 2.09) * .15); leg.rotation.y = -k * 2.09; leg.rotation.x = .5; }
@@ -392,12 +409,18 @@
     for (const c of aWin) { const p = mesh(new T.PlaneGeometry(.64, 1.4), glassM, c, 3.05, -8.05, { cast: false }); CH.panes.push(p); CH.shafts.push({ m: mkShaft(c, 3.1, -8.0, .3, .7, shaftMat(0x98a8ff)), k: .8 }); }
     for (const c of CH.southWin) { const p = mesh(new T.PlaneGeometry(.58, 1.48), glassM, c, 7.66, 3.8, { cast: false, ry: Math.PI, parent: CH.southWall }); CH.panes.push(p); }
     // the near wall dissolves round Elias while he is inside (see CUTAWAY at the top of this file)
-    CH.cut = CUTAWAY.add([CH.southWall], { ghost: .5, radius: 2.3, soft: 1.5, edge: 0x7a6650 }); // ghost: the dark outer face still closes the room; stone-coloured rim = the cut
+    // [r5] user: the ghosted wall read as a huge brown ring framing the screen, and its string course/wall plate as thin bright
+    // lines across the nave. As in Castlevania the near wall is simply gone while he is inside: ghost 0, no rim. It still
+    // casts its shadows (the shadow pass ignores the cut), so the moon still comes through its windows; the capped stub stays.
+    CH.cut = CUTAWAY.add([CH.southWall], { ghost: 0, radius: 2.3, soft: 2.5, edge: null });
     // the prayer: a shaft of gold from above the chancel onto the kneeling boy and the cross
     CH.goldShaft = mkShaft(31.5, 11, -.8, .5, 1.6, shaftMat(0xffd890)); { const v = P(27.6, 0, 0).sub(P(31.5, 11, -.8)).normalize(); CH.goldShaft.quaternion.setFromUnitVectors(new T.Vector3(0, -1, 0), v); CH.goldShaft.scale.y = 1.05; }
     // a warm light that the scenes can raise (the prayer rays, Anselm's "Vade retro")
     CH.doorGlow = new T.PointLight(0xff7a2a, 0, 12, 1.4); CH.doorGlow.position.copy(P(-1.2, 1.8, 0)); root.add(CH.doorGlow);
     CH.glow = new T.PointLight(0xffd8a0, 0, 16, 1.2); CH.glow.position.copy(P(29, 4, -.5)); root.add(CH.glow);
+    // [r5] the actors' key: a warm candle-coloured light that rides between the camera and Elias, so faces and figures read
+    // in the dark church (the user: "only the paintings were lit"). Always present (fixed light count = no shader recompiles).
+    CH.keyL = new T.PointLight(0xffc890, 0, 9, 1.3); root.add(CH.keyL);
     // ---- the cast (hidden until their entrances) ----
     CH.buildCast = function () { if (CH.cast) return; const S = ST(); CH.cast = 1;
       CH.mira = S.actor("mira", 1.22, "church", .5, .3, 1); CH.tomas = S.actor("tomas", 1.8, "church", .3, .4, 1); CH.anselm = S.actor("anselm", 1.74, "church", .2, .5, 1); CH.count = window.COUNT ? COUNT.make(S, 1.9, "church", .6, .4, 1) : S.actor("count", 1.9, "church", .6, .4, 1);
@@ -524,7 +547,11 @@
     if (!inC) return;
     if (CH.cut && g.cam && window.V3DBG && V3DBG.R) { CH.cut.amtT = CH.cutOff ? 0 : 1; E.g.getWorldPosition(_cutT); _cutT.y += 1.1; CUTAWAY.update(dt, g.cam, _cutT, V3DBG.R); }
     CH.dark = lerp(CH.dark, CH.darkT, 1 - Math.exp(-dt * 1.2)); const dk = CH.dark;
-    x.hemi.intensity = lerp(.85, .26, dk); x.ambL.intensity = lerp(.5, .18, dk); x.moon.intensity = lerp(2.3, 2.9, dk);
+    x.hemi.intensity = lerp(.85, .34, dk); x.ambL.intensity = lerp(.5, .24, dk); x.moon.intensity = lerp(2.3, 2.9, dk); // [r5] dark, but figures must read
+    // [r5] the Legion fight is played, so it must be read: cold moonlight pours through the broken windows against its red glow
+    CH.fightK = lerp(CH.fightK || 0, CH.fightKT || 0, 1 - Math.exp(-dt * 1.6)); const fk = CH.fightK; if (fk > .002) { x.hemi.intensity += .2 * fk; x.ambL.intensity += .12 * fk; x.moon.intensity += 1.4 * fk; }
+    if (CH.keyL && g.cam) { const ep = E.g.position, cp = g.cam.position, ft = ST().focus; let ax = ep.x, az = ep.z; if (ft && ST().focusKT > .3) { ax = (ax + ft.x) / 2; az = (az + ft.z) / 2; }
+      CH.keyL.position.set(ax + (cp.x - ax) * .3, ep.y + 2.4, az + (cp.z - az) * .3); CH.keyL.intensity = (6 + 10 * dk) * (E.br === "church" ? 1 : 0); }
     CH.rays = lerp(CH.rays, CH.raysT, 1 - Math.exp(-dt * 1.5)); CH.goldShaft.material.uniforms.a.value = CH.rays * .55; CH.glow.intensity = CH.rays * 7 + (CH.flash || 0) + 5 * (1 - dk) + .8;
     CH.flash = Math.max(0, (CH.flash || 0) - dt * 14);
     const sa = (.05 + .045 * dk) * (CH.broken ? 1.2 : 1); for (const s of CH.shafts) s.m.material.uniforms.a.value = sa * s.k * (.9 + .1 * Math.sin(ST().t * .7 + s.m.position.x));
@@ -543,7 +570,8 @@
     // praying: Elias kneels toward the cross and the altar (or beside his father), not toward the camera
     if (E.anim.cur === "Fixing_Kneeling" && CH.faceT) { const tg = CH.faceT === "tomas" && CH.tomas ? G().wpos({ br: "church", s: CH.tomas.s - .8, lat: CH.tomas.lat }) : CH.crossPos; faceTo(E.g, tg, CH.faceSnap ? 1 : 1 - Math.exp(-dt * 6)); CH.faceSnap = 0; E.g.updateMatrixWorld(true); }
     // Legion: a darkness made of many — shadow figures writhing in black smoke, ember eyes opening and closing
-    if (CH.legion && CH.legion.ext) { const L = CH.legion; L.g.visible = CH.legionA > .01; if (L.g.visible) LEGION.update(L, dt, CH.legionA, g.wpos({ br: "church", s: CH.legionS, lat: -1.4 })); } // [enemies: legion.js]
+    if (CH.legion && CH.legion.ext) { const L = CH.legion; L.g.visible = CH.legionA > .01; if (L.g.visible) { LEGION.update(L, dt, CH.legionA, g.wpos({ br: "church", s: CH.legionS, lat: -1.4 })); if (CH.fightK > .002) { L.fill.intensity += 14 * CH.fightK; L.light.intensity += 6 * CH.fightK; } }
+      if (CH.fight && !CH.fight.done && L.g.visible) updFight(dt); } // [enemies: legion.js]
     else if (CH.legion) { const L = CH.legion; L.g.visible = CH.legionA > .01; if (L.g.visible) { L.t += dt; const w = g.wpos({ br: "church", s: CH.legionS, lat: -1.4 }); L.g.position.set(w.x, w.y, w.z); x.face(L.g, w, -1, .25, 1);
       for (const p of L.parts) { p.anim.update(dt * p.sp); p.g.position.y += Math.sin(L.t * p.sp * 1.3 + p.sp * 9) * .004; p.g.rotation.z = Math.sin(L.t * .7 * p.sp + p.sp * 3) * .08; }
       const A = CH.legionA; L.mats.forEach((m) => { m.opacity = A * .96; m.depthWrite = A > .9; });
@@ -573,6 +601,39 @@
     if (CH.lash) root.remove(CH.lash.m); root.add(m); CH.lash = { m, t: 0 }; FX.spark(to.x, to.y, to.z, 14, [1, .2, .2], 5); };
   CH.shatter = function () { CH.broken = 1; for (const p of CH.panes) { p.visible = false; FX.spark(p.position.x, p.position.y, p.position.z + .3, 10, [[.6, .65, .7], [.8, .8, .85], [1, .8, .3]][Math.random() * 3 | 0], 5); } };
   CH.legionPos = () => { const w = G().wpos({ br: "church", s: CH.legionS, lat: -1.4 }); return new T.Vector3(w.x, w.y, w.z); };
+  // ---- [r5] the Legion fight: played, three phases, each attack telegraphed by its body (legion.js atkCurve) and a ring on the floor ----
+  // Its flesh does not feel the blade; its eyes do (LEGION.update bursts the nearest open eye when Elias's sword lands).
+  // Phase 1 grasps (guard, or step back); 2 adds the slam (jump it: the floor is struck, no guard holds); 3 adds the smoke
+  // it retches (get clear). Burst `goal` eyes and it recoils; beaten down to one heart, the story goes on all the same
+  // (the prologue never kills him here, so it cannot wall a player). No allocation per frame.
+  function fHurt(F, d, noBlock) { const g = G(), E = g.E; if (E.inv > 0 || E.st === "roll" || E.dead) return;
+    if (E.hp - d < 1 && !(E.st === "guard" && !noBlock)) { F.done = 1; F.lost = 1; E.hp = 1; g.redFlash = .8; g.shake = 1.2; g.sfx("hurt"); E.vy = 5; E.onG = 0; E.vs = -Math.sign(CH.legionS - E.s) * 6; E.anim.play("Hit_Chest", { once: 1, restart: 1 }); return; }
+    g.hurtPlayer(d, CH.legionS - E.s, noBlock); }
+  function updFight(dt) { const F = CH.fight, g = G(), E = g.E, L = CH.legion, S = ST(); F.t += dt;
+    E.s = clamp(E.s, 3.5, 27); const lp = CH.legionPos(), dist = Math.hypot(E.g.position.x - lp.x, E.g.position.z - lp.z);
+    if (S.focus) S.focus.set((E.g.position.x + lp.x) / 2, 3.2, (E.g.position.z + lp.z) / 2);
+    const burst = F.n0 - L.eyesLeft; if (burst !== F.burst) { F.burst = burst; if (burst > 0) g.toast("Eyes put out: " + Math.min(burst, F.goal) + " / " + F.goal, 1.6); }
+    F.ph = burst >= F.goal * 2 / 3 ? 3 : burst >= F.goal / 3 ? 2 : 1;
+    if (F.ph !== F.lastPh) { if (F.lastPh) { g.shake = .9; g.sfx("growl", 1.4); g.toast(F.ph === 2 ? "It rears up. When its arms go high, JUMP: the floor itself is struck." : "It retches smoke from its mouths: get clear of it.", 3.4); } F.lastPh = F.ph; }
+    if (burst >= F.goal || F.t > 100) { F.done = 1; F.won = burst >= F.goal; return; }
+    if (L.atk < 0) { F.next -= dt; if (F.next <= 0) { const pool = F.ph === 1 ? FP1 : F.ph === 2 ? FP2 : FP3;
+        let k = pool[Math.random() * pool.length | 0]; if (k === F.lastK && Math.random() < .6) k = pool[(pool.indexOf(k) + 1) % pool.length]; F.lastK = k;
+        L.anim.play(k === "slam" ? "Slam" : k === "spit" ? "Spit" : "Grab"); F.hitN = 0; F.tick = 0; F.boom = 0; F.next = [2.3, 1.8, 1.45][F.ph - 1] + Math.random() * .7;
+        // the warning on the floor: the reach of what is coming, dim (the strike flashes it bright)
+        if (FX.ring) FX.ring(lp.x, lp.y + .06, lp.z + 1.2, k === "slam" ? 5.8 : k === "spit" ? 7.5 : 6.2, k === "spit" ? 0x60ff70 : 0xff3018, k === "slam" ? .6 : .45, { op: .35 }); } return; }
+    const t = L.atk, K = L.atkK;
+    if (K === "grab" && t > .25 && t < .55 && !F.hitN && dist < 6.2 && E.y < 2) { F.hitN = 1; fHurt(F, 1, 0); }
+    if (K === "slam") { if (t > .6 && !F.boom) { F.boom = 1; g.shake = 1.3; g.sfx("boom", .9); if (FX.ring) FX.ring(lp.x, lp.y + .06, lp.z + 1.2, 6.2, 0xffa040, .5, { op: .9 });
+        for (let i = 0; i < 10; i++) { const a = i / 10 * 6.28; FX.puff(lp.x + Math.cos(a) * 3, lp.y + .2, lp.z + 1.2 + Math.sin(a) * 2, { s: .9, life: 1.4, vy: .4, c0: [.3, .26, .22], c1: [.15, .13, .12], a: .55 }); } }
+      if (t > .6 && t < .82 && !F.hitN && dist < 5.8 && E.y < .45) { F.hitN = 1; fHurt(F, 2, 1); } }
+    if (K === "spit" && t > .5 && t < 1.5 && dist < 7.5 && E.y < 2.5) { F.tick -= dt; if (F.tick <= 0) { F.tick = .7; fHurt(F, 1, 1); } } }
+  const FP1 = ["grab"], FP2 = ["grab", "slam", "slam"], FP3 = ["grab", "slam", "spit"];
+  CH.legionFight = function* () { const g = G(), S = ST(), E = g.E, L = CH.legion; if (!L || !L.ext) return { won: 1 };
+    const n0 = L.eyesLeft, goal = Math.max(4, Math.min(9, Math.round(n0 * .4)));
+    CH.fight = { t: 0, next: 2.0, n0, goal, burst: 0, ph: 1, lastPh: 0, done: 0 }; CH.fightKT = 1; S.mus = "boss"; S.focus = CH._ff || (CH._ff = new T.Vector3()); S.focus.set(14, 3.2, CZ); S.focusKT = .55; S.zoomT = 1.18;
+    E.hp = Math.max(E.hp, Math.min(E.maxhp, 5)); S.freeE();
+    g.toast("Strike at its eyes: put out " + goal + ". Guard its grasp, or step back out of reach.", 4.5);
+    yield () => CH.fight.done; const F = CH.fight; CH.fightKT = 0; S.lockE(); E.vs = 0; return F; };
 
   // ---------------- the Prologue ----------------
   const stages = ["intro", "mira", "family", "attack", "fight", "legion", "vigil", "exit"];
@@ -589,8 +650,8 @@
     const later = (st) => from <= stages.indexOf(st);
     // a clean slate: nobody in the church but Elias, everyone alive and standing, every candle lit, glass whole
     for (const a of [Mi, Tm, An, Ct]) { place(a, 0, 0, 1, 0); a.idle = "Idle_Loop"; a.m.anim.play("Idle_Loop", { restart: 1 }); }
-    CH.darkT = 0; CH.dark = from >= 5 ? 1 : 0; CH.legionA = 0; CH.legionS = 17.6; CH.doorT = 0; CH.aumbryT = 0; CH.pyx.visible = true; E.lying = 0;
-    for (const c of CH.cands) { const on = c !== CH.topCandle; c.f.kind = on ? c.f.k0 : "out"; if (c.flame) c.flame.on = on ? 1 : 0; } CH.broken = 0; for (const p of CH.panes) p.visible = true;
+    CH.darkT = 0; CH.dark = from >= 5 ? 1 : 0; CH.legionA = 0; CH.legionS = 17.6; CH.fight = null; CH.fightKT = 0; if (CH.legion && CH.legion.eyeD) { for (const e of CH.legion.eyeD) e.dead = 0; CH.legion.eyesLeft = CH.legion.eyeD.length; } CH.doorT = 0; CH.aumbryT = 0; CH.pyx.visible = true; E.lying = 0;
+    for (const c of CH.cands) { const on = c !== CH.topCandle && !c.stripped; c.f.kind = on ? c.f.k0 : "out"; if (c.flame) c.flame.on = on ? 1 : 0; } CH.broken = 0; for (const p of CH.panes) p.visible = true;
     if (from > 0) { S.black = 0; S.blackT = 0; CH.faceT = null; CH.yawT = null; CH.raysT = 0; S.boxT = 0; S.zoomT = 1; S.focusKT = 0; S.freeE(); E.anim.play("Idle_Loop", { restart: 1 }); } // debug starts skip the card
     if (from >= 2) { place(Mi, 15, -.6, -1); S.pose(Mi, "Idle_Loop"); CH.light(CH.topCandle, 1); }
     if (from >= 3) { place(Tm, 11.4, .2, 1); place(An, 9.8, .3, 1); CH.flags.sword = 1; E.s = 12.6; S.freeE(); }
@@ -602,7 +663,7 @@
 
     if (later("intro")) {
       S.boxT = 1; S.zoomT = .95; CH.yawT = 1; S.focus = CH.crossPos; S.focusKT = .12;
-      yield* S.card("MERCY", "The church of St Lucy, Valcorvo. Holy Week, in the Year of Our Lord 1300.", 5.6);
+      yield* S.card("MERCY", "The church of St Lucy, Valcorvo. The night of Holy Thursday, in the Year of Our Lord 1300.", 5.6);
       yield* S.fade(0, 3.4); yield 1.6; // let the church breathe: the lamps, the moonlight, the boy at prayer
       yield* S.holdSeq("pray", [[0, "", "Adoramus te, Christe, et benedicimus tibi,", 1], [2.8, "", "quia per sanctam crucem tuam redemisti mundum.", 1], [5.6, "", "We adore You, O Christ, and we bless You,", 1], [8.4, "", "because by Your holy Cross You have redeemed the world.", 1]], 11.2,
         { onP: (p) => { CH.raysT = p; } });
@@ -642,7 +703,7 @@
       // the tension builds: silence, the wind, a bell that no one rings, then the candles die one by one
       yield 1.6; g.sfx("bell", .7); CH.ropeK = 1; yield 2.6; S.pose(Tm, "Idle_Loop"); Tm.f = -1; An.f = -1; yield 1.2; g.sfx("bell", 1.0); CH.ropeK = 1; yield 1.8;
       g.sfx("bell", 1.2); g.sfx("boom", .5); g.shake = 1; CH.ropeK = 1; yield 2.4; S.mus = "dread";
-      An.m.anim.play("Idle_Talking_Loop", { fade: .3 }); yield* S.say([["FATHER ANSELM", "The bell… there is no one in the tower."]]); S.pose(An, "Idle_Loop"); yield 1.0;
+      An.m.anim.play("Idle_Talking_Loop", { fade: .3 }); yield* S.say([["FATHER ANSELM", "The bell… It was bound at the Gloria tonight; no bell may ring until Easter. And no one is at the rope."]]); S.pose(An, "Idle_Loop"); yield 1.0;
       E.anim.play("Idle_Loop", { fade: .3 }); E.f = 1; S.pose(Mi, "Crouch_Idle_Loop"); S.go(Mi, 14.8, 1.8); yield .8;
       { const cs = CH.cands.filter((c) => c !== CH.lamp && c.f.kind !== "out").sort((a, b) => b.x - a.x); let i = 0;
         for (const c of cs) { CH.light(c, 0); g.sfx("step", .5); CH.darkT = Math.min(1, CH.darkT + .9 / cs.length); yield i++ < 4 ? 1.0 : .45; } }
@@ -676,7 +737,11 @@
       yield* S.say([["COUNT RUGGERO", "Enough. Legion. Come and take what is mine."]]);
       g.sfx("growl", 1.4); g.shake = 1.2; for (let i = 0; i < 90; i++) { CH.legionA = i / 90; yield 1 / 60; } CH.legionA = 1; CH.legion.anim.play("Idle_Loop");
       yield* S.say([["", "It towers over the arches: not one thing but many, faces and limbs knotted in smoke, a darkness made of many. The lamps shrink from it."], ["LEGION", "My name is Legion: for we are many."]]);
-      E.anim.play("Sword_Attack", { once: 1, restart: 1 }); E.vs = 3; yield .3; E.vs = 0; { const p = CH.legionPos(); FX.spark(p.x, p.y + 1.5, p.z + .5, 16, [.8, .2, .3], 4); } g.sfx("block"); yield .6; g.toast("It does not feel the blade.", 2.4); yield 1.2;
+      // [r5] played, not shown: Anselm names the weak point, Elias has the field until the eyes are put out (or he is beaten down)
+      yield* S.say([["FATHER ANSELM", "Its eyes, Elias! The flesh is nothing; strike at the eyes!"]]);
+      { const F = yield* CH.legionFight(); yield .5;
+        yield* S.say([F.won ? ["", "Its eyes burst and weep smoke. It shrieks, and turns from Elias to the ones he would protect."] : ["", "Elias is beaten to his knees. It does not finish him. It turns to the ones he would protect."]]); }
+      E.anim.play("Sword_Idle"); E.f = 1; S.focus = P(15.2, 3.4, -.6); S.focusKT = 1; S.zoomT = 1.34; S.mus = "dread";
       // the lash: Tomas throws himself between it and his daughter
       CH.legion.anim.play("Spell_Simple_Shoot", { once: 1, restart: 1 }); S.go(Tm, 14.3, 6, "Jog_Fwd_Loop"); yield .35;
       { const w = G().wpos(Tm); CH.lashTo(CH.legionPos().add(new T.Vector3(0, 3.2, 0)), new T.Vector3(w.x, w.y + 1.2, w.z)); }
@@ -705,8 +770,8 @@
       E.lying = 0; S.boxT = 0; S.freeE(); g.toast("Go to your father.", 3.5);
       yield* S.interact("Papa", "church", Tm.s + .6, 1.4);
       CH.holdLat = Tm.lat - .62; CH._hlT0 = G().time; CH._hlT1 = null; yield* S.walkE(Tm.s - .85, 1.2); // [anim] he steps to his father's side (no teleport)
-      S.lockE(); E.f = 1; S.kneelE(); CH.faceT = "tomas"; CH.holdHand = 1; CH._hhT0 = null; CH._hhOut = null; CH.tomasDead = null; CH._tbFor = null; S.mus = "requiem"; S.boxT = 1; S.zoomT = .3; S.focus = P(Tm.s - .55, .5, Tm.lat - .2); S.focusKT = 1; // [anim] close two-shot on the hands and faces
-      An.f = -1; An.s = Tm.s + 1.9; An.lat = -.2; S.pose(An, "kneel"); An.toward = .4;
+      S.lockE(); E.f = 1; S.kneelE(); CH.faceT = "tomas"; CH.holdHand = 1; CH._hhT0 = null; CH._hhOut = null; CH.tomasDead = null; CH._tbFor = null; S.mus = "requiem"; S.boxT = 1; S.zoomT = .46; S.focus = P(Tm.s - .1, .75, Tm.lat - .3); S.focusKT = 1; // [anim] two-shot on the hands and faces; [r5] wide enough for Tomas's legs inside the letterbox, Anselm in frame
+      An.f = -1; An.s = Tm.s + .75; An.lat = Tm.lat - .75; S.pose(An, "kneel"); An.toward = .4; // [r5] Anselm kneels at Tomas's head, beside him (was 1.9 m away, half off-screen)
       yield* S.holdSeq("stay with him", [[0, "TOMAS", "Elias… is she…?"], [3.4, "ELIAS", "They took her, Papa."], [6.8, "TOMAS", "Then bring her home. Promise me."], [10.2, "ELIAS", "I promise. I promise."],
         [13.6, "FATHER ANSELM", "Per istam sanctam unctionem et suam piissimam misericordiam, indulgeat tibi Dominus quidquid deliquisti.", 1, () => { An.m.anim.play("Interact", { once: 1, restart: 1, speed: .5 }); const w = G().wpos(Tm); FX.holy(w.x, w.y + .5, w.z, 14, .8); }],
         [18.0, "", "Through this holy anointing and His most tender mercy, may the Lord forgive you whatever you have done wrong.", 1],
@@ -732,7 +797,128 @@
   }
   CH.leave = function () { const g = G(), E = g.E, x = X(), S = ST(); S.flags.prologueDone = 1; if (window.SAVE) SAVE.setFlag("prologueDone"); S.mus = null; S.boxT = 0; S.dimT = 0; S.zoomT = 1; S.focusKT = 0; CH.faceT = null; CH.holdHand = 0;
     E.br = "road"; E.s = 3; E.lat = 0; E.y = 0; E.vs = 0; E.f = 1; E.hp = E.maxhp; E.flasks = E.maxFl; E.lying = 0; x.came = {}; x.snapCam = 1; g.checkpoint = { br: "road", s: 3, name: "the road" };
-    E.st = "free"; E.anim.play("Idle_Loop", { restart: 1 }); x.startGame(); };
+    E.st = "free"; E.anim.play("Idle_Loop", { restart: 1 }); x.startGame();
+    // [church r5] he walks out of the church's own door (the exterior's portal stands over road s = 0): a short establishing shot
+    if (CH.ext) { E.s = .1; CH.exitT = 3.4; x.snapCam = 1; S.run((function* () { yield .35; yield* S.walkE(2.6, 1.6); S.freeE(); })(), "exitDoor"); } };
+  // ---------------- St Lucy seen from outside (world.js placeChurch calls this at the head of the road) ----------------
+  // The same church as the interior, at the level's scale (uniform, so every proportion matches inside): a Romanesque
+  // ashlar front with a round-arched portal (the door Elias walks out of; its leaves stand open inward), an oculus, a
+  // bell-cote (campanile a vela) with its bell on the gable, the plain south flank with the interior's three small
+  // round-headed windows (CH.southWin), the north aisle under its lean-to, square chancel and apse, coppi roofs.
+  // The attack: every window broken (CH.shatter), soot above them and round the portal, a smouldering breach in the
+  // south roof by the chancel. All static: one merged mesh per material (~10 draws), no per-frame work.
+  // Local frame: origin on the door sill, +z out of the door, the nave runs to -z, +x is the north side.
+  CH.buildExterior = function (o) {
+    const sc = clamp((o.nave || 20) / 33.9, .55, .9), NW = 4.8, WT = 9.8, RG = 13.4, FL = 33.9, TH = .7, AX = 8.8, AH = 5.8, AJ = 7.1, TLc = 2 / sc;
+    const g = new T.Group(); g.name = "churchExterior";
+    // the facade stands 1.8 m nearer the road than the door point, so the road's first metres (s = 0) lie inside the door
+    g.position.set(o.x + Math.sin(o.ry) * 1.8, o.y, o.z + Math.cos(o.ry) * 1.8); g.rotation.y = o.ry; g.scale.setScalar(sc);
+    const soot = ctex(128, 128, (c, w, h) => { const r = c.createRadialGradient(w / 2, h * .62, 2, w / 2, h * .62, w / 2); r.addColorStop(0, "rgba(8,5,4,.92)"); r.addColorStop(.45, "rgba(12,8,6,.6)"); r.addColorStop(1, "rgba(14,10,8,0)"); c.fillStyle = r; c.fillRect(0, 0, w, h);
+      for (let i = 0; i < 40; i++) { c.fillStyle = `rgba(6,4,3,${.08 + Math.random() * .12})`; const x = w * (.3 + Math.random() * .4); c.fillRect(x, 0, 1 + Math.random() * 3, h * (.35 + Math.random() * .4)); } });
+    const MX = {
+      ash: pbr("ashlar", { color: 0xd8ccb6 }), trim: pbr("ashlar", { color: 0x9c8e7a }), wood: pbr("wood", { color: 0x4e3e34 }),
+      roof: window.MATS ? MATS.mat("roof", { color: 0xc49a80 }) : new T.MeshStandardMaterial({ color: 0x9a5a3a, roughness: .9 }),
+      dark: new T.MeshBasicMaterial({ color: 0x050304 }), darkB: new T.MeshBasicMaterial({ color: 0x0a0605, side: T.BackSide }),
+      char: new T.MeshStandardMaterial({ color: 0x15100e, roughness: 1 }), iron: new T.MeshStandardMaterial({ color: 0x2a2624, roughness: .6, metalness: .7 }),
+      bronze: new T.MeshStandardMaterial({ color: 0x7c5c34, roughness: .4, metalness: .9 }),
+      glass: new T.MeshStandardMaterial({ color: 0xa8b4b8, roughness: .12, metalness: .4, transparent: true, opacity: .6, side: T.DoubleSide, depthWrite: false }),
+      soot: new T.MeshBasicMaterial({ map: soot, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }) };
+    const GE = {}; for (const k in MX) GE[k] = [];
+    const _m = new T.Matrix4(), _q = new T.Quaternion(), _e = new T.Euler(), _one = new T.Vector3(1, 1, 1), _p = new T.Vector3();
+    const add = (k, geo, x, y, z, rx = 0, ry = 0, rz = 0) => { _e.set(rx, ry, rz, "YXZ"); _q.setFromEuler(_e); _m.compose(_p.set(x, y, z), _q, _one); const ng = geo.index ? geo.toNonIndexed() : geo; if (ng !== geo) geo.dispose(); ng.applyMatrix4(_m); GE[k].push(ng); return ng; };
+    const bx = (k, w, h, d, x, y, z, rx, ry, rz) => { const b = new T.BoxGeometry(w, h, d), uv = b.attributes.uv, n = b.attributes.normal;
+      for (let i = 0; i < uv.count; i++) { const ax = Math.abs(n.getX(i)), ay = Math.abs(n.getY(i)); const [a, c] = ax > .5 ? [d, h] : ay > .5 ? [w, d] : [w, h]; uv.setXY(i, uv.getX(i) * a / TLc, uv.getY(i) * c / TLc); }
+      return add(k, b, x, y, z, rx, ry, rz); };
+    const ext = (k, sh, depth, x, y, z, ry = 0, seg = 16) => add(k, uvS(new T.ExtrudeGeometry(sh, { depth, bevelEnabled: false, curveSegments: seg }), 1 / TLc, 1 / TLc), x, y, z, 0, ry);
+    const ring = (r0, r1, a0 = 0, a1 = Math.PI) => { const s = new T.Shape(); s.absarc(0, 0, r1, a0, a1, false); s.absarc(0, 0, r0, a1, a0, true); return s; };
+    const arched = (w, h, y0 = 0) => { const s = new T.Shape(), r = w / 2; s.moveTo(-r, y0); s.lineTo(r, y0); s.lineTo(r, y0 + h); s.absarc(0, y0 + h, r, 0, Math.PI, false); s.lineTo(-r, y0); return s; };
+
+    // ---- the west front: gable of the nave, half-gable of the north aisle, the portal and the oculus cut through ----
+    const fs = new T.Shape(); fs.moveTo(-NW, 0); fs.lineTo(-1.15, 0); fs.lineTo(-1.15, 2.6); fs.absarc(0, 2.6, 1.15, Math.PI, 0, true); fs.lineTo(1.15, 0); fs.lineTo(AX, 0);
+    fs.lineTo(AX, AH); fs.lineTo(NW, AJ); fs.lineTo(NW, WT); fs.lineTo(0, RG); fs.lineTo(-NW, WT); fs.lineTo(-NW, 0);
+    { const oc = new T.Path(); oc.absarc(0, 8.1, .95, 0, Math.PI * 2, true); fs.holes.push(oc); }
+    ext("ash", fs, TH, 0, 0, -TH, 0, 24);
+    // portal: jambs, a moulded arch of voussoirs (two orders) proud of the wall, a stone sill and a step down to the road
+    for (const sd of [-1, 1]) { bx("trim", .42, 2.6, .34, sd * 1.36, 1.3, .12); bx("trim", .3, 2.5, .2, sd * 1.72, 1.25, .06); bx("trim", .62, .22, .4, sd * 1.36, 2.62, .14); }
+    ext("trim", ring(1.15, 1.58), .34, 0, 2.6, -.04, 0, 20); ext("trim", ring(1.58, 1.9), .22, 0, 2.6, -.04, 0, 20);
+    bx("trim", 4.4, .32, 1.1, 0, -.15, .52); bx("trim", 2.3, .06, TH + .1, 0, .0, -TH / 2);
+    // the leaves stand open, swung in against the reveals; beyond them the dark nave (an inside-out box: nothing to see through)
+    { const lf = new T.Shape(); lf.moveTo(0, 0); lf.lineTo(1.12, 0); lf.lineTo(1.12, 2.6); lf.absarc(0, 2.6, 1.12, 0, Math.PI / 2, false); lf.lineTo(0, 0);
+      for (const sd of [-1, 1]) { const q = ext("wood", lf, .09, 0, 0, 0, 0, 10); q.translate(-1.12, 0, 0); if (sd < 0) q.scale(-1, 1, 1); q.rotateY(sd * -1.62); q.translate(sd * 1.1, 0, -TH - .05);
+        for (const yy of [.5, 1.6, 2.6]) { const s = bx("iron", .04, .08, 1.0, 0, yy, 0); s.translate(0, 0, 0); s.rotateY(0); s.translate(sd * 1.0, 0, -TH - .6); } }
+      bx("darkB", 2.5, 4.2, 6, 0, 2.1, -TH - 2.95); }
+    // oculus: a stone ring with a wheel of eight spokes, the dark church behind it (its glass is gone)
+    ext("trim", ring(.95, 1.25, 0, Math.PI * 2), .3, 0, 8.1, -.1, 0, 24);
+    for (let i = 0; i < 4; i++) bx("trim", 1.9, .09, .12, 0, 8.1, -.2, 0, 0, i * Math.PI / 4);
+    bx("dark", 2, 2, .05, 0, 8.1, -TH + .05);
+    // pilaster strips (lesene) at the corners and between nave and aisle, a moulded cornice up both rakes of the gable
+    for (const x of [-NW + .3, NW - .05, AX - .3]) bx("ash", .6, x > NW + 1 ? AH : WT, .16, x, (x > NW + 1 ? AH : WT) / 2, .08);
+    { const ra = Math.atan2(RG - WT, NW), rl = Math.hypot(NW, RG - WT) + .5; for (const sd of [-1, 1]) bx("trim", rl, .3, .34, sd * NW / 2, (WT + RG) / 2 + .12, .1, 0, 0, -sd * ra);
+      bx("trim", Math.hypot(AX - NW, AJ - AH) + .3, .26, .3, (AX + NW) / 2, (AH + AJ) / 2 + .1, .08, 0, 0, -Math.atan2(AJ - AH, AX - NW)); }
+    // arched corbel-table under the gable rakes (the Lombard band of Tuscan Romanesque fronts)
+    { const ra = Math.atan2(RG - WT, NW); for (let i = 1; i < 9; i++) { const t = i / 9; for (const sd of [-1, 1]) { const x = sd * NW * (1 - t), y = WT + (RG - WT) * t - .55; bx("trim", .14, .34, .18, x, y, .1); } } }
+    // ---- the bell-cote on the apex: a pierced wall, the bell on its headstock, a small gable and an iron cross ----
+    { const bs = new T.Shape(); bs.moveTo(-1.5, RG - 1.6); bs.lineTo(1.5, RG - 1.6); bs.lineTo(1.5, RG + 2.6); bs.lineTo(0, RG + 3.5); bs.lineTo(-1.5, RG + 2.6); bs.lineTo(-1.5, RG - 1.6);
+      const hole = new T.Path(); hole.moveTo(-.68, RG + .2); hole.lineTo(.68, RG + .2); hole.lineTo(.68, RG + 1.5); hole.absarc(0, RG + 1.5, .68, 0, Math.PI, false); hole.lineTo(-.68, RG + .2); bs.holes.push(hole);
+      ext("ash", bs, TH, 0, 0, -TH, 0, 16); ext("trim", ring(.68, .92), .2, 0, RG + 1.5, .02, 0, 14); bx("trim", 3.3, .22, TH + .3, 0, RG + .14, -TH / 2);
+      bx("wood", 1.5, .16, .2, 0, RG + 1.86, -TH / 2);
+      const prof = [[0, 0], [.32, 0], [.34, .05], [.3, .12], [.22, .3], [.2, .52], [.15, .64], [.06, .7], [0, .71]].map(([r, y]) => new T.Vector2(r, y));
+      const bell = new T.LatheGeometry(prof, 18); bell.rotateZ(Math.PI); add("bronze", bell, 0, RG + 1.78, -TH / 2); bx("iron", .05, .3, .05, 0, RG + 1.06, -TH / 2);
+      bx("iron", .08, 1.1, .08, 0, RG + 4.0, -TH / 2); bx("iron", .56, .08, .08, 0, RG + 4.15, -TH / 2); }
+    CH.extBell = { y: RG + 1.78 };
+
+    // ---- the flanks: south nave wall (camera side), north clerestory and the aisle, the east gable ----
+    bx("ash", TH, WT, FL - TH, -NW + TH / 2, WT / 2, -TH - (FL - TH) / 2); bx("ash", TH, WT, FL - TH, NW - TH / 2, WT / 2, -TH - (FL - TH) / 2);
+    bx("ash", TH, AH, FL - 3.4, AX - TH / 2, AH / 2, -TH - (FL - 3.4) / 2); bx("ash", AX - NW, AH, TH, (AX + NW) / 2, AH / 2, -FL + 2.7 + TH / 2);
+    { const es = new T.Shape(); es.moveTo(-NW, 0); es.lineTo(NW, 0); es.lineTo(NW, WT); es.lineTo(0, RG); es.lineTo(-NW, WT); es.lineTo(-NW, 0); ext("ash", es, TH, 0, 0, -FL, 0, 4); }
+    // plinth course all round and string course + corbel table under the south eaves; it runs down into the slope behind
+    bx("trim", NW * 2 + .25, 3.1, .3, 0, -1.0, .1); bx("trim", .25, 3.1, FL, -NW - .1, -1.0, -FL / 2); bx("trim", .25, 3.1, FL - 3.4, AX + .1, -1.0, -(FL - 3.4) / 2);
+    bx("trim", .16, .2, FL, -NW - .07, WT - .32, -FL / 2); bx("trim", .18, .24, FL - 3.4, AX + .08, AH - .3, -(FL - 3.4) / 2);
+    for (let z = -1.2; z > -FL + .6; z -= 1.05) bx("trim", .2, .32, .16, -NW - .1, WT - .62, z);
+    for (const zc of [3.4, 9.8, 16.2, 22.6, 29]) bx("ash", .14, WT - .6, .5, -NW - .06, (WT - .6) / 2, -zc); // shallow buttress strips
+    // the three small round-headed windows of the south wall (the interior's CH.southWin), deep splays, glass gone
+    for (const xi of [5.0, 13.4, 21.6]) { const zc = -(xi + 1.6 + TH);
+      add("dark", new T.ShapeGeometry(arched(.66, 1.25, 6.85), 10), -NW - .012, 0, zc, 0, -Math.PI / 2);
+      ext("trim", ring(.33, .5), .2, 0, 8.1, 0, 0, 10); { const q = GE.trim[GE.trim.length - 1]; q.translate(0, -8.1, 0); q.rotateY(-Math.PI / 2); q.translate(-NW - .02, 8.1, zc); }
+      for (const sd of [-1, 1]) bx("trim", .2, 1.25, .17, -NW - .08, 7.47, zc + sd * .415); bx("trim", .26, .14, 1.1, -NW - .1, 6.8, zc);
+      for (let k = 0; k < 3; k++) bx("glass", .02, .28 + k * .07, .1 + k * .03, -NW - .03, 7.0 + k * .4, zc + (k % 2 ? .24 : -.25), (k - 1) * .5, 0, .4 * (k - 1));
+      add("soot", new T.PlaneGeometry(1.8, 2.8), -NW - .03, 9.1, zc, 0, -Math.PI / 2); }
+    add("soot", new T.PlaneGeometry(4.6, 4.8), 0, 3.4, .03); add("soot", new T.PlaneGeometry(2.6, 2.6), 0, 9.0, .02);
+    // ---- roofs: nave (eaves overhang, ridge of coppi), north aisle lean-to, chancel ----
+    { const ex = NW + .5, y0 = WT - .2, a = Math.atan2(RG + .15 - y0, ex), L = Math.hypot(ex, RG + .15 - y0);
+      for (const sd of [-1, 1]) bx("roof", L, .2, FL + .5, sd * ex / 2, (y0 + RG + .15) / 2, -FL / 2 + .1, 0, 0, -sd * a);
+      add("roof", new T.CylinderGeometry(.18, .18, FL + .5, 8, 1), 0, RG + .26, -FL / 2 + .1, Math.PI / 2);
+      const la = Math.atan2(AJ + .1 - (AH - .2), AX + .45 - NW), ll = Math.hypot(AX + .45 - NW, AJ + .1 - (AH - .2)); bx("roof", ll, .18, FL - 3.0, (AX + .45 + NW) / 2, (AJ + .1 + AH - .2) / 2, -(FL - 3.0) / 2 + .1, 0, 0, -la);
+      // the breach: tiles gone over two bays by the chancel, rafters charred, smoke still rising (W3.fires below)
+      bx("char", L * .55, .24, 4.2, -ex / 2 - .4, (y0 + RG) / 2 - .5, -FL + 6.5, 0, 0, a); for (let i = 0; i < 4; i++) bx("char", L * .7, .16, .18, -ex / 2, (y0 + RG) / 2 + .02, -FL + 4.9 + i * 1.05, 0, 0, a + (i % 2 ? .06 : -.04)); }
+    // chancel and apse (narrower, lower), the apse window the interior's coloured lancet
+    { const CW = 4.0, CHt = 8.0, CL = 2.4, z0 = -FL; bx("ash", CW * 2, CHt, CL, 0, CHt / 2, z0 - CL / 2); bx("trim", CW * 2 + .25, 3.1, CL, 0, -1.0, z0 - CL / 2);
+      const ap = new T.CylinderGeometry(3.6, 3.6, 7.0, 20, 1, false, Math.PI / 2, Math.PI); uvS(ap, 22.6 / TLc, 7 / TLc); add("ash", ap, 0, 3.5, z0 - CL);
+      const apR = new T.ConeGeometry(4.05, 2.3, 20, 1, true, Math.PI / 2, Math.PI); add("roof", apR, 0, 7.0 + 1.1, z0 - CL);
+      const ca = Math.atan2(2.3, CW + .4), cl = Math.hypot(CW + .4, 2.3); for (const sd of [-1, 1]) bx("roof", cl, .18, CL + .4, sd * (CW + .4) / 2, CHt + 1.1, z0 - CL / 2, 0, 0, -sd * ca);
+      add("dark", new T.ShapeGeometry(arched(.4, 1.3, 3.6), 8), 0, 0, z0 - CL - 3.62, 0, Math.PI); }
+    // the torch by the portal: an iron ring on a wall bracket, a pitch-soaked stave in it (its flame is a W3.fires entry)
+    bx("iron", .06, .06, .55, -2.75, 3.15, .3); add("iron", new T.TorusGeometry(.1, .025, 5, 10), -2.75, 3.15, .55, Math.PI / 2); bx("wood", .09, .8, .09, -2.75, 3.2, .55, 0, 0, .12); bx("char", .14, .2, .14, -2.8, 3.55, .55);
+    // ---- merge: one mesh per material ----
+    for (const k in GE) { if (!GE[k].length) continue; const list = GE[k]; let n = 0; for (const q of list) n += q.attributes.position.count;
+      const out = new T.BufferGeometry(); for (const [a, sz] of [["position", 3], ["normal", 3], ["uv", 2]]) { const arr = new Float32Array(n * sz); let off = 0; for (const q of list) { const s = q.attributes[a]; if (s) arr.set(s.array, off); off += q.attributes.position.count * sz; } out.setAttribute(a, new T.BufferAttribute(arr, sz)); }
+      for (const q of list) q.dispose(); out.computeBoundingSphere(); const m = new T.Mesh(out, MX[k]); m.name = "churchExt_" + k; const solid = !/soot|glass|dark/.test(k); m.castShadow = solid; m.receiveShadow = solid || k === "soot"; if (k === "soot" || k === "glass") m.renderOrder = 2; g.add(m); }
+    g.updateMatrixWorld(true);
+    // smoke from the broken windows and the roof breach, a smouldering glow in the breach (game.js updateFires drives them)
+    const wp = (x, y, z) => new T.Vector3(x, y, z).applyMatrix4(g.matrixWorld);
+    if (window.W3 && W3.fires) { for (const xi of [5.0, 13.4]) { const p = wp(-NW - .4, 8.2, -(xi + 2.3)); W3.fires.push({ x: p.x, y: p.y, z: p.z, s: 0, kind: "chimney" }); }
+      const b = wp(-NW * .55, (WT + RG) / 2, -FL + 6.5); W3.fires.push({ x: b.x, y: b.y, z: b.z, s: .5, smoke: 1.2, kind: "fire" }); W3.fires.push({ x: b.x, y: b.y + .5, z: b.z, s: 0, kind: "chimney" });
+      const t = wp(-2.75, 3.55, .55); W3.fires.push({ x: t.x, y: t.y, z: t.z, s: .16, smoke: .2, kind: "fire" }); } // the torch in its iron ring by the portal
+    // keep the village's dressing out of the whole church (world.js adds the level's 20 x 8 m footprint; the apse runs past it)
+    if (window.W3 && W3.foot) { const c = wp(2, 0, -(FL + 6) / 2); W3.foot.push({ x: c.x, z: c.z, c: Math.cos(o.ry), s: Math.sin(o.ry), hw: (AX + NW) / 2 * sc + .6, hd: (FL + 6) / 2 * sc + .6 }); }
+    CH.ext = { g, sc, door: wp(0, 0, 0), front: new T.Vector3(Math.sin(o.ry), 0, Math.cos(o.ry)) };
+    return g;
+  };
+  // the walk out of the door at the head of the road: a short establishing shot of the front, then the game camera takes over
+  CH.extCam = function (want, look, dt) { if (!(CH.exitT > 0) || !CH.ext || G().E.br !== "road") return; CH.exitT -= dt;
+    const k = sstep(0, .9, CH.exitT), D = CH.ext.door, F = CH.ext.front; _eA.set(D.x + F.x * 1.6, D.y + 2.0, D.z + F.z * 1.6); _eB.set(D.x + F.x * 8.5 - F.z * 6.5, D.y + 3.1, D.z + F.z * 8.5 + F.x * 6.5);
+    look.lerp(_eA, k); want.lerp(_eB, k); };
+  const _eA = new T.Vector3(), _eB = new T.Vector3();
   // debug: STORY/CHURCH entry points (see V3DBG usage in the report)
   CH.debug = function (stage) { for (const c of ST().scripts) c.done = 1; const d = G().dlg; if (d) { d.lines = [["", "… … …"]]; d.i = 0; d.n = 9; d.cb = null; } ST().hold = null; ST().prompt = null; CH.faceT = null; CH.holdHand = 0; CH.begin(stage); };
 })();

@@ -57,6 +57,7 @@ func _ready() -> void:
 	cam.set_meta("ortho_size", 7.5)   # tight interior (bc-style-research 3.5)
 	_build_ui()
 	_build_people()
+	_prewarm()   # v0.5: spearmen, FX, weapons compiled behind the load veil
 	u_min = 0.6
 	u_max = LEN - 2.2
 	set_audio_space("church")
@@ -878,6 +879,18 @@ func _pray_then_bell() -> void:
 	Music.request("fight", "ambush")
 	Game.show_toast(Devices.hint("{guard} raise your buckler. Just before a blow lands: deflect. Red flash: roll away."), 5.0)
 	_spawn_thieves()
+
+
+func _prewarm_kinds() -> Array:
+	return ["spearman"]
+
+
+func _prewarm_extras(_holder: Node3D) -> void:
+	pass
+
+
+func _stage_all() -> void:
+	pass   # the church has no rail encounters to stage
 
 
 func _spawn_thieves() -> void:

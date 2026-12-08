@@ -613,16 +613,30 @@
 
 
   // in-world signposts at every fork: the way on is read from the world, never from a prompt
+  // [world r5] pointed arms (one shared shape) that really point down their way (the old boxes were turned 180 deg and
+  // centred, so they read as plain planks), and a second post just past every JOIN pointing back up both ways, so a
+  // player walking the level backwards reads the split too. Unlettered: peasants of 1300 read a painted mark, not a word.
+  let ARMG = null;
+  function armGeo() { if (ARMG) return ARMG; const sh = new T.Shape(); sh.moveTo(0, -.15); sh.lineTo(1.02, -.15); sh.lineTo(1.24, 0); sh.lineTo(1.02, .15); sh.lineTo(0, .15); sh.closePath();
+    ARMG = new T.ExtrudeGeometry(sh, { depth: .06, bevelEnabled: false }); ARMG.translate(0, 0, -.03); return ARMG; }
+  function signAt(x, z, targets, lamp) { const y = groundH(x, z);
+    putMesh(new T.BoxGeometry(.16, 2.6, .16), W3.woodMat, new T.Matrix4().makeTranslation(x, y + 1.3, z));
+    putMesh(G.cone, W3.woodMat, MX(x, y + 2.68, z, 0, .16, .16, .16));
+    targets.forEach((p2, k) => { const ang = Math.atan2(p2[0] - x, p2[2] - z);
+      const M = new T.Matrix4().compose(new T.Vector3(x, y + 2.1 - k * .42, z), new T.Quaternion().setFromAxisAngle(UP, ang - Math.PI / 2), new T.Vector3(1, 1, 1)).multiply(new T.Matrix4().makeTranslation(.06, 0, 0));
+      putMesh(armGeo(), k ? W3.signMat2 || W3.signMat : W3.signMat, M); });
+    if (lamp) W3.fires.push({ x, y: y + 2.95, z, s: .1, kind: "lamp" });
+    W3.foot.push({ x, z, c: 1, s: 0, hw: .3, hd: .3 }); }
+  function signJoin(id) { // just past a join, on the far side: arms point back up each incoming way
+    const b = W3.BR[id]; if (!b || !b.join || !b.prev || b.prev.length < 2) return; const s = Math.min(16, b.len * .3), q = at(b, s, [0, 0, 0]), t = tan(b, s), nx = -t[1], nz = t[0]; // s 16: clear of the wayside cross that greets each join
+    const x = q[0] - nx * 2.6, z = q[2] - nz * 2.6; if (!free(x, z, .2, 1, 2.0)) return;
+    signAt(x, z, b.prev.filter((p) => p !== id).map((p) => { const pb = W3.BR[p]; return at(pb, Math.max(0, pb.len - Math.min(14, pb.len * .5)), [0, 0, 0]); }), !b.loop); W3.joinSign = (W3.joinSign || 0) + 1; }
   function signpost(id) {
     const b = W3.BR[id]; if (!b.alt) return; const s = b.len - 9, q = at(b, s, [0, 0, 0]), t = tan(b, s), nx = -t[1], nz = t[0];
     const x = q[0] - nx * 2.6, z = q[2] - nz * 2.6, y = groundH(x, z);
-    putMesh(new T.BoxGeometry(.16, 2.6, .16), W3.woodMat, new T.Matrix4().makeTranslation(x, y + 1.3, z));
-    const other = b.next.find((n) => n !== b.alt.id); const ways = [[b.alt.id, b.alt.side], [other, -b.alt.side]];
-    ways.forEach(([nid, side], k) => { const nb = W3.BR[nid]; const p2 = at(nb, Math.min(14, nb.len * .5), [0, 0, 0]); const ang = Math.atan2(p2[0] - x, p2[2] - z);
-      const M = new T.Matrix4().compose(new T.Vector3(x, y + 2.1 - k * .42, z), new T.Quaternion().setFromAxisAngle(UP, ang + Math.PI / 2), new T.Vector3(1, 1, 1)).multiply(new T.Matrix4().makeTranslation(.55, 0, 0));
-      putMesh(new T.BoxGeometry(1.25, .3, .06), W3.signMat, M); });
+    const other = b.next.find((n) => n !== b.alt.id);
+    signAt(x, z, [b.alt.id, other].map((nid) => { const nb = W3.BR[nid]; return at(nb, Math.min(14, nb.len * .5), [0, 0, 0]); }), !b.loop);
     if (b.loop) return;
-    W3.fires.push({ x, y: y + 2.7, z, s: .1, kind: "lamp" });
     // a lantern on a post marks the mouth of the side way (on its far edge, never between path and camera), so the split reads from a distance
     const ab = W3.BR[b.alt.id], aq = at(ab, 7, [0, 0, 0]), at2 = tan(ab, 7), e0 = at(b, b.len, [0, 0, 0]), en = tan(b, b.len - 1);
     let sg = 1; { const tx = aq[0] + at2[1] * 3.2, tz = aq[2] - at2[0] * 3.2; if ((tx - e0[0]) * -en[1] + (tz - e0[2]) * en[0] > 0) sg = -1; } // the side away from the camera
@@ -700,8 +714,9 @@
 
   // ---------- level dressing ----------
   function dress() {
-    W3.woodMat = new T.MeshLambertMaterial({ color: 0x4a3626 }); W3.signMat = new T.MeshLambertMaterial({ color: 0x7a5a38 });
+    W3.woodMat = new T.MeshLambertMaterial({ color: 0x4a3626 }); W3.signMat = new T.MeshLambertMaterial({ color: 0x7a5a38 }); W3.signMat2 = new T.MeshLambertMaterial({ color: 0x9a7a4a });
     for (const b of W3.list) if (b.alt && b.alt.id !== b.id) signpost(b.id); // every fork of the level gets its signpost + lanterns
+    for (const b of W3.list) if (b.join) signJoin(b.id); // [world r5] and every join a post pointing back up both ways
     const N = (x, z) => nearest(x, z);
     const row = [[8, 4, 2, 0], [20, 4, 2, 1], [32, 3, 3, 0], [45, 4, 2, 1], [58, 3, 2, 0], [70, 4, 2, 1]];
     for (const [x, w, fl, burn] of row) house(x, -11, 0, 1, w, 4, fl, { burn, tag: "row" + x });
@@ -718,7 +733,7 @@
     put("Prop_Wagon", 26, null, -4.2, Math.PI / 2 + .2, 1, { dark: .5 }); W3.fires.push({ x: 26, y: 1.3, z: -4.2, s: .9, kind: "fire", smoke: .8, light: 1 });
     put("Prop_Wagon", 78, null, -21.4, 1.4, 1); // beside the road, not on it (Elias walks a line: anything on the strip is walked through)
     for (let i = 0; i < 14; i++) { const x = 6 + rnd() * 84; put(["Barrel", "Crate_Wooden", "Bucket_Wooden_1", "Bag", "Pot_1", "Vase_2"][i % 6], x, null, -4 - rnd() * 1.5, rnd() * 6); }
-    for (let i = 0; i < 8; i++) { const x = 63 + rnd() * 30, z = -30 - rnd(), r = rnd() * 6; if (free(x, z, .5, 1, 2.6)) put(["Bench", "Barrel_Apples", "Stool", "Chair_1"][i % 4], x, null, z, r); } // never on a path (the orchard way starts here)
+    for (let i = 0; i < 8; i++) { const x = 63 + rnd() * 30, z = -21.8 + rnd() * .8, r = rnd() * 6; if (free(x, z, .5, 1, 2.6)) put(["Bench", "Barrel_Apples", "Stool", "Chair_1"][i % 4], x, null, z, r); } // never on a path (the orchard way starts here); [world r5] on the FAR side of the road's back stretch (they stood at z -30, between the camera and Elias)
     /* the wayside-cross checkpoint (game.js buildShrine) stands here now */ put("CandleStick_Stand", 6.2, null, -3.4); W3.fires.push({ x: 6.2, y: groundH(6.2, -3.4) + 1.35, z: -3.4, s: .1, kind: "candle" });
     for (let x = 28; x <= 44; x += 5.5) for (let z = -42; z >= -84; z -= 6) { const xx = x + (rnd() - .5) * 2, zz = z + (rnd() - .5) * 2; if (free(xx, zz, 1.5, 7)) put(["CommonTree_1", "CommonTree_2", "CommonTree_5"][Math.floor(rnd() * 3)], xx, null, zz, rnd() * 6, .65 + rnd() * .2, { sway: 1.2 }); }
     for (let z = -40; z > -84; z -= 2.1) put("Prop_WoodenFence_Extension1", 45.6, null, z, Math.PI / 2);
@@ -751,7 +766,35 @@
       W3.scorch.push([cx, cz, 16]);
     }
     dress2();
-    { const x = -4, z = -376; cross(x, z, 5.5, null, 1.15); cross(x - 4, z + 2, 4, null, .9); cross(x + 4, z + 2, 4, null, .9); }
+    // [world r5] the summit: ONE cross, not three. Calvary groups of three crosses (and the Sacri Monti) are 15th-16th c.;
+    // a Tuscan hilltop of 1300 carried a single cross (docs/church-accuracy.md #7). It is the CRUCIFIX module's wayside cross
+    // (accurate Christus patiens, titulus, three nails), tall, unroofed, on its stepped stone base, turned to the climbing path
+    // so Elias kneels before Christ at dawn. Plain stones are heaped round the base, as on hill crosses; two votive candles.
+    { const b = W3.BR.calvary, e = b ? at(b, b.len, [0, 0, 0]) : [-6, 0, -372], f = b ? at(b, Math.max(0, b.len - 14), [0, 0, 0]) : [-10, 0, -366];
+      const x = e[0] + 2 * (e[0] - f[0]) / 14 * 2.1, z = e[2] + 2 * (e[2] - f[2]) / 14 * 2.1, y = groundH(x, z);
+      // faces the game camera (camera side = +normal), turned a little toward the climbing path: the beam and the corpus read square-on
+      const tl = Math.hypot(e[0] - f[0], e[2] - f[2]) || 1, tx = (e[0] - f[0]) / tl, tz = (e[2] - f[2]) / tl, ry = Math.atan2(-tz * 10 - tx * 5, tx * 10 - tz * 5);
+      if (window.CRUCIFIX && CRUCIFIX.wayside) { const g = CRUCIFIX.wayside({ h: 5.2, kind: "wood", roof: false }); g.position.set(x, y - .05, z); g.rotation.y = ry; g.name = "calvary-cross"; W3.calvaryCross = g; W3.pendingAdd = (W3.pendingAdd || []).concat([g]); }
+      else cross(x, z, 5.5, null, 1.15);
+      const st = propMats(); for (let i = 0; i < 9; i++) { const a = i / 9 * 6.283 + rnd() * .4, r = .75 + rnd() * .25; putMesh(G.box, st.stone, MX(x + Math.cos(a) * r, y + .08, z + Math.sin(a) * r, rnd() * 3, .22 + rnd() * .12, .16 + rnd() * .08, .2 + rnd() * .1)); }
+      for (const k of [-1, 1]) { const cx = x + Math.cos(ry) * .55 * k + Math.sin(ry) * .7, cz = z - Math.sin(ry) * .55 * k + Math.cos(ry) * .7; put("CandleStick_Stand", cx, null, cz, ry, .7); W3.fires.push({ x: cx, y: groundH(cx, cz) + .95, z: cz, s: .08, kind: "candle" }); }
+      W3.foot.push({ x, z, c: Math.cos(ry), s: Math.sin(ry), hw: .9, hd: .9 }); }
+    // [world r5] hidden fork rewards (LEVEL.secrets): a nook on the far verge of a side way, half screened by a dry-stone wall
+    // with a gap; breakables.js hangs the lit lantern in the gap (strike it: the reward spills onto the path).
+    for (const q of (window.LEVEL && LEVEL.secrets) || []) { const b = W3.BR[q.br]; if (!b) continue;
+      const p0 = at(b, q.s, [0, 0, 0]), t = tan(b, q.s), nx = -t[1], nz = t[0], lat = q.lat != null ? q.lat : -2;
+      const P = (s2, l2) => { const pp = at(b, q.s + s2, [0, 0, 0]); return [pp[0] + nx * l2, pp[2] + nz * l2]; };
+      const ry = Math.atan2(nx * Math.sign(-lat), nz * Math.sign(-lat)), m = propMats();
+      const [hx, hz] = P(0, lat - 1.3);
+      if (q.kind === "shrine") W3.shrine(hx, hz, ry);
+      else { const y = groundH(hx, hz); // hermit's cache: a rock overhang, a bench, a sack-barrel, a candle burning on a stone
+        for (let i = 0; i < 6; i++) { const [rx, rz] = P(-1.4 + i * .56 + rnd() * .2, lat - 1.6 - rnd() * .6); putMesh(G.box, m.dstone, MX(rx, groundH(rx, rz) + .35, rz, rnd() * 3, .6 + rnd() * .5, .7 + rnd() * .9, .5 + rnd() * .4, (rnd() - .5) * .3, (rnd() - .5) * .3)); }
+        putMesh(G.box, m.dstone, MX(hx, y + 1.75, hz, ry, 2.6, .35, 1.3, .12, 0));
+        { const [bx, bz] = P(-.7, lat - .7); put("Bench", bx, null, bz, ry + Math.PI / 2, .8); } { const [bx, bz] = P(.8, lat - .9); put("Barrel_Apples", bx, null, bz, ry, .85); }
+        { const [cx, cz] = P(.15, lat - 1.05); putMesh(G.box, m.stone, MX(cx, groundH(cx, cz) + .25, cz, ry, .4, .5, .4)); W3.fires.push({ x: cx, y: groundH(cx, cz) + .62, z: cz, s: .08, kind: "candle" }); }
+        W3.foot.push({ x: hx, z: hz, c: Math.cos(ry), s: Math.sin(ry), hw: 1.5, hd: .9 }); }
+      for (const sg of [-1, 1]) for (let i = 0; i < 3; i++) { const [wx, wz] = P(sg * (1.2 + i * .9), lat + .1); putMesh(G.box, m.dstone, MX(wx, groundH(wx, wz) + .3, wz, ry + (rnd() - .5) * .15, .95, .6 + rnd() * .15, .45)); }
+    }
       for (let i = 0, nT = Math.round(1800 * PROPK("trees")); i < nT; i++) { const x = TB_rand("x"), z = TB_rand("z"), q = N(x, z); if (q.d < 22) continue;
       const ridge = x < -20 && z < -170 && z > -320;
       if (q.d < 38) { if (rnd() < .45 && free(x, z, 2.5, 10, 4)) put(ridge ? ["DeadTree_1", "DeadTree_2", "DeadTree_3"][i % 3] : ["Pine_1", "Pine_2", "Pine_3", "CommonTree_3", "CommonTree_4"][i % 5], x, null, z, rnd() * 6, .9 + rnd() * .6, { dark: .8, sway: ridge ? .5 : 1 }); }
@@ -799,7 +842,32 @@
     placeChurch(scene); // [world] before the dresser, so nothing is scattered inside it
     { const L = window.LEVEL, dz = W3.dressers[(L && (L.dresser || L.id)) || "act1"]; if (dz) dz(); else { W3.woodMat = new T.MeshLambertMaterial({ color: 0x4a3626 }); W3.signMat = new T.MeshLambertMaterial({ color: 0x7a5a38 }); for (const b of W3.list) if (b.alt && b.alt.id !== b.id) signpost(b.id); } }
     buildTerrain(scene); buildPathStrips(scene); buildSky(scene); flush(scene);
+    for (const g of W3.pendingAdd || []) scene.add(g); W3.pendingAdd = []; // [world r5] module-built set pieces (the calvary crucifix)
   };
   function buildTerrainHeights() { const s = W3.scorch; W3.scorch = []; const fake = { add() {} }; buildTerrain({ add() {} }); W3.scorch = s; }
+  // [world r5] first-sight freeze fix (the "ring stall"): R.compile alone left 40+ programs (shadow-depth variants, PBR
+  // programs compiled with the wrong light count because hidden groups' lights were switched on) plus ~100 textures and
+  // ~300 merged geometries to be built the first time each part of the valley came into view: 1-4 s hitches on the road,
+  // the ring and the gate. One real frame at load with every mesh drawn (no frustum culling, all chunks shown) but the
+  // lights in their gameplay state builds all of it behind the loading screen.
+  W3.warm = function (R, scene, cam) {
+    const lights = [], hid = [], fc = [];
+    scene.traverse((o) => { if (!o.isLight) return; let v = true; for (let p = o; p; p = p.parent) if (!p.visible) { v = false; break; } if (!v && o.visible) lights.push(o); });
+    for (const l of lights) l.visible = false;
+    scene.traverse((o) => { if (!o.visible && !o.isLight) { hid.push(o); o.visible = true; } if ((o.isMesh || o.isPoints || o.isLine || o.isSprite) && o.frustumCulled) { fc.push(o); o.frustumCulled = false; } });
+    const sz = R.getSize(new T.Vector2());
+    try { R.setScissorTest(true); R.setScissor(0, 0, 8, 8); R.render(scene, cam); } catch (e) { console.warn("warm", e); }
+    finally { R.setScissorTest(false); R.setScissor(0, 0, sz.x, sz.y); for (const o of hid) o.visible = false; for (const o of fc) o.frustumCulled = true; for (const l of lights) l.visible = true; }
+    // textures whose images were still downloading (or whose materials were swapped in later) at that frame, ~90 PBR
+    // maps, would upload on first sight instead (the 1 s hitch at road s~120): upload them as soon as they exist, a few
+    // per tick, while the title shows. Re-scans the scene each tick because PBR sets swap their maps in asynchronously.
+    let tries = 0, idle = 0;
+    const tick = () => { let n = 0, pend = 0; const seen = new Set(), t0 = performance.now();
+      scene.traverse((o) => { const ms = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : []; for (const m of ms) for (const k in m) { const t = m[k]; if (!t || !t.isTexture || seen.has(t)) continue; seen.add(t);
+        if (R.properties.get(t).__webglTexture) continue; const im = t.image; pend++;
+        if ((n < 2 || performance.now() - t0 < 40) && im && im.complete !== false && (im.width || im.data)) { try { R.initTexture(t); } catch (e) {} n++; } } });
+      idle = pend ? 0 : idle + 1; if (++tries < 300 && idle < 8) setTimeout(tick, 100); };
+    tick();
+  };
   window.W3 = W3;
 })();

@@ -1,13 +1,15 @@
 # FIX v0.5: status checklist (live; updated as work lands)
 
 Shots root: `C:/Users/Jared King/AppData/Local/hermes/cache/scratch/` (abbreviated `S/`).
-Repo is uncommitted (no commits by FIX). Visible Godot runs now use `--fullscreen` (Jared, latest): screenshots are at the screen size. This supersedes the brief's off-screen rule. Power at last check: **on battery, 43 %**. Perf must be measured on AC.
+Lead checkpoint: `1f845c2`; additional uncommitted work remains (no commits by this recovery helper). Visible Godot runs use `--fullscreen`; headless stays headless. Recovery snapshot **2026-12-08 08:37:34 CST: AC Online, 80%, no Godot/Blender processes**. Another child owns the heavy slot: no engine, test, export or perf run this round. Historical power readings below are not current state.
+
+**Recovery authority:** `docs/FIX-V05-RECOVERY.md` records inspected source hashes, prior transcript evidence, remaining diagnostic defects and the next exact verification command. Shader warm-up is PARTIAL; cloth symmetry OPEN; latest completed Medium walk **16.74 / 20.51 ms avg/p95** is not target verification; export/ZIP are STALE. All historical DONE/test entries below apply to their cited snapshots, not automatically to the current tree.
 
 Legend: DONE (with evidence) · PARTIAL · NOT STARTED
 
 ## A. Ortho camera decision
-- PARTIAL: ortho is **ON by default**. Code: `scripts/camera/side_on_frame.gd`.
-  - `ORTHO := true`; `ORTHO_SIZE 9.0` gives Elias ~19 % of frame height. The church uses size 7.5.
+- PARTIAL: ortho experiment exists but is **OFF by default**. Current code: `scripts/camera/side_on_frame.gd`, `ORTHO := false`; opt in with `proj=ortho`.
+  - Experimental size is 9.0 (church metadata 7.5); intended hero framing was ~19%, but the r6 drawn-model result below failed that goal.
   - `proj=persp` reverts to perspective.
   - The eye is pulled back to 70 m along the same view line, so the parallel rays clear the ground.
 - DONE (prototype): hybrid backdrop, `scripts/camera/ortho_backdrop.gd` (new).
@@ -101,14 +103,13 @@ Legend: DONE (with evidence) · PARTIAL · NOT STARTED
 - DONE: `data/moods/moods.json`: church_dawn_mass, church_prayer, church_attack, town_peace, town_attack, combat, demon, boss_corrado, boss_corrado_wounded, gate_beam, grace, night.
 - DONE: `scripts/world/mood_director.gd`, which blends layers base < combat < boss < beat plus hurt.
 - DONE: `shaders/style/mood_grade.gdshader`, which gives coloured shadows.
-- DONE: SMAA is set (`screen_space_aa=2` in project.godot).
-- DONE: `settings.gd` uses FXAA on the lowest quality preset and SMAA otherwise.
+- DONE in source: project AA setting is SMAA, but runtime `settings.gd:84` overrides by preset: **FXAA on Medium/Low; SMAA on High/Ultra**. The old “SMAA otherwise” statement was superseded by the perf pass.
 - NOT STARTED:
   - additive light-shaft quads;
   - dithered cut-away circle;
   - half-resolution planar reflection;
-  - thinner tinted outlines;
-  - shader warm-up.
+- DONE in source / historical capture: thinner palette-tinted outline handoff applied; see PERF §1 evidence below.
+- PARTIAL: shader warm-up and loading veil now implemented for town/church; prior probes completed, but cold-start hitch coverage, paint/input barriers and post-title gameplay are not verified. See recovery report; this is no longer NOT STARTED.
 
 ## PERF round (v0.5 perf pass, 2026-12-08, lead checkpoint cb3a4c0)
 Power check: `S/fix/v05/power.py` (GetSystemPowerStatus; 2 = AC). PowerShell CIM calls are blocked in this context.
@@ -153,7 +154,7 @@ More findings (AC, Medium, 1080p fullscreen, scale 0.77):
   - Verified with `cast_capture ink=handoff` vs the in-game path on Mira: 0.07 % of pixels differ by >16/255 (`S/fix/v05/ink/mira_cmp.png`).
   - **Perf cost:** +0.4–0.8 ms GPU, +150 k prims (`bench_ink.txt`).
 - §2: the drawn look is now albedo-only. `dye_elias` and `_strong_rim` are skipped when `DrawnLook.enabled()`. `Game.key_dir_screen` is set per level: church (−0.6, 0.8), town (0.7, 0.7).
-- §3 MercyCloth spring bones: **DONE** (`assets/characters/mercy_cloth.gd`, rewritten; previous version backed up in scratch).
+- §3 MercyCloth spring bones: **PARTIAL** (implementation present; symmetry and AC budget acceptance remain open). `assets/characters/mercy_cloth.gd` also retains startup-reset/dev-flag changes from the interrupted investigation; not a verified fix.
   - **Presets per kind:** cape/cloak, veil/coif/hood, hair, strap, mail, robe.
   - **Collision:** the json capsules plus a ground plane re-placed each physics tick.
   - **Facing flip:** resets the simulator.
@@ -161,14 +162,15 @@ More findings (AC, Medium, 1080p fullscreen, scale 0.77):
   - **Optional `held_15hz`:** cape and hair publish every 4th frame.
   - Sets the `spring_cloth` meta so DRAW's shader sway steps aside.
   - Deviation: it uses the idle modifier callback rather than PROCESS_PHYSICS, because that mode is per skeleton and would move FootIK and AnimLayer onto physics ticks.
-  - **Auto-attach:** `CharacterModel.setup` attaches it for any GLB with a sibling `<name>_cloth.json`. Today only `elias_bc` has chains, and no in-game character loads `elias_bc.glb` yet, so it is **inert in the current build** until DRAW's swap.
-  - **`tests/test_cloth.gd`: 5 tests / 16 asserts, 0 failed.**
+  - **Auto-attach:** `CharacterModel.setup` defers attachment for a sibling `<name>_cloth.json`; the wrapper rejects rigs without matching bones. Current JSON files include Mira and Elias BC. Player spawn still uses `elias/elias_modular.glb`, so Elias BC cloth is **not wired into the live player**. A blanket claim that all cloth is inert is not established without checking the current Mira rig.
+  - **Historical `tests/test_cloth.gd`: 5 tests / 16 asserts, 0 failed; NOT a symmetry acceptance result.**
     - 9 chains, 8 capsules and the plane are built.
     - No NaN poses; worst stretch 1.000× (limit 1.2×) over run, turn, jump, attack, guard and kneel.
     - 2 resets on 2 flips.
     - 15 Hz hold: 10 publishes in 40 frames.
     - Cost 0.09–0.22 ms per character (budget 0.25). Measured on battery, so this needs an AC re-check.
-  - **OPEN:** mirrored left/right runs already differ by about 10 cm before the first turn, and match within 3 cm on only 67–82 % of frames. The cause is not found. Bounded at 15 cm pre-turn; the frame fraction is logged, not asserted.
+  - **OPEN:** older logs show ~10 cm in the purported pre-turn window and 67–82% of frames within 3 cm. Recovered same-facing control completed at 100%/0.000 m. Later startup-reset run improved the early metric to 0.0247 m but still had 0.677 m worst divergence and only 86.5% within 3 cm. No cause is proven.
+  - **Measurement caveat:** “pre-turn” currently means first 125 process samples, not the full labeled phase; distance is folded-tip centroid error, not per-chain maximum. The pre-existing 15 cm assertion and all tolerances are unchanged. Static dev flags survive fixture teardown. See recovery report before the next experiment.
 
 ### The real cost: FootIK in GDScript (combat)
 `scripts/debug/combat_bench.gd`: piazza fight, 3 enemies + Elias, Medium, 1080p fullscreen, scale 0.77.
@@ -206,12 +208,9 @@ Combat bench after the change: FootIK 2.2 ms (48 rays/frame), frame avg 17.5–1
 
 **Dynamic resolution is now opt-in (`dynres` arg).** The walk12 hitches of 0.3–1.7 s at u≈146 came from the scale flapping between 0.65 and 0.77: GPU time sits right at `DYNRES_HIGH_MS`, and every scale change reallocates the render buffers.
 
-Next: re-measure Medium and Low with dynres off. This is **blocked while on battery**: power went to BatteryStatus 1 (92 %) at that point.
+Next: re-measure Medium and Low with dynres off, three AC runs at shipping settings. This was historically blocked by BatteryStatus 1 (92%); current recovery snapshot is Online, but the heavy slot is reserved for another child. **Not run in this recovery.**
 
-## Window policy (Jared, latest)
 Other changes: glow upscale is set to linear (project setting) for the minor tonemap saving.
-
-## Window policy (Jared, latest)
 
 ## Window policy (Jared, latest)
 Every visible run (captures, autotests, walkthroughs, the exported game) is launched with `--fullscreen`, and screenshots come out at the **screen size, 1920×1080**. Headless runs stay headless. The shipped default window mode is unchanged.
@@ -219,14 +218,15 @@ Every visible run (captures, autotests, walkthroughs, the exported game) is laun
 
 ## G. Jitter, asymmetry, prayer, buckler
 - DONE earlier: `test_combat_jitter` and `test_run_symmetry` pass (v0.5 round). Prayer IK and upright kneel are in.
-- OPEN: buckler clipping check; warm-up and loading screen.
+- OPEN: buckler clipping and current exported animation/prayer audit. Warm-up/loading is PARTIAL, not unstarted; see F and recovery report. The cloth mock is not evidence that cloth caused the live run-speed/jitter symptom.
 
 ## H. Suite, export, verification
-- DONE: full suite (`--fullscreen`, visible): **RESULT 97 tests, 0 failed, 2099 asserts, 1016.8 s**. Log: `S/fix/v05/suite2.txt`.
+**Historical checkpoint evidence only — existing export/ZIP are STALE. No final suite/export/walkthrough was run during recovery.**
+- DONE (historical): full suite (`--fullscreen`, visible): **RESULT 97 tests, 0 failed, 2099 asserts, 1016.8 s**. Log: `S/fix/v05/suite2.txt`.
   - It includes `test_corrado_turn`, `test_hud_faces`, `test_buckler`, `test_dialogue`, `test_church_prologue`, `test_combat_jitter` and `test_run_symmetry`.
   - Caveat: the end-card edit landed while the suite was already running.
-- DONE: export: `godot/builds/windows/MERCY.exe` + `MERCY.pck` (`S/fix/v05/export6.log`, exit 0).
-- DONE: package: `godot/builds/MERCY-windows-v0.5.zip` (overwritten).
+- DONE (historical; STALE): export: `godot/builds/windows/MERCY.exe` + `MERCY.pck` (`S/fix/v05/export6.log`, exit 0).
+- DONE (historical; STALE): package: `godot/builds/MERCY-windows-v0.5.zip` (overwritten).
   - 720,856,265 B; SHA256 `03817d6ce3f9a60e8a718d7738308bb82c5f84810d8e46da81214d2a9257e983`; ZIP_TEST OK.
   - exe SHA `8f8ac7f3…`, pck SHA `f4d92057…`.
   - The README was updated for 1295, the vigil, Corrado and AA.
@@ -238,9 +238,9 @@ Every visible run (captures, autotests, walkthroughs, the exported game) is laun
 - **FAIL, perf** (on AC at 35 %, fullscreen 1920×1080, scale 0.77): avg **21.77 ms**, p50 18.35, p95 **37.16**, p99 63.9. Average rgpu is **14.9 ms**.
   - It misses the 16.6 / 18 ms targets and the ~11 ms GPU goal.
   - This was measured at 1080p, not the spec's 1600×900, because Jared asked for fullscreen windows; it is still likely over budget.
-  - Not yet profiled: the cost of moods, HUD faces and drawn Elias, and the change from FXAA to SMAA (`project.godot` went from screen_space_aa=1 to 2).
+  - This is the older exported walk8 baseline; subsequent source perf profiling and preset changes are recorded above. Do not substitute either this old export or a source-only pass for final exported perf acceptance.
 - NOT STARTED for v0.5-final:
-  - full suite (`suite1.txt` was before the redesign);
+  - full suite on the final frozen tree (`suite2.txt` is historical and predates the latest warm-up/cloth/art edits);
   - export;
   - exported walkthrough;
   - unzipped smoke test;
