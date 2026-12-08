@@ -1,0 +1,12 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+  ok   test_ui_presentation.gd::test_portrait_prefers_illustrated_set_over_legacy_expression (36)
+  ok   test_ui_presentation.gd::test_live_hud_builds_tutorial_and_area (3)
+  ok   test_ui_presentation.gd::test_polygon_sanitizer_zero_reveal_and_duplicates (3)
+  ok   test_ui_presentation.gd::test_prompt_maps_all_live_devices (33)
+  ok   test_ui_presentation.gd::test_damage_drain_then_heal (4)
+  ok   test_ui_presentation.gd::test_dialogue_skip_requires_second_advance (6)
+  ok   test_ui_presentation.gd::test_dialogue_motes_hidden_after_every_close (9)
+  ok   test_ui_presentation.gd::test_dialogue_punctuation_pauses (4)
+  ok   test_ui_presentation.gd::test_menu_contract_and_tabs (7)
+RESULT 9 tests, 0 failed, 105 asserts, 5.6 s

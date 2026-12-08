@@ -1,0 +1,13 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+  ok   test_hud_faces.gd::test_hud_tier_from_hp_thresholds (17)
+  ok   test_hud_faces.gd::test_hud_ouch_flashes_on_damage_then_returns (14)
+  ok   test_hud_faces.gd::test_hud_path_switch_picks_folder (21)
+  ok   test_hud_faces.gd::test_hud_hp_signal_selects_face_immediately (3)
+  ok   test_hud_faces.gd::test_hud_repeated_damage_restarts_flash (2)
+  ok   test_hud_faces.gd::test_hud_age_folder_defaults_to_young (1)
+  ok   test_hud_faces.gd::test_hud_production_matrix_complete (64)
+  ok   test_hud_faces.gd::test_hud_fixture_matrix_complete (64)
+  ok   test_hud_faces.gd::test_hud_missing_image_fallback (16)
+  ok   test_hud_faces.gd::test_dialogue_portrait_respects_look (3)
+RESULT 10 tests, 0 failed, 205 asserts, 0.5 s

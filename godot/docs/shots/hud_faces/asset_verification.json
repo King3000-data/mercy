@@ -1,0 +1,327 @@
+{
+  "expected": 32,
+  "present": 32,
+  "valid": 32,
+  "files": [
+    {
+      "path": "C:\\Projects\\Personal\\Games\\mercy\\godot\\assets\\portraits\\elias\\hud\\young\\light\\healthy.png",
+      "present": true,
+      "valid": true,
+      "size": [
+        256,
+        256
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "path": "C:\\Projects\\Personal\\Games\\mercy\\godot\\assets\\portraits\\elias\\hud\\young\\light\\healthy_ouch.png",
+      "present": true,
+      "valid": true,
+      "size": [
+        256,
+        256
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "path": "C:\\Projects\\Personal\\Games\\mercy\\godot\\assets\\portraits\\elias\\hud\\young\\light\\strained.png",
+      "present": true,
+      "valid": true,
+      "size": [
+        256,
+        256
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "path": "C:\\Projects\\Personal\\Games\\mercy\\godot\\assets\\portraits\\elias\\hud\\young\\light\\strained_ouch.png",
+      "present": true,
+      "valid": true,
+      "size": [
+        256,
+        256
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "path": "C:\\Projects\\Personal\\Games\\mercy\\godot\\assets\\portraits\\elias\\hud\\young\\light\\distressed.png",
+      "present": true,
+      "valid": true,
+      "size": [
+        256,
+        256
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "path": "C:\\Projects\\Personal\\Games\\mercy\\godot\\assets\\portraits\\elias\\hud\\young\\light\\distressed_ouch.png",
+      "present": true,
+      "valid": true,
+      "size": [
+        256,
+        256
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "path": "C:\\Projects\\Personal\\Games\\mercy\\godot\\assets\\portraits\\elias\\hud\\young\\light\\critical.png",
+      "present": true,
+      "valid": true,
+      "size": [
+        256,
+        256
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "path": "C:\\Projects\\Personal\\Games\\mercy\\godot\\assets\\portraits\\elias\\hud\\young\\light\\critical_ouch.png",
+      "present": true,
+      "valid": true,
+      "size": [
+        256,
+        256
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "path": "C:\\Projects\\Personal\\Games\\mercy\\godot\\assets\\portraits\\elias\\hud\\young\\neutral\\healthy.png",
+      "present": true,
+      "valid": true,
+      "size": [
+        256,
+        256
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "path": "C:\\Projects\\Personal\\Games\\mercy\\godot\\assets\\portraits\\elias\\hud\\young\\neutral\\healthy_ouch.png",
+      "present": true,
+      "valid": true,
+      "size": [
+        256,
+        256
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "path": "C:\\Projects\\Personal\\Games\\mercy\\godot\\assets\\portraits\\elias\\hud\\young\\neutral\\strained.png",
+      "present": true,
+      "valid": true,
+      "size": [
+        256,
+        256
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "path": "C:\\Projects\\Personal\\Games\\mercy\\godot\\assets\\portraits\\elias\\hud\\young\\neutral\\strained_ouch.png",
+      "present": true,
+      "valid": true,
+      "size": [
+        256,
+        256
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "path": "C:\\Projects\\Personal\\Games\\mercy\\godot\\assets\\portraits\\elias\\hud\\young\\neutral\\distressed.png",
+      "present": true,
+      "valid": true,
+      "size": [
+        256,
+        256
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "path": "C:\\Projects\\Personal\\Games\\mercy\\godot\\assets\\portraits\\elias\\hud\\young\\neutral\\distressed_ouch.png",
+      "present": true,
+      "valid": true,
+      "size": [
+        256,
+        256
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "path": "C:\\Projects\\Personal\\Games\\mercy\\godot\\assets\\portraits\\elias\\hud\\young\\neutral\\critical.png",
+      "present": true,
+      "valid": true,
+      "size": [
+        256,
+        256
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "path": "C:\\Projects\\Personal\\Games\\mercy\\godot\\assets\\portraits\\elias\\hud\\young\\neutral\\critical_ouch.png",
+      "present": true,
+      "valid": true,
+      "size": [
+        256,
+        256
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "path": "C:\\Projects\\Personal\\Games\\mercy\\godot\\assets\\portraits\\elias\\hud\\young\\dark\\healthy.png",
+      "present": true,
+      "valid": true,
+      "size": [
+        256,
+        256
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "path": "C:\\Projects\\Personal\\Games\\mercy\\godot\\assets\\portraits\\elias\\hud\\young\\dark\\healthy_ouch.png",
+      "present": true,
+      "valid": true,
+      "size": [
+        256,
+        256
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "path": "C:\\Projects\\Personal\\Games\\mercy\\godot\\assets\\portraits\\elias\\hud\\young\\dark\\strained.png",
+      "present": true,
+      "valid": true,
+      "size": [
+        256,
+        256
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "path": "C:\\Projects\\Personal\\Games\\mercy\\godot\\assets\\portraits\\elias\\hud\\young\\dark\\strained_ouch.png",
+      "present": true,
+      "valid": true,
+      "size": [
+        256,
+        256
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "path": "C:\\Projects\\Personal\\Games\\mercy\\godot\\assets\\portraits\\elias\\hud\\young\\dark\\distressed.png",
+      "present": true,
+      "valid": true,
+      "size": [
+        256,
+        256
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "path": "C:\\Projects\\Personal\\Games\\mercy\\godot\\assets\\portraits\\elias\\hud\\young\\dark\\distressed_ouch.png",
+      "present": true,
+      "valid": true,
+      "size": [
+        256,
+        256
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "path": "C:\\Projects\\Personal\\Games\\mercy\\godot\\assets\\portraits\\elias\\hud\\young\\dark\\critical.png",
+      "present": true,
+      "valid": true,
+      "size": [
+        256,
+        256
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "path": "C:\\Projects\\Personal\\Games\\mercy\\godot\\assets\\portraits\\elias\\hud\\young\\dark\\critical_ouch.png",
+      "present": true,
+      "valid": true,
+      "size": [
+        256,
+        256
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "path": "C:\\Projects\\Personal\\Games\\mercy\\godot\\assets\\portraits\\elias\\hud\\young\\penitent\\healthy.png",
+      "present": true,
+      "valid": true,
+      "size": [
+        256,
+        256
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "path": "C:\\Projects\\Personal\\Games\\mercy\\godot\\assets\\portraits\\elias\\hud\\young\\penitent\\healthy_ouch.png",
+      "present": true,
+      "valid": true,
+      "size": [
+        256,
+        256
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "path": "C:\\Projects\\Personal\\Games\\mercy\\godot\\assets\\portraits\\elias\\hud\\young\\penitent\\strained.png",
+      "present": true,
+      "valid": true,
+      "size": [
+        256,
+        256
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "path": "C:\\Projects\\Personal\\Games\\mercy\\godot\\assets\\portraits\\elias\\hud\\young\\penitent\\strained_ouch.png",
+      "present": true,
+      "valid": true,
+      "size": [
+        256,
+        256
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "path": "C:\\Projects\\Personal\\Games\\mercy\\godot\\assets\\portraits\\elias\\hud\\young\\penitent\\distressed.png",
+      "present": true,
+      "valid": true,
+      "size": [
+        256,
+        256
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "path": "C:\\Projects\\Personal\\Games\\mercy\\godot\\assets\\portraits\\elias\\hud\\young\\penitent\\distressed_ouch.png",
+      "present": true,
+      "valid": true,
+      "size": [
+        256,
+        256
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "path": "C:\\Projects\\Personal\\Games\\mercy\\godot\\assets\\portraits\\elias\\hud\\young\\penitent\\critical.png",
+      "present": true,
+      "valid": true,
+      "size": [
+        256,
+        256
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "path": "C:\\Projects\\Personal\\Games\\mercy\\godot\\assets\\portraits\\elias\\hud\\young\\penitent\\critical_ouch.png",
+      "present": true,
+      "valid": true,
+      "size": [
+        256,
+        256
+      ],
+      "mode": "RGBA"
+    }
+  ]
+}

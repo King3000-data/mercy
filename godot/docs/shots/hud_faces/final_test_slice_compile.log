@@ -1,0 +1,5 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+  ok   test_slice_compile.gd::test_slice_scripts_compile_with_real_autoloads (5)
+  ok   test_slice_compile.gd::test_finisher_input_has_distinct_binding (3)
+RESULT 2 tests, 0 failed, 8 asserts, 1.6 s
