@@ -17,6 +17,8 @@ uniform float drape_sway = 0.012;
 uniform vec2 drape_axis = vec2(0.0, 0.02);
 uniform float hood_inflate = 0.0;
 uniform float hood_y = 1.42;
+// a held gust (key art / cutscenes): model-space push, strongest at the hem and on the back panel, with a ripple
+uniform vec3 drape_wind = vec3(0.0);
 
 void drawn_drape(inout vec3 v, inout vec3 n, float t_sec) {
 	if (!drape_enabled) {
@@ -42,6 +44,15 @@ void drawn_drape(inout vec3 v, inout vec3 n, float t_sec) {
 	// sway
 	v.x += sin(t_sec * 0.9 + v.y * 2.0) * drape_sway * t * t;
 	v.z += sin(t_sec * 0.7 + 1.7) * drape_sway * 0.6 * t * t;
+	// gust: the hem lifts and streams downwind, the back panel most; a travelling ripple keeps it cloth, not a sail
+	if (dot(drape_wind, drape_wind) > 0.0) {
+		float back = 0.45 + 0.55 * smoothstep(0.05, -0.12, v.z - drape_axis.y);
+		float lift = pow(t, 1.6) * back;
+		float rip = sin(a * 3.0 - t * 7.0 + 0.8) * 0.35 + sin(a * 5.0 + t * 4.0) * 0.15;
+		vec3 w = drape_wind * lift * (1.0 + rip);
+		w.y += length(drape_wind.xz) * 0.35 * lift;
+		v += w;
+	}
 	// bend the normal across each fold (d displacement / d arc length)
 	n = normalize(n - around * (amp * df / r) * dot(n, radial));
 	// hood roll volume

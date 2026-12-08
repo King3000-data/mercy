@@ -58,8 +58,12 @@ func _profile() -> PackedFloat32Array:
 	return sm
 
 func lip() -> void:
+	# v0.3 (lead review): the lip used to fill the bottom 25-30% of the frame as a near-black slab and
+	# its grass hid Elias's legs. The crest now stands 1.4 m nearer the lens (so the same stone
+	# heights project lower: crest <= ~12% of frame height, see LIP_* checks in test_style_camera),
+	# a painted verge rises to it from the lane edge, and the pigment carries some value.
 	var prof := _profile()
-	var mat := mass_mat(Color(0.125, 0.102, 0.088), 0.42)
+	var mat := mass_mat(Color(0.2, 0.165, 0.13), 0.55)
 	var chunk := 24.0
 	var u0 := 0.0
 	while u0 < 222.0:
@@ -76,10 +80,12 @@ func lip() -> void:
 			# cross-section, lane side -> lens side: (lateral, height above lane, colour, catch)
 			var sec := [
 				[3.22, -0.04, 0.85, 0.0],
-				[3.40 + j1, top - 0.05, 1.0, 1.0],
-				[3.70 + j2, top, 1.0, 1.0],
-				[4.05 + j1, top - 0.10, 0.9, 0.5],
-				[4.45, -0.85, 0.7, 0.0],
+				[4.00, top * 0.35 - 0.04, 0.95, 0.7],
+				[4.90 + j1 * 0.5, top * 0.7, 1.0, 0.9],
+				[5.40 + j1, top - 0.05, 1.0, 1.0],
+				[5.70 + j2, top, 1.0, 1.0],
+				[6.05 + j1, top - 0.10, 0.9, 0.5],
+				[6.50, -0.85, 0.7, 0.0],
 				[8.80, -1.70, 0.55, 0.0]]
 			var row: Array = []
 			var si := 0
@@ -108,14 +114,15 @@ func lip() -> void:
 		d.add_child(mi)
 		stats.lip_chunks += 1
 		u0 += chunk
-	# dark grass tufts along the crest (kept below the eye->feet sight line), shrubs, roots
+	# dark grass tufts along the crest: tops stay below the camera's sight line to Elias's FEET
+	# (<= ~0.55 m above the lane at lat 5), so they never hide his legs (lead review v0.3)
 	var u := 0.0
 	while u < 222.0:
 		var i := int(round(u / LIP_STEP))
 		var top: float = prof[clampi(i, 0, prof.size() - 1)]
-		var g := rail.pos(u, rng.randf_range(3.45, 3.95))
+		var g := rail.pos(u, rng.randf_range(5.5, 5.95))
 		g.y = rail.ground(u) + top - 0.04
-		var tall := rng.randf_range(0.4, 0.7) if rng.randf() < 0.85 else rng.randf_range(0.8, 1.1)
+		var tall := rng.randf_range(0.25, 0.42) if rng.randf() < 0.85 else rng.randf_range(0.42, 0.48)
 		d._put("lip_tuft", g, Vector3(rng.randf_range(0.9, 1.3), tall, rng.randf_range(0.9, 1.3)), rng.randf() * TAU, 8.0)
 		u += rng.randf_range(0.35, 0.9)
 	d.meshes["lip_tuft"] = _tuft_mesh()
@@ -147,7 +154,7 @@ func _tuft_mesh() -> ArrayMesh:
 				st.set_normal(Vector3.UP)
 				st.add_vertex(p)
 	var mesh := st.commit()
-	mesh.surface_set_material(0, mass_mat(Color(0.10, 0.11, 0.08), 0.5))
+	mesh.surface_set_material(0, mass_mat(Color(0.15, 0.17, 0.11), 0.6))
 	return mesh
 
 func _roots(prof: PackedFloat32Array) -> void:
@@ -160,7 +167,7 @@ func _roots(prof: PackedFloat32Array) -> void:
 		var g := rail.ground(u)
 		for k in 2 + rng.randi() % 2:
 			var du := rng.randf_range(-1.4, 1.4)
-			var pts := [rail.pos(u, 4.3, g + top - 0.05), rail.pos(u + du * 0.4, 3.95, g + top + 0.07), rail.pos(u + du * 0.8, 3.6, g + top + 0.04), rail.pos(u + du, 3.3, g - 0.05)]
+			var pts := [rail.pos(u, 6.2, g + top - 0.05), rail.pos(u + du * 0.4, 5.85, g + top + 0.07), rail.pos(u + du * 0.8, 5.5, g + top + 0.04), rail.pos(u + du, 4.9, g + top * 0.7 - 0.05)]
 			for q in pts.size() - 1:
 				d._limb(st, pts[q], pts[q + 1], 0.07 - q * 0.015, 0.055 - q * 0.015)
 		u += rng.randf_range(7.0, 12.0)
@@ -168,7 +175,7 @@ func _roots(prof: PackedFloat32Array) -> void:
 	var mi := MeshInstance3D.new()
 	mi.name = "lip_roots"
 	mi.mesh = st.commit()
-	mi.material_override = mass_mat(Color(0.14, 0.11, 0.09), 0.5)
+	mi.material_override = mass_mat(Color(0.2, 0.16, 0.12), 0.55)
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	d.add_child(mi)
 
@@ -184,19 +191,13 @@ func frame_edges() -> void:
 		var lat := rng.randf_range(6.7, 7.3)
 		var g := rail.ground(u)
 		if u > 42.0:
-			# stone pier of a loggia / covered passage, with an arch springing out of the frame
+			# stone pier at the near frame edge, running out of the top of the frame. v0.3 (lead review):
+			# the loggia arch and impost that sprang from it at 3.9-5.6 m read as a dark slab floating
+			# across the top of the frame whenever the fight camera pulled back - removed for every camera.
 			var p := rail.pos(u, lat, g)
 			var t := rail.tangent(u)
 			var sd := rail.side(u)
-			_box(st, p + Vector3.UP * 1.5, t * 0.12, sd * 0.15, 4.6)
-			_box(st, p + Vector3.UP * 3.9, t * 0.18, sd * 0.2, 0.22)
-			var dir := 1.0 if rng.randf() < 0.5 else -1.0
-			for k in 6:
-				var a0 := PI * 0.5 * float(k) / 6.0
-				var a1 := PI * 0.5 * float(k + 1) / 6.0
-				var c0 := p + Vector3.UP * 4.0 + t * dir * (2.2 - cos(a0) * 2.2) + Vector3.UP * sin(a0) * 1.6
-				var c1 := p + Vector3.UP * 4.0 + t * dir * (2.2 - cos(a1) * 2.2) + Vector3.UP * sin(a1) * 1.6
-				d._limb(st, c0, c1, 0.2, 0.2)
+			_box(st, p + Vector3.UP * 3.0, t * 0.24, sd * 0.22, 6.0)
 		else:
 			# Round 3: dark foreground silhouette tree (sinuous trunk + jagged clump canopy)
 			var base := rail.pos(u, lat + 0.9, g - 0.8)   # Round 3c: further out, frames the edge without walling the shot

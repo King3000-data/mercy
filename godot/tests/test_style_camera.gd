@@ -22,6 +22,17 @@ func test_side_on_curves_keep_low_eye_and_actor_scale() -> void:
 		check(edge >= 0.12 and edge <= 0.18, "lane near edge in bottom 12-18%% (got %.3f)" % edge)
 		var horizon := 0.5 - float(frame.shift) / tan(deg_to_rad(frame.fov * 0.5)) * 0.5
 		check(horizon >= 0.30 and horizon <= 0.45, "horizon raised into lower-middle (got %.3f)" % horizon)
+		# v0.3 lead review: the foreground lip (crest <= 0.38 m at lat >= 5.4, slope <= 0.27 m at 4.9)
+		# stays in the bottom ~12% of the frame; lip tufts (<= 0.48 m on the 0.38 m crest at lat 5.5) stay
+		# below Elias's KNEE (0.5 m) and near-verge grass (<= 0.31 m at lat 2.75) below his feet.
+		var lip := maxf(_bottom_fraction(frame, rail.pos(u, 5.4, 0.38)), _bottom_fraction(frame, rail.pos(u, 4.9, 0.27)))
+		check(lip <= 0.125, "lip crest in the bottom 12%% (got %.3f)" % lip)
+		var feet := _bottom_fraction(frame, rail.pos(u, 0.0, 0.0))
+		var knee := _bottom_fraction(frame, rail.pos(u, 0.0, 0.5))
+		var tuft := _bottom_fraction(frame, rail.pos(u, 5.5, 0.38 + 0.48))
+		var verge := _bottom_fraction(frame, rail.pos(u, 2.75, 0.31))
+		check(tuft < knee, "lip tufts below Elias's knee (tuft %.3f knee %.3f)" % [tuft, knee])
+		check(verge < feet, "near verge grass below Elias's feet (verge %.3f feet %.3f)" % [verge, feet])
 
 ## Round 2: BC-style low lens. Zero tilt, eye 1.0-1.6 m above the lane, vista raised by an
 ## off-axis lens shift (verticals stay vertical), lane near edge in the bottom 12-18 % of the frame.

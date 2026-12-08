@@ -1,0 +1,124 @@
+[INFO ] services.locationservice ...............: Not adding link to MakeHuman user data, since neither explicit path nor auto-discovery is set in preferences.
+[INFO ] mpfb.init ..............................: Build info 20261010
+[INFO ] mpfb.init ..............................: Online access preference is not enabled. Not checking if MakeHuman is online.
+[INFO ] mpfb.init ..............................: MPFB initialization has finished.
+[WARN ] material.mhmaterial ....................: Patching input material line to cater for non-normalized key ('bumpTexture', 'bumpmapTexture')
+[WARN ] services.humanservice ..................: Creating game engine skin material
+HEIGHT natural 1.7494862704224943 target 1.74 scale 0.09945776822700053
+SHAPEKEYS 31 ['l-cheek-volume-decr', 'r-cheek-volume-decr', 'l-cheek-inner-decr', 'r-cheek-inner-decr', 'l-cheek-bones-incr', 'r-cheek-bones-incr', 'l-eye-push1-in', 'r-eye-push1-in', 'l-eye-bag-incr', 'r-eye-bag-incr', 'chin-width-decr', 'nose-scale-vert-incr', 'nose-point-down', 'eyebrows-trans-down']
+CTX remnant neck 1.4981495141983032 waist 1.0430507850646973 knee 0.5101824402809143 height 1.746265172958374
+QA relax_boundary hose 38
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: 6 vertex weights limited
+QA relax_boundary boots 48
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+QA relax_boundary gambeson 102
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: 148 vertex weights limited
+QA relax_boundary gambeson_skirt 72
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: 10 vertex weights limited
+QA relax_boundary mail 102
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: 156 vertex weights limited
+QA relax_boundary mail_skirt 72
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: 10 vertex weights limited
+QA relax_boundary surcoat 110
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: 63 vertex weights limited
+QA relax_boundary surcoat_skirt 94
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: 10 vertex weights limited
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+HAT head_w 0.147 brim_d 0.199 ratio 1.35
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+QA relax_boundary arms_ghost 81
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: 26 vertex weights limited
+QA skirt_weights remnant_gambeson_skirt 360
+QA skirt_weights remnant_mail_skirt 324
+QA skirt_weights remnant_surcoat_skirt 376
+QA cull remnant_hose under ['remnant_gambeson', 'remnant_gambeson_skirt', 'remnant_mail', 'remnant_mail_skirt', 'remnant_surcoat', 'remnant_surcoat_skirt'] -> 214 faces
+QA cull remnant_gambeson under ['remnant_mail', 'remnant_mail_skirt', 'remnant_surcoat', 'remnant_surcoat_skirt'] -> 860 faces
+QA cull remnant_gambeson_skirt under ['remnant_mail', 'remnant_mail_skirt', 'remnant_surcoat', 'remnant_surcoat_skirt'] -> 416 faces
+QA cull remnant_mail under ['remnant_surcoat', 'remnant_surcoat_skirt'] -> 706 faces
+QA cull remnant_mail_skirt under ['remnant_surcoat', 'remnant_surcoat_skirt'] -> 330 faces
+INFO Draco is available, use library at C:\Program Files\Blender Foundation\Blender 5.3\blender.shared\bf_intern_draco_bridge.dll
+INFO MeshOptimizer is available, use library at C:\Program Files\Blender Foundation\Blender 5.3\blender.shared\bf_intern_meshopt_bridge.dll
+18:10:00 | INFO: Starting glTF 2.0 export
+18:10:00 | INFO: Extracting primitive: arms_ghost
+18:10:00 | INFO: Primitives created: 1
+18:10:00 | INFO: Extracting primitive: elvs_beard1_longscruffy3
+18:10:00 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+18:10:00 | INFO: Primitives created: 1
+18:10:00 | INFO: Extracting primitive: belt
+18:10:00 | INFO: Primitives created: 1
+18:10:00 | INFO: Extracting primitive: base
+18:10:00 | INFO: Primitives created: 1
+18:10:00 | INFO: Extracting primitive: leather_boots
+18:10:00 | INFO: Primitives created: 1
+18:10:00 | INFO: Extracting primitive: eyebrow006
+18:10:00 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+18:10:00 | INFO: Primitives created: 1
+18:10:00 | INFO: Extracting primitive: eyelashes02
+18:10:00 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+18:10:00 | INFO: Primitives created: 1
+18:10:00 | INFO: Extracting primitive: high-poly
+18:10:00 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+18:10:00 | INFO: Primitives created: 1
+18:10:00 | INFO: Extracting primitive: cloth_gambeson
+18:10:00 | INFO: Primitives created: 1
+18:10:00 | INFO: Extracting primitive: cloth_gambeson_skirt
+18:10:00 | INFO: Primitives created: 1
+18:10:00 | INFO: Extracting primitive: short02
+18:10:00 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+18:10:00 | INFO: Primitives created: 1
+18:10:00 | INFO: Extracting primitive: cloth_hose
+18:10:00 | INFO: Primitives created: 1
+18:10:00 | INFO: Extracting primitive: kettle_hat
+18:10:00 | INFO: Primitives created: 1
+18:10:00 | INFO: Extracting primitive: metal_mail
+18:10:01 | INFO: Primitives created: 1
+18:10:01 | INFO: Extracting primitive: metal_mail_skirt
+18:10:01 | INFO: Primitives created: 1
+18:10:01 | INFO: Extracting primitive: cloth_surcoat
+18:10:01 | INFO: Primitives created: 1
+18:10:01 | INFO: Extracting primitive: cloth_surcoat_skirt
+18:10:01 | INFO: Primitives created: 1
+18:10:01 | INFO: Finished glTF 2.0 export in 1.4185478687286377 s
+
+EXPORTED C:\Projects\Personal\Games\mercy\godot\assets\characters\cast_r4\remnant\remnant.glb 28905416
+REPORT {"LOD0": 32191} 1.775
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:33:43)
+OBJ import of 'base.obj' took 10.72 ms
+OBJ import of 'base.obj' took 10.75 ms
+OBJ import of 'high-poly.obj' took 1.71 ms
+OBJ import of 'eyelashes02.obj' took 0.69 ms
+OBJ import of 'eyebrow006.obj' took 0.50 ms
+OBJ import of 'short02.obj' took 1.62 ms
+OBJ import of 'elvs_beard1_longscruffy3.obj' took 0.82 ms
+
+Blender quit

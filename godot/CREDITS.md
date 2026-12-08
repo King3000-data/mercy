@@ -13,6 +13,7 @@ Character bodies are generated with **MPFB 2.0.18** (MakeHuman plugin for Blende
 | Beard `wdg_scruffy_beard` | Tomas | WDG (bodyparts05 pack) | CC0 | https://static.makehumancommunity.org/assets/assetpacks/bodyparts05.html |
 | Skin `toigo_light_skin_female_freckles` | Mira | Margaret Toigo (skins01 pack) | CC0 | https://static.makehumancommunity.org/assets/assetpacks/skins01.html |
 | Animation clips (Universal Animation Library) | retarget tests, all | Quaternius | CC0 | https://quaternius.com |
+| Wayside crucifix corpus (Universal Base Characters: male body, long hair, beard; posed and baked in `scripts/world/crucifix.gd`) | wayside crosses | Quaternius | CC0 | https://quaternius.com |
 
 Tools: Blender 5.3 (GPL), MPFB 2.0.18 (GPL-3.0+), Godot 4.7.2 (MIT).
 

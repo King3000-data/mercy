@@ -23,6 +23,17 @@ func _init(dressing: Node3D) -> void:
 	var silf := _card_mat("silhouette_fade", Color(0.03, 0.04, 0.035), Color(0.03, 0.04, 0.035), Color(0.018, 0.022, 0.02), 16.0, 0.11, 0.35)
 	silf.set_shader_parameter("silhouette", 1.0)
 	silf.set_shader_parameter("edge_fade", 1.0)
+	# v0.3 drawn world: style-bible foliage quads (bible §4 olive and ilex #5f7440/#3e5230/#27361f/
+	# #8ea060), a stop lower for the dusk key like the painted masonry; used when mercy_drawn_world is on
+	_bible("holm_oak", Color("3e5230"), Color("8ea060") * 0.85, Color("27361f") * 0.62)
+	_bible("olive", Color("5f7440").lerp(Color("8a9080"), 0.35), Color("8ea060").lerp(Color("b0b4a0"), 0.3), Color("27361f"))
+	_bible("cypress", Color("2f3f2a") * 0.8, Color("5f7440") * 0.7, Color("27361f") * 0.5)
+
+func _bible(key: String, base: Color, light: Color, deep: Color) -> void:
+	var m: ShaderMaterial = mats[key]
+	m.set_shader_parameter("bible_base", Color(base, 1.0))
+	m.set_shader_parameter("bible_light", Color(light, 1.0))
+	m.set_shader_parameter("bible_deep", Color(deep, 1.0))
 
 func _card_mat(key: String, mid: Color, lit: Color, dark: Color, teeth: float, jag: float, holes: float) -> ShaderMaterial:
 	var m := ShaderMaterial.new()

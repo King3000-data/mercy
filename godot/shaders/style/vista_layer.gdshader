@@ -15,6 +15,7 @@ uniform float woods = 0.4;
 uniform float seed = 0.0;
 uniform int solid = 0;            // 1 = town/tower silhouette: flat layer value
 uniform float crest_r = 1000.0;
+global uniform float mercy_drawn_world;
 varying float wy;
 
 float hash(vec2 p){vec3 q=fract(vec3(p.xyx)*0.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
@@ -79,6 +80,28 @@ void fragment(){
 	col=mix(col,col*shade_col.rgb*2.2,smoothstep(20.0,90.0,d)*0.5);
 	float h=clamp(haze*0.85+(1.0-haze)*0.38*smoothstep(6.0,70.0,d),0.0,1.0);   // crest crisp, foot dissolves into the valley haze
 	col=mix(col,haze_col.rgb,h);
+	if(mercy_drawn_world>0.5){
+		// v0.3 drawn world (style bible §4 backdrop): painted card, 3 hard value layers per hill
+		// (crest light / body / valley-and-wood deep) with dry-brush edges, cypress silhouettes
+		// #2f3f2a, and atmospheric blue toward the horizon (#6f8a6a mid, #8fa0b8 far).
+		vec3 atm=mix(vec3(0.435,0.541,0.416),vec3(0.561,0.627,0.722),smoothstep(0.1,0.6,haze));
+		float aw=clamp(0.12+haze*0.9,0.0,0.85);
+		vec3 v_lit=mix(lit_col.rgb*1.12,atm*1.08,aw);
+		vec3 v_mid=mix(mix(shade_col.rgb,lit_col.rgb,0.6),atm*0.92,aw);
+		vec3 v_deep=mix(mix(wood_col.rgb,shade_col.rgb,0.3),atm*0.74,aw);
+		float wob=(fbm(vec2(s*0.12,d*0.08)+seed*3.0)-0.5)*0.9;
+		float lvl=d+wob*6.0-(wood-0.5)*14.0*fields;     // woods push the shape into the deep layer
+		float L1=step(lvl,3.0+3.0*noise(vec2(s*0.05,seed)));   // crest light
+		float L3=step(26.0+8.0*noise(vec2(s*0.03,seed+2.0)),lvl);   // valley foot
+		vec3 pc=mix(v_mid,v_lit,L1);
+		pc=mix(pc,v_deep,clamp(L3+wood*0.85,0.0,1.0)*(1.0-L1));
+		// cypress lines and avenues as flat dark silhouettes with a single light edge
+		float cy=clamp(cyp+avenue,0.0,1.0)*fields;
+		pc=mix(pc,mix(vec3(0.184,0.247,0.165),atm,aw*0.8),cy);
+		// keep a little of the field patchwork as a broken value inside the body layer only
+		pc=mix(pc,pc*(0.92+0.16*step(0.5,fract(bi*0.37+ci*0.61))),fields*(1.0-L1)*(1.0-L3)*0.6);
+		col=mix(pc,haze_col.rgb,h*0.35);
+	}
 	}
 	ALBEDO=col;
 }

@@ -11,6 +11,6 @@ for w in $WORLDS; do
   for s in $STATIONS; do
     n="${s%%:*}"; u="${s##*:}"
     timeout 120 "$G" --path . --position 10000,10000 --resolution 1600x900 --audio-driver Dummy \
-      -s res://scripts/debug/look_shots.gd -- out="$OUT/$w" lookname="$n" warp="$u" world="$w" 2>&1 | grep -E "LOOKSHOT|SHADER ERROR|SCRIPT ERROR"
+      -s res://scripts/debug/look_shots.gd -- out="$OUT/$w" lookname="$n" warp="$u" world="$w" 2>&1 | grep -E "LOOKSHOT|SHADER ERROR|SCRIPT ERROR|STYLE_DRESSING"
   done
 done

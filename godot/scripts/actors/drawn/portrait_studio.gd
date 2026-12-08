@@ -10,9 +10,11 @@ extends Node3D
 
 const MODELS := {
 	"elias": "res://assets/characters/elias/elias_modular.glb",
-	"corrado": "res://assets/characters/elias/elias_modular.glb",
-	"remnant": "res://assets/characters/elias/elias_modular.glb",
-	"mira": "res://assets/characters/mira/mira.glb",
+	# round 4: DRAW's own MPFB builds (blender/scripts/build_cast_r4.py) - distinct male heads, mail, knee surcoat;
+	# Mira in a high-necked long-sleeved cotta. FIX's in-game GLBs are untouched.
+	"corrado": "res://assets/characters/cast_r4/corrado/corrado.glb",
+	"remnant": "res://assets/characters/cast_r4/remnant/remnant.glb",
+	"mira": "res://assets/characters/cast_r4/mira/mira.glb",
 	"tomas": "res://assets/characters/tomas/tomas.glb",
 	"anselm": "res://assets/characters/anselm/anselm.glb",
 }
@@ -56,6 +58,8 @@ func _ready() -> void:
 		await get_tree().process_frame
 	_place_props()
 	_frame(shot)
+	if shot == "key":
+		_wind(Vector3(float(args.get("windx", 0.30)), 0.0, float(args.get("windz", -0.45))))
 	for i in 16:
 		await get_tree().process_frame
 	_place_props()
@@ -66,8 +70,80 @@ func _ready() -> void:
 	img.save_png(out)
 	_img_w = img.get_width()
 	_write_points(out.get_basename() + ".json")
+	if String(args.get("gbuf", "1")) == "1":
+		await _gbuffer(out.get_basename())
 	print("SAVED ", out)
 	get_tree().quit()
+
+
+# ---------------------------------------------------------------- aux passes for the finishing pass's ink lines
+const GBUF := preload("res://shaders/drawn/drawn_gbuffer.gdshader")
+
+
+func _gbuffer(base: String) -> void:
+	# swap every surface to the g-buffer shader (keeping hair-card cutouts), render normals then depth+part-id
+	var mats: Array = []   # [ShaderMaterial, ...] to switch mode
+	var ids := {}
+	var head := _bone_world("Head")
+	var dist := cam.global_position.distance_to(head)
+	for mi: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
+		if mi.mesh == null or not mi.is_visible_in_tree():
+			continue
+		var key := _part_key(String(mi.name))
+		if not ids.has(key):
+			ids[key] = (ids.size() * 37 % 97 + 2) / 100.0
+		var srcs: Array = []
+		if mi.material_override:
+			srcs = [mi.material_override]
+		else:
+			for i in mi.mesh.get_surface_count():
+				srcs.append(mi.get_active_material(i))
+		var made: Array = []
+		for s in srcs:
+			var g := ShaderMaterial.new()
+			g.shader = GBUF
+			g.set_shader_parameter("near_d", dist - 0.9)
+			g.set_shader_parameter("far_d", dist + 0.9)
+			g.set_shader_parameter("part_id", ids[key])
+			if s is ShaderMaterial:
+				for pn in ["drape_enabled", "drape_fold_amp", "drape_folds", "drape_hang", "hood_inflate", "drape_wind",
+						"drape_shoulder_y", "drape_hem_y", "drape_axis", "hood_y", "drape_sway"]:
+					var pv: Variant = (s as ShaderMaterial).get_shader_parameter(pn)
+					if pv != null:
+						g.set_shader_parameter(pn, pv)
+			if s is ShaderMaterial and (s as ShaderMaterial).get_shader_parameter("cutout"):
+				g.set_shader_parameter("cutout", true)
+				var at: Variant = (s as ShaderMaterial).get_shader_parameter("alpha_tex")
+				if not at:
+					at = (s as ShaderMaterial).get_shader_parameter("paint_tex")
+				g.set_shader_parameter("alpha_tex", at)
+			made.append(g)
+			mats.append(g)
+		if mi.material_override:
+			mi.material_override = made[0]
+		else:
+			for i in made.size():
+				mi.set_surface_override_material(i, made[i])
+	for m in 2:
+		for g: ShaderMaterial in mats:
+			g.set_shader_parameter("mode", m)
+		for i in 3:
+			await get_tree().process_frame
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png(base + ("_n.png" if m == 0 else "_d.png"))
+	var f := FileAccess.open(base + "_ids.json", FileAccess.WRITE)
+	f.store_string(JSON.stringify(ids))
+	f.close()
+
+
+func _part_key(n: String) -> String:
+	# group surfaces that should not draw lines between each other (one id per garment / body part)
+	n = n.to_lower()
+	for w in ["hair", "brow", "lash", "beard", "stubble", "eye", "body", "skin", "head"]:
+		if n.contains(w):
+			return {"brow": "hair", "lash": "lash", "beard": "hair", "stubble": "body", "skin": "body",
+				"head": "body"}.get(w, w)
+	return n
 
 
 # ---------------------------------------------------------------- stage
@@ -106,20 +182,16 @@ func _char() -> void:
 	cm = CharacterModel.new()
 	add_child(cm)
 	cm.setup(MODELS[who])
-	if who in ["elias", "corrado", "remnant"]:
-		if who == "elias":
-			var look := EliasLook.new()
-			look.character = cm.model
-			look.hood = false
-			cm.model.add_child(look)
-		else:
-			STYLE_CAST.dress(cm, "corrado" if who == "corrado" else "soldier")
+	if who == "elias":
+		var look := EliasLook.new()
+		look.character = cm.model
+		look.hood = false
+		cm.model.add_child(look)
 		dl = DrawnLook.new()
 		cm.model.add_child(dl)
 		dl.apply(cm.model)
-		DrawnSkin.apply(cm.model, who, true)   # kit DrawnLook has no painted texture for (mail, surcoat, hat)
-		if who == "elias":
-			dl.set_expression({"anger": "anger", "fear": "hurt", "grief": "hurt"}.get(expr, "neutral"))
+		DrawnSkin.apply(cm.model, who, true)   # kit DrawnLook has no painted texture for
+		dl.set_expression({"anger": "anger", "fear": "hurt", "grief": "hurt"}.get(expr, "neutral"))
 		_set_blend(expr)
 	else:
 		DrawnSkin.apply(cm.model, who)
@@ -165,16 +237,16 @@ func _skullcap() -> void:
 	var cap := MeshInstance3D.new()
 	var sm := SphereMesh.new()
 	sm.is_hemisphere = true
-	sm.radius = float(args.get("capw", 0.078))
-	sm.height = float(args.get("caph", 0.05))
+	sm.radius = float(args.get("capw", 0.084))
+	sm.height = float(args.get("caph", 0.058))
 	cap.mesh = sm
 	cap.material_override = _cel_mat(Color("#1c1a22"))
 	var holder := Node3D.new()
 	ba.add_child(holder)
 	# Head bone rest basis can carry scale/roll: counter it (as style_cast does for the kettle hat)
 	holder.basis = cm.skel.get_bone_global_rest(cm.skel.find_bone("Head")).basis.orthonormalized().inverse()
-	cap.position = Vector3(float(args.get("capx", 0.0)), float(args.get("capy", 0.12)), float(args.get("capz", -0.025)))
-	cap.rotation_degrees = Vector3(float(args.get("capr", -18)), 0, 0)
+	cap.position = Vector3(float(args.get("capx", 0.0)), float(args.get("capy", 0.118)), float(args.get("capz", -0.012)))
+	cap.rotation_degrees = Vector3(float(args.get("capr", -10)), 0, 0)
 	holder.add_child(cap)
 
 
@@ -184,7 +256,7 @@ func _pose(shot: String) -> void:
 	if dl and dl.pose:
 		dl.pose.weight = 0.0
 		dl.pose.set_process(false)
-	cm.rotation_degrees.y = float(args.get("yaw", -30))
+	cm.rotation_degrees.y = float(args.get("yaw", -40))   # round 4: a stronger 3/4
 	if shot == "hand":
 		pose.ops = [["ik", "Right", Vector3(-0.05, -0.1, 0.4), Vector3(-1, -1, 0)],
 			["hand", "Right", Vector3(0, 0.2, 1), Vector3(1, 0, 0)],
@@ -200,7 +272,10 @@ func _pose(shot: String) -> void:
 
 
 func _bust_ops(w: String, e: String) -> Array:
-	var o: Array = [["swing", "Spine", FWD, 4.0], ["swing", "Chest", FWD, 3.0]]
+	var o: Array = [["swing", "Spine", FWD, 4.0], ["swing", "Chest", FWD, 3.0],
+		# round 4: the body leans into the frame (toward the open side the face looks into)
+		["swing", "Spine", LEFT, float(args.get("lean", 4.0))], ["swing", "Chest", LEFT, float(args.get("lean", 4.0)) * 0.6],
+		["swing", "Neck", LEFT, -float(args.get("lean", 4.0)) * 0.8]]
 	# shoulders: settle down a little so the trapezius reads and the neck is not a stalk
 	o += [["swing", "LeftShoulder", -UP, 4.0], ["swing", "RightShoulder", -UP, 4.0]]
 	var right: Array = []
@@ -208,7 +283,7 @@ func _bust_ops(w: String, e: String) -> Array:
 	match w:
 		"elias", "remnant":
 			# right fist on the staff / spear shaft, left hand relaxed on the scrip strap
-			right = [["ik", "Right", Vector3(-0.19, 0.03, 0.27), Vector3(-1, -0.6, -0.4)],
+			right = [["ik", "Right", Vector3(-0.12, 0.09, 0.30), Vector3(-1, -0.6, -0.4)],
 				["hand", "Right", Vector3(0.35, 0.0, 1.0), Vector3(1, 0, 0)], ["curl", "Right", 0.8, 0.8]]
 			left = [["ik", "Left", Vector3(0.17, -0.36, -0.02), Vector3(1, 0.2, -0.6)],
 				["hand", "Left", Vector3(0.1, -1.0, 0.0), Vector3(-1, 0, 0)], ["fan", "Left", 0.6]]   # under the cloak
@@ -399,12 +474,26 @@ func _frame(shot: String) -> void:
 	cam.fov = float(args.get("fov", 16))
 	var d := hgt * 0.5 / tan(deg_to_rad(cam.fov * 0.5))
 	var cy := top + 0.02 * _hscale() - hgt * 0.5
-	cam.position = Vector3(head.x - hgt * aspect * float(args.get("lead", 0.07)), cy + float(args.get("cy", 0.0)), d)
-	cam.rotation = Vector3(deg_to_rad(float(args.get("tilt", 1.5))), 0, 0)
+	# round 4: slight low camera (looking up a few degrees), the frame centre kept where it was
+	var low := float(args.get("low", 0.16)) * hgt
+	cam.position = Vector3(head.x - hgt * aspect * float(args.get("lead", 0.13 if who == "elias" else 0.07)), cy - low + float(args.get("cy", 0.0)), d)
+	cam.rotation = Vector3(atan2(low, d) + deg_to_rad(float(args.get("tilt", 0.0))), 0, 0)
 
 
 func _hscale() -> float:
 	return {"mira": 0.8, "anselm": 0.96}.get(who, 1.0)
+
+
+## key art: a held gust on the drawn cloak (drawn_drape.gdshaderinc drape_wind) - surface AND ink-hull pass
+func _wind(w: Vector3) -> void:
+	for mi: MeshInstance3D in cm.model.find_children("*", "MeshInstance3D", true, false):
+		if not String(mi.name).to_lower().contains("cloak") or mi.mesh == null:
+			continue
+		for i in mi.mesh.get_surface_count():
+			var m: Material = mi.material_override if mi.material_override else mi.get_active_material(i)
+			while m is ShaderMaterial:
+				(m as ShaderMaterial).set_shader_parameter("drape_wind", w)
+				m = m.next_pass
 
 
 # ---------------------------------------------------------------- points for the 2-D finishing pass

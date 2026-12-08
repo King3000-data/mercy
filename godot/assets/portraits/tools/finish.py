@@ -63,6 +63,27 @@ def wash(h, w, seed=3):
     return np.clip(base * (0.85 + 0.3 * low[..., None]), 0, 255)
 
 
+def dusk(h, w, seed=7):
+    # key-art backdrop: a dusk sky wash (ember band low on the horizon into bruise-violet), a low hill line and a
+    # distant tower silhouette on the ridge, all as soft flat washes (no detail competes with the figure)
+    rng = np.random.default_rng(seed)
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    t = yy / h
+    top, mid, low = np.array([34, 26, 48], np.float32), np.array([92, 52, 70], np.float32), np.array([214, 112, 60], np.float32)
+    sky = np.where(t[..., None] < 0.55, top + (mid - top) * (t[..., None] / 0.55),
+                   mid + (low - mid) * np.clip((t[..., None] - 0.55) / 0.2, 0, 1))
+    lowf = rng.normal(0, 1, (h // 60 + 2, w // 60 + 2)).astype(np.float32)
+    lowf = np.asarray(Image.fromarray(((lowf * 0.2 + 0.5).clip(0, 1) * 255).astype(np.uint8)).resize((w, h), Image.BICUBIC), np.float32) / 255.0
+    sky = sky * (0.9 + 0.2 * lowf[..., None])
+    ridge = h * (0.74 + 0.03 * np.sin(xx / w * 5.0 + 1.0) + 0.015 * np.sin(xx / w * 13.0))
+    tower = (np.abs(xx - w * 0.80) < w * 0.022) & (yy > h * 0.60)
+    tower |= (np.abs(xx - w * 0.80) < w * 0.032) & (yy > h * 0.60) & (yy < h * 0.625)
+    land = (yy > ridge) | tower
+    sky[land] = np.array([30, 20, 30], np.float32) + (sky[land] - 30) * 0.12
+    d = np.sqrt(((xx - w * 0.5) / w) ** 2 + ((yy - h * 0.45) / h) ** 2)
+    return np.clip(sky * (1.0 - d[..., None] * 0.55), 0, 255)
+
+
 def blink(rgb, a, pts, amount, scale):
     if "eye_l" not in pts or amount <= 0:
         return rgb
@@ -83,6 +104,68 @@ def blink(rgb, a, pts, amount, scale):
     return rgb
 
 
+def render_lines(base, a, strength=1.0):
+    """Ink lines extracted from the studio's own aux renders (base_n.png normals, base_d.png depth+part id):
+    depth breaks (jaw over neck, nose over cheek, sleeve over torso) and part boundaries get a full line, sharp
+    normal creases (nose side, lid fold, cloth folds) a thinner one. No shapes are drawn by hand."""
+    import cv2
+    try:
+        nrm = np.asarray(Image.open(base + "_n.png").convert("RGB"), np.float32) / 127.5 - 1.0
+        dd = np.asarray(Image.open(base + "_d.png").convert("RGB"), np.float32) / 255.0
+    except OSError:
+        return None
+    ids = {}
+    try:
+        ids = json.load(open(base + "_ids.json"))
+    except OSError:
+        pass
+    cov = dd[..., 2] > 0.5
+    dep = dd[..., 0] * 1.8          # metres across the +-0.9 m window
+    pid = np.round(dd[..., 1] * 100).astype(np.int32)
+    h, w = cov.shape
+    k = max(1, int(round(w / 900)))
+    nl = nrm / (np.linalg.norm(nrm, axis=2, keepdims=True) + 1e-6)
+    crease = np.zeros((h, w), np.float32)
+    depth_e = np.zeros((h, w), np.float32)
+    id_e = np.zeros((h, w), np.float32)
+    for dy, dx in ((0, k), (k, 0), (k, k), (k, -k)):
+        n2 = np.roll(nl, (dy, dx), (0, 1))
+        c2 = np.roll(cov, (dy, dx), (0, 1))
+        both = cov & c2
+        crease = np.maximum(crease, (1 - (nl * n2).sum(2)) * both)
+        depth_e = np.maximum(depth_e, np.abs(dep - np.roll(dep, (dy, dx), (0, 1))) * both)
+        id_e = np.maximum(id_e, ((pid != np.roll(pid, (dy, dx), (0, 1))) & both).astype(np.float32))
+    noisy = np.zeros((h, w), bool)
+    for key in ("hair", "lash"):
+        if key in ids:
+            noisy |= pid == int(round(ids[key] * 100))
+    crease_l = np.clip((crease - 0.22) / 0.2, 0, 1) * (~noisy)
+    depth_l = np.clip((depth_e - 0.010) / 0.02, 0, 1)
+    # hair over skin / brows over skin: keep the hair-mass contour but not every card edge inside it
+    id_l = id_e
+    if "eye" in ids:   # eyeballs: their rim against the lids would fill small eyes with ink (key art scale)
+        eye = cv2.dilate((pid == int(round(ids["eye"] * 100))).astype(np.uint8), np.ones((3 * k, 3 * k), np.uint8)) > 0
+        id_l = id_l * (~eye)
+        depth_l = depth_l * (~eye)
+        crease_l = crease_l * (~eye)
+    heavy = np.maximum(depth_l, id_l)
+    heavy = cv2.dilate(heavy, np.ones((2, 2), np.uint8))
+    lines = np.maximum(heavy, crease_l * 0.85)
+    # drop specks: components smaller than ~a few line-lengths are texture noise, not drawing
+    m8 = (lines > 0.35).astype(np.uint8)
+    nlab, lab, stats, _ = cv2.connectedComponentsWithStats(m8, 8)
+    small = stats[:, cv2.CC_STAT_AREA] < (12 * k * k)
+    small[0] = False
+    lines[small[lab]] = 0
+    # brush feel: slow weight variation along the strokes, then antialias
+    rng = np.random.default_rng(5)
+    low = rng.normal(0, 1, (h // 60 + 2, w // 60 + 2)).astype(np.float32)
+    low = cv2.resize(low, (w, h), interpolation=cv2.INTER_CUBIC)
+    lines = np.clip(lines * (0.8 + 0.25 * low), 0, 1)
+    lines = cv2.GaussianBlur(lines, (0, 0), 0.6 * k)
+    return np.clip(lines * strength, 0, 1) * a
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("src")
@@ -93,6 +176,7 @@ def main():
     ap.add_argument("--ink", type=int, default=3)
     ap.add_argument("--hud", default="")
     ap.add_argument("--hudsize", type=int, default=256)
+    ap.add_argument("--lines", type=float, default=1.0, help="render-extracted ink lines (0 = off)")
     a_ = ap.parse_args()
     im = Image.open(a_.src).convert("RGB")
     pts = {}
@@ -102,12 +186,16 @@ def main():
         pass
     rgb = np.asarray(im, np.float32)
     rgb, a = key_green(rgb)
+    if a_.lines > 0:
+        ln = render_lines(a_.src[:-4], a, a_.lines)
+        if ln is not None:
+            rgb = rgb * (1 - ln[..., None]) + INK * ln[..., None]
     rgb = blink(rgb, a, pts, a_.blink, 1.0)
     rgb, a = silhouette_ink(rgb, a, a_.ink)
     rgb = np.clip(rgb * (1.0 + grain(rgb.shape)[..., None] * a[..., None]), 0, 255)
     h, w = a.shape
-    if a_.bg == "wash":
-        bg = wash(h, w)
+    if a_.bg in ("wash", "dusk"):
+        bg = wash(h, w) if a_.bg == "wash" else dusk(h, w)
         comp = rgb * a[..., None] + bg * (1 - a[..., None])
         out = Image.fromarray(comp.astype(np.uint8), "RGB").convert("RGBA")
     else:

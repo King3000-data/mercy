@@ -18,6 +18,8 @@ WARNING: StoryState: condition failed 'this is ((not valid': Invalid named index
   ok   test_appearance.gd::test_appearance_hook_exists (1)
   ok   test_appearance.gd::test_moral_appearance_and_serialization (7)
   ok   test_appearance.gd::test_clock_pauses_in_dialogue (1)
+  ok   test_crucifix.gd::test_wayside_crucifix_has_carved_corpus_three_nails_and_titulus (7)
+  ok   test_crucifix.gd::test_hero_trees_stand_clear_of_wayside_crucifixes (15)
   ok   test_dialogue.gd::test_stable_ids_are_unique (31)
   ok   test_dialogue.gd::test_voice_convention (1)
   ok   test_dialogue.gd::test_text_fallback (1)
@@ -68,11 +70,12 @@ WARNING: StoryState: condition failed 'this is ((not valid': Invalid named index
   ok   test_story_state.gd::test_meter_direction (3)
   ok   test_story_state.gd::test_amends_ledger (8)
   ok   test_story_state.gd::test_serialization_roundtrip (8)
-  ok   test_style_camera.gd::test_side_on_curves_keep_low_eye_and_actor_scale (29)
+  ok   test_style_camera.gd::test_side_on_curves_keep_low_eye_and_actor_scale (41)
   ok   test_style_cast.gd::test_remnant_uses_modular_period_character (8)
   ok   test_style_cast.gd::test_full_override_replaces_surface_overrides (2)
   ok   test_style_coif.gd::test_coif_stays_inside_human_scale (2)
   ok   test_style_environment.gd::test_painted_environment_stays_free_of_volume_and_ssil (3)
+  ok   test_style_fade.gd::test_dressed_houses_never_fade (1)
   ok   test_style_fade.gd::test_piazza_and_verges_are_not_occluders (1)
   ok   test_style_fade.gd::test_painted_occluders_fade_without_losing_shader (3)
   ok   test_style_fork.gd::test_wallwalk_branches_without_a_spawn_gap (54)
@@ -84,4 +87,4 @@ WARNING: StoryState: condition failed 'this is ((not valid': Invalid named index
   ok   test_ui_presentation.gd::test_dialogue_skip_requires_second_advance (6)
   ok   test_ui_presentation.gd::test_dialogue_punctuation_pauses (4)
   ok   test_ui_presentation.gd::test_menu_contract_and_tabs (7)
-RESULT 70 tests, 0 failed, 1240 asserts, 524.5 s
+RESULT 73 tests, 0 failed, 1275 asserts, 551.6 s

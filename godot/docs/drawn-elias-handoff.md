@@ -177,3 +177,48 @@ still look off:
 
 Key art was not re-shot. **Open:** the compare-shot stance is still wide; the base Idle clip is wide-legged and
 the DrawnPose contrapposto is too weak to fix it.
+
+**Foot contact:** flipping the default to drawn made `test_foot_contact` fail. DrawnPose ran after FootIK and
+lifted the planted foot 5–9 cm. `DrawnLook._add_pose()` now moves DrawnPose ahead of FootIK in the Skeleton3D
+child order, so FootIK re-plants the feet after the contrapposto.
+
+## Round 4 (Lead review 4, 7 Dec 2026)
+
+**New cast models (DRAW-owned, FIX's GLBs untouched):** `blender/scripts/build_cast_r4.py <corrado|remnant|mira>`
+reuses the MPFB pipeline (`mercy_build`/`build_cast`) but writes to `assets/characters/cast_r4/<who>/`, caches
+textures in `blender/textures_r4/`, and skips `portrait_src`. The studio loads these for Corrado, Remnant and Mira.
+- Corrado: male MPFB base (muscle 0.85, broad shoulders, V torso), square head, wide jaw and chin, humped nose
+  knocked sideways (asym targets), lowered brows, short scruffy beard trimmed to 7 mm.
+- Remnant: male, lean (weight 0.22), hollow cheeks, sunken eyes and eye bags, 3.5 mm stubble.
+- Both: gambeson, full-sleeved mail haubergeon with a ring pattern, a sleeveless knee-length belted livery
+  surcoat with a slit at the front, and a kettle hat built at 1.35× the measured head width. Corrado's surcoat is
+  oxblood. Remnant's is faded, with an unfaded shield-shaped patch where the arms were unpicked.
+- Mira: long-sleeved cotta with a high round neck, a camicia showing only as a collar band, and a linen veil, with
+  the braid and faded ribbon behind.
+
+**Painted faces:** `assets/portraits/tools/export_face_mesh.py` (Blender) and `paint_face.py` write
+`assets/portraits/paint/<who>_skin.png`. Each is a flat skin value with painted brows, lash line, lid crease, lip
+line and tint, a nose shadow shape, cheek warmth and per-character marks: Corrado's scar and broken-nose bridge,
+Remnant's sunken sockets and hollows, Mira's freckles, and age lines on Tomas and Anselm. Marks are placed from
+the model's own landmarks (eye-mesh centres, plus the nose tip and chin from the midline profile).
+`DrawnSkin.apply(root, who)` picks the texture up automatically. It uses 3 hard face bands, a strong rim, hides the
+brow and lash cards and damps the eyes.
+
+**Render-extracted ink:** after the colour frame, the studio renders normals and depth/part-id passes
+(`shaders/drawn/drawn_gbuffer.gdshader`, `<out>_n.png`, `<out>_d.png`, `<out>_ids.json`). `finish.py --lines`
+(on by default) draws ink at depth breaks and part boundaries, with thinner lines at sharp normal creases.
+Hair-card and eyeball interiors are excluded. Pass `gbuf=0` to skip these passes.
+
+**Poses and camera:** default yaw is now -40°, with a 4° lean into frame (`lean=`) and a camera ~0.16 frame-heights
+low looking up (`low=`). Elias's staff hand is raised and moved inward, with the frame led wider (`lead=0.13`).
+
+**Key art:** `shot=key` now applies a held gust to the drawn cloak (`drape_wind` uniform in
+`drawn_drape.gdshaderinc`, carried into the outline and g-buffer passes; `windx=`/`windz=`). `finish.py --bg dusk`
+paints a dusk sky, ridge and distant tower.
+
+**Compare stance:** `DrawnPose.leg_in` went from 7° to 11° to narrow the base idle.
+
+**Status:** these are not installed. The zoomed review still finds faults: the key-art pose is still the neutral
+idle (the cloak gust reads well), Anselm's skullcap barely shows under the low camera, Tomas's beard is a black
+mass under grey hair, and the overall finish still reads as "stylised 3D". Installed portraits remain pt4.
+

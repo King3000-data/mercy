@@ -472,10 +472,89 @@ def paint_roof(res, out, name="drawn_roof_coppi.png", seed=61, tile_m=2.0):
     P.save(name, out)
 
 
+def paint_door(res, out, name="drawn_door.png", seed=71):
+    """One whole board leaf (NOT tileable; mapped once per door leaf / shutter via drawn_local): vertical
+    oak planks with inked gaps and grain, three ledges (lit top edge, ink beneath), iron strap hinges
+    with nail heads, a weathered darker foot and an ink border. Painted on a square canvas, saved
+    at 1:2 (leaves are ~1:3; the shader stretches it over the leaf)."""
+    P = Painter(res, seed)
+    r = P.rng
+    base, sh, deep, light = hexc("#6b4a30"), hexc("#553a26"), hexc("#35241a"), hexc("#8c6744")
+    iron, iron_l = hexc("#2a2626"), hexc("#5a5450")
+    P.img[:] = base
+    ink = np.zeros((res, res), np.uint8)
+    n_pl = int(r.integers(4, 6))
+    xs = np.linspace(0, res, n_pl + 1)
+    for i in range(n_pl):
+        x0, x1 = xs[i], xs[i + 1]
+        w = x1 - x0
+        tone = r.random()
+        m = np.zeros((res, res), np.float32)
+        m[:, int(x0):int(x1)] = 1.0
+        P.lay(m, light if tone > 0.78 else (sh if tone < 0.35 else base), 0.65)
+        m2 = np.zeros((res, res), np.float32)
+        m2[:, int(x0) + 3:int(x0 + max(6, w * 0.1))] = 1.0
+        P.lay(m2, light, 0.4)
+        for g in range(int(r.integers(1, 3))):
+            gx = x0 + r.uniform(0.3, 0.7) * w
+            ys = np.linspace(0, res, 24)
+            gxs = gx + np.sin(ys / res * np.pi * 2 * r.integers(1, 3) + r.uniform(0, 6)) * w * 0.07
+            cv2.polylines(ink, [np.stack([gxs, ys], 1).astype(np.int32)], False, 110, 2, cv2.LINE_AA)
+        if i > 0:
+            cv2.line(ink, (int(x0), 0), (int(x0), res), 255, max(4, res // 160), cv2.LINE_AA)
+    # ledges (battens) across the back show as raised boards on the face
+    for yc in (0.13, 0.5, 0.86):
+        y0, y1 = int((yc - 0.035) * res), int((yc + 0.035) * res)
+        m = np.zeros((res, res), np.float32)
+        m[y0:y1, :] = 1.0
+        P.lay(m, sh, 0.9)
+        m[:] = 0
+        m[y0:y0 + max(3, res // 120), :] = 1.0
+        P.lay(m, light, 0.7)
+        cv2.line(ink, (0, y1), (res, y1), 255, max(3, res // 200), cv2.LINE_AA)
+        # strap hinge from the hinge side, tapering to a rounded end, nails along it
+        hy = (y0 + y1) // 2
+        L = int(res * r.uniform(0.55, 0.7))
+        hw = (y1 - y0) * 0.32
+        pts = np.array([[0, hy - hw], [L, hy - hw * 0.55], [L + hw * 0.6, hy], [L, hy + hw * 0.55], [0, hy + hw]], np.int32)
+        hm = np.zeros((res, res), np.uint8)
+        cv2.fillPoly(hm, [pts], 255, cv2.LINE_AA)
+        P.lay(hm.astype(np.float32) / 255.0, iron, 1.0)
+        lm = np.zeros((res, res), np.float32)
+        lm[int(hy - hw):int(hy - hw * 0.6), 0:L] = 1.0
+        P.lay(lm, iron_l, 0.6)
+        cv2.polylines(ink, [pts], True, 200, 2, cv2.LINE_AA)
+        for nx in np.linspace(res * 0.06, L * 0.95, 5):
+            cv2.circle(ink, (int(nx), hy), max(3, res // 170), 255, -1, cv2.LINE_AA)
+        # clinched nail heads along the ledge on the other planks
+        for nx in xs[1:-1] + (xs[1] - xs[0]) * 0.5:
+            if nx > L + hw:
+                cv2.circle(ink, (int(nx), hy), max(3, res // 190), 230, -1, cv2.LINE_AA)
+    # weathered foot: rain splash and rot, dry-brushed
+    foot = np.zeros((res, res), np.float32)
+    foot[int(res * 0.9):, :] = 1.0
+    P.lay(foot * P.brushy(P.fbm(6, seed + 9), 0.35, seed + 10, 0.2), deep, 0.55)
+    P.lay(P.brushy(P.fbm(5, seed + 3), 0.74, seed + 4, 0.08), deep, 0.2)
+    P.ink_lines(ink, amount=0.9)
+    P.streaks(0.10, seed + 7, vertical=True)
+    # ink border round the whole leaf
+    b = max(6, res // 90)
+    bm = np.zeros((res, res), np.float32)
+    bm[:b, :] = bm[-b:, :] = 1.0
+    bm[:, :b] = bm[:, -b:] = 1.0
+    P.lay(bm, INK, 0.85)
+    P.grain(0.03)
+    a = (np.clip(P.img, 0, 1) * 255 + 0.5).astype(np.uint8)
+    a = cv2.resize(a, (res // 2, res), interpolation=cv2.INTER_AREA)
+    p = os.path.join(out, name)
+    Image.fromarray(a).save(p)
+    print("PAINTED", p, a.shape)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--res", type=int, default=1024)
-    ap.add_argument("--only", default="wall,tower,ground,cobble,plaster,wood,roof")
+    ap.add_argument("--only", default="wall,tower,ground,cobble,plaster,wood,roof,door")
     ap.add_argument("--out", default=OUT)
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
@@ -495,6 +574,8 @@ def main():
         paint_wood(a.res, a.out)
     if "roof" in only:
         paint_roof(a.res, a.out)
+    if "door" in only:
+        paint_door(a.res, a.out)
 
 
 if __name__ == "__main__":

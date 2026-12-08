@@ -18,7 +18,7 @@ var batches := {}
 var meshes := {}
 var mats := {}
 var lights_placed := 0
-var stats := {"trees": 0, "facades": 0, "hidden": 0, "lip": 0}
+var stats := {"trees": 0, "facades": 0, "hidden": 0, "lip": 0, "eave_full": 0, "eave_trim": 0, "eave_none": 0}
 var _rp := PackedVector2Array()
 var r3: RefCounted
 var pt: RefCounted   # Round 3 painted trees (painted_trees.gd)
@@ -44,11 +44,12 @@ func build(lvl: Node, layout: Dictionary) -> void:
 	r3.vista()
 	_verges()
 	_facades()
+	_vcache.clear()   # only needed while sampling facades; do not keep mesh arrays alive
 	_props()
 	_wayside_cross(18.0)
 	_overhead()
 	_flush()
-	print("STYLE_DRESSING trees=%d facades=%d hidden=%d lip=%d batches=%d lights=%d r3=%s" % [stats.trees, stats.facades, stats.hidden, stats.lip, batches.size(), lights_placed, str(r3.stats)])
+	print("STYLE_DRESSING trees=%d facades=%d hidden=%d lip=%d batches=%d lights=%d eaves full/trim/none=%d/%d/%d r3=%s" % [stats.trees, stats.facades, stats.hidden, stats.lip, batches.size(), lights_placed, stats.eave_full, stats.eave_trim, stats.eave_none, str(r3.stats)])
 
 # ------------------------------------------------------------------ materials / meshes
 func _mat(key: String, label: String, col: Color, family := -1) -> ShaderMaterial:
@@ -81,6 +82,15 @@ func _make_materials() -> void:
 	_mat("hole", "hole", Color("2a1c16"), 10)
 	_mat("wood", "wood", Color("6b5340"))
 	_mat("wood_dark", "wood", Color("4a3a2e"))
+	# v0.3: door leaves and shutters carry one painted board leaf each (drawn_door.png, mapped per part)
+	for dk in [["door", Color("5a4230")], ["shutter", Color("6e5a3e")]]:
+		var dm := _mat(dk[0], "wood", dk[1])
+		var dt := load("res://assets/environment/drawn/drawn_door.png")
+		if dt:
+			dm.set_shader_parameter("drawn_paint", dt)
+			dm.set_shader_parameter("drawn_on", 1.0)
+			dm.set_shader_parameter("drawn_local", 1.0)
+			dm.set_shader_parameter("drawn_base_dirt", 0.0)
 	_mat("stone", "stone_trim", Color("a89878"), 9)
 	_mat("iron", "iron", Color("2f3036"))
 	_mat("linen", "plaster_linen", Color("d8cdb4"), 4)
@@ -378,6 +388,7 @@ func _flush() -> void:
 		var k: String = b.key
 		n.name = k.replace("|", "_")
 		n.multimesh = mm
+		n.set_meta("key", k)
 		if k.contains("lip"):
 			n.name = "lip_" + n.name
 		var is_tree := TREE_KEYS.any(func(s): return k.begins_with(s) or k.begins_with("holm_" + s) or k.begins_with("hero_" + s))
@@ -499,7 +510,9 @@ func _trees(layout: Dictionary) -> void:
 
 ## Round 3: one big characterful hero tree per outdoor area, just behind the lane so its trunk,
 ## limbs and clumps dominate and frame the shot (BC method). u = rail distance.
-const HERO_TREES := [[9.0, -5.2], [31.0, -6.0], [97.0, -6.5], [146.0, -5.8], [188.0, -6.2]]
+## v0.3: kept >= 4 m (along the rail) from the wayside crucifixes at u 8 / 134 / 187 so no trunk
+## or limb crosses them (lead review: the slice_01 cross clipped the oak trunk).
+const HERO_TREES := [[13.0, -5.4], [31.0, -6.0], [97.0, -6.5], [146.0, -5.8], [192.5, -6.2]]
 func _hero_trees() -> void:
 	for i in HERO_TREES.size():
 		var h: Array = HERO_TREES[i]
@@ -563,10 +576,12 @@ func _verges() -> void:
 	# far verge at the foot of the facades and the near verge just inside the lip
 	for i in 1500:
 		var u := rng.randf_range(0, 222)
-		var lat := rng.randf_range(-5.5, -2.7) if i % 3 != 0 else rng.randf_range(2.75, 3.2)
+		var near_verge := i % 3 == 0
+		var lat := rng.randf_range(-5.5, -2.7) if not near_verge else rng.randf_range(2.75, 3.2)
 		var p := rail.pos(u, lat)
 		p.y = maxf(_ground(p), rail.ground(u) - 0.3)
-		_put("grass", p, Vector3.ONE * rng.randf_range(0.5, 1.1), rng.randf() * TAU)
+		# v0.3: the near verge stays below the sight line to Elias's feet (blades <= 0.5 m * 0.62 = 0.31 m)
+		_put("grass", p, Vector3.ONE * (rng.randf_range(0.4, 0.62) if near_verge else rng.randf_range(0.5, 1.1)), rng.randf() * TAU)
 		if i % 4 == 0:
 			_put("flowers", p, Vector3.ONE * rng.randf_range(0.7, 1.2), rng.randf() * TAU)
 
@@ -587,6 +602,11 @@ func _facades() -> void:
 		_dress_house(n as Node3D, lu.x)
 
 func _dress_house(n: Node3D, u: float) -> void:
+	# v0.3: a dressed house keeps its eave, beam ends and openings (batched in PaintedDressing, which
+	# never fades), so the house itself must never fade either, or the dressing floats in mid-air
+	# (lead review: the "floating dark slab" at the top of slice_05/06). Dressed houses stand on the
+	# far side of the lane and cannot really occlude it; OccluderFade skips them.
+	n.set_meta("style_dressed", true)
 	# local AABB of the whole instance in its own frame
 	var inv := n.global_transform.affine_inverse()
 	var lb := AABB()
@@ -628,35 +648,139 @@ func _dress_house(n: Node3D, u: float) -> void:
 	var at := func(x: float, y: float, z: float) -> Vector3:
 		return origin + along * x + Vector3.UP * y + nrm * z
 	var floors := clampi(int((eave - 0.4) / 3.1), 1, 4)
+	# v0.3 (lead review): the eave only runs where a wall actually reaches eave height at the front.
+	# The AABB of a house with a lower wing / gate / tower used to give one long sporto hanging over
+	# the low part and the sky (slice_06). Span = parts whose top reaches the eave and whose front
+	# face is within 1 m of the facade plane; none -> no eave.
+	var eave_l := lb.end.y - 0.22 * minf(lb.size.x, lb.size.z)
+	var ex0 := INF
+	var ex1 := -INF
+	# houses are single merged meshes: per 0.5 m bin along the facade, the top of the FRONT WALL, i.e.
+	# the highest outward-facing, near-vertical triangle lying within 0.6 m of the facade plane that
+	# covers the bin. The eave only runs over bins whose wall reaches eave height (no recessed fronts,
+	# no roof slopes, no lower wings).
+	const BIN := 0.5
+	var nb := int(ceil(width / BIN)) + 1
+	var top := PackedFloat32Array()
+	top.resize(nb)
+	top.fill(-INF)
+	for mi in n.find_children("*", "MeshInstance3D", true, false):
+		var m := mi as MeshInstance3D
+		if m.mesh == null:
+			continue
+		var xf: Transform3D = inv * m.global_transform
+		var tv := _mesh_tris(m.mesh)
+		var i := 0
+		while i + 2 < tv.size():
+			var a: Vector3 = xf * tv[i]
+			var b2: Vector3 = xf * tv[i + 1]
+			var c2: Vector3 = xf * tv[i + 2]
+			i += 3
+			var nn := (b2 - a).cross(c2 - a)
+			if nn.length_squared() < 1e-8:
+				continue
+			nn = nn.normalized()
+			if absf(nn.dot(nrm_l)) < 0.85:
+				continue   # not a wall facing the camera side
+			var dmin := minf((a - face_c).dot(nrm_l), minf((b2 - face_c).dot(nrm_l), (c2 - face_c).dot(nrm_l)))
+			if dmin < -0.6:
+				continue
+			var s0 := minf((a - face_c).dot(along_l), minf((b2 - face_c).dot(along_l), (c2 - face_c).dot(along_l))) + width * 0.5
+			var s1 := maxf((a - face_c).dot(along_l), maxf((b2 - face_c).dot(along_l), (c2 - face_c).dot(along_l))) + width * 0.5
+			var ty := maxf(a.y, maxf(b2.y, c2.y))
+			for k in range(maxi(int(floor(s0 / BIN + 0.25)), 0), mini(int(ceil(s1 / BIN - 0.25)), nb)):
+				if ty > top[k]:
+					top[k] = ty
+	var runs: Array = []
+	var k0 := -1
+	for k in nb + 1:
+		var tall := k < nb and top[k] >= eave_l - 0.3
+		if tall and k0 < 0:
+			k0 = k
+		elif not tall and k0 >= 0:
+			runs.append([maxf(k0 * BIN - width * 0.5, -width * 0.5), minf(k * BIN - width * 0.5, width * 0.5)])
+			k0 = -1
+	var covered := 0.0
+	if OS.has_environment("MERCY_EAVE_DEBUG"):
+		print("EAVE ", n.name, " u=%.1f w=%.1f eave_l=%.2f lb=%s runs=%s" % [u, width, eave_l, lb, runs])
+	for rn in runs:
+		if rn[1] - rn[0] > 0.8:
+			_sporto(at, fb, rn[0], rn[1], eave, r)
+			covered += rn[1] - rn[0]
+			ex0 = minf(ex0, rn[0])
+			ex1 = maxf(ex1, rn[1])
+	if covered > width - 0.3:
+		stats.eave_full += 1
+	elif covered > 0.0:
+		stats.eave_trim += 1
+	else:
+		stats.eave_none += 1
+	_facade_body(at, fb, width, eave, floors, r, u, ex0, ex1)
+
+
+## Triangle corner positions of a mesh (all surfaces, 3 per triangle), cached per resource while
+## the facades are sampled for eave spans.
+static var _vcache := {}
+static func _mesh_tris(m: Mesh) -> PackedVector3Array:
+	var id := m.get_rid().get_id()
+	if _vcache.has(id):
+		return _vcache[id]
+	var out := PackedVector3Array()
+	for s in m.get_surface_count():
+		if m.surface_get_primitive_type(s) != Mesh.PRIMITIVE_TRIANGLES:
+			continue
+		var a := m.surface_get_arrays(s)
+		var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+		if a[Mesh.ARRAY_INDEX] != null and (a[Mesh.ARRAY_INDEX] as PackedInt32Array).size() > 0:
+			for i in a[Mesh.ARRAY_INDEX]:
+				out.append(v[i])
+		else:
+			out.append_array(v)
+	_vcache[id] = out
+	return out
+
+
+func _sporto(at: Callable, fb: Basis, x0: float, x1: float, eave: float, r: RandomNumberGenerator) -> void:
+	var width := x1 - x0
+	var xc := (x0 + x1) * 0.5
 	# Round 3 eaves (sporto): a deep roof edge, 0.95 m out, with tile bedding, a row of coppi ends
 	# (alternating channel and cover tiles), rafter ends under it and its cast shadow on the wall.
 	var ov := 0.95
 	var tilt := r.randf_range(-0.012, 0.012)                  # slight sag: nothing is laser straight
 	var efb := fb.rotated(fb.z, tilt)
-	_part("wood_dark", at.call(0, eave - 0.06, ov * 0.5), Vector3(width + 1.2, 0.07, ov), efb)       # planking
-	_part("coppi", at.call(0, eave + 0.04, ov * 0.5 + 0.02), Vector3(width + 1.25, 0.12, ov + 0.06), efb.rotated(efb.x, 0.05))
-	var x := -width * 0.5 - 0.55
+	_part("wood_dark", at.call(xc, eave - 0.06, ov * 0.5), Vector3(width + 1.2, 0.07, ov), efb)       # planking
+	_part("coppi", at.call(xc, eave + 0.04, ov * 0.5 + 0.02), Vector3(width + 1.25, 0.12, ov + 0.06), efb.rotated(efb.x, 0.05))
+	var x := x0 - 0.55
 	var alt := 0
-	while x < width * 0.5 + 0.55:
+	while x < x1 + 0.55:
 		var cover := alt % 2 == 1
 		_part("coppi_end", at.call(x, eave + (0.10 if cover else 0.04), ov + 0.04), Vector3(0.17 if cover else 0.2, 0.1, 0.13) , efb.rotated(efb.x, PI * 0.5), "cyl")
 		x += 0.12
 		alt += 1
-	x = -width * 0.5 + 0.25
-	while x < width * 0.5:
+	x = x0 + 0.25
+	while x < x1:
 		_part("wood_dark", at.call(x, eave - 0.17, ov * 0.45), Vector3(0.13, 0.15, ov * 0.95), fb.rotated(fb.x, 0.06))
 		x += r.randf_range(0.5, 0.62)
+
+
+func _facade_body(at: Callable, fb: Basis, width: float, eave: float, floors: int, r: RandomNumberGenerator, u: float, ex0 := -INF, ex1 := INF) -> void:
+	# above the ground floor only the part of the facade that rises to the eave carries openings
+	var on_wall := func(px: float, py: float) -> bool:
+		return py < 3.0 or (px > ex0 + 0.3 and px < ex1 - 0.3)
+	var x := 0.0
 	# floor lines: beam ends (and putlog holes in the masonry)
 	for f in range(1, floors):
 		var fy := 0.4 + f * 3.1
 		x = -width * 0.5 + 0.45 + r.randf() * 0.3
 		while x < width * 0.5 - 0.3:
-			_part("wood_dark", at.call(x, fy, 0.12), Vector3(0.20, 0.22, 0.26), fb)
+			if on_wall.call(x, fy):
+				_part("wood_dark", at.call(x, fy, 0.12), Vector3(0.20, 0.22, 0.26), fb)
 			x += r.randf_range(0.85, 1.1)
 	for k in 6 + r.randi() % 8:
 		var px := r.randf_range(-width * 0.45, width * 0.45)
 		var py := r.randf_range(1.2, eave - 0.6)
-		_part("hole", at.call(px, py, 0.015), Vector3(0.14, 0.12, 0.04), fb)
+		if on_wall.call(px, py):
+			_part("hole", at.call(px, py, 0.015), Vector3(0.14, 0.12, 0.04), fb)
 	# windows: per-house rhythm (count, size, arched vs square, shutters)
 	var per_floor := 1 + r.randi() % 3
 	var arched := r.randf() < 0.5
@@ -667,13 +791,14 @@ func _dress_house(n: Node3D, u: float) -> void:
 			break
 		for k in per_floor:
 			var wx := (float(k) + 0.5) / per_floor * width - width * 0.5 + r.randf_range(-0.25, 0.25)
-			_window(at, fb, wx, wy, win_w, arched, r)
+			if on_wall.call(wx, wy + 1.0):
+				_window(at, fb, wx, wy, win_w, arched, r)
 	# ground floor: doorway (arched, stone voussoirs) and maybe a shop opening (bottega)
 	var dx := r.randf_range(-width * 0.25, width * 0.25)
 	_doorway(at, fb, dx, r)
 	# ballatoio (timber gallery) or outdoor stair, never both
 	var roll := r.randf()
-	if roll < 0.38 and floors >= 2 and width > 4.0:
+	if roll < 0.38 and floors >= 2 and width > 4.0 and ex1 - ex0 > width - 0.6:
 		_ballatoio(at, fb, width, 0.4 + 3.1, r)
 	elif roll < 0.5 and width > 7.5:
 		_outdoor_stair(at, fb, width, r)
@@ -713,15 +838,15 @@ func _window(at: Callable, fb: Basis, x: float, y: float, w: float, arched: bool
 		_part("wood_dark", at.call(x, y + h + 0.06, 0.05), Vector3(w + 0.3, 0.14, 0.1), fb)   # lintel
 	if r.randf() < 0.6:   # one or two shutters open against the wall
 		var sx := w * 0.5 + w * 0.26
-		_part("wood", at.call(x - sx, y + h * 0.5, 0.06), Vector3(w * 0.5, h, 0.05), fb)
+		_part("shutter", at.call(x - sx, y + h * 0.5, 0.06), Vector3(w * 0.5, h, 0.05), fb)
 		if r.randf() < 0.6:
-			_part("wood", at.call(x + sx, y + h * 0.5, 0.06), Vector3(w * 0.5, h, 0.05), fb)
+			_part("shutter", at.call(x + sx, y + h * 0.5, 0.06), Vector3(w * 0.5, h, 0.05), fb.rotated(fb.y, PI))
 
 func _doorway(at: Callable, fb: Basis, x: float, r: RandomNumberGenerator) -> void:
 	var w := r.randf_range(1.1, 1.6)
 	var h := r.randf_range(2.0, 2.4)
 	_part("hole", at.call(x, h * 0.5, 0.02), Vector3(w, h, 0.05), fb)
-	_part("wood_dark", at.call(x - w * 0.25, h * 0.45, 0.03), Vector3(w * 0.48, h * 0.9, 0.05), fb)  # leaf ajar
+	_part("door", at.call(x - w * 0.25, h * 0.45, 0.03), Vector3(w * 0.48, h * 0.9, 0.05), fb)  # leaf ajar
 	# round arch of wedge voussoirs (radial joints) with a taller keystone, deep jambs
 	# v0.3: true circular ring of trapezoid wedges, all the same radial depth (keystone only slightly
 	# proud), flush with the jamb face; the old alternating-length boxes on an ellipse read as stepped
@@ -857,41 +982,17 @@ func _cart(u: float) -> void:
 	_basket(at.call(-0.3, 0.83, 0.3), rng)
 
 # ------------------------------------------------------------------ top-edge framing
-## Belmont-style enclosure: dark overhead framing along the top edge of the frame, above any head
-## height the player reaches (eave underside >= 3.5 m at lat +5.2 projects into the top ~10 %).
-## Town: the cut-away house's projecting eave (sporto) with rafter ends, broken by gaps where a
-## laundry line crosses to the far facades. Outside the walls: holm-oak boughs overhang instead.
+## Outside the walls: holm-oak boughs overhang the top edge of the frame (BC enclosure). In town
+## there is no overhead framing (v0.3: it read as floating slabs when the camera pulled back).
 func _overhead() -> void:
+	# v0.3 (lead review): no overhead framing in town. The near-side eave/sporto read as a dark slab
+	# floating at the top of the frame whenever the camera pulled back (slice_05), and the laundry
+	# lines in its gaps had no wall at one end. Outside the walls the holm-oak boughs stay.
 	var u := 1.0
-	while u < 219.0:
-		var town := u > 40.0
+	while u < 40.0:
 		var run := rng.randf_range(6.0, 13.0)
-		if town:
-			_eave_run(u, minf(u + run, 219.0))
-			var gap := rng.randf_range(3.0, 6.0)
-			if u + run + gap * 0.5 < 218.0:
-				_laundry_line(u + run + gap * 0.5)
-			u += run + gap
-		else:
-			_bough_run(u, minf(u + run * 0.6, 40.0))
-			u += run * 0.6 + rng.randf_range(5.0, 9.0)
-
-func _eave_run(u0: float, u1: float) -> void:
-	var h := rng.randf_range(2.75, 2.95)   # Round 3: closer lens, eave underside inside the top ~15 %
-	var y := maxf(rail.ground(u0), rail.ground(u1)) + h   # one level per eave: no stepping
-	var u := u0
-	while u < u1:
-		var p := rail.pos(u + 0.5, 5.4)
-		var b := Basis.looking_at(rail.tangent(u), Vector3.UP)
-		_part("lip_bank", Vector3(p.x, y + 0.5, p.z), Vector3(2.6, 0.22, 1.06), b)       # roof boards
-		# v0.3: the near building's jettied upper storey continues up past the frame top, so the eave
-		# reads as part of a house cut by the frame, not a plank floating in the sky when the fight
-		# camera pulls back (release-v02c slice_05 critique).
-		var q := rail.pos(u + 0.5, 5.95)
-		_part("lip_bank", Vector3(q.x, y + 2.1, q.z), Vector3(2.62, 3.2, 0.3), b)
-		_part("wood_dark", rail.pos(u + 0.5, 4.3, y + 0.2), Vector3(0.14, 0.16, 1.06), b)  # fascia beam
-		_part("wood_dark", rail.pos(u + 0.25, 4.6, y + 0.32), Vector3(1.6, 0.13, 0.13), b)  # rafter end
-		u += 1.0
+		_bough_run(u, minf(u + run * 0.6, 40.0))
+		u += run * 0.6 + rng.randf_range(5.0, 9.0)
 
 func _bough_run(u0: float, u1: float) -> void:
 	var u := u0
@@ -904,46 +1005,12 @@ func _bough_run(u0: float, u1: float) -> void:
 		u += rng.randf_range(3.0, 4.5)
 	meshes["lip_canopy"] = pt.bough_mesh()
 
-func _laundry_line(u: float) -> void:
-	# v0.3: the line hangs ALONG the far facades between two iron brackets, parallel to the street.
-	# It used to cross the street to lat +5.6, ~5 m from the lens, where perspective stretched the
-	# rope and its sunlit linen into a giant pike shaft hanging from the top of the frame
-	# (release-v02c slice_02/04/05/07).
-	var a := rail.pos(u - 1.8, -4.35)
-	a.y = rail.ground(u) + 3.55
-	var b := rail.pos(u + 1.8, -4.35)
-	b.y = rail.ground(u) + 3.45
-	for e in [a, b]:
-		_part("wood_dark", e + rail.side(u) * -0.18, Vector3(0.04, 0.04, 0.4), Basis.looking_at(rail.side(u), Vector3.UP))
-	var d := b - a
-	var segs := 8
-	for k in segs:
-		var t0 := float(k) / segs
-		var t1 := float(k + 1) / segs
-		var p0 := a + d * t0 - Vector3.UP * sin(t0 * PI) * 0.22
-		var p1 := a + d * t1 - Vector3.UP * sin(t1 * PI) * 0.22
-		_part("wood_dark", (p0 + p1) * 0.5, Vector3(0.025, 0.025, p0.distance_to(p1)), Basis.looking_at((p1 - p0).normalized(), Vector3.UP))
-		if k > 0 and k < segs - 1 and rng.randf() < 0.7:
-			# small separate pieces in alternating colours with gaps (segment is 0.45 m) so they read as
-			# washing on a line, not one big floating sheet
-			var cloth: String = ["linen", "linen_red", "linen", "linen_blue"][k % 4]
-			var cw := rng.randf_range(0.26, 0.38)
-			var ch := rng.randf_range(0.35, 0.6)
-			var mid := (p0 + p1) * 0.5
-			var cb := Basis.looking_at(rail.side(u), Vector3.UP)   # cloth faces the camera
-			_part(cloth, mid - Vector3.UP * ch * 0.5, Vector3(cw, ch, 0.02), cb)
-
 func _wayside_cross(u: float) -> void:
-	# Croce viaria: a plain timber cross with a small gabled hood on a dry-stone base, as stood at
-	# road approaches; no inscription, no painted image (kept generic and period-plausible).
+	# v0.3: the plain timber cross that stood here is gone. Every cross in the slice is now an accurate
+	# wayside crucifix (scripts/world/crucifix.gd, at the shrines; the Via Francigena one is at u 8).
+	# The cypress group that marked it stays as roadside planting.
 	var p := rail.pos(u, -4.2)
 	p.y = _ground(p)
 	var b := Basis.looking_at(-rail.side(u), Vector3.UP)
-	_part("stone", p + Vector3.UP * 0.35, Vector3(1.1, 0.7, 1.1), b)
-	_part("stone", p + Vector3.UP * 0.82, Vector3(0.8, 0.25, 0.8), b)
-	_part("wood_dark", p + Vector3.UP * 2.1, Vector3(0.16, 2.6, 0.16), b)
-	_part("wood_dark", p + Vector3.UP * 2.7, Vector3(1.2, 0.14, 0.14), b)
-	_part("wood_dark", p + Vector3.UP * 3.55 + b.x * 0.22, Vector3(0.6, 0.05, 0.42), b.rotated(b.z, -0.6))
-	_part("wood_dark", p + Vector3.UP * 3.55 - b.x * 0.22, Vector3(0.6, 0.05, 0.42), b.rotated(b.z, 0.6))
 	for k in 3:
 		_tree(p + b.x * (2.4 if k == 0 else -2.4) + b.z * 1.5 * k, "cypress", 0.7)

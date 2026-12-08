@@ -22,6 +22,8 @@ func setup(lvl: Node3D, cam: Camera3D, environment: Node3D) -> void:
 		var path := str(n.get_path()).to_lower()
 		if path.contains("painteddressing"):
 			continue   # dressing is placed outside the view corridor by construction
+		if _dressed(n):
+			continue   # v0.3: a dressed house must not fade away from under its (opaque) eave and openings
 		if path.contains("terrain") or path.contains("street") or path.contains("field") or path.contains("ground") or path.contains("backdrop") or path.contains("piazza") or str(n.name) in ["grass", "flowers", "verge_stone"] or str(n.name).begins_with("lip_") or path.contains("foregroundlip"):
 			continue
 		var mesh: Mesh = n.mesh if n is MeshInstance3D else n.multimesh.mesh
@@ -29,6 +31,14 @@ func setup(lvl: Node3D, cam: Camera3D, environment: Node3D) -> void:
 			continue
 		n.add_to_group("occluder_fadeable")
 		entries.append({"node": n, "box": n.global_transform * n.get_aabb(), "alpha": 1.0, "target": 1.0, "mats": [], "mesh": mesh})
+
+static func _dressed(n: Node) -> bool:
+	while n != null:
+		if n.has_meta("style_dressed"):
+			return true
+		n = n.get_parent()
+	return false
+
 
 func targets() -> Array[Vector3]:
 	var out: Array[Vector3] = []

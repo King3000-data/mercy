@@ -1,0 +1,118 @@
+[INFO ] services.locationservice ...............: Not adding link to MakeHuman user data, since neither explicit path nor auto-discovery is set in preferences.
+[INFO ] mpfb.init ..............................: Build info 20261010
+[INFO ] mpfb.init ..............................: Online access preference is not enabled. Not checking if MakeHuman is online.
+[INFO ] mpfb.init ..............................: MPFB initialization has finished.
+[WARN ] material.mhmaterial ....................: Patching input material line to cater for non-normalized key ('bumpTexture', 'bumpmapTexture')
+[WARN ] services.humanservice ..................: Creating game engine skin material
+HEIGHT natural 1.86114218783041 target 1.8 scale 0.09671480297259367
+SHAPEKEYS 41 ['torso-vshape-incr', 'torso-scale-horiz-incr', 'torso-muscle-pectoral-incr', 'chin-width-incr', 'chin-prominent-incr', 'chin-bones-incr', 'chin-height-incr', 'nose-hump-incr', 'nose-scale-horiz-incr', 'nose-flaring-incr', 'asym-nose-2-l', 'asym-nose-3-r', 'eyebrows-trans-down', 'eyebrows-angle-down', 'l-cheek-bones-incr', 'r-cheek-bones-incr']
+CTX corrado neck 1.5546517372131348 waist 1.0884067010879517 knee 0.5228371024131775 height 1.8103442192077637
+QA relax_boundary hose 38
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: 9 vertex weights limited
+QA relax_boundary boots 44
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+QA relax_boundary gambeson 102
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: 137 vertex weights limited
+QA relax_boundary gambeson_skirt 72
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: 10 vertex weights limited
+QA relax_boundary mail 102
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: 126 vertex weights limited
+QA relax_boundary mail_skirt 72
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: 8 vertex weights limited
+QA relax_boundary surcoat 110
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: 55 vertex weights limited
+QA relax_boundary surcoat_skirt 94
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: 8 vertex weights limited
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+HAT head_w 0.142 brim_d 0.192 ratio 1.35
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: 24 vertex weights limited
+QA skirt_weights corrado_gambeson_skirt 360
+QA skirt_weights corrado_mail_skirt 324
+QA skirt_weights corrado_surcoat_skirt 373
+QA cull corrado_hose under ['corrado_gambeson', 'corrado_gambeson_skirt', 'corrado_mail', 'corrado_mail_skirt', 'corrado_surcoat', 'corrado_surcoat_skirt'] -> 228 faces
+QA cull corrado_gambeson under ['corrado_mail', 'corrado_mail_skirt', 'corrado_surcoat', 'corrado_surcoat_skirt'] -> 850 faces
+QA cull corrado_gambeson_skirt under ['corrado_mail', 'corrado_mail_skirt', 'corrado_surcoat', 'corrado_surcoat_skirt'] -> 416 faces
+QA cull corrado_mail under ['corrado_surcoat', 'corrado_surcoat_skirt'] -> 692 faces
+QA cull corrado_mail_skirt under ['corrado_surcoat', 'corrado_surcoat_skirt'] -> 330 faces
+INFO Draco is available, use library at C:\Program Files\Blender Foundation\Blender 5.3\blender.shared\bf_intern_draco_bridge.dll
+INFO MeshOptimizer is available, use library at C:\Program Files\Blender Foundation\Blender 5.3\blender.shared\bf_intern_meshopt_bridge.dll
+18:09:06 | INFO: Starting glTF 2.0 export
+18:09:06 | INFO: Extracting primitive: elvs_beard1_longscruffy3
+18:09:07 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+18:09:07 | INFO: Primitives created: 1
+18:09:07 | INFO: Extracting primitive: belt
+18:09:07 | INFO: Primitives created: 1
+18:09:07 | INFO: Extracting primitive: base
+18:09:07 | INFO: Primitives created: 1
+18:09:07 | INFO: Extracting primitive: leather_boots
+18:09:07 | INFO: Primitives created: 1
+18:09:07 | INFO: Extracting primitive: eyebrow001
+18:09:07 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+18:09:07 | INFO: Primitives created: 1
+18:09:07 | INFO: Extracting primitive: eyelashes02
+18:09:07 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+18:09:07 | INFO: Primitives created: 1
+18:09:07 | INFO: Extracting primitive: high-poly
+18:09:07 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+18:09:07 | INFO: Primitives created: 1
+18:09:07 | INFO: Extracting primitive: cloth_gambeson
+18:09:07 | INFO: Primitives created: 1
+18:09:07 | INFO: Extracting primitive: cloth_gambeson_skirt
+18:09:07 | INFO: Primitives created: 1
+18:09:07 | INFO: Extracting primitive: short_messy
+18:09:07 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+18:09:07 | INFO: Primitives created: 1
+18:09:07 | INFO: Extracting primitive: cloth_hose
+18:09:07 | INFO: Primitives created: 1
+18:09:07 | INFO: Extracting primitive: kettle_hat
+18:09:07 | INFO: Primitives created: 1
+18:09:07 | INFO: Extracting primitive: metal_mail
+18:09:07 | INFO: Primitives created: 1
+18:09:07 | INFO: Extracting primitive: metal_mail_skirt
+18:09:08 | INFO: Primitives created: 1
+18:09:08 | INFO: Extracting primitive: cloth_surcoat
+18:09:08 | INFO: Primitives created: 1
+18:09:08 | INFO: Extracting primitive: cloth_surcoat_skirt
+18:09:08 | INFO: Primitives created: 1
+18:09:08 | INFO: Finished glTF 2.0 export in 1.4187884330749512 s
+
+EXPORTED C:\Projects\Personal\Games\mercy\godot\assets\characters\cast_r4\corrado\corrado.glb 27472620
+REPORT {"LOD0": 30704} 1.838
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:33:43)
+OBJ import of 'base.obj' took 11.69 ms
+OBJ import of 'base.obj' took 10.15 ms
+OBJ import of 'high-poly.obj' took 1.69 ms
+OBJ import of 'eyelashes02.obj' took 0.65 ms
+OBJ import of 'eyebrow001.obj' took 0.49 ms
+OBJ import of 'short_messy.obj' took 0.76 ms
+OBJ import of 'elvs_beard1_longscruffy3.obj' took 0.74 ms
+
+Blender quit

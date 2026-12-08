@@ -53,6 +53,10 @@ var breath_handle: Node
 
 
 func _exit_tree() -> void:
+	# v0.3: the crossbow aim line lives under the level; free it with its owner (it used to linger
+	# as a thin red "laser" after the crossbowman yielded, died or left the frame).
+	if is_instance_valid(aim_line):
+		aim_line.queue_free()
 	if is_instance_valid(breath_handle):
 		SfxManager.get_instance().stop(breath_handle, 0.0)
 
@@ -125,11 +129,12 @@ func _attach(n: Node3D, right: bool) -> void:
 func _make_aim_line() -> void:
 	aim_line = MeshInstance3D.new()
 	var bm := BoxMesh.new()
-	bm.size = Vector3(0.015, 0.015, 1.0)
+	bm.size = Vector3(0.012, 0.012, 1.0)
 	aim_line.mesh = bm
 	var m := StandardMaterial3D.new()
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	m.albedo_color = Color(1.0, 0.2, 0.1, 0.55)
+	# v0.3: warm ochre streak whose alpha ramps with the wind-up (was a constant red laser).
+	m.albedo_color = Color(0.95, 0.62, 0.28, 0.0)
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	aim_line.material_override = m
 	aim_line.visible = false
@@ -208,6 +213,8 @@ func is_human() -> bool:
 func _physics_process(delta: float) -> void:
 	if level == null:
 		return
+	if aim_line and aim_line.visible and (state != "windup" or level.busy):
+		aim_line.visible = false
 	if state == "gone":
 		if leaving:
 			vu = facing * 2.0
@@ -363,6 +370,7 @@ func _windup(p: Player, du: float, _delta: float) -> void:
 	if kind == "crossbow" and aim_line:
 		_face(du)
 		aim_line.visible = true
+		(aim_line.material_override as StandardMaterial3D).albedo_color.a = clampf(st_t / maxf(wt, 0.01), 0.0, 1.0) * 0.6
 		var a := center() + Vector3.UP * 0.2
 		var b := p.center()
 		aim_line.global_position = (a + b) * 0.5

@@ -18,8 +18,14 @@ uniform float holes = 0.25;      // painted negative space inside the clump
 uniform float wind = 0.4;
 uniform float silhouette = 0.0;  // 1 = foreground dark silhouette (flat, ink-black-green)
 uniform float edge_fade = 0.0;   // >0: dissolve while crossing the middle of the frame
+// v0.3 drawn world: the style-bible foliage quad (base / light / deep) for this species; alpha 0 = keep leaf*
+uniform vec4 bible_base : source_color = vec4(0.0);
+uniform vec4 bible_light : source_color = vec4(0.0);
+uniform vec4 bible_deep : source_color = vec4(0.0);
 
 #include "res://shaders/style/wind.gdshaderinc"
+global uniform float mercy_drawn_world;
+global uniform vec4 mercy_shadow_tint;
 varying float seed;
 varying float shade_k;
 varying vec3 crown_n;
@@ -101,6 +107,29 @@ void fragment(){
 	col=mix(col,leaf_dark.rgb,gap*0.85);
 	float edge=R-r;
 	float ink=1.0-smoothstep(fwidth(r)*1.0,fwidth(r)*2.2,edge);
+	if(mercy_drawn_world>0.5 && silhouette<0.5){
+		// v0.3 drawn world (style bible §2.8/§4/§6): plants are painted shapes, not outlined cards.
+		// Ink only the leaf-mass UNDERSIDES (lower rim of each clump, thick at the bottom, gone by
+		// the sides); a 4-tone hard-shape ramp (light / base / shadow / deep) with dry-brush edges.
+		float under=smoothstep(0.05,-0.55,dir.y);
+		ink*=under;
+		float wob=(noise(lp*1.9+s)-0.5)*0.12;
+		float b_sh=step(0.12+wob,pb);
+		float b_base=step(0.34+wob,pb);
+		float b_l=step(0.6+wob,pb);
+		vec3 deep=bible_base.a>0.5?bible_deep.rgb:leaf_dark.rgb;
+		vec3 bmid=bible_base.a>0.5?bible_base.rgb:leaf.rgb;
+		vec3 blit=bible_base.a>0.5?bible_light.rgb:leaf_lit.rgb;
+		vec3 shc=mix(deep,bmid,0.55);
+		col=mix(deep,shc,b_sh);
+		col=mix(col,bmid,b_base);
+		col=mix(col,blit,b_l);
+		col*=mix(0.72,1.06,shade_k);
+		col*=vec3(1.0+(hash(vec2(s,1.0))-0.5)*0.16,1.0+(hash(vec2(s,2.0))-0.5)*0.08,1.0);
+		col=mix(col,deep,gap*0.6);
+		// leaf-mass underside band: a darker shape tucked under every clump before the ink
+		col=mix(col,deep,smoothstep(-0.25,-0.6,p.y)*step(0.0,pb+0.2-wob)*0.5);
+	}
 	col=mix(col,leaf_dark.rgb*0.6,ink*0.9);
 	if(silhouette>0.5){
 		col=leaf_dark.rgb*(0.9+0.2*noise(lp));
@@ -120,5 +149,9 @@ void light(){
 	float band=0.35+0.65*lit;
 	if(silhouette>0.5)band*=0.2;
 	vec3 tint=mix(shadow_tint.rgb,vec3(1.0),lit);
+	if(mercy_drawn_world>0.5){
+		// bible §6: foliage shadow takes the area's colour-script hue (shadow_hue 0.7), never grey
+		tint=mix(mix(shadow_tint.rgb,mercy_shadow_tint.rgb*2.2,0.7),vec3(1.0),lit);
+	}
 	DIFFUSE_LIGHT+=tint*band*LIGHT_COLOR/3.14159;
 }

@@ -6,19 +6,27 @@ extends RefCounted
 ## reads as one style. Used by the portrait studio.
 
 const SKIN_WORDS := ["skin", "body", "head"]
-const NO_HULL := ["eyebrows", "eyelashes", "eyes", "eye", "teeth", "tongue", "stubble",
+const NO_HULL := ["hood", "eyebrows", "eyelashes", "eyes", "eye", "teeth", "tongue", "stubble",
 	# inner layers: their hull pokes through the garment worn over them as black patches
 	"shirt", "shift", "hose", "undertunic"]
 const HAIR_WORDS := ["hair", "eyebrows", "eyelashes", "beard"]
 static var debug := ""
+static var _painted_skin: Texture2D = null
 
 
 ## only_missing: leave surfaces that already carry a drawn_cel material (DrawnLook's painted ones) alone
-static func apply(root: Node3D, _who := "", only_missing := false) -> void:
+static func apply(root: Node3D, who := "", only_missing := false) -> void:
+	# round 4: a painted face/skin texture per character (assets/portraits/tools/paint_face.py) replaces the
+	# photo-sourced MPFB skin: flat skin value, painted brows, lash/lip lines, nose shadow, cheek warmth
+	var painted := "res://assets/portraits/paint/%s_skin.png" % who
+	_painted_skin = load(painted) as Texture2D if who != "" and ResourceLoader.exists(painted) else null
 	for mi: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
 		if mi.mesh == null or not mi.visible:
 			continue
 		var n := String(mi.name).to_lower()
+		if _painted_skin and (n.contains("eyebrows") or n.contains("eyelashes")):
+			mi.visible = false   # the painted face carries brows and the lash line (cards read as 3-D fuzz)
+			continue
 		if mi.material_override:
 			if only_missing and not _is_drawn(mi.material_override):
 				mi.material_override = _make(mi.material_override, null, n)
@@ -63,11 +71,14 @@ static func _make(active: Material, imported: Material, n: String) -> ShaderMate
 	elif not n.contains("skin") and not n.contains("body") and not n.contains("eye") and not n.contains("hair") \
 			and not n.contains("brow") and not n.contains("lash") and not n.contains("beard"):
 		tex = _fill_gaps(tex)
-	sm.set_shader_parameter("paint_tex", tex)
-	sm.set_shader_parameter("paint_tint", tint)
 	var is_skin := false
 	for w in SKIN_WORDS:
 		is_skin = is_skin or n.contains(w)
+	if is_skin and _painted_skin and not n.contains("eye"):
+		tex = _painted_skin
+		tint = Color.WHITE
+	sm.set_shader_parameter("paint_tex", tex)
+	sm.set_shader_parameter("paint_tint", tint)
 	var is_hair := false
 	for w in HAIR_WORDS:
 		is_hair = is_hair or n.contains(w)
@@ -85,9 +96,21 @@ static func _make(active: Material, imported: Material, n: String) -> ShaderMate
 		sm.set_shader_parameter("rim_amount", 0.9)
 	elif n.ends_with("eyes") or n.ends_with("eye"):
 		# painted eyes, not glowing glass: no rim, no lit boost, muted
-		sm.set_shader_parameter("paint_tint", tint * Color(0.72, 0.72, 0.72))
+		sm.set_shader_parameter("paint_tint", tint * (Color(0.55, 0.55, 0.55) if _painted_skin else Color(0.72, 0.72, 0.72)))
+		sm.set_shader_parameter("paint_saturation", 0.6 if _painted_skin else 1.0)
 		sm.set_shader_parameter("rim_amount", 0.0)
-		sm.set_shader_parameter("lit_boost", 0.8)
+		sm.set_shader_parameter("lit_boost", 0.7 if _painted_skin else 0.8)
+	elif is_skin and _painted_skin:
+		# painted face: three hard bands (lit / mid / shadow) + a strong coloured rim = the 4-tone BC face
+		sm.set_shader_parameter("shadow_hue", 0.45)
+		sm.set_shader_parameter("mid_value", 0.86)
+		sm.set_shader_parameter("shadow_value", 0.64)
+		sm.set_shader_parameter("band_lit", 0.38)
+		sm.set_shader_parameter("band_mid", -0.12)
+		sm.set_shader_parameter("band_soft", 0.012)
+		sm.set_shader_parameter("lit_boost", 0.95)
+		sm.set_shader_parameter("rim_amount", 1.1)
+		sm.set_shader_parameter("rim_width", 0.26)
 	elif is_skin:
 		# same skin ramp as DrawnLook's body (round 3: no blown-out lit band)
 		sm.set_shader_parameter("shadow_hue", 0.35)

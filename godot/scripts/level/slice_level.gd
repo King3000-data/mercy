@@ -281,38 +281,14 @@ func _build_shrines() -> void:
 		var n := _make_wayside_cross()
 		add_child(n)
 		n.global_position = rail.pos(s.u, -2.2)
-		n.rotation.y = atan2(rail.tangent(s.u).x, rail.tangent(s.u).z) + PI * 0.5
+		# the corpus (local +Z) faces the camera side of the lane
+		n.global_basis = Basis.looking_at(-rail.side(s.u), Vector3.UP)
 		shrine_nodes.append(n)
 
 
-## A plain chestnut wayside cross on a stone step with a votive lamp. (Placeholder until ARTIST/ENV
-## deliver the painted wayside crucifix; a plain cross avoids iconographic errors in the meantime.)
+## Wayside crucifix (Crucifix.wayside: carved polychrome corpus, Tuscany c.1300) with a votive lamp.
 func _make_wayside_cross() -> Node3D:
-	var root := Node3D.new()
-	var wood := StandardMaterial3D.new()
-	wood.albedo_color = Color(0.32, 0.22, 0.13)
-	wood.roughness = 0.85
-	var stone := StandardMaterial3D.new()
-	stone.albedo_color = Color(0.62, 0.58, 0.5)
-	stone.roughness = 0.95
-	var step := MeshInstance3D.new()
-	step.mesh = BoxMesh.new()
-	(step.mesh as BoxMesh).size = Vector3(1.0, 0.35, 1.0)
-	step.material_override = stone
-	step.position.y = 0.17
-	root.add_child(step)
-	var post := MeshInstance3D.new()
-	post.mesh = BoxMesh.new()
-	(post.mesh as BoxMesh).size = Vector3(0.14, 2.6, 0.14)
-	post.material_override = wood
-	post.position.y = 1.6
-	root.add_child(post)
-	var arm := MeshInstance3D.new()
-	arm.mesh = BoxMesh.new()
-	(arm.mesh as BoxMesh).size = Vector3(1.1, 0.13, 0.13)
-	arm.material_override = wood
-	arm.position.y = 2.3
-	root.add_child(arm)
+	var root: Node3D = preload("res://scripts/world/crucifix.gd").wayside(self, 3.2)
 	var lamp := OmniLight3D.new()
 	lamp.add_to_group("flicker")
 	lamp.light_color = Color(1.0, 0.7, 0.4)
@@ -328,7 +304,7 @@ func _make_wayside_cross() -> Node3D:
 	fm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	fm.albedo_color = Color(1.0, 0.75, 0.35)
 	flame.material_override = fm
-	flame.position = Vector3(0, 0.42, 0.45)
+	flame.position = Vector3(0, 0.5, 0.45)
 	root.add_child(flame)
 	return root
 

@@ -23,6 +23,10 @@ uniform sampler2D drawn_paint : source_color, filter_linear_mipmap_anisotropic, 
 uniform float drawn_on = 0.0;
 uniform float drawn_tile = 3.0;      // metres per texture repeat
 uniform float drawn_base_dirt = 1.0; // dirt/damp band at the foot of walls
+// v0.3: 1 = the painting covers the unit part once (door leaves, shutters: each board has its own
+// ledges, hinges and nails in the right place) instead of tiling in world space
+uniform float drawn_local = 0.0;
+varying vec3 lpos;
 varying vec3 world;
 varying vec3 wn;
 varying float base_y;
@@ -119,6 +123,7 @@ float brush(vec2 p){ // long directional strokes, like a loaded flat brush
 
 void vertex(){
  world=(MODEL_MATRIX*vec4(VERTEX,1.0)).xyz;
+ lpos=VERTEX;
  wn=normalize(MODEL_NORMAL_MATRIX*NORMAL);
  base_y=NODE_POSITION_WORLD.y;
  node_xz=NODE_POSITION_WORLD.xz;
@@ -333,6 +338,7 @@ vec3 drawn_world_albedo(float cam_dist){
  // per-building offset so neighbouring facades never share a stone pattern
  vec2 off=vec2(hash(floor(node_xz*0.37)+1.3),hash(floor(node_xz*0.53)+7.1))*7.0;
  vec2 uv=flat_?p/drawn_tile+off:vec2(p.x/drawn_tile+off.x,-p.y/drawn_tile+off.y);
+ if(drawn_local>0.5)uv=vec2(clamp(lpos.x+0.5,0.004,0.996),clamp(0.5-lpos.y,0.004,0.996));
  vec3 col=texture(drawn_paint,uv).rgb;
  // r4 (BC refs: flat graphic shapes, detail only up close): painted marks fade to the texture's
  // flat mean colour with distance, so far facades read as cel shapes, not busy stone noise.

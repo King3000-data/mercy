@@ -1,5 +1,28 @@
 extends TestCase
 
+func test_dressed_houses_never_fade() -> void:
+	# v0.3 lead review: a dressed house fading under its opaque eave left the eave floating
+	var env := Node3D.new()
+	add_child(env)
+	var house := Node3D.new()
+	house.set_meta("style_dressed", true)
+	env.add_child(house)
+	var mesh := MeshInstance3D.new()
+	mesh.name = "monteriggioni_house_long"
+	mesh.mesh = BoxMesh.new()
+	house.add_child(mesh)
+	var plain := MeshInstance3D.new()
+	plain.name = "wall"
+	plain.mesh = BoxMesh.new()
+	env.add_child(plain)
+	var cam := Camera3D.new()
+	env.add_child(cam)
+	var fade := OccluderFade.new()
+	env.add_child(fade)
+	fade.setup(env, cam, env)
+	eq(fade.entries.size(), 1, "only the undressed wall can fade")
+	env.free()
+
 func test_piazza_and_verges_are_not_occluders() -> void:
 	var env := Node3D.new()
 	add_child(env)

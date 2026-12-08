@@ -1,0 +1,106 @@
+[INFO ] services.locationservice ...............: Not adding link to MakeHuman user data, since neither explicit path nor auto-discovery is set in preferences.
+[INFO ] mpfb.init ..............................: Build info 20261010
+[INFO ] mpfb.init ..............................: Online access preference is not enabled. Not checking if MakeHuman is online.
+[INFO ] mpfb.init ..............................: MPFB initialization has finished.
+[WARN ] material.mhmaterial ....................: Patching input material line to cater for non-normalized key ('bumpTexture', 'bumpmapTexture')
+[WARN ] services.humanservice ..................: Creating game engine skin material
+HEIGHT natural 1.1481542932160664 target 1.3 scale 0.11322520045268501
+SHAPEKEYS 12 []
+CTX mira neck 1.075129508972168 waist 0.7317366790771485 knee 0.3482116460800171 height 1.2999995946884155
+QA relax_boundary camicia 70
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: 14 vertex weights limited
+QA relax_boundary cotta 102
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: 61 vertex weights limited
+QA relax_boundary cotta_skirt 72
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: 13 vertex weights limited
+QA relax_boundary hose 40
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+QA relax_boundary shoes 36
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+VEIL keep 828 z 1.023 1.3 crown 1.3 eye_z 1.225 head_z 1.158 hy -0.024
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+VEIL verts 1656
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: 47 vertex weights limited
+QA skirt_weights mira_cotta_skirt 684
+QA skirt_weights mira_apron 714
+QA skirt_weights mira_apron_tie 0
+QA cull mira_hose under ['mira_apron'] -> 0 faces
+Info: 561 vertex weights limited
+CLOTH robe chains on ['mira_cotta_skirt']
+INFO Draco is available, use library at C:\Program Files\Blender Foundation\Blender 5.3\blender.shared\bf_intern_draco_bridge.dll
+INFO MeshOptimizer is available, use library at C:\Program Files\Blender Foundation\Blender 5.3\blender.shared\bf_intern_meshopt_bridge.dll
+18:08:15 | INFO: Starting glTF 2.0 export
+18:08:15 | INFO: Extracting primitive: apron
+18:08:15 | INFO: Primitives created: 1
+18:08:15 | INFO: Extracting primitive: apron_tie
+18:08:15 | INFO: Primitives created: 1
+18:08:15 | INFO: Extracting primitive: base
+18:08:15 | INFO: Primitives created: 1
+18:08:15 | INFO: Extracting primitive: cloth_camicia
+18:08:15 | INFO: Primitives created: 1
+18:08:15 | INFO: Extracting primitive: cloth_cotta
+18:08:15 | INFO: Primitives created: 1
+18:08:15 | INFO: Extracting primitive: cloth_cotta_skirt
+18:08:15 | INFO: Primitives created: 1
+18:08:15 | INFO: Extracting primitive: eyebrow010
+18:08:15 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+18:08:15 | INFO: Primitives created: 1
+18:08:15 | INFO: Extracting primitive: eyelashes01
+18:08:15 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+18:08:15 | INFO: Primitives created: 1
+18:08:15 | INFO: Extracting primitive: high-poly
+18:08:15 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+18:08:15 | INFO: Primitives created: 1
+18:08:15 | INFO: Extracting primitive: braid01
+18:08:15 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+18:08:15 | INFO: Primitives created: 1
+18:08:15 | INFO: Extracting primitive: cloth_hose
+18:08:15 | INFO: Primitives created: 1
+18:08:15 | INFO: Extracting primitive: keepsake
+18:08:15 | INFO: Primitives created: 1
+18:08:15 | INFO: Extracting primitive: bow_1
+18:08:15 | INFO: Primitives created: 1
+18:08:15 | INFO: Extracting primitive: leather_shoes
+18:08:15 | INFO: Primitives created: 1
+18:08:15 | INFO: Extracting primitive: cloth_veil
+18:08:16 | INFO: Primitives created: 1
+18:08:16 | INFO: Finished glTF 2.0 export in 0.8745725154876709 s
+
+EXPORTED C:\Projects\Personal\Games\mercy\godot\assets\characters\cast_r4\mira\mira.glb 16717008
+REPORT {"LOD0": 26990} 1.32
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:33:43)
+OBJ import of 'base.obj' took 11.72 ms
+OBJ import of 'base.obj' took 9.28 ms
+OBJ import of 'high-poly.obj' took 2.24 ms
+OBJ import of 'eyelashes01.obj' took 0.62 ms
+OBJ import of 'eyebrow010.obj' took 0.49 ms
+OBJ import of 'braid01.obj' took 2.32 ms
+
+Blender quit

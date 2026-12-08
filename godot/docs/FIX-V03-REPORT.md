@@ -87,3 +87,31 @@ The autotest always forced scale 1.0, so every earlier perf figure, including v0
 - Final native run: `docs/fix-v03-native.log`.
 - Known leftover: in slice_05 a short stretch of the new facade laundry line hangs across a gap between buildings, so one end has no wall behind it. It is minor, but the line should be restricted to spans that have facades.
 - DRAW's files (portraits, elias_drawn, actors/drawn) were not edited by FIX.
+
+## 6. Lead review round (pre-export) — checkpoint
+Power: `PowerLineStatus Online` (System.Windows.Forms PowerStatus, checked before every heavy run).
+1. **slice_05/06 floating dark roof slab — root cause found.** `OccluderFade` faded far-side house meshes to 12 % whenever their coarse AABB crossed the camera→target line (player, enemies, *interactables such as the shrine*). Their eave, beam ends and putlog holes live in PaintedDressing, which never fades, so they hung in the sky. Fix: dressed houses get meta `style_dressed` and are never fade candidates (they stand beyond the lane and cannot occlude it); test `test_style_fade::test_dressed_houses_never_fade`. Also: eaves now run only over bins where the front wall actually reaches eave height (triangle sampling of the merged house mesh; 16 full / 23 trimmed / 2 none of 41), upper-floor openings and galleries only over that span; town overhead eaves + laundry lines removed; loggia arches springing from the frame-edge piers removed (bare piers run out of the frame top). Laundry: removed (no line can float over a gap).
+   Red "laser" lines: the crossbowman's aim line (a child of the level) stayed visible when the shooter was interrupted, yielded or freed. Now hidden whenever the state is not windup, freed with the enemy, restyled as a thin ochre streak whose alpha ramps with the wind-up.
+2. **slice_01 cross.** Hero oaks moved ≥4 m from every wayside cross (test). Every cross is now an accurate wayside crucifix (`scripts/world/crucifix.gd`, port of the CHURCH spec in `docs/church-accuracy.md`): carved polychrome corpus (Christus patiens, Tuscany c.1300), head fallen to His right, 3 nails with feet crossed right over left, linen perizoma, side wound, I·N·R·I titulus, **no crown of thorns**, chestnut cross under a gabled board roof on a stepped base. The corpus is the CC0 Quaternius base body (`assets/world/crucifix/`) posed bone by bone and baked once. The plain dressing cross at u 18 was removed. Check sheet: `scripts/tools/crucifix_check.sh`.
+3. **Bottom band.** The lip crest moved to lat 5.4–5.7 m: crest ≤ 12 % of frame height (test), a painted verge rises to it, pigment lifted (0.125 → 0.2 value, catch 0.55).
+4. **Grass vs legs.** Lip tufts ≤ 0.48 m (below the knee line, test); near-verge grass ≤ 0.31 m (below the feet line, test).
+5. **Report leftovers.** Plant cards: drawn-world pass in `foliage_card.gdshader` (4 hard tones, bible §4 species quads, ink only on clump undersides, colour-script shadow hue). Doors/shutters: one painted board leaf per part (`drawn_door.png`, `paint_world.py --only door`, `drawn_local`). Backdrop: drawn-world branch in `vista_layer.gdshader` (3 hard value layers per hill, cypress silhouettes, atmospheric blue toward the horizon).
+6. **Perf, 3 runs on AC** (`PowerLineStatus Online` before each; shipping Medium scale 0.77, 1600×900, full autotest; `docs/fix-v03-perf-run{1,2,3}.log`):
+
+   | run | avg ms | p50 | p95 | p99 | max |
+   |---|---|---|---|---|---|
+   | 1 | 11.35 | 10.92 | 13.82 | 18.12 | 166.56 |
+   | 2 | 11.76 | 11.25 | 14.91 | 18.81 | 183.57 |
+   | 3 | 12.35 | 11.72 | 16.32 | 23.16 | 385.50 |
+
+   p95 < 18 ms in all three. Run 3's 385 ms max is a single load/spawn hitch, and its p99 is above 20 ms. The first launch after a shader change recompiles pipelines (one 5.4 s frame in chk2), and the release build does the same once on a player's first launch.
+
+## 7. v0.3 release (real runs)
+- Compile gate: `COMPILE_CHECK scripts=102 failed=0`. Suite: `RESULT 73 tests, 0 failed, 1275 asserts, 551.6 s` (`docs/fix-v03-suite.log`). New tests: `test_crucifix` (corpus, 3 nails, titulus, trees clear), `test_style_fade::test_dressed_houses_never_fade`, lip/tuft/verge framing in `test_style_camera`.
+- Export: Windows Desktop release, exit 0, 0 error lines (`docs/fix-v03-export.log`).
+- Native exported walkthrough (`builds/windows/MERCY.exe`, off-screen, `docs/fix-v03-native.log`): `COMPLETE=true boss=true`, `PHYSICS checks=595 penetrations=0; OCCLUSION checks=585 opaque_failures=0`, 0 ERROR/SCRIPT/SHADER lines, 0 leaks, `PERF frames=7853 avg_ms=11.68 p50=11.23 p95=14.66 p99=19.31 max=211.32`.
+- Package: `builds/MERCY-windows-v0.3.zip` (MERCY-v0.3/: MERCY.exe, MERCY.pck, README.txt, CREDITS.md), 697,789,616 bytes, SHA-256 `329f5a1bbdf527b67880039dc88ece167d236bb4f526f3ea02c38c0384946c83`, zip test OK. EXE SHA-256 `8f8ac7f3…eaa61`, PCK SHA-256 `4cb0dfe6…ac7ac`.
+- Zip smoke: the extracted zip's own exe ran the full walkthrough (`docs/fix-v03-zipsmoke.log`): complete, boss, 0 errors, `PERF avg_ms=11.26 p95=13.79 p99=17.52 max=116.12`.
+- Release shots: `docs/shots/release-v03/` holds slice_00..13 from the exported build, `lead_review_before_after.png` (v03 vs release for slice_01/05/06) and `wayside_crucifix_check.png`.
+- Still open: no inverted-hull building outlines (screen-space ink kept for perf). The perf tail (p99 18–23 ms, rare 200–390 ms spawn/load hitches) is improved but not eliminated.
+- DRAW's files (portraits, elias_drawn, actors/drawn) were not edited by FIX. Nothing committed.

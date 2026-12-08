@@ -1,0 +1,177 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.323 - Forward+ - Using Device #0: Intel - Intel(R) Iris(R) Xe Graphics
+
+ENV_STATS { "meshes": 93, "instances": 2051 } missing=[]
+STYLE_DRESSING trees=242 facades=41 hidden=9 lip=0 batches=483 lights=14 eaves full/trim/none=16/23/2 r3={ "lip_chunks": 10, "frame": 12, "vista_layers": 5, "towers": 51, "hidden_backdrop": 6, "sky_ribbons": 3, "farms": 14 }
+STYLE_DYE cloak materials=3
+AUTOTEST start u=2.99999753608375
+HITCH ms=162.7 u=3.0 t=0.1 enemies=0 proc=287.4 phys=490.3 pipes+(5.0, 36.0, 0.0, 93.0) added=1 ["AudioStreamPlayer3D:@AudioStreamPlayer3D@3254"]
+HITCH ms=79.6 u=3.0 t=0.2 enemies=0 proc=79.3 phys=1.8 pipes+(0.0, 0.0, 0.0, 0.0) added=0 []
+PREWARM kinds=4 ms=1180
+HITCH ms=166.6 u=3.0 t=0.3 enemies=0 proc=79.3 phys=1.8 pipes+(0.0, 0.0, 0.0, 0.0) added=0 []
+HITCH ms=70.4 u=3.0 t=0.3 enemies=0 proc=79.3 phys=1.8 pipes+(0.0, 0.0, 0.0, 0.0) added=0 []
+HITCH ms=68.1 u=3.0 t=0.4 enemies=0 proc=79.3 phys=1.8 pipes+(0.0, 0.0, 0.0, 0.0) added=0 []
+PERFTICK u=3 fps=33 nodes=4211 draws=317 prims=567304 proc=151.54 phys=8.67 rcpu=0.98 rgpu=9.41 enem=0 scale=0.77
+FTSEC u=3 t=1 frames=64 slow=7 max=166.6 proc=151.5 phys=8.7
+PERFTICK u=3 fps=95 nodes=4211 draws=317 prims=567304 proc=19.19 phys=0.94 rcpu=0.93 rgpu=9.59 enem=0 scale=0.77
+PERFTICK u=3 fps=95 nodes=4211 draws=317 prims=567304 proc=12.59 phys=16.47 rcpu=1.22 rgpu=9.55 enem=0 scale=0.77
+FTSEC u=3 t=3 frames=96 slow=1 max=26.0 proc=12.6 phys=16.5
+PERFTICK u=3 fps=96 nodes=4211 draws=317 prims=567304 proc=12.38 phys=1.18 rcpu=1.01 rgpu=9.43 enem=0 scale=0.77
+PERFTICK u=3 fps=95 nodes=4211 draws=317 prims=567304 proc=12.91 phys=1.25 rcpu=0.93 rgpu=9.50 enem=0 scale=0.77
+PERFTICK u=3 fps=96 nodes=4219 draws=323 prims=566964 proc=11.55 phys=0.98 rcpu=0.92 rgpu=10.11 enem=0 scale=0.77
+FTSEC u=3 t=6 frames=95 slow=1 max=115.7 proc=11.5 phys=1.0
+HITCH ms=115.7 u=3.0 t=6.1 enemies=0 proc=11.5 phys=1.0 pipes+(0.0, 0.0, 0.0, 0.0) added=8 ["Control:@Control@3255", "Label:@Label@3256", "Control:@Control@3257", "Label:@Label@3258", "Control:@Control@3259", "Label:@Label@3260"]
+SHOT C:/Users/Jared King/AppData/Local/hermes/cache/scratch/fix/v03/shots_final1/slice_01_porta_franca.png
+PERFTICK u=8 fps=79 nodes=4222 draws=521 prims=582495 proc=113.77 phys=0.88 rcpu=1.03 rgpu=9.59 enem=0 scale=0.77
+FTSEC u=8 t=7 frames=78 slow=2 max=38.3 proc=113.8 phys=0.9
+PERFTICK u=21 fps=64 nodes=4219 draws=580 prims=580058 proc=253.67 phys=1.43 rcpu=1.18 rgpu=9.88 enem=0 scale=0.77
+PERFTICK u=34 fps=90 nodes=4219 draws=668 prims=550223 proc=12.90 phys=1.44 rcpu=1.36 rgpu=9.45 enem=0 scale=0.77
+AREA Porta Franca u=35.8
+PERFTICK u=41 fps=95 nodes=4221 draws=711 prims=561451 proc=12.75 phys=1.91 rcpu=1.98 rgpu=10.43 enem=0 scale=0.77
+FTSEC u=41 t=10 frames=86 slow=2 max=25.8 proc=12.7 phys=1.9
+PERFTICK u=47 fps=82 nodes=4221 draws=769 prims=571843 proc=23.82 phys=1.33 rcpu=1.46 rgpu=10.03 enem=0 scale=0.77
+PERFTICK u=54 fps=88 nodes=4220 draws=791 prims=597605 proc=12.31 phys=1.30 rcpu=1.39 rgpu=9.90 enem=0 scale=0.77
+PERFTICK u=60 fps=97 nodes=4220 draws=788 prims=597573 proc=11.41 phys=1.41 rcpu=1.59 rgpu=9.01 enem=0 scale=0.77
+FTSEC u=60 t=13 frames=92 slow=1 max=24.9 proc=11.4 phys=1.4
+PERFTICK u=66 fps=84 nodes=4220 draws=583 prims=588103 proc=25.19 phys=1.61 rcpu=1.42 rgpu=9.73 enem=0 scale=0.77
+TOMAS reached=true u=70.0287864777993
+PERFTICK u=70 fps=92 nodes=4220 draws=856 prims=643344 proc=13.08 phys=1.81 rcpu=1.51 rgpu=10.29 enem=0 scale=0.77
+FTSEC u=70 t=15 frames=81 slow=4 max=37.5 proc=13.1 phys=1.8
+PERFTICK u=70 fps=70 nodes=4221 draws=852 prims=642931 proc=20.23 phys=26.73 rcpu=1.92 rgpu=11.09 enem=0 scale=0.77
+FTSEC u=70 t=16 frames=83 slow=1 max=18.8 proc=20.2 phys=26.7
+PERFTICK u=70 fps=92 nodes=4221 draws=852 prims=643081 proc=12.39 phys=1.65 rcpu=1.63 rgpu=10.12 enem=0 scale=0.77
+PERFTICK u=70 fps=91 nodes=4221 draws=852 prims=643225 proc=12.25 phys=1.63 rcpu=1.67 rgpu=10.44 enem=0 scale=0.77
+SHOT C:/Users/Jared King/AppData/Local/hermes/cache/scratch/fix/v03/shots_final1/slice_02_tomas_dialogue.png
+PERFTICK u=70 fps=92 nodes=4221 draws=858 prims=643982 proc=13.79 phys=1.42 rcpu=1.54 rgpu=10.11 enem=0 scale=0.77
+PERFTICK u=70 fps=63 nodes=4221 draws=852 prims=642865 proc=325.33 phys=1.24 rcpu=1.61 rgpu=10.42 enem=0 scale=0.77
+PERFTICK u=70 fps=90 nodes=4221 draws=852 prims=643039 proc=13.30 phys=0.99 rcpu=1.87 rgpu=10.34 enem=0 scale=0.77
+SHOT C:/Users/Jared King/AppData/Local/hermes/cache/scratch/fix/v03/shots_final1/slice_03_tomas_portrait2.png
+PERFTICK u=70 fps=63 nodes=4221 draws=858 prims=643874 proc=311.59 phys=1.29 rcpu=1.53 rgpu=10.12 enem=0 scale=0.77
+PERFTICK u=70 fps=93 nodes=4221 draws=858 prims=643652 proc=12.49 phys=1.18 rcpu=1.65 rgpu=10.34 enem=0 scale=0.77
+PERFTICK u=70 fps=92 nodes=4221 draws=858 prims=643916 proc=14.23 phys=1.41 rcpu=1.69 rgpu=10.68 enem=0 scale=0.77
+PERFTICK u=70 fps=91 nodes=4221 draws=858 prims=643430 proc=12.17 phys=1.45 rcpu=1.58 rgpu=10.10 enem=0 scale=0.77
+PERFTICK u=70 fps=87 nodes=4221 draws=510 prims=622939 proc=17.79 phys=1.60 rcpu=1.31 rgpu=10.68 enem=0 scale=0.77
+FTSEC u=70 t=26 frames=85 slow=1 max=18.0 proc=17.8 phys=1.6
+HITCH ms=55.0 u=70.0 t=26.3 enemies=0 proc=17.8 phys=1.6 pipes+(0.0, 0.0, 0.0, 0.0) added=6 ["Node3D:Sword", "MeshInstance3D:@MeshInstance3D@3269", "MeshInstance3D:@MeshInstance3D@3270", "MeshInstance3D:@MeshInstance3D@3271", "MeshInstance3D:@MeshInstance3D@3272", "MeshInstance3D:@MeshInstance3D@3273"]
+PERFTICK u=70 fps=84 nodes=4225 draws=617 prims=636283 proc=53.87 phys=1.11 rcpu=1.50 rgpu=10.16 enem=0 scale=0.77
+FTSEC u=70 t=27 frames=86 slow=1 max=55.0 proc=53.9 phys=1.1
+SHOT C:/Users/Jared King/AppData/Local/hermes/cache/scratch/fix/v03/shots_final1/slice_04_sword_card.png
+PERFTICK u=75 fps=60 nodes=4225 draws=578 prims=611457 proc=343.55 phys=1.92 rcpu=1.49 rgpu=10.10 enem=0 scale=0.77
+PERFTICK u=82 fps=92 nodes=4225 draws=515 prims=618888 proc=12.45 phys=1.73 rcpu=1.40 rgpu=10.51 enem=0 scale=0.77
+AREA Santa Maria Assunta u=86.8
+PERFTICK u=88 fps=91 nodes=4225 draws=619 prims=621010 proc=11.91 phys=1.60 rcpu=2.09 rgpu=11.28 enem=0 scale=0.77
+ENC1 started=true u=90.1248514955717
+PERFTICK u=91 fps=79 nodes=4227 draws=712 prims=719401 proc=16.93 phys=3.49 rcpu=1.71 rgpu=10.45 enem=3 scale=0.77
+FTSEC u=91 t=31 frames=63 slow=9 max=19.9 proc=16.9 phys=3.5
+PERFTICK u=91 fps=61 nodes=4201 draws=705 prims=704430 proc=17.14 phys=12.75 rcpu=1.62 rgpu=11.09 enem=3 scale=0.77
+FTSEC u=91 t=32 frames=72 slow=2 max=27.0 proc=17.1 phys=12.7
+PERFTICK u=93 fps=80 nodes=4199 draws=703 prims=718711 proc=14.70 phys=3.48 rcpu=1.67 rgpu=10.85 enem=2 scale=0.77
+FTSEC u=93 t=33 frames=85 slow=1 max=26.1 proc=14.7 phys=3.5
+PERFTICK u=99 fps=82 nodes=4199 draws=559 prims=654808 proc=23.17 phys=3.29 rcpu=1.64 rgpu=10.62 enem=2 scale=0.77
+PERFTICK u=106 fps=70 nodes=4121 draws=471 prims=622110 proc=16.14 phys=2.14 rcpu=1.32 rgpu=10.49 enem=2 scale=0.77
+PERFTICK u=112 fps=88 nodes=4121 draws=468 prims=616951 proc=12.93 phys=2.27 rcpu=2.73 rgpu=9.91 enem=2 scale=0.77
+SHOT C:/Users/Jared King/AppData/Local/hermes/cache/scratch/fix/v03/shots_final1/slice_05_remnant_fight.png
+PERFTICK u=116 fps=88 nodes=4125 draws=546 prims=742541 proc=12.17 phys=3.39 rcpu=1.27 rgpu=10.06 enem=2 scale=0.77
+FTSEC u=116 t=37 frames=78 slow=1 max=22.7 proc=12.2 phys=3.4
+PERFTICK u=116 fps=54 nodes=4125 draws=527 prims=709929 proc=359.42 phys=12.88 rcpu=1.40 rgpu=10.21 enem=2 scale=0.77
+FTSEC u=116 t=38 frames=89 slow=1 max=24.3 proc=359.4 phys=12.9
+PERFTICK u=120 fps=88 nodes=4124 draws=554 prims=744339 proc=12.02 phys=13.17 rcpu=1.86 rgpu=10.77 enem=1 scale=0.77
+PERFTICK u=123 fps=87 nodes=4125 draws=650 prims=869576 proc=12.33 phys=3.25 rcpu=2.48 rgpu=11.46 enem=1 scale=0.77
+PERFTICK u=125 fps=83 nodes=4047 draws=561 prims=769194 proc=12.57 phys=4.48 rcpu=1.46 rgpu=10.83 enem=1 scale=0.77
+FTSEC u=125 t=41 frames=84 slow=1 max=24.6 proc=12.6 phys=4.5
+FIGHT done active_enc=-1 t=10.1 hp=6.0
+PERFTICK u=128 fps=83 nodes=4046 draws=564 prims=768376 proc=13.17 phys=13.68 rcpu=1.50 rgpu=10.45 enem=0 scale=0.77
+PERFTICK u=133 fps=88 nodes=4049 draws=519 prims=719655 proc=13.13 phys=1.59 rcpu=2.32 rgpu=11.16 enem=0 scale=0.77
+PERFTICK u=133 fps=87 nodes=3970 draws=496 prims=679895 proc=14.48 phys=2.43 rcpu=1.27 rgpu=10.32 enem=0 scale=0.77
+HITCH ms=62.3 u=133.1 t=44.3 enemies=0 proc=14.5 phys=2.4 pipes+(0.0, 0.0, 0.0, 0.0) added=1 ["OmniLight3D:@OmniLight3D@3301"]
+SHOT C:/Users/Jared King/AppData/Local/hermes/cache/scratch/fix/v03/shots_final1/slice_06_shrine_save.png
+SHRINE saved checkpoint={ "level": "monteriggioni_slice", "branch": "main", "s": 134.0, "name": "Cross by the cistern" }
+PERFTICK u=136 fps=56 nodes=3971 draws=498 prims=680483 proc=358.64 phys=1.51 rcpu=1.27 rgpu=10.14 enem=0 scale=0.77
+FTSEC u=136 t=45 frames=79 slow=1 max=62.3 proc=358.6 phys=1.5
+PERFTICK u=142 fps=91 nodes=3967 draws=492 prims=668851 proc=12.29 phys=1.78 rcpu=1.52 rgpu=10.83 enem=0 scale=0.77
+PERFTICK u=148 fps=90 nodes=3967 draws=463 prims=646901 proc=11.97 phys=1.67 rcpu=1.41 rgpu=10.17 enem=0 scale=0.77
+PERFTICK u=155 fps=90 nodes=3967 draws=460 prims=650287 proc=12.32 phys=1.79 rcpu=1.37 rgpu=10.03 enem=0 scale=0.77
+ENC2 (manifestation) started=true
+PERFTICK u=156 fps=90 nodes=3967 draws=451 prims=637276 proc=13.39 phys=3.17 rcpu=1.36 rgpu=10.39 enem=1 scale=0.77
+SHOT C:/Users/Jared King/AppData/Local/hermes/cache/scratch/fix/v03/shots_final1/slice_07_demon_manifestation.png
+PERFTICK u=158 fps=88 nodes=3967 draws=449 prims=636829 proc=362.90 phys=1.31 rcpu=1.23 rgpu=9.34 enem=1 scale=0.77
+PERFTICK u=164 fps=61 nodes=3967 draws=460 prims=665128 proc=12.80 phys=2.01 rcpu=1.46 rgpu=9.87 enem=1 scale=0.77
+PERFTICK u=169 fps=88 nodes=3968 draws=514 prims=767717 proc=12.20 phys=2.10 rcpu=1.70 rgpu=10.33 enem=1 scale=0.77
+PERFTICK u=170 fps=86 nodes=3969 draws=503 prims=753941 proc=12.76 phys=4.59 rcpu=1.42 rgpu=10.66 enem=1 scale=0.77
+SHOT C:/Users/Jared King/AppData/Local/hermes/cache/scratch/fix/v03/shots_final1/slice_08_demon_broken.png
+PERFTICK u=171 fps=61 nodes=3968 draws=492 prims=744896 proc=376.00 phys=10.62 rcpu=1.57 rgpu=10.56 enem=0 scale=0.77
+FTSEC u=171 t=54 frames=76 slow=3 max=99.2 proc=376.0 phys=10.6
+HITCH ms=99.2 u=170.7 t=54.4 enemies=0 proc=376.0 phys=10.6 pipes+(0.0, 0.0, 0.0, 1.0) added=0 []
+HITCH ms=61.6 u=170.7 t=54.4 enemies=0 proc=376.0 phys=10.6 pipes+(0.0, 0.0, 0.0, 0.0) added=0 []
+FIGHT done active_enc=-1 t=4.5 hp=6.0
+SHOT C:/Users/Jared King/AppData/Local/hermes/cache/scratch/fix/v03/shots_final1/slice_09_expulsus.png
+PERFTICK u=173 fps=52 nodes=3874 draws=488 prims=652224 proc=373.65 phys=1.46 rcpu=1.18 rgpu=9.66 enem=0 scale=0.77
+FTSEC u=173 t=55 frames=71 slow=5 max=61.6 proc=373.7 phys=1.5
+PERFTICK u=179 fps=92 nodes=3873 draws=487 prims=636739 proc=13.93 phys=2.02 rcpu=1.30 rgpu=9.68 enem=0 scale=0.77
+PERFTICK u=186 fps=92 nodes=3876 draws=518 prims=673871 proc=11.97 phys=1.68 rcpu=1.42 rgpu=10.35 enem=0 scale=0.77
+PERFTICK u=192 fps=89 nodes=3873 draws=476 prims=672278 proc=12.56 phys=2.20 rcpu=1.41 rgpu=10.24 enem=0 scale=0.77
+ENC3 started=true
+PERFTICK u=198 fps=89 nodes=3873 draws=466 prims=650079 proc=12.40 phys=3.08 rcpu=1.57 rgpu=10.52 enem=2 scale=0.77
+PERFTICK u=204 fps=86 nodes=3873 draws=452 prims=642164 proc=23.91 phys=2.48 rcpu=1.47 rgpu=10.31 enem=2 scale=0.77
+FTSEC u=204 t=60 frames=88 slow=1 max=24.9 proc=23.9 phys=2.5
+SHOT C:/Users/Jared King/AppData/Local/hermes/cache/scratch/fix/v03/shots_final1/slice_10_remnant_lane.png
+PERFTICK u=208 fps=83 nodes=3875 draws=506 prims=681678 proc=348.89 phys=13.24 rcpu=1.33 rgpu=9.45 enem=2 scale=0.77
+FTSEC u=208 t=61 frames=78 slow=2 max=24.9 proc=348.9 phys=13.2
+PERFTICK u=209 fps=60 nodes=3875 draws=526 prims=661084 proc=17.93 phys=15.20 rcpu=1.39 rgpu=9.72 enem=2 scale=0.77
+FTSEC u=209 t=62 frames=89 slow=2 max=26.4 proc=17.9 phys=15.2
+PERFTICK u=209 fps=91 nodes=3874 draws=503 prims=663854 proc=13.23 phys=14.69 rcpu=1.53 rgpu=9.73 enem=1 scale=0.77
+HITCH ms=73.0 u=208.6 t=63.5 enemies=1 proc=13.2 phys=14.7 pipes+(0.0, 0.0, 0.0, 3.0) added=0 []
+HITCH ms=64.7 u=208.6 t=63.6 enemies=1 proc=13.2 phys=14.7 pipes+(0.0, 0.0, 0.0, 0.0) added=0 []
+PERFTICK u=209 fps=83 nodes=3799 draws=441 prims=579130 proc=72.13 phys=1.27 rcpu=1.31 rgpu=9.63 enem=1 scale=0.77
+FTSEC u=209 t=64 frames=86 slow=2 max=73.0 proc=72.1 phys=1.3
+PERFTICK u=212 fps=94 nodes=3799 draws=429 prims=574376 proc=11.10 phys=3.08 rcpu=1.35 rgpu=9.73 enem=1 scale=0.77
+FTSEC u=212 t=65 frames=93 slow=1 max=20.6 proc=11.1 phys=3.1
+PERFTICK u=215 fps=93 nodes=3800 draws=469 prims=649110 proc=19.82 phys=14.22 rcpu=1.27 rgpu=10.27 enem=1 scale=0.77
+FTSEC u=215 t=66 frames=93 slow=1 max=24.5 proc=19.8 phys=14.2
+PERFTICK u=219 fps=94 nodes=3801 draws=451 prims=642669 proc=12.33 phys=3.03 rcpu=1.29 rgpu=9.70 enem=1 scale=0.77
+FTSEC u=219 t=67 frames=95 slow=1 max=24.4 proc=12.3 phys=3.0
+PERFTICK u=219 fps=94 nodes=3799 draws=475 prims=644171 proc=12.01 phys=12.90 rcpu=1.34 rgpu=9.81 enem=1 scale=0.77
+FTSEC u=219 t=68 frames=95 slow=1 max=18.2 proc=12.0 phys=12.9
+PERFTICK u=219 fps=95 nodes=3799 draws=452 prims=642709 proc=11.52 phys=1.18 rcpu=1.26 rgpu=9.74 enem=0 scale=0.77
+HITCH ms=71.3 u=219.0 t=69.6 enemies=0 proc=11.5 phys=1.2 pipes+(0.0, 0.0, 0.0, 0.0) added=0 []
+HITCH ms=61.3 u=219.0 t=69.7 enemies=0 proc=11.5 phys=1.2 pipes+(0.0, 0.0, 0.0, 0.0) added=0 []
+PERFTICK u=219 fps=86 nodes=3723 draws=398 prims=559861 proc=70.95 phys=1.55 rcpu=1.15 rgpu=9.03 enem=0 scale=0.77
+FTSEC u=219 t=70 frames=87 slow=3 max=71.3 proc=71.0 phys=1.6
+HITCH ms=45.1 u=219.0 t=70.4 enemies=1 proc=71.0 phys=1.6 pipes+(0.0, 0.0, 0.0, 0.0) added=1 ["AudioStreamPlayer:@AudioStreamPlayer@3330"]
+FIGHT done active_enc=3 t=11.8 hp=6.0
+BOSS started=true
+PERFTICK u=219 fps=82 nodes=3724 draws=739 prims=680634 proc=37.19 phys=14.10 rcpu=1.54 rgpu=9.73 enem=1 scale=0.77
+FTSEC u=219 t=71 frames=73 slow=3 max=45.1 proc=37.2 phys=14.1
+PERFTICK u=219 fps=86 nodes=3724 draws=739 prims=680328 proc=17.43 phys=1.48 rcpu=1.42 rgpu=10.31 enem=1 scale=0.77
+FTSEC u=219 t=72 frames=88 slow=1 max=19.4 proc=17.4 phys=1.5
+PERFTICK u=219 fps=87 nodes=3723 draws=470 prims=633333 proc=19.28 phys=2.71 rcpu=1.71 rgpu=9.49 enem=1 scale=0.77
+PERFTICK u=218 fps=91 nodes=3724 draws=509 prims=671318 proc=12.09 phys=14.48 rcpu=2.81 rgpu=10.29 enem=1 scale=0.77
+FTSEC u=218 t=74 frames=93 slow=3 max=24.6 proc=12.1 phys=14.5
+PERFTICK u=218 fps=94 nodes=3725 draws=510 prims=674662 proc=10.98 phys=13.61 rcpu=1.34 rgpu=9.86 enem=1 scale=0.77
+SHOT C:/Users/Jared King/AppData/Local/hermes/cache/scratch/fix/v03/shots_final1/slice_11_corrado.png
+PERFTICK u=218 fps=75 nodes=3721 draws=506 prims=673466 proc=309.18 phys=3.55 rcpu=1.56 rgpu=10.55 enem=1 scale=0.77
+PERFTICK u=218 fps=86 nodes=3721 draws=505 prims=673090 proc=11.43 phys=3.27 rcpu=1.45 rgpu=9.61 enem=1 scale=0.77
+FTSEC u=218 t=77 frames=92 slow=2 max=24.1 proc=11.4 phys=3.3
+PERFTICK u=218 fps=92 nodes=3721 draws=486 prims=666409 proc=12.11 phys=13.89 rcpu=2.67 rgpu=10.40 enem=1 scale=0.77
+FTSEC u=218 t=78 frames=84 slow=4 max=36.2 proc=12.1 phys=13.9
+PERFTICK u=219 fps=84 nodes=3721 draws=488 prims=663285 proc=33.05 phys=14.27 rcpu=2.19 rgpu=10.43 enem=1 scale=0.77
+FTSEC u=219 t=79 frames=92 slow=2 max=23.0 proc=33.1 phys=14.3
+PERFTICK u=216 fps=91 nodes=3720 draws=485 prims=662625 proc=11.44 phys=11.15 rcpu=1.33 rgpu=9.43 enem=1 scale=0.77
+FTSEC u=216 t=80 frames=94 slow=1 max=24.1 proc=11.4 phys=11.1
+PERFTICK u=215 fps=94 nodes=3721 draws=505 prims=673454 proc=12.01 phys=15.28 rcpu=2.31 rgpu=9.90 enem=1 scale=0.77
+FTSEC u=215 t=81 frames=92 slow=1 max=23.8 proc=12.0 phys=15.3
+PERFTICK u=215 fps=91 nodes=3719 draws=532 prims=678908 proc=12.68 phys=12.95 rcpu=1.49 rgpu=10.07 enem=1 scale=0.77
+FTSEC u=215 t=83 frames=89 slow=2 max=23.6 proc=12.7 phys=13.0
+PERFTICK u=215 fps=89 nodes=3717 draws=525 prims=670620 proc=12.51 phys=13.30 rcpu=1.46 rgpu=9.56 enem=1 scale=0.77
+FIGHT done active_enc=-1 t=10.7 hp=6.0
+BOSS flags spared=true executed=false
+SHOT C:/Users/Jared King/AppData/Local/hermes/cache/scratch/fix/v03/shots_final1/slice_12_after_boss.png
+PERFTICK u=217 fps=61 nodes=3718 draws=485 prims=661573 proc=352.38 phys=1.98 rcpu=1.43 rgpu=9.13 enem=0 scale=0.77
+FTSEC u=217 t=85 frames=88 slow=1 max=26.9 proc=352.4 phys=2.0
+PERFTICK u=217 fps=99 nodes=3718 draws=441 prims=608781 proc=11.82 phys=2.58 rcpu=1.34 rgpu=9.10 enem=0 scale=0.77
+PERFTICK u=217 fps=101 nodes=3642 draws=409 prims=570121 proc=11.66 phys=1.19 rcpu=1.07 rgpu=9.11 enem=0 scale=0.77
+SHOT C:/Users/Jared King/AppData/Local/hermes/cache/scratch/fix/v03/shots_final1/slice_13_end_card.png
+PERF frames=7606 avg_ms=11.35 p50=10.92 p95=13.82 p99=18.12 max=166.56 fps_log=[33.0, 95.0, 95.0, 96.0, 95.0, 96.0, 79.0, 64.0, 90.0, 95.0, 82.0, 88.0, 97.0, 84.0, 92.0, 70.0, 92.0, 91.0, 92.0, 63.0, 90.0, 63.0, 93.0, 92.0, 91.0, 87.0, 84.0, 60.0, 92.0, 91.0, 79.0, 61.0, 80.0, 82.0, 70.0, 88.0, 88.0, 54.0, 88.0, 87.0, 83.0, 83.0, 88.0, 87.0, 56.0, 91.0, 90.0, 90.0, 90.0, 88.0, 61.0, 88.0, 86.0, 61.0, 52.0, 92.0, 92.0, 89.0, 89.0, 86.0, 83.0, 60.0, 91.0, 83.0, 94.0, 93.0, 94.0, 94.0, 95.0, 86.0, 82.0, 86.0, 87.0, 91.0, 94.0, 75.0, 86.0, 92.0, 84.0, 91.0, 94.0, 91.0, 89.0, 61.0, 99.0, 101.0]
+PHYSICS checks=553 penetrations=0; OCCLUSION checks=552 opaque_failures=0
+COMPLETE=true boss=true
+KARMA { "mercy": 1, "exec": 2 } meter=-0.73142857142857 aid=0.3095

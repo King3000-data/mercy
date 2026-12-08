@@ -30,4 +30,32 @@ func _run() -> void:
 	var img := root.get_texture().get_image()
 	img.save_png(out.path_join(shot + ".png"))
 	print("LOOKSHOT ", shot, " u=", level.player.u, " ", img.get_size())
+	if "probe_top" in OS.get_cmdline_user_args():
+		_probe_top(root.get_viewport().get_camera_3d())
 	quit(0)
+
+
+## Which geometry projects into the top 12% of the frame between x 35% and 95%? (debug: floating slabs)
+func _probe_top(cam: Camera3D) -> void:
+	var vp := cam.get_viewport().get_visible_rect().size
+	var hits := {}
+	for mi in root.find_children("*", "GeometryInstance3D", true, false):
+		var g := mi as GeometryInstance3D
+		if not g.is_visible_in_tree():
+			continue
+		var ab: AABB = g.global_transform * g.get_aabb()
+		if ab.size.length() > 400.0:
+			continue
+		var cnt := 0
+		for k in 8:
+			var c := ab.get_endpoint(k)
+			if cam.is_position_behind(c):
+				continue
+			var s := cam.unproject_position(c)
+			if s.y < vp.y * 0.12 and s.x > vp.x * 0.02 and s.x < vp.x * 0.98:
+				cnt += 1
+		if cnt > 0 and (cam.global_position.distance_to(ab.get_center()) < 40.0):
+			var key := "%s <- %s" % [g.get_meta("key", g.name), g.get_parent().name]
+			hits[key] = "%s pos=%s size=%s d=%.1f" % [g.get_class(), ab.position.snapped(Vector3.ONE * 0.1), ab.size.snapped(Vector3.ONE * 0.1), cam.global_position.distance_to(ab.get_center())]
+	for k in hits:
+		print("PROBE_TOP ", k, " ", hits[k])

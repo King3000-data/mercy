@@ -14,7 +14,7 @@ extends SkeletonModifier3D
 @export var chest_twist := 7.0
 @export var head_turn := 8.0
 @export var head_tilt := 4.0
-@export var leg_in := 7.0          # both thighs adduct: narrower, grounded stance
+@export var leg_in := 11.0         # both thighs adduct: narrower, grounded stance (round 4: 7 left it wide)
 @export var free_knee := 16.0      # relaxed leg: knee bent, heel eased up
 @export var arm_down := 12.0       # upper arms settle against the body
 @export var elbow := 12.0
