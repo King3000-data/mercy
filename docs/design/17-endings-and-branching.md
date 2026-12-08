@@ -184,6 +184,18 @@ Each point is a moment the player **chooses into**: a held input, a refusal or a
 | 9 Greater Love | Light or returning, death point D1/D2/D3/D5/D6 | The fight in which he dies |
 | 10 The Instrument | Dark, death point D3/D4/D5/D7 | The fight in which he dies |
 
+## 4e. The Count's fate (1295 prologue canon; timeline §4)
+
+New state: `count` ∈ {`repentant`, `refused`, `dead`}. It is evaluated at the baptistery in Act 12 and shown as an **epilogue layer** on top of whichever ending fires. It never changes which ending you get.
+
+| State | Condition | Card |
+|---|---|---|
+| `repentant` | `mira == 'home'` and Mira reached the font, **and** either Elias is in grace or Guidaccio was not executed in front of Mira | He drops the green cloak and asks for a priest. In the penitents' line at the Lateran he confesses. He then gives himself up to the Nine's podestà for the Casalino fire, and **Siena's justice proceeds** (Guidaccio's testimony, if spared). Last card: he has Masses said for Costanza, Tomas, Anselm and Vieri's two sons, by name |
+| `refused` | Mira reached the font, otherwise | He hears her and walks out into the Vigil crowd. Card: "*He was not seen again in Tuscany.*" Mira keeps praying for him. **The game never shows his damnation as certain.** |
+| `dead` | `mira == 'dead'`, or the portico burns at high Door (09 §12) | He dies in the crush or the fire, holding the cloak. Mira, if alive, prays for him. If not, Elias does on the light path (ending 7) |
+
+**Orthodoxy:** forgiveness does not cancel justice, and justice does not cancel forgiveness (timeline §6). His repentance is grace he accepts freely; Mira's words are the occasion, not a spell.
+
 ## 5. The path back from darkness (every dark branch)
 
 The rule: **repentance restores the soul, not the dead.** Each turning point comes from events Elias has already lived through. Nothing arrives from outside the story.

@@ -143,7 +143,7 @@ Moral weight per 09 §2a: banishing a manifestation is good; a **possessed man i
 5. **What defeat means.** A demon **cannot be killed**. It is a pure spirit; it is driven out, banished or bound by God's power, and it goes on existing. The game says so every time: no death animation, no corpse, no "slain" text. The finisher card reads **EXPULSUS** (driven out), never SLAIN. The codex records: *"Driven from Monteriggioni. It is not dead. It does not die."*
 
 #### The first manifestation (prologue)
-At the curse, every candle dies except the sanctuary lamp. In the dark above the tramezzo something **arrives**. Eyes open along the timber beams, dozens of them and then hundreds, with the sound of a crowd breathing. Limbs that belong to no one fall from the roof and fuse on the floor. This is **Legion**, the first enemy Elias fights with his staff (§5 P), and the game's statement of scale. The fight wrecks the nave: a truss falls, the font cracks, the windows go.
+At the curse, every candle dies except the sanctuary lamp. In the dark above the tramezzo something **arrives**. Eyes open along the timber beams, dozens of them and then hundreds, with the sound of a crowd breathing. Limbs that belong to no one fall from the roof and fuse on the floor. This is **Legion**, the first enemy Elias fights with his staff (§5 P), and the game's statement of scale. The fight wrecks the nave: a truss falls, the holy-water stoup cracks, the windows go. *(1295: the church has no font yet; it gets one in 1296.)* Legion **kills no one**. Every death that night is by human hands (timeline §5).
 
 
 
@@ -203,9 +203,9 @@ The fallen road can't begin in the demo, but the logic is shown. If Elias is in 
 
 Format: lore · arena · phases · moves (tell → punish) · music · mercy/defeat · difficulty scaling. Frame counts are at 60 fps. "Punish" is the window in which the boss is open to attack after the move.
 
-### P. Legion (Prologue, the nave of Santa Maria Assunta)
-- **Lore:** consent and sacrilege open the door (01 §6): the watchman's betrayal, Ugolino's curse and the theft of the Blessed Sacrament. The first manifestation (§4a). **Scale:** it fills the nave; the fight brings down a roof truss and cracks the font.
-- **Arena:** the nave between the font and the tramezzo. Candles are light sources; if they go out, the dark spreads. Benches do not exist.
+### P. Legion (1295 prologue, the nave of Santa Maria Assunta)
+- **Lore:** consent opens the door (01 §6): the Count's "make the way", the shepherds' consent to vengeance on a lie, and Ugolino's curse when the intended sacrilege fails, because Anselm has consumed the Hosts. The first manifestation (§4a). **Scale:** it fills the nave and brings down a roof truss. Legion kills no one. Tomas has already fallen to Vieri, and Mira is gone with Guidaccio.
+- **Arena:** the nave between the west door and the tramezzo. Candles are light sources; if they go out, the dark spreads. Benches do not exist.
 - **Phase 1, "Many":** eye-clusters crawl along the vaults.
   - *Gaze:* a beam from the eyes, telegraphed by a 30f iris-dilate → dodge sideways, punish 40f.
   - *Limb fall:* the shadow on the floor 36f → roll out, punish 30f.
@@ -213,13 +213,13 @@ Format: lore · arena · phases · moves (tell → punish) · music · mercy/def
   - *Sweep:* low, 24f; jump it.
   - *Grasp:* a red-free tell; the mass tightens over 28f → parry window 8f.
   - *Scream:* it snuffs candles; relight them by striking flint at the candle stands (Elias's tool).
-- **Phase 3, "Exsurgat":** Elias cannot win. He survives 40 s while Anselm prays, protecting Mira and Tomas. Legion is driven off by God (white light; no fanfare).
+- **Phase 3, "Exsurgat":** Elias cannot win. He survives 40 s over his dying father while Anselm, dying in the doorway, prays. Legion is driven off by God (white light; no fanfare).
 - **Music:** *boss_legion*, a dissonant cluster theme with low choir syllables (no text), cut to silence at the Exsurgat; then Anselm's spoken psalm.
-- **Outcome:** fixed (Mira taken).
+- **Outcome:** fixed (Mira is already taken; Tomas and Anselm die after the fight).
 - **Scaling:** Pilgrim 60 s of survival at half density; Penitent adds the candle-snuff interval.
 
 ### 1a. Corrado da Cave (Act 1 mid-boss, the burnt mill)
-- **Lore:** Remnant sergeant; his son Nuccio rides with the company. He took Mira on orders and hates it.
+- **Lore:** Remnant sergeant; his son Nuccio rides with the company. He guards the Count's carts, Mira's among them, on orders, and he hates it.
 - **Arena:** the mill yard; a turning wheel (a hazard and cover); grain sacks.
 - **Phase 1:** sword and buckler.
   - *Buckler bash* 18f → punish 24f.
@@ -229,7 +229,7 @@ Format: lore · arena · phases · moves (tell → punish) · music · mercy/def
   - *Hook pull* 26f; if it lands it drags Elias into the wheel.
   - *Overhead* 32f → parry.
 - **Phase 3** (25%): exhausted; he **yields**.
-- **Lines:** "I have a son your age with the company. If I don't come back, they'll ask him why."
+- **Lines:** "I have a son with the company, younger than you. If I don't come back, they'll ask him why."
 - **Outcomes:**
   - spare → *returns_for_nuccio* (deserts by Act 2; C1 branch)
   - bind → held at the abbey, testifies about the Remnant route
@@ -355,7 +355,8 @@ Format: lore · arena · phases · moves (tell → punish) · music · mercy/def
 ### 12. Bernardo, final (Act 12, the Lateran portico and nave at the Vigil)
 - **Phase 1, Portico:** spear and the Remnant line. Protect the deacon carrying the triple candle.
 - **Phase 2, Nave:** sword. Abaddon's swarm falls on the crowd; split attention.
-- **Phase 3, Font:** Bernardo tired, the list in his hand. **Mira** enters (scripted by state). He yields, or not, according to his record (`bernardo.trust`, `mira.trust`, Corrado alive).
+- **Phase 3, Font:** Bernardo is tired, with the list in his hand. **Mira** comes in (scripted by state) from the baptistery, where the Count has just been broken or has refused (01 Act 12). Bernardo yields or not, according to his record (`bernardo.trust`, `mira.trust`, Corrado alive).
+- **The baptistery (before Phase 3):** Guidaccio and the Count's household guard, fought at the barred door; Elias knocks three times and is answered. **The Count is not a combat boss.** His scene is Mira's (01 Act 12).
 - **If Ugolino died in Act 11**, the human boss is **Lapo and the Remnant's last men** (Lapo with a crossbow company and a burning-pitch cart; two phases). If Bernardo is reconciled, he fights beside Elias.
 - **Abaddon** is driven off as the Litany begins: *"Sancte Michael, ora pro nobis"*. Elias never "kills" it. **Scale by Door (09 §12):** a tide of locust-shapes filling the nave's air, 2 phases at low Door, 3 at mid, 4 at high (the roof of the portico burns; named NPCs in the crowd can die, 17 §2). Elias fights the swarm with steel and holy water to keep the crowd's way open; the banishing belongs to St Michael and the liturgy.
 - **Variant if Bernardo died at Palestrina:** Ugolino and Lapo, two humans (a zealot and a coward), plus Abaddon.

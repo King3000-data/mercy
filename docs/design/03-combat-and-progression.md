@@ -25,7 +25,7 @@ Related docs: equipment in 04, sacred objects in 05, the soul and virtues in 09,
 **Round-4 feedback requirement:** every input shown in the controls screen must have a working action. Ticket for godot: an input-map test that fails when a listed action has no handler (this doc does not run it).
 
 ### 0.2 Why stamina
-Stamina is kept but generous (base 80, regen 30/s after 0.6 s). It makes a 16-year-old in wool feel mortal and makes armour weight matter (04 §3). It also gives the parry–riposte loop a rhythm. **Stamina is light and spent only on roll, backdash, guard and heavy** (*confirmed by user 2026-12-06*):
+Stamina is kept but generous (base 80, regen 30/s after 0.6 s). It makes a young man in wool feel mortal and makes armour weight matter (04 §3). It also gives the parry–riposte loop a rhythm. **Stamina is light and spent only on roll, backdash, guard and heavy** (*confirmed by user 2026-12-06*):
 
 - **Light attacks, aerials and plunges are free.**
 - Heavy attacks and thrusts cost 18.
@@ -210,7 +210,7 @@ Prayers are petitions. They are not spells. Effects are modest, they look natura
 |---|---|
 | NG+1 | Enemy HP/damage ×1.3. **Remixed placements** (Remnant squads advance one area earlier). 6 new elite variants (e.g. Catalan veterans with pavise teams). New codex: "The List" (Bernardo's names) |
 | NG+2 | ×1.6. New elite variants (Lapo's hired Genoese crossbowmen; Ugolino's armed fraticelli). "Legion, Again" prologue variant. New codex: Agnese's letters (Bernardo's wife) |
-| NG+3 | ×1.9. All bosses gain their Penitent move sets. Codex: Tomas's 1298 work-ledger entries. The Pope's register line (fictionalised; flagged) |
+| NG+3 | ×1.9. All bosses gain their Penitent move sets. Codex: Elias's 1298 work-ledger entries (Palestrina payroll). The Pope's register line (fictionalised; flagged) |
 
 All NG+ additions remain historically coherent. The new elites are documented 1300 troop types: Genoese crossbowmen were famous mercenaries [S].
 

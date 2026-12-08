@@ -68,7 +68,7 @@ At a shrine, Elias's prayer sometimes obtains a **blessing**. Blessings are perm
 ## 4. Collectibles (100%)
 - **Paternoster beads:** 59 across the game; the full cord is a historical 50+ Ave counter [U count]. Each bead is found at a wayside cross. There is no power-up; the full cord unlocks a codex entry and the *Psalter of Our Lady* prayer (+Recollection regen).
 - **Pilgrim badges** (lead-tin): Siena (Madonna), Lucca (Volto Santo; optional detour), Assisi (Tau), Rome (keys, vernicle). Cosmetic, worn on the hat.
-- **Mason's marks:** 30 stones, each with a short Tomas memory. All 30 unlock the "1298 ledger" codex.
+- **Mason's marks:** 30 stones carrying the square-and-hook mark, each with a short memory: Tomas's teaching before 1295, and Elias's own five years after. All 30 unlock the "1298 ledger" codex: Elias's Palestrina payroll.
 - **Liber pages:** 40 codex texts (sermons, letters, Villani extracts, Jubilee bull, Lateran canons).
 
 ## Sources

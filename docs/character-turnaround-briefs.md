@@ -4,6 +4,8 @@ Dec 5, 2026 · @Jared
 
 ## How to use these briefs
 
+> **Story revision (Dec 2026):** the game opens with a **1295 prologue** (Elias 16, Mira ~6) and jumps **five years** to Lent 1300 (Elias ~21 and bearded, Mira ~11). Count Ruggero returns as **of Castelselva** (no raven, no sorcery). Where this brief disagrees with `docs/design/timeline.md`, 02 or the character-bible canon notes, **those win**. Sections below are corrected where marked.
+
 These briefs are for the 3D character artist on MERCY, a side-view Catholic action-adventure set on the road to Rome in the Jubilee year 1300. Characters are modelled and animated in 3D, then rendered in Godot 4 with a toon shader so they read as hand-painted 2D against painted backgrounds. The visual target is the look of *Castlevania: Belmont's Curse*. Match the method and the level of finish, but every design here is original. Do not borrow costume details, faces or weapons from that game.
 
 **Deliverables for each character**
@@ -24,7 +26,7 @@ These briefs are for the 3D character artist on MERCY, a side-view Catholic acti
 
 **Rules for every character**
 
-- Proportions are about 7 to 7.5 heads tall for adults, long-limbed, never chibi. Mira is a nine-year-old at about 5.5 heads.
+- Proportions are about 7 to 7.5 heads tall for adults, long-limbed, never chibi. Mira is a child: about 5 heads at 6 (1295) and about 6 heads at 11 (1300).
 - Read the silhouette first. Each character must be recognisable as a solid black shape from the side, because that is how the player sees them.
 - Paint flat colour with large painted value shapes in the texture (folds, wear, a little brush grain). Do not bake lighting or ambient occlusion; the toon shader adds the light bands, the rim light and the ink line.
 - Keep the normals clean and smooth across seams so the ink outline does not break. Name eye and small-decal meshes `*_noink` so they skip the outline.
@@ -67,12 +69,14 @@ Other checks: arm span equals height; upper arm 1.5 heads, forearm 1.25, hand 0.
 
 | Character | Heads | Notes |
 | --- | --- | --- |
-| Elias, 16 | 7.25 | narrow shoulders still filling out, big hands and feet |
-| Mira, 9 | 5.5 to 6 | shorter legs (crotch below half height), bigger head, no adult proportions scaled down |
+| Elias, 16 (1295) | 7.25 | narrow shoulders still filling out, big hands and feet |
+| Elias, ~21 (1300) | 7.4 | ~1.76 m, filled out: broader shoulders (1.9 heads), mason's forearms, short beard |
+| Mira, ~6 (1295) | 5 | ~1.15 m, round face, milk-tooth gap |
+| Mira, ~11 (1300) | 6 | shorter legs (crotch below half height), bigger head, no adult proportions scaled down |
 | Tomas | 7 | heavy, thick neck and forearms |
 | Fr Anselm | 7 | stooped about 10 degrees, thin limbs |
 | Bartolo | 7.5 | huge frame, 2.25 heads across the shoulders |
-| Count Ruggero | 7.75 | long limbs and hands, gaunt |
+| Count Ruggero of Castelselva | 7.75 | long limbs and hands, lean (not gaunt-monstrous) |
 | Giulia | 7.25 | female base mesh |
 | Vartan, Corrado | 7.5 | standard adult male |
 
@@ -116,13 +120,13 @@ Jared's reference is the character work in *Castlevania: Belmont's Curse*: richl
 
 ## Elias, the hero (build first)
 
-**Who he is:** 16, son of Tomas the stonemason, from a hill village in Umbria. Quiet, stubborn, prays badly but honestly. He carries his grief through the whole game and must choose hope where the Count chose despair. He is a boy doing a man's journey, so he should look capable but not yet hardened.
+**Who he is (Dec 2026 canon):** **16 in the 1295 prologue, ~21 and bearded in 1300**, son of Tomas the stonemason, from **Monteriggioni** (Siena). *(Superseded: "a hill village in Umbria".)* Build **two** models from one identity: the approved 16-year-old (prologue) and a 21-year-old variant (main game; Jared approves the sheet first). Quiet, stubborn, prays badly but honestly. He carries his grief through the whole game and must choose hope where the Count chose despair. He is a boy doing a man's journey, so he should look capable but not yet hardened.
 
 **Silhouette:** a lean, long-legged figure with a hooded pilgrim cloak that flares behind him and a carved staff longer than he is tall. From the side the read is: hood, the cloak's long sweep, the staff's diagonal. Nothing else should compete.
 
 **Proportions:** 1.72 m, 7.25 heads. Narrow shoulders still filling out, big hands and feet (a stonemason's son), slightly long neck.
 
-**Face:** oval, strong straight brows, a nose with a small bump, a closed, serious mouth. Dark brown eyes, warm and direct. Olive Umbrian skin with sun on the cheekbones. Dark brown hair, thick and untidy, falling to the jaw, with two or three loose locks over the forehead that move (bone chain). No beard; a faint shadow on the upper lip at most.
+**Face:** oval, strong straight brows, a nose with a small bump, a closed, serious mouth. Dark brown eyes, warm and direct. Olive Umbrian skin with sun on the cheekbones. Dark brown hair, thick and untidy, falling to the jaw, with two or three loose locks over the forehead that move (bone chain). **1295:** no beard; a faint shadow on the upper lip at most. **1300:** a short dark beard, trimmed but not neat; hair tied back for work; a healed nick through the left eyebrow.
 
 **Costume, inside out:**
 
@@ -151,11 +155,11 @@ Jared's reference is the character work in *Castlevania: Belmont's Curse*: richl
 
 ## Mira, his sister
 
-**Who she is:** 9, bright, fearless, sees more than she should. Taken by the Count in Act 1, she keeps praying for him all game, and her forgiveness is what breaks him. She is the moral centre, so she must read as a real child: never doll-like, never sexualised, never chibi.
+**Who she is (Dec 2026 canon):** **~6 in the 1295 prologue, ~11 in 1300**, bright, fearless, sees more than she should. Taken by the Count's rider in the 1295 prologue, she keeps praying for him all game, and her forgiveness is what breaks him. She is the moral centre, so she must read as a real child: never doll-like, never sexualised, never chibi.
 
 **Silhouette:** small and upright, a long dress, and a red ribbon whose tails stream behind her. From across a dark room, the red ribbon is how the player finds her.
 
-**Proportions:** 1.30 m, about 5.5 heads. Thin wrists, scuffed knees under the hem, slightly big eyes for her face (a child's proportions, not a cartoon's).
+**Proportions:** **1295:** ~1.15 m, about 5 heads. **1300:** ~1.42 m, about 6 heads, still a child (no adolescent figure). Thin wrists, scuffed knees under the hem, slightly big eyes for her face (a child's proportions, not a cartoon's).
 
 **Face:** round chin, freckles across the nose, the same strong brows as Elias but finer. Hazel eyes. Long dark-brown hair in a loose plait down her back, tied with the ribbon.
 
@@ -166,7 +170,8 @@ Jared's reference is the character work in *Castlevania: Belmont's Curse*: richl
 | Shift | linen undershift, visible at the neck and wrists | #ddd2b8 |
 | Dress | ankle-length woad-blue wool gonnella, laced at the side, a let-down hem from growing (a band of slightly different blue) | #3f5f95, hem band #4a6a9c |
 | Apron | small linen apron, often dirty | #cbbd9c |
-| Ribbon | red wool ribbon tied in a bow at the end of the plait, tails about 40 cm | #b3262e |
+| Ribbon | **1295 only:** their mother's faded blue ribbon (canon per bible; supersedes red). Lost in the prologue; Elias carries it in 1300 | faded blue |
+| Cloak (1300) | Costanza's small green wool cloak, fur-edged | deep green |
 | Shoes | soft leather shoes | #4a3020 |
 | Keepsake | a tiny wooden cross on a cord, carved by her father | #6b4a2c |
 
@@ -182,11 +187,11 @@ Named cast use the "named cast" budget. Each gets a turnaround, an expression sh
 
 ### Tomas, the father
 
-Stonemason and the church's sacristan, about 45. He dies shielding his children in the prologue, so the player must love him within one scene. **Silhouette:** broad and square, thick forearms, a leather mason's apron. **Height:** 1.78 m, 7 heads, heavier build. **Face:** weathered, a short greying beard, laugh lines, a nose broken once. Kind brown eyes. **Costume:** undyed linen shirt, a dark brown wool tunic hitched into the belt for work, a heavy leather apron with stone dust in its folds, a leather cap, mallet and chisel at the belt. Colours #6a5240, apron #5a3d28. **Flowing element:** the apron's lower edge and a short shoulder cape for Sunday. **Animations:** idle, walk, kneel, pray, shield (arms wide over the children), fall. His death happens off-camera or with him turned away; no injury is shown.
+Stonemason, about 40. He dies shielding his children in the 1295 prologue (killed by a deceived shepherd), so the player must love him within one scene. **Silhouette:** broad and square, thick forearms, a leather mason's apron. **Height:** 1.78 m, 7 heads, heavier build. **Face:** weathered, a short greying beard, laugh lines, a nose broken once. Kind brown eyes. **Costume:** undyed linen shirt, a dark brown wool tunic hitched into the belt for work, a heavy leather apron with stone dust in its folds, a leather cap, mallet and chisel at the belt. Colours #6a5240, apron #5a3d28. **Flowing element:** the apron's lower edge and a short shoulder cape for Sunday. **Animations:** idle, walk, kneel, pray, shield (arms wide over the children), fall. His death happens off-camera or with him turned away; no injury is shown.
 
 ### Father Anselm, the parish priest
 
-About 70, small and bent, with great dignity. He consumes the consecrated Hosts to protect them from profanation and is martyred. **Silhouette:** a narrow vertical shape, slightly stooped, sleeves hanging long. **Face:** thin, deeply lined, tonsured white hair, clean-shaven, pale blue eyes. **Everyday dress:** a long black wool tunic to the ankle (the cassock as worn around 1300), a hooded black mantle. **For Mass:** a full, bell-shaped Gothic chasuble in red or white wool with a simple orphrey cross on the back, over an alb and amice, with a stole and maniple. Gold thread is allowed only on the vestments, because they are holy. **Props:** a small silver pyx (no gold on the pyx itself so that the corpus on the crucifix stays the single brightest holy object), a breviary. **Animations:** walk with a stick, bless, elevate, kneel, pray.
+About 55 (canon; portrait reads older), small and bent, with great dignity. In 1295 he consumes the consecrated Hosts so they cannot be profaned, then dies in the church doorway trying to stop the rider who has Mira. **Silhouette:** a narrow vertical shape, slightly stooped, sleeves hanging long. **Face:** thin, deeply lined, tonsured white hair, clean-shaven, pale blue eyes. **Everyday dress:** a long black wool tunic to the ankle (the cassock as worn around 1300), a hooded black mantle. **For Mass:** a full, bell-shaped Gothic chasuble in red or white wool with a simple orphrey cross on the back, over an alb and amice, with a stole and maniple. Gold thread is allowed only on the vestments, because they are holy. **Props:** a small silver pyx (no gold on the pyx itself so that the corpus on the crucifix stays the single brightest holy object), a breviary. **Animations:** walk with a stick, bless, elevate, kneel, pray.
 
 ### Brother Bartolo, Franciscan lay brother
 
@@ -208,9 +213,11 @@ A medium-large stray, a nod to St Roch's dog. Shaggy grey-brown coat, one torn e
 
 Every human enemy can be subdued and converted, never killed. Their designs must show people, not monsters. Possession and corruption show in posture, shadow and neglect, **never in red or glowing eyes**.
 
-### Count Ruggero of Valcorvo
+### Count Ruggero of Castelselva (revised Dec 2026; see 02)
 
-About 50, a lord who lost his daughter and sold his soul hoping to have her back. He is Elias's dark mirror: the same road of grief, the opposite choice. He is a grieving man, not a monster, and he can still be saved.
+> **Overrides below:** ~38 in 1295, ~43 in 1300; clean-shaven; deep mourning black-brown wool; **no raven arms, no heraldry shown**, no vair-and-sorcerer read; no "cult master" or shadow-mesh stage (he is a man, never possessed); carries his dead daughter Costanza's small **green cloak**, not a coral necklace. Stages: (1) mourning lord 1295; (2) exile among the Palestrina refugees 1300, worn; (3) after Mira's forgiveness, kneeling, mantle off. He is **not** a combat boss.
+
+About 50 *(superseded)*, a lord who lost his daughter and, by consenting to a lie, sought to have her back. He is Elias's dark mirror: the same road of grief, the opposite choice. He is a grieving man, not a monster, and he can still be saved.
 
 - **Silhouette:** tall and gaunt, a great floor-length mantle that pools and drags behind him, a high collar. From the side he is a long dark vertical with one sweeping curve. He should feel like a wound standing up.
 - **Height:** 1.88 m, 7.5 heads, long hands.
@@ -221,11 +228,11 @@ About 50, a lord who lost his daughter and sold his soul hoping to have her back
 
 ### Sergeant Corrado
 
-The Count's man-at-arms, about 35, the first human mini-boss. He is spared in the demo and may return. **Silhouette:** solid and wide, a kettle hat with a broad brim, a padded gambeson that makes him barrel-shaped. **Face:** square jaw, stubble, a broken tooth, the eyes of a tired soldier. **Costume:** a quilted gambeson in faded ochre, a mail shirt underneath to the hips, a kettle hat, leather gauntlets, the Count's raven on a cloth band on the arm. **Weapon:*** a flanged mace (decided by Jared): an ash haft about 60 cm with a leather grip and wrist thong, and an iron head of six flanges. A heater shield painted with the raven.* **Animations:** idle, walk, the three weapon attacks with long tells, stagger, kneel (subdued), and a "lays down his weapon" animation.
+*(Dec 2026: Corrado is Bernardo's Remnant sergeant, 38; no raven band, no raven shield, per 02 and the bible.)* The Count's man-at-arms, about 35, the first human mini-boss. He is spared in the demo and may return. **Silhouette:** solid and wide, a kettle hat with a broad brim, a padded gambeson that makes him barrel-shaped. **Face:** square jaw, stubble, a broken tooth, the eyes of a tired soldier. **Costume:** a quilted gambeson in faded ochre, a mail shirt underneath to the hips, a kettle hat, leather gauntlets, the Count's raven on a cloth band on the arm. **Weapon:*** a flanged mace (decided by Jared): an ash haft about 60 cm with a leather grip and wrist thong, and an iron head of six flanges. A heater shield painted with the raven.* **Animations:** idle, walk, the three weapon attacks with long tells, stagger, kneel (subdued), and a "lays down his weapon" animation.
 
 ### Cultists (enemy family)
 
-Ordinary people who followed the Count out of fear or grief: peasants, a few townsmen, one or two lapsed clerics. Build one base body (male and female) with swappable parts.
+*(Superseded by the Remnant and Casalino shepherds; see 02/06.)* Ordinary people who followed the Count out of fear or grief: peasants, a few townsmen, one or two lapsed clerics. Build one base body (male and female) with swappable parts.
 
 - **Look:** everyday 1300 clothes of wool and linen, darkened with soot and ash, with ragged black hoods. They carry farm tools and clubs (threshing flail, pitchfork, billhook, cudgel), all in the forms used in 1300. A cord of black knots around the wrist marks a cultist.
 - **Variants:** brawler (club), pitchfork (reach), torchbearer (fire zone), preacher (buffs others, carries a book), crossbowman (ranged; crossbows are right for 1300).

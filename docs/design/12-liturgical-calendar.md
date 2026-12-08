@@ -50,14 +50,16 @@ All dates use the **Julian calendar**, which Italy used in 1300. Modern equivale
 
 Weekdays were computed from Julian Day Numbers and cross-checked: 22 Feb 1300 = Monday, 25 Dec 1299 = Friday, 25 Mar 1300 = Friday.
 
-## 4. The prologue: Thursday 10 March 1300
+## 4. The prologue: Thursday 10 March **1295** (and the raid, Thursday 10 March 1300)
+
+> **Revised (Dec 2026):** the prologue is now set **five years earlier**. Full computation and reasoning are in [timeline.md](timeline.md) §2. Easter 1295 fell on 3 April, so **10 March 1295 was the Thursday of the third week of Lent**. The station was at Sts Cosmas and Damian, with the Introit *Salus populi*, Jer 7:1–7 and Lk 4:38–44. On **10 March 1300**, the fifth anniversary and also a Thursday (in the second week of Lent), the Remnant raids Monteriggioni offscreen, and the playable 1300 game begins at dawn on Fri 11 March. The table below describes the **1295** night; the church in 1295 has no font and no 1299 bell (timeline §2).
 
 | | |
 |---|---|
-| Liturgical day | Thursday in the second week of Lent (a Lenten feria) |
-| Place | Pieve of Santa Maria Assunta, Monteriggioni: the real church of Siena's walled castle (13 §2.1). The patronal feast, the Assumption on 15 Aug, falls outside the game's calendar |
-| Approx. sunset | ~18:15 local solar time (equinox fell about 12 March Julian; approximate, not astronomically verified) |
-| Compline | Sung by Anselm at nightfall. The church is then left to Elias, who has asked to keep a night of prayer before the journey. |
+| Liturgical day | **1295:** Thursday in the third week of Lent (a Lenten feria; station at Sts Cosmas and Damian; Introit *Salus populi*). *(In 1300 the same date is the Thursday of the second week.)* |
+| Place | Santa Maria Assunta, Monteriggioni: the real church of Siena's walled castle (13 §2.1). **In 1295 it is still a parish church under the pieve of Marmoraia, with no font; it becomes a pieve in 1296.** The patronal feast, the Assumption on 15 Aug, falls outside the game's calendar |
+| Approx. sunset | ~18:10–18:15 local solar time (equinox fell about 12 March Julian; approximate, not astronomically verified) |
+| Vespers and vigil | Anselm teaches Mira after Vespers (20). The family keeps the anniversary vigil for their mother Cecilia (d. 10 Mar 1289); a dawn Mass for her is promised. |
 | The attack | About the third hour of the night (~21:00) |
 | Tomas and Anselm die | Before midnight |
 | Elias leaves the church | Toward the end of the night (~05:00); Act 1 opens at first light on Friday 11 March, a day of Lenten abstinence |
@@ -121,7 +123,7 @@ The incongruity is used on purpose: the Church sings "*Haec nox est*" in sunligh
 
 The Sienese year still read 1299 until 25 March (*stile dell'Incarnazione*; codex note, 18 §4.5).
 
-Cards show the date in a period style, for example "*Thursday of the second week of Lent, the tenth day of March, in the Year of Our Lord 1300*". Italian civil time ("Italian hours" counted from sunset) is **not** used on screen: its spread before the mid-14th century is uncertain.
+Cards show the date in a period style, for example "*Thursday in the third week of Lent, the tenth day of March, in the Year of Our Lord 1295*" (prologue) or "*Friday, the eleventh day of March, 1300*". Italian civil time ("Italian hours" counted from sunset) is **not** used on screen: its spread before the mid-14th century is uncertain.
 
 ## Sources
 - Meeus, *Astronomical Algorithms*, ch. 8 (Julian Easter algorithm); computation performed for this doc.

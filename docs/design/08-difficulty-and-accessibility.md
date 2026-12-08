@@ -48,7 +48,7 @@ Four levels. They change behaviour, not just HP. Each can be changed at any shri
 |---|---|---|---|
 | NG+1 | ×1.3 HP/dmg | Remnant squads one area earlier; Act 2 Lapo ambush moved into the Campo | 6 elites: Catalan veteran pavise teams, Remnant standard-guard, Lapo's dogs (beasts), Ugolino's armed zealots, Bandit captain of Radicofani (Ghino di Tacco's men: real Tuscan outlaw c.1290s [S]), Orsini bravi |
 | NG+2 | ×1.6 | Night versions of 4 areas | Genoese crossbowmen; "Legion, Again" prologue; codex Agnese's letters |
-| NG+3 | ×1.9 | All bosses with Penitent moves on any difficulty | Codex: Tomas's 1298 ledger; full "List" |
+| NG+3 | ×1.9 | All bosses with Penitent moves on any difficulty | Codex: Elias's 1298 ledger; full "List" |
 
 ## Sources
 - Ghino di Tacco, outlaw of Radicofani (Dante *Purg.* VI 13–14; Boccaccio *Dec.* X.2): Wikipedia.

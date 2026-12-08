@@ -33,7 +33,7 @@ MERCY is a **linear pilgrimage made of open hubs**. Each act centres on a hub to
 | 6 | Spoleto valley | **Monteluco** | Foligno, Trevi olive terraces, Spoleto's Ponte delle Torri | Rope and pulley | Aqueduct-bridge undercroft |
 | 7 | Valnerina, Terni | **Narni** | Somma pass, Marmore falls, the gorge | Climbing mastery | Optional: the lake on the mountain (Norcia; dating flagged, 06 §3.6) |
 | 8 | Sabina | **Farfa Abbey** | Tiber ford, Otricoli ruins, abbey walls | Siege craft (ladders, crank) | Abbey library |
-| 9 | Tivoli, Palestrina | **Tivoli cathedral** | Hadrian's villa ruins (viewed as ruins in 1300), Palestrina's salted ruins | — | Tomas's marks in the cathedral stones |
+| 9 | Tivoli, Palestrina | **Tivoli cathedral** | Hadrian's villa ruins (viewed as ruins in 1300), Palestrina's salted ruins | — | Elias's own square-and-hook marks in the stones of the papal works (1298) |
 | 10 | Campagna | (none: alone) | Aqueduct arches, the Via Praenestina tombs | — | Refugee camp |
 | 11 | Rome | **Santo Spirito hospital** | Porta Maggiore, Lateran, Colosseum (fortified by the Frangipani/Annibaldi [S]), Ponte Sant'Angelo, Borgo, St Peter's, St Paul's | — | Torre delle Milizie; the Orsini tower quests |
 | 12 | Rome | Lateran | Portico, nave, baptistery (font) | — | — |

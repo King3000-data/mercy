@@ -1,6 +1,12 @@
 # MERCY — Full Game Plan
 
 > **Superseded in part:** the full Game Design Document now lives in [docs/design/](design/README.md) (start at README.md). It replaces the Count Ruggero plot and fixes the 1300 calendar.
+>
+> **Dec 2026 canon (supersedes this file wherever they differ):**
+> - **Structure:** a 1295 prologue (Elias 16, Mira ~6), then a five-year time skip to Lent 1300 (Elias ~21, Mira ~11). See [design/timeline.md](design/timeline.md).
+> - **The Count:** returns as Ruggero **of Castelselva**, Elias's dark mirror. He is not "of Valcorvo". Satan "gives back" nobody, and there is no crag castle.
+> - **"Father Tomas":** in this file, he is Tomas the mason in canon.
+> - **Deaths:** demons kill no one in the prologue (timeline §5).
 
 A 2D action-adventure about one family's tragedy and a pilgrim's war against Satan, set on the road to Rome during the first Jubilee, Holy Week of 1300. The target is **about 30 hours even when rushed**, and 45 to 50 hours for a player who finds everything. It has real combat, real danger and fully orthodox, traditional Catholic theology. All characters are original, so no licensing is needed.
 

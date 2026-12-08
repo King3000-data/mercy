@@ -460,7 +460,7 @@ Demons do not grow stronger. They are **let in further**. The Door is a hidden *
 | Stage | Name | Earliest | What changes in the world |
 |---|---|---|---|
 | 0 | Shut | before the prologue | Ordinary Lent |
-| 1 | **Infestation** | Prologue (fixed: the stolen Sacrament) | Places marked: Santa Maria Assunta after the curse, the Rocca Vecchia. Signs: dogs silent, candles that won't stay lit, birds avoiding a roof, cold air in one corner. Legion; the Hound |
+| 1 | **Infestation** | Prologue (fixed: the consent and the curse of 1295; then the Sacrament stolen in the 1300 raid) | Places marked: Santa Maria Assunta after the curse, the Rocca Vecchia. Signs: dogs silent, candles that won't stay lit, birds avoiding a roof, cold air in one corner. Legion; the Hound |
 | 2 | **Oppression** | Act 3 | Whisperers (§3) appear for everyone, not only at high vice. Nightmares on rest (a dream card). Possessed beasts in packs |
 | 3 | **Possession spreading** | Act 4 | Ciuto is no longer alone: two or three possessed in later towns. The lying spirit takes crowds. False and cursed relics circulate (Act 5) |
 | 4 | **Permitted command of weather and beasts** | Act 7 | Authored storms out of season, the noonday heat, wolves by day, a flood at the Tiber. The One at Palestrina is seen |

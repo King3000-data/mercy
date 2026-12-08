@@ -1,7 +1,7 @@
 # 00 — Vision
 
 ## One sentence
-A 2.5D gothic action game set on the road from Tuscany to Rome in Lent of 1300. A sixteen-year-old pilgrim follows the men who took his sister, and every life he spares or takes stays on the road behind him.
+A 2.5D gothic action game set on the road from Tuscany to Rome in Lent of 1300. Five years after the night his father was killed and his sister taken, a twenty-one-year-old mason follows the men who have her, and every life he spares or takes stays on the road behind him.
 
 ## Pillars
 

@@ -194,7 +194,7 @@ Computed with the standard low-precision solar formulas (NOAA/Meeus-style), Juli
 
 | Date (1300) | Event | Civil dawn | Sunrise | Solar noon | Sunset | Civil dusk | Daylight |
 |---|---|---|---|---|---|---|---|
-| Thu 10 Mar | Prologue (Monteriggioni) | 05:39 | 06:07 | 12:08 | 18:10 | 18:38 | 12 h 02 m |
+| Thu 10 Mar | Remnant raid (offscreen); the 1295 prologue falls on the same date (sun times differ by under 2 min) | 05:39 | 06:07 | 12:08 | 18:10 | 18:38 | 12 h 02 m |
 | Fri 11 Mar | Act 1 | 05:37 | 06:05 | 12:08 | 18:11 | 18:39 | 12 h 05 m |
 | Fri 25 Mar | Annunciation (Assisi ≈ Monteriggioni) | 05:11 | 05:40 | 12:03 | 18:27 | 18:56 | 12 h 47 m |
 | Sun 3 Apr | Palm Sunday (Tivoli ≈ Rome) | 04:57 | 05:26 | 12:01 | 18:36 | 19:04 | 13 h 10 m |
@@ -230,7 +230,7 @@ Computed with the Meeus lunar-phase algorithm [S: method]. Times are approximate
 | Phase | Date (1300) | Story use |
 |---|---|---|
 | Full | Sun 6 Mar, ~10:30 | — |
-| **Waning gibbous** | **Thu 10 Mar** (4 days after full) | Prologue: the moon rises around 22:00–23:00 [U, rough]. The church interior is dark first and moonlit later |
+| **Waning gibbous** | **Thu 10 Mar 1300** (4 days after full) | The night of the Remnant raid (offscreen): the moon rises around 22:00–23:00 [U, rough]. **The 1295 prologue night is darker:** by mean lunation [C, approximate] the moon is about 23 days old (a waning crescent past last quarter), rising after midnight. The church interior lies dark under the stars, which is why the shepherds mistake Tomas (timeline §2) |
 | Last quarter | Mon 14 Mar, ~14:00 | Siena nights: the moon rises after midnight; dark evening streets |
 | **New** | **Mon 21 Mar, ~20:00** | Act 4, the lake: the darkest nights of the game. The Trasimeno fog and the lying spirit |
 | First quarter | Mon 28 Mar, ~10:00 | Spoleto valley: moonlit evenings |

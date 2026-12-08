@@ -8,10 +8,10 @@ Status: **canon draft**. This is the game's first sequence, before the prologue 
 Ocarina of Time opens its world with the three goddesses who made it. MERCY needs the true version of that moment, for three reasons:
 1. **The player has to understand the world's ground.** Everything exists because God, who is Love, freely willed it. Nothing evil is God's equal.
 2. **The stakes.** Grace, sin, mercy, the Door and the eternal destinations (17 §4a) all make sense only if man is made *for* God.
-3. **The pyx.** The opening ends on the Eucharist, which the Remnant steals an hour later in story time.
+3. **The pyx.** The opening ends on the Eucharist. An hour later in story time, Anselm consumes the Hosts so they cannot be profaned (1295). Five years later the Remnant steals the Hosts reserved there (1300).
 
 ## 2. Framing (narrative)
-**The night before the attack**, Thursday 10 March 1300 after Vespers, in Santa Maria Assunta by candlelight. Mira (9) asks Father Anselm the question every child asks: *"Who made God?"* He answers with the catechism of the time: the Creed, explained. **His words become the images.** Between his lines the screen moves into painted gold. At the end we come back to the church, where the sanctuary lamp burns before the aumbry, and then to the prologue card.
+**The night of the attack**, Thursday 10 March **1295**, after Vespers, in Santa Maria Assunta by candlelight, hours before the doors break. Mira (6) asks Father Anselm the question every child asks: *"Who made God?"* He answers with the catechism of the time: the Creed, explained. **His words become the images.** Between his lines the screen moves into painted gold. At the end we come back to the church, where the sanctuary lamp burns before the aumbry, and then to the prologue card.
 
 Anselm speaks in the vernacular, given in English with Tuscan colour. **Latin** comes as chant fragments and as the words written on the panels. Mira's two questions keep it a conversation and not a lecture.
 

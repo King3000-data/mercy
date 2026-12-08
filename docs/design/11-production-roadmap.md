@@ -46,7 +46,7 @@ Assumption: **one creator plus AI helpers** (code agents, art and audio tools, w
 - `StoryState`: add `soul`, `reputation` (per-NPC axes, temperament, knows[]), `rumours` (channels, carriers), `triggers` (evaluated at level load), `restitutions`, `penances`.
 - `ngplus_carry.json`: difficulty ids `pilgrim, wayfarer, penitent, martyr` (it currently has `normal`; rename or alias).
 - `music.gd`: rename `rosary` → `shrine` and `boss_malacoda` → per-boss keys.
-- Demo JS → Godot port: rewrite Count lines per 14.
+- Demo JS → Godot port: rewrite Count lines per 14 and `docs/story-revision-handoff.md` (1295 prologue).
 - **Time, travel and weather:**
   - **Autoloads:** `GameClock` (with a pause stack: boss, cutscene, dialogue, menu, confession, death), `Calendar`, `Weather`, `WorldEvents` (countdown and knowledge ranges) and `Schedules`.
   - **Boss fights:** a lighting and weather snapshot is taken at the arena seal and restored on retry, and saving is locked during the fight.
