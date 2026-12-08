@@ -1,26 +1,26 @@
 [
   {
-    "id": "elias",
-    "name": "Elias di Tomas",
+    "id": "elias_young",
+    "name": "Elias di Tomas at 16 (1295 prologue, DEMO)",
     "role": "Protagonist",
-    "chapter": "P–12",
-    "description": "16-year-old apprentice mason and armed pilgrim",
-    "folder": "elias",
+    "chapter": "P",
+    "description": "16-year-old apprentice mason, beardless; the definitive approved look",
+    "folder": "elias_young",
     "shared": null,
-    "proposal": "",
+    "proposal": "ELIAS at 16 (1295 prologue): exactly the approved model - beardless freckled youth, tousled curly dark-brown hair, ~1.70-1.72 m; brick-red russet tunic, woad-blue hooded cloak with ring brooch, pewter scallop badge, pouch and trowel, crooked staff, small round buckler.",
     "images": [
-      "elias/buckler.jpg",
-      "elias/bucklerconstr.jpg",
-      "elias/combat.jpg",
-      "elias/details.jpg",
-      "elias/equipment.jpg",
-      "elias/expressions.jpg",
-      "elias/heater.jpg",
-      "elias/moral_states.jpg",
-      "elias/poses.jpg",
-      "elias/shields.jpg",
-      "elias/turnaround.jpg",
-      "elias/weapons.jpg"
+      "elias_young/buckler.jpg",
+      "elias_young/combat.jpg",
+      "elias_young/details.jpg",
+      "elias_young/equipment.jpg",
+      "elias_young/expressions.jpg",
+      "elias_young/heater.jpg",
+      "elias_young/moral_states.jpg",
+      "elias_young/portrait.jpg",
+      "elias_young/poses.jpg",
+      "elias_young/shields.jpg",
+      "elias_young/turnaround.jpg",
+      "elias_young/weapons.jpg"
     ],
     "dedicated": {
       "turnaround": true,
@@ -28,21 +28,84 @@
       "expressions": true,
       "details": true
     },
-    "status": "Draft individual chart",
+    "status": "Draft: all four dedicated sheets",
+    "age_canon": "16 (10 Mar 1295 prologue)",
+    "age_source": "docs/design/timeline.md §3 (canon table, Dec 2026); docs/design/02-characters-npcs.md line 11 (beardless, ~1.70 m); definitive look: elias/model_target_approved.png (Jared)",
+    "missing_dedicated": []
+  },
+  {
+    "id": "elias",
+    "name": "Elias di Tomas at 21 (Lent 1300)",
+    "role": "Protagonist",
+    "chapter": "1–12",
+    "description": "21-year-old journeyman mason and armed pilgrim; short dark beard; same face grown up",
+    "folder": "elias",
+    "shared": null,
+    "proposal": "ELIAS at about 21 (Lent 1300): the approved face grown up with a short real dark beard, ~1.76 m, broader; faded brick-red tunic, patched woad-blue hooded cloak, scallop badge, Tomas's arming sword, staff and dented buckler.",
+    "images": [
+      "elias/buckler.jpg",
+      "elias/combat.jpg",
+      "elias/details.jpg",
+      "elias/equipment.jpg",
+      "elias/expressions.jpg",
+      "elias/heater.jpg",
+      "elias/moral_states.jpg",
+      "elias/portrait.jpg",
+      "elias/turnaround.jpg"
+    ],
+    "dedicated": {
+      "turnaround": true,
+      "poses": false,
+      "expressions": true,
+      "details": true
+    },
+    "status": "Draft: 3 of 4 dedicated sheets",
+    "age_canon": "about 21 (Lent 1300); 16 in the 1295 prologue (see elias_young)",
+    "age_source": "docs/design/timeline.md §3 (canon table, Dec 2026); docs/design/02-characters-npcs.md lines 10-12 (1.76 m, short dark beard)",
+    "missing_dedicated": [
+      "poses"
+    ]
+  },
+  {
+    "id": "mira_young",
+    "name": "Mira di Tomas at 6 (1295 prologue, DEMO)",
+    "role": "Principal NPC",
+    "chapter": "P",
+    "description": "Six-year-old gap-toothed sister, taken in the prologue; red dress, blue braid ribbon",
+    "folder": "mira_young",
+    "shared": null,
+    "proposal": "MIRA at about 6 (1295 prologue): a small gap-toothed CHILD (~5 heads, ~1.10 m, reaches an adult's belt); baby-round chubby freckled face, short loose auburn curls with one stubby braid and a blue ribbon, linen kerchief, loose madder-red child's gown, small wooden cross on a cord.",
+    "images": [
+      "mira_young/details.jpg",
+      "mira_young/expressions.jpg",
+      "mira_young/portrait.jpg",
+      "mira_young/poses.jpg",
+      "mira_young/turnaround.jpg"
+    ],
+    "dedicated": {
+      "turnaround": true,
+      "poses": true,
+      "expressions": true,
+      "details": true
+    },
+    "status": "Draft: all four dedicated sheets",
+    "age_canon": "about 6 (1295 prologue)",
+    "age_source": "docs/design/timeline.md §3 (canon table, Dec 2026) (gap-toothed child, ~5 heads)",
     "missing_dedicated": []
   },
   {
     "id": "mira",
-    "name": "Mira di Tomas",
+    "name": "Mira di Tomas at 11 (Lent 1300)",
     "role": "Principal NPC",
-    "chapter": "P–12",
-    "description": "Nine-year-old sister; red gown, blue braid ribbon",
+    "chapter": "1–12",
+    "description": "Eleven-year-old sister, held as the Count's \"ward\"; still a child; red dress, faded blue ribbon",
     "folder": "mira",
     "shared": null,
-    "proposal": "MIRA, a nine-year-old Tuscan girl, about 1.30 m tall with real child proportions of 5.5 heads (big head, short legs, thin wrists), never doll-like and never chibi; round face with freckles across the nose, strong fine brows, warm brown eyes, a small gap tooth when she smiles; long wavy auburn-red hair in one thick plait over her shoulder tied with a faded blue ribbon; costume: undyed linen shift showing at the neck and wrists, ankle-length long-sleeved madder-red wool gown, plain brown leather belt with a long hanging end, a loose off-white linen kerchief-veil over her head, soft brown leather shoes, a tiny wooden cross on a cord around her neck (carved by her father), sometimes carries a wicker basket.",
+    "proposal": "MIRA at about 11 (Lent 1300): still a CHILD (~6.25 heads, ~1.40 m, reaches an adult's shoulder, flat child's chest); longer oval freckled face, long auburn braid to the waist with the faded blue ribbon, linen kerchief, madder-red gown, small wooden cross.",
     "images": [
       "mira/details.jpg",
       "mira/expressions.jpg",
+      "mira/portrait.jpg",
       "mira/poses.jpg",
       "mira/turnaround.jpg"
     ],
@@ -52,7 +115,9 @@
       "expressions": true,
       "details": true
     },
-    "status": "Draft individual chart",
+    "status": "Draft: all four dedicated sheets",
+    "age_canon": "about 11 (Lent 1300); about 6 in the 1295 prologue (see mira_young)",
+    "age_source": "docs/design/timeline.md §3 (canon table, Dec 2026) (still a child, ~6 heads)",
     "missing_dedicated": []
   },
   {
@@ -60,10 +125,10 @@
     "name": "Tomas di Vanni",
     "role": "Principal NPC",
     "chapter": "P",
-    "description": "Master mason, father, former soldier",
+    "description": "Master mason, father, Campaldino veteran; dies in the 1295 prologue",
     "folder": "tomas",
     "shared": null,
-    "proposal": "TOMAS, a Tuscan master stonemason about 45 years old, 1.78 m, heavy broad build, 7 heads, thick neck and forearms; weathered warm face with laugh lines, nose once broken, kind brown eyes, short greying salt-and-pepper beard, short tousled grey hair; costume: undyed oatmeal linen hooded shirt, rust-brown wool tunic with sleeves rolled to the elbow, heavy dark-brown leather mason's apron on leather straps with iron rings, dusted with stone dust, cord belt, brown hose, leather turnshoes; a wooden mallet and an iron chisel at the belt; for battle a plain arming sword with a disc pommel.",
+    "proposal": "TOMAS DI VANNI at about 40: broad master mason ~1.78 m, beard just greying, rust-brown tunic, leather mason's apron, mallet and chisel; his Campaldino arming sword.",
     "images": [
       "tomas/details.jpg",
       "tomas/expressions.jpg",
@@ -76,7 +141,9 @@
       "expressions": true,
       "details": true
     },
-    "status": "Draft individual chart",
+    "status": "Draft: all four dedicated sheets",
+    "age_canon": "about 40 (dies in the 1295 prologue)",
+    "age_source": "docs/design/timeline.md §3 (canon table, Dec 2026); docs/design/02-characters-npcs.md line 55",
     "missing_dedicated": []
   },
   {
@@ -84,10 +151,10 @@
     "name": "Father Anselm",
     "role": "Principal NPC",
     "chapter": "P",
-    "description": "Tonsured parish priest of Santa Maria Assunta",
+    "description": "Tonsured rector of Santa Maria Assunta; dies in the 1295 prologue",
     "folder": "anselm",
     "shared": null,
-    "proposal": "FATHER ANSELM, an old Tuscan parish priest about 65, thin and stooped about 10 degrees, 7 heads; long gaunt deeply lined face, kind tired hazel eyes, short white beard, clerical TONSURE (shaved crown with a ring of short white hair); costume: plain ankle-length black-brown wool clerical tunic with NO collar band and NO buttons, a full dark-brown wool hooded cappa cloak over it, a long violet Lenten stole hanging straight down the front, plain leather shoes; carries a small leather-bound breviary; sometimes a small plain silver pyx and a wooden walking stick. No Roman collar, no buttons, no modern cassock.",
+    "proposal": "FATHER ANSELM at about 55: thin stooped secular priest, tonsure, black-brown clerical tunic (no buttons, no collar), dark cappa, violet Lenten stole, breviary, silver pyx.",
     "images": [
       "anselm/details.jpg",
       "anselm/expressions.jpg",
@@ -100,15 +167,17 @@
       "expressions": true,
       "details": true
     },
-    "status": "Draft individual chart",
+    "status": "Draft: all four dedicated sheets",
+    "age_canon": "about 55 (dies in the 1295 prologue)",
+    "age_source": "docs/design/timeline.md §3 (canon table, Dec 2026); docs/design/02-characters-npcs.md line 63. Approved portrait reads older (~65-70): flagged",
     "missing_dedicated": []
   },
   {
     "id": "corrado",
     "name": "Corrado da Cave",
     "role": "Boss / possible companion",
-    "chapter": "1/7/12",
-    "description": "Remnant sergeant and Nuccio's father",
+    "chapter": "P / 1/7/12",
+    "description": "Remnant sergeant and Nuccio's father (base sheets, both arms sound)",
     "folder": "corrado",
     "shared": null,
     "proposal": "CORRADO DA CAVE, a Remnant sergeant from Latium about 38, broad heavy build 7.5 heads, square jaw, heavy brows, short dark beard and moustache, tired grey-hazel eyes, a scar across his left brow and cheek; costume: iron kettle hat with a broad brim and riveted band, mail coif, long-sleeved mail hauberk to mid-thigh, faded madder-red sleeveless surcoat, brown leather belt with a plain buckle, brown leather gauntlets, brown hose, leather boots; weapon: a billhook (roncone) on an ash pole, and a sword with a small round buckler in his first phase.",
@@ -124,7 +193,35 @@
       "expressions": true,
       "details": true
     },
-    "status": "Draft individual chart",
+    "status": "Draft: all four dedicated sheets",
+    "age_canon": "33 (1295) / 38 (1300)",
+    "age_source": "docs/design/timeline.md §3 (canon table, Dec 2026); docs/design/02-characters-npcs.md line 145",
+    "missing_dedicated": []
+  },
+  {
+    "id": "corrado_1300",
+    "name": "Corrado da Cave in Lent 1300 (maimed right arm)",
+    "role": "Boss / possible companion",
+    "chapter": "1/7/12",
+    "description": "Old crush injury to the right (sword) arm and shoulder, carried in a leather arm-sling; fights left-handed; healed, no gore",
+    "folder": "corrado_1300",
+    "shared": null,
+    "proposal": "CORRADO DA CAVE at 38 (Lent 1300): kettle hat, mail coif and hauberk, faded madder-red surcoat, grey-flecked dark beard, scar over the left brow. Old crush injury to the RIGHT (sword) arm and shoulder, fully healed (no wound): the right shoulder sits low, the arm is carried bent in a leather arm-sling; he fights LEFT-handed, sword worn on the right hip, buckler at the belt, billhook across the back.",
+    "images": [
+      "corrado_1300/details.jpg",
+      "corrado_1300/expressions.jpg",
+      "corrado_1300/poses.jpg",
+      "corrado_1300/turnaround.jpg"
+    ],
+    "dedicated": {
+      "turnaround": true,
+      "poses": true,
+      "expressions": true,
+      "details": true
+    },
+    "status": "Draft: all four dedicated sheets",
+    "age_canon": "38 (Lent 1300), right arm maimed",
+    "age_source": "Jared 2026-12-08: old crush injury to the right (sword) arm and shoulder, fights left-handed",
     "missing_dedicated": []
   },
   {
@@ -148,7 +245,9 @@
       "expressions": true,
       "details": true
     },
-    "status": "Draft individual chart",
+    "status": "Draft: all four dedicated sheets",
+    "age_canon": "about 30",
+    "age_source": "proposal (no age in docs); approved portrait reads 30-40",
     "missing_dedicated": []
   },
   {
@@ -156,7 +255,7 @@
     "name": "Bernardo di Pietro, il Salato",
     "role": "Principal antagonist",
     "chapter": "9/12",
-    "description": "Gaunt Palestrina captain; burnt left hand, salt sack",
+    "description": "Gaunt Palestrina captain bound to the Count by debt (not possessed, no pact); burnt left hand, salt sack; no part in 1295",
     "folder": "bernardo",
     "shared": null,
     "proposal": "BERNARDO DI PIETRO 'IL SALATO', the antagonist, a former militia captain of Palestrina aged 44, tall and gaunt 7.5 heads, long limbs, hollow cheeks, grey stubble, short greying dark hair, tired hard grey eyes, his LEFT hand burnt and scarred; costume: worn dull mail hauberk, a faded red-and-white Colonna-livery surcoat with the coat of arms cut away leaving a ragged hole, brown leather belt with a small rough salt sack hanging from it, worn brown hose and boots, no gold anywhere; weapons: ash spear, arming sword and a long dagger.",
@@ -170,7 +269,9 @@
       "expressions": false,
       "details": false
     },
-    "status": "Draft individual chart",
+    "status": "Draft: 2 of 4 dedicated sheets",
+    "age_canon": "about 39 (1295, offstage) / 44 (1300)",
+    "age_source": "docs/design/timeline.md §3 (canon table, Dec 2026); docs/design/02-characters-npcs.md line 115",
     "missing_dedicated": [
       "expressions",
       "details"
@@ -195,7 +296,9 @@
       "expressions": false,
       "details": false
     },
-    "status": "Draft individual chart",
+    "status": "Draft: 2 of 4 dedicated sheets",
+    "age_canon": "about 50",
+    "age_source": "docs/design/02-characters-npcs.md line 48",
     "missing_dedicated": [
       "expressions",
       "details"
@@ -220,7 +323,9 @@
       "expressions": false,
       "details": false
     },
-    "status": "Draft individual chart",
+    "status": "Draft: 2 of 4 dedicated sheets",
+    "age_canon": "about 30",
+    "age_source": "docs/design/02-characters-npcs.md line 56",
     "missing_dedicated": [
       "expressions",
       "details"
@@ -244,7 +349,9 @@
       "expressions": false,
       "details": false
     },
-    "status": "Draft individual chart",
+    "status": "Draft individual chart only",
+    "age_canon": "looks about 20 (an angel: ageless)",
+    "age_source": "docs/design/02-characters-npcs.md line 62",
     "missing_dedicated": [
       "turnaround",
       "poses",
@@ -253,40 +360,69 @@
     ]
   },
   {
-    "id": "nuccio",
-    "name": "Nuccio",
-    "role": "NPC / vendetta opponent",
-    "chapter": "1/9/12",
-    "description": "Corrado's fifteen-year-old son",
-    "folder": "nuccio",
+    "id": "nuccio_young",
+    "name": "Nuccio at 10 (1295 prologue, DEMO)",
+    "role": "NPC",
+    "chapter": "P",
+    "description": "Corrado's ten-year-old son at the gate scene; patched oatmeal tunic, moss-green hood, leather sling",
+    "folder": "nuccio_young",
     "shared": null,
-    "proposal": "NUCCIO, Corrado's son, a proud frightened Remnant boy of 15, lanky 7 heads, thin face, dark curly hair, stubborn brown eyes; costume: oversized padded linen jack, faded red-and-white cloth band on his arm, brown tunic, worn hose and shoes; weapons: a leather sling and a wooden cudgel.",
+    "proposal": "NUCCIO at 10 (1295, the gate scene), Corrado's son: a skinny curly-haired CHILD (~6 heads, ~1.38 m) with heavy dark brows, a mole under the left eye and a gap in his teeth; patched undyed oatmeal wool tunic with a rope-and-leather belt, moss-green hood with a short cape, brown hose; a shepherd's leather sling (cords and cradle, never a Y-slingshot) and a pouch of pebbles.",
     "images": [
-      "nuccio/chart.jpg"
+      "nuccio_young/details.jpg",
+      "nuccio_young/expressions.jpg",
+      "nuccio_young/portrait.jpg",
+      "nuccio_young/poses.jpg",
+      "nuccio_young/turnaround.jpg"
     ],
     "dedicated": {
-      "turnaround": false,
-      "poses": false,
-      "expressions": false,
-      "details": false
+      "turnaround": true,
+      "poses": true,
+      "expressions": true,
+      "details": true
     },
-    "status": "Draft individual chart",
-    "missing_dedicated": [
-      "turnaround",
-      "poses",
-      "expressions",
-      "details"
-    ]
+    "status": "Draft: all four dedicated sheets",
+    "age_canon": "10 (1295 prologue, the gate scene)",
+    "age_source": "docs/design/timeline.md §3 (canon table, Dec 2026); Jared 2026-12-08",
+    "missing_dedicated": []
+  },
+  {
+    "id": "nuccio",
+    "name": "Nuccio at 15 (Lent 1300)",
+    "role": "NPC / vendetta opponent",
+    "chapter": "1/9/12",
+    "description": "Corrado's fifteen-year-old son; same face, gangly, Remnant armband, sling and stick",
+    "folder": "nuccio",
+    "shared": null,
+    "proposal": "NUCCIO at 15 (Lent 1300): the same boy, gangly and beardless (~6.75 heads, ~1.62 m); patched oatmeal tunic grown too short, moss-green hood, the Remnant's red-and-white armband on the left arm, leather sling and a walking stick at the belt.",
+    "images": [
+      "nuccio/chart.jpg",
+      "nuccio/details.jpg",
+      "nuccio/expressions.jpg",
+      "nuccio/portrait.jpg",
+      "nuccio/poses.jpg",
+      "nuccio/turnaround.jpg"
+    ],
+    "dedicated": {
+      "turnaround": true,
+      "poses": true,
+      "expressions": true,
+      "details": true
+    },
+    "status": "Draft: all four dedicated sheets",
+    "age_canon": "10 (1295) / 15 (1300)",
+    "age_source": "docs/design/timeline.md §3 (canon table, Dec 2026)",
+    "missing_dedicated": []
   },
   {
     "id": "ugolino",
     "name": "Fra Ugolino",
     "role": "Antagonist",
-    "chapter": "4/11/12",
-    "description": "Apostate Apostolic preacher",
+    "chapter": "P (offstage) / 4/11/12",
+    "description": "Apostate Apostolic and Count Ruggero's chaplain; seals the pact in the Count's name (1298-99)",
     "folder": "ugolino",
     "shared": null,
-    "proposal": "FRA UGOLINO, an apostate wandering preacher of the Apostolic movement aged about 45, wiry, wild intense eyes, long unkempt dark hair and long beard streaked grey, costume: a coarse white wool cloak over a white tunic, rope belt, bare feet in sandals, carries a battered book of his own writings; NOT a priest's vestments, no symbols.",
+    "proposal": "FRA UGOLINO at about 50: apostate of Segarelli's Apostolics and the Count's chaplain; gaunt preacher in a coarse undyed mantle; no occult symbols.",
     "images": [
       "ugolino/chart.jpg"
     ],
@@ -296,7 +432,9 @@
       "expressions": false,
       "details": false
     },
-    "status": "Draft individual chart",
+    "status": "Draft individual chart only",
+    "age_canon": "about 45 (1295) / about 50 (1300)",
+    "age_source": "docs/design/timeline.md §3 (canon table, Dec 2026)",
     "missing_dedicated": [
       "turnaround",
       "poses",
@@ -322,7 +460,9 @@
       "expressions": false,
       "details": false
     },
-    "status": "Draft individual chart",
+    "status": "Draft individual chart only",
+    "age_canon": "about 40",
+    "age_source": "proposal (no age in docs)",
     "missing_dedicated": [
       "turnaround",
       "poses",
@@ -348,7 +488,9 @@
       "expressions": false,
       "details": false
     },
-    "status": "Draft individual chart",
+    "status": "Draft individual chart only",
+    "age_canon": "about 35",
+    "age_source": "proposal (no age in docs)",
     "missing_dedicated": [
       "turnaround",
       "poses",
@@ -374,7 +516,9 @@
       "expressions": false,
       "details": false
     },
-    "status": "Draft individual chart",
+    "status": "Draft individual chart only",
+    "age_canon": "about 40",
+    "age_source": "proposal (no age in docs)",
     "missing_dedicated": [
       "turnaround",
       "poses",
@@ -400,7 +544,9 @@
       "expressions": false,
       "details": false
     },
-    "status": "Draft individual chart",
+    "status": "Draft individual chart only",
+    "age_canon": "about 30",
+    "age_source": "proposal (no age in docs)",
     "missing_dedicated": [
       "turnaround",
       "poses",
@@ -426,7 +572,9 @@
       "expressions": false,
       "details": false
     },
-    "status": "Draft individual chart",
+    "status": "Draft individual chart only",
+    "age_canon": "about 55",
+    "age_source": "proposal (no age in docs)",
     "missing_dedicated": [
       "turnaround",
       "poses",
@@ -452,7 +600,9 @@
       "expressions": false,
       "details": false
     },
-    "status": "Draft individual chart",
+    "status": "Draft individual chart only",
+    "age_canon": "about 50",
+    "age_source": "proposal (no age in docs)",
     "missing_dedicated": [
       "turnaround",
       "poses",
@@ -478,7 +628,9 @@
       "expressions": false,
       "details": false
     },
-    "status": "Draft individual chart",
+    "status": "Draft individual chart only",
+    "age_canon": "about 35",
+    "age_source": "proposal (no age in docs)",
     "missing_dedicated": [
       "turnaround",
       "poses",
@@ -504,7 +656,9 @@
       "expressions": false,
       "details": false
     },
-    "status": "Draft individual chart",
+    "status": "Draft individual chart only",
+    "age_canon": "about 40",
+    "age_source": "proposal (no age in docs)",
     "missing_dedicated": [
       "turnaround",
       "poses",
@@ -530,7 +684,9 @@
       "expressions": false,
       "details": false
     },
-    "status": "Draft individual chart",
+    "status": "Draft individual chart only",
+    "age_canon": "about 40",
+    "age_source": "proposal (no age in docs)",
     "missing_dedicated": [
       "turnaround",
       "poses",
@@ -556,7 +712,9 @@
       "expressions": false,
       "details": false
     },
-    "status": "Draft individual chart",
+    "status": "Draft individual chart only",
+    "age_canon": "about 35",
+    "age_source": "proposal (no age in docs)",
     "missing_dedicated": [
       "turnaround",
       "poses",
@@ -582,7 +740,9 @@
       "expressions": false,
       "details": false
     },
-    "status": "Draft individual chart",
+    "status": "Draft individual chart only",
+    "age_canon": "about 18",
+    "age_source": "proposal (no age in docs)",
     "missing_dedicated": [
       "turnaround",
       "poses",
@@ -608,7 +768,9 @@
       "expressions": false,
       "details": false
     },
-    "status": "Draft individual chart",
+    "status": "Draft individual chart only",
+    "age_canon": "about 25",
+    "age_source": "proposal (no age in docs)",
     "missing_dedicated": [
       "turnaround",
       "poses",
@@ -634,7 +796,9 @@
       "expressions": false,
       "details": false
     },
-    "status": "Draft individual chart",
+    "status": "Draft individual chart only",
+    "age_canon": "about 65-70",
+    "age_source": "History: born c.1230 (Wikipedia \"Pope Boniface VIII\"), so about 70 in 1300; drawn as about 65-70",
     "missing_dedicated": [
       "turnaround",
       "poses",
@@ -644,23 +808,179 @@
   },
   {
     "id": "ruggero",
-    "name": "Count Ruggero",
-    "role": "Legacy boss design",
-    "chapter": "Legacy",
-    "description": "Superseded antagonist / reused rig; NOT current main villain",
+    "name": "Count Ruggero of Castelselva",
+    "role": "Antagonist behind the antagonists",
+    "chapter": "P (silhouette) / 9–12",
+    "description": "Grieving minor count in mourning wool; consents to the 1295 raid; new rig (the old legacy rig now belongs to Bernardo)",
     "folder": "ruggero",
     "shared": null,
-    "proposal": "COUNT RUGGERO, a sinister possessed Tuscan nobleman of 1300 (legacy boss; his rig is reused for Bernardo), about 50, tall, commanding posture, kept short dark beard with grey, cold pale face; costume: rich wool-and-silk surcoat bearing his heraldry (a black boar on a red field), a mantle lined with vair fur fastened with a brooch, mail beneath, fine boots, sword belt with gilt fittings, a simple jewelled circlet (no crown). Possession is shown only subtly: eyes slightly too still and pale (NOT glowing, NOT red), and his shadow at his feet is too long and wrong.",
-    "images": [
-      "ruggero/chart.jpg"
-    ],
+    "proposal": "COUNT RUGGERO OF CASTELSELVA: lean, tall, grief-hollowed, clean-shaven, grey at the temples, ink-stained fingers; deep black-brown mourning wool, no heraldry, no crown, no sorcery; carries Costanza's small fur-edged green cloak.",
+    "images": [],
     "dedicated": {
       "turnaround": false,
       "poses": false,
       "expressions": false,
       "details": false
     },
-    "status": "Draft individual chart",
+    "status": "Missing",
+    "age_canon": "about 38 (1295) / about 43 (1300)",
+    "age_source": "docs/design/timeline.md §3 (canon table, Dec 2026); docs/design/02-characters-npcs.md lines 71-72 (antagonist again, new mourning-noble rig)",
+    "missing_dedicated": [
+      "turnaround",
+      "poses",
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "guidaccio",
+    "name": "Guidaccio",
+    "role": "Human boss",
+    "chapter": "P / 12",
+    "description": "The Count's master of horse; sets the Casalino fire, takes Mira, kills Anselm; boss at the Lateran font",
+    "folder": "guidaccio",
+    "shared": null,
+    "proposal": "GUIDACCIO: the Count's master of horse; weathered square face, short dark beard; knee-length mail, dark surcoat without arms, arming sword and dagger, riding boots and spurs, dark riding cloak.",
+    "images": [],
+    "dedicated": {
+      "turnaround": false,
+      "poses": false,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Missing",
+    "age_canon": "about 35 (1295) / about 40 (1300)",
+    "age_source": "docs/design/timeline.md §3 (canon table, Dec 2026); docs/design/02-characters-npcs.md lines 90-91",
+    "missing_dedicated": [
+      "turnaround",
+      "poses",
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "vieri",
+    "name": "Vieri di Neri",
+    "role": "Mercy-test NPC",
+    "chapter": "P / 9",
+    "description": "Deceived Casalino shepherd who kills Tomas; spared, not forgiven",
+    "folder": "vieri",
+    "shared": null,
+    "proposal": "VIERI DI NERI: gaunt, haunted shepherd-turned-charcoal-burner, greying unkempt beard; patched undyed wool tunic and hood, sheepskin vest, wrapped legs, staff and knife.",
+    "images": [],
+    "dedicated": {
+      "turnaround": false,
+      "poses": false,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Missing",
+    "age_canon": "about 33 (1295) / about 38 (1300)",
+    "age_source": "docs/design/timeline.md §3 (canon table, Dec 2026); docs/design/02-characters-npcs.md lines 96-97",
+    "missing_dedicated": [
+      "turnaround",
+      "poses",
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "berta",
+    "name": "Monna Berta",
+    "role": "NPC",
+    "chapter": "9 / 11",
+    "description": "Costanza's old nurse; keeps Mira's real name",
+    "folder": "berta",
+    "shared": null,
+    "proposal": "MONNA BERTA: small sturdy old nurse; white linen wimple and veil, dark blue-grey wool gown, white apron, keys and wooden paternoster at the belt.",
+    "images": [],
+    "dedicated": {
+      "turnaround": false,
+      "poses": false,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Missing",
+    "age_canon": "about 55 (1295) / about 60 (1300)",
+    "age_source": "docs/design/timeline.md §3 (canon table, Dec 2026); docs/design/02-characters-npcs.md lines 103-104",
+    "missing_dedicated": [
+      "turnaround",
+      "poses",
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "bindo",
+    "name": "Don Bindo",
+    "role": "NPC",
+    "chapter": "1",
+    "description": "Pievano from 1296; gives Elias the letter and Anselm's bronze crucifix",
+    "folder": "bindo",
+    "shared": null,
+    "proposal": "DON BINDO: tonsured, clean-shaven secular priest; black pull-over clerical tunic with cord (no buttons, no collar), black cappa, surplice and violet stole when ministering; carries Anselm's bronze crucifix with corpus.",
+    "images": [],
+    "dedicated": {
+      "turnaround": false,
+      "poses": false,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Missing",
+    "age_canon": "about 35 (1300)",
+    "age_source": "docs/design/02-characters-npcs.md lines 109-110",
+    "missing_dedicated": [
+      "turnaround",
+      "poses",
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "costanza",
+    "name": "Costanza",
+    "role": "Backstory (flashback)",
+    "chapter": "Backstory / 9",
+    "description": "The Count's daughter, died of fever at Candlemas 1295 aged 6; the green cloak was hers",
+    "folder": "costanza",
+    "shared": null,
+    "proposal": "COSTANZA: the Count's late daughter, a child of 6 (flashback/memory only); fair-skinned noble child, auburn-brown hair in two short braids, a gap tooth; fine madder-rose wool gown and the small fur-edged green cloak; she resembles Mira in age and colouring but has her own face.",
+    "images": [],
+    "dedicated": {
+      "turnaround": false,
+      "poses": false,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Missing",
+    "age_canon": "died aged 6 at Candlemas (2 Feb) 1295; flashback/memory only",
+    "age_source": "docs/design/timeline.md §3 (canon table, Dec 2026); 02-characters-npcs.md line 75",
+    "missing_dedicated": [
+      "turnaround",
+      "poses",
+      "expressions",
+      "details"
+    ]
+  },
+  {
+    "id": "cecco_young",
+    "name": "Cecco at 12 (1295 prologue, DEMO)",
+    "role": "NPC / looter boy",
+    "chapter": "P",
+    "description": "Vieri's nephew who loots the church in 1295 (17 and with the Remnant in 1300)",
+    "folder": "cecco_young",
+    "shared": null,
+    "proposal": "CECCO AT 12: thin frightened shepherd boy; ragged undyed tunic, rope belt, rag-wrapped shins, sling.",
+    "images": [],
+    "dedicated": {
+      "turnaround": false,
+      "poses": false,
+      "expressions": false,
+      "details": false
+    },
+    "status": "Missing",
+    "age_canon": "12 (1295 prologue)",
+    "age_source": "docs/design/timeline.md §3 (canon table, Dec 2026)",
     "missing_dedicated": [
       "turnaround",
       "poses",
@@ -686,7 +1006,9 @@
       "expressions": false,
       "details": false
     },
-    "status": "Draft individual chart",
+    "status": "Draft individual chart only",
+    "age_canon": "about 40",
+    "age_source": "proposal (no age in docs)",
     "missing_dedicated": [
       "turnaround",
       "poses",
@@ -712,7 +1034,9 @@
       "expressions": false,
       "details": false
     },
-    "status": "Draft individual chart",
+    "status": "Draft individual chart only",
+    "age_canon": "about 30",
+    "age_source": "proposal (no age in docs)",
     "missing_dedicated": [
       "turnaround",
       "poses",
@@ -728,7 +1052,7 @@
     "description": "Remnant boy looter",
     "folder": "cecco",
     "shared": null,
-    "proposal": "Boy aged FOURTEEN with adolescent proportions, narrow unshaven face, short brown hair, ragged brown tunic with faded red-white sleeve patch, worn hose and shoes, small sack; walking, crouching, surrendering with empty hands, relief.",
+    "proposal": "CECCO at 17 (Lent 1300): Vieri's nephew, now with the Remnant; slim youth, short brown hair, faint first moustache; ragged brown tunic with a faded red-white sleeve patch.",
     "images": [
       "cecco/chart.jpg"
     ],
@@ -738,7 +1062,9 @@
       "expressions": false,
       "details": false
     },
-    "status": "Draft individual chart",
+    "status": "Draft individual chart only",
+    "age_canon": "12 (1295 prologue) / 17 (1300)",
+    "age_source": "docs/design/timeline.md §3 (canon table, Dec 2026); docs/design/02-characters-npcs.md line 196",
     "missing_dedicated": [
       "turnaround",
       "poses",
@@ -764,7 +1090,9 @@
       "expressions": false,
       "details": false
     },
-    "status": "Draft individual chart",
+    "status": "Draft individual chart only",
+    "age_canon": "about 45",
+    "age_source": "proposal (no age in docs)",
     "missing_dedicated": [
       "turnaround",
       "poses",
@@ -790,7 +1118,9 @@
       "expressions": false,
       "details": false
     },
-    "status": "Draft individual chart",
+    "status": "Draft individual chart only",
+    "age_canon": "about 60",
+    "age_source": "proposal (no age in docs)",
     "missing_dedicated": [
       "turnaround",
       "poses",
@@ -816,7 +1146,9 @@
       "expressions": false,
       "details": false
     },
-    "status": "Draft individual chart",
+    "status": "Draft individual chart only",
+    "age_canon": "about 35",
+    "age_source": "proposal (no age in docs)",
     "missing_dedicated": [
       "turnaround",
       "poses",
@@ -842,7 +1174,9 @@
       "expressions": false,
       "details": false
     },
-    "status": "Draft individual chart",
+    "status": "Draft individual chart only",
+    "age_canon": "about 70",
+    "age_source": "proposal (no age in docs)",
     "missing_dedicated": [
       "turnaround",
       "poses",
@@ -868,7 +1202,9 @@
       "expressions": false,
       "details": false
     },
-    "status": "Draft individual chart",
+    "status": "Draft individual chart only",
+    "age_canon": "about 30",
+    "age_source": "proposal (no age in docs)",
     "missing_dedicated": [
       "turnaround",
       "poses",
@@ -894,7 +1230,9 @@
       "expressions": false,
       "details": false
     },
-    "status": "Draft individual chart",
+    "status": "Draft individual chart only",
+    "age_canon": "about 45",
+    "age_source": "proposal (no age in docs)",
     "missing_dedicated": [
       "turnaround",
       "poses",
@@ -920,7 +1258,9 @@
       "expressions": false,
       "details": false
     },
-    "status": "Draft individual chart",
+    "status": "Draft individual chart only",
+    "age_canon": "about 20",
+    "age_source": "proposal (no age in docs) (Tessa's daughter)",
     "missing_dedicated": [
       "turnaround",
       "poses",
@@ -946,7 +1286,9 @@
       "expressions": false,
       "details": false
     },
-    "status": "Draft individual chart",
+    "status": "Draft individual chart only",
+    "age_canon": "about 60",
+    "age_source": "proposal (no age in docs)",
     "missing_dedicated": [
       "turnaround",
       "poses",
@@ -972,7 +1314,9 @@
       "expressions": false,
       "details": false
     },
-    "status": "Draft individual chart",
+    "status": "Draft individual chart only",
+    "age_canon": "about 45",
+    "age_source": "proposal (no age in docs)",
     "missing_dedicated": [
       "turnaround",
       "poses",
@@ -998,7 +1342,9 @@
       "expressions": false,
       "details": false
     },
-    "status": "Draft individual chart",
+    "status": "Draft individual chart only",
+    "age_canon": "about 50",
+    "age_source": "proposal (no age in docs)",
     "missing_dedicated": [
       "turnaround",
       "poses",
@@ -1024,7 +1370,9 @@
       "expressions": false,
       "details": false
     },
-    "status": "Draft individual chart",
+    "status": "Draft individual chart only",
+    "age_canon": "about 45",
+    "age_source": "proposal (no age in docs) (Campaldino 1289 veteran, so at least ~30)",
     "missing_dedicated": [
       "turnaround",
       "poses",
@@ -1050,7 +1398,9 @@
       "expressions": false,
       "details": false
     },
-    "status": "Draft individual chart",
+    "status": "Draft individual chart only",
+    "age_canon": "14",
+    "age_source": "docs/design/02-characters-npcs.md line 134",
     "missing_dedicated": [
       "turnaround",
       "poses",
@@ -1076,7 +1426,9 @@
       "expressions": false,
       "details": false
     },
-    "status": "Draft individual chart",
+    "status": "Draft individual chart only",
+    "age_canon": "about 40",
+    "age_source": "proposal (no age in docs) (younger sister of Bernardo, 44)",
     "missing_dedicated": [
       "turnaround",
       "poses",
@@ -1102,7 +1454,9 @@
       "expressions": false,
       "details": false
     },
-    "status": "Draft individual chart",
+    "status": "Draft individual chart only",
+    "age_canon": "about 12",
+    "age_source": "proposal (no age in docs) (doc calls her a \"girl\")",
     "missing_dedicated": [
       "turnaround",
       "poses",
@@ -1128,7 +1482,9 @@
       "expressions": false,
       "details": false
     },
-    "status": "Draft individual chart",
+    "status": "Draft individual chart only",
+    "age_canon": "about 45",
+    "age_source": "proposal (no age in docs)",
     "missing_dedicated": [
       "turnaround",
       "poses",
@@ -1154,7 +1510,9 @@
       "expressions": false,
       "details": false
     },
-    "status": "Draft individual chart",
+    "status": "Draft individual chart only",
+    "age_canon": "about 50",
+    "age_source": "proposal (no age in docs)",
     "missing_dedicated": [
       "turnaround",
       "poses",
@@ -1180,7 +1538,9 @@
       "expressions": false,
       "details": false
     },
-    "status": "Draft individual chart",
+    "status": "Draft individual chart only",
+    "age_canon": "about 60",
+    "age_source": "proposal (no age in docs)",
     "missing_dedicated": [
       "turnaround",
       "poses",
@@ -1206,7 +1566,9 @@
       "expressions": false,
       "details": false
     },
-    "status": "Draft individual chart",
+    "status": "Draft individual chart only",
+    "age_canon": "about 35",
+    "age_source": "proposal (no age in docs)",
     "missing_dedicated": [
       "turnaround",
       "poses",
@@ -1232,7 +1594,9 @@
       "expressions": false,
       "details": false
     },
-    "status": "Draft individual chart",
+    "status": "Draft individual chart only",
+    "age_canon": "about 50",
+    "age_source": "proposal (no age in docs)",
     "missing_dedicated": [
       "turnaround",
       "poses",
@@ -1258,7 +1622,9 @@
       "expressions": false,
       "details": false
     },
-    "status": "Draft individual chart",
+    "status": "Draft individual chart only",
+    "age_canon": "about 40",
+    "age_source": "proposal (no age in docs)",
     "missing_dedicated": [
       "turnaround",
       "poses",
@@ -1284,7 +1650,9 @@
       "expressions": false,
       "details": false
     },
-    "status": "Draft individual chart",
+    "status": "Draft individual chart only",
+    "age_canon": "about 60",
+    "age_source": "proposal (no age in docs)",
     "missing_dedicated": [
       "turnaround",
       "poses",
@@ -1310,7 +1678,9 @@
       "expressions": false,
       "details": false
     },
-    "status": "Draft individual chart",
+    "status": "Draft individual chart only",
+    "age_canon": "about 45",
+    "age_source": "proposal (no age in docs)",
     "missing_dedicated": [
       "turnaround",
       "poses",
@@ -1336,7 +1706,9 @@
       "expressions": false,
       "details": false
     },
-    "status": "Draft individual chart",
+    "status": "Draft individual chart only",
+    "age_canon": "about 40",
+    "age_source": "proposal (no age in docs)",
     "missing_dedicated": [
       "turnaround",
       "poses",
@@ -1362,13 +1734,10 @@
       "expressions": false,
       "details": false
     },
-    "status": "Draft individual chart",
-    "missing_dedicated": [
-      "turnaround",
-      "poses",
-      "expressions",
-      "details"
-    ]
+    "status": "Unseen by design: wall-shadow study only",
+    "age_canon": "n/a: a fallen angel (pure spirit) in an assumed shape",
+    "age_source": "docs/design/13-liturgy-and-orthodoxy.md (demons are fallen angels)",
+    "missing_dedicated": []
   },
   {
     "id": "bottini_captain",
@@ -1388,7 +1757,9 @@
       "expressions": false,
       "details": false
     },
-    "status": "Draft individual chart",
+    "status": "Draft individual chart only",
+    "age_canon": "about 40",
+    "age_source": "proposal (no age in docs)",
     "missing_dedicated": [
       "turnaround",
       "poses",
@@ -1414,7 +1785,9 @@
       "expressions": false,
       "details": false
     },
-    "status": "Draft individual chart",
+    "status": "Draft individual chart only",
+    "age_canon": "about 30",
+    "age_source": "proposal (no age in docs)",
     "missing_dedicated": [
       "turnaround",
       "poses",
@@ -1440,7 +1813,9 @@
       "expressions": false,
       "details": false
     },
-    "status": "Draft individual chart",
+    "status": "Draft individual chart only",
+    "age_canon": "about 35",
+    "age_source": "proposal (no age in docs)",
     "missing_dedicated": [
       "turnaround",
       "poses",
@@ -1466,7 +1841,9 @@
       "expressions": false,
       "details": false
     },
-    "status": "Draft individual chart",
+    "status": "Draft individual chart only",
+    "age_canon": "about 35",
+    "age_source": "proposal (no age in docs)",
     "missing_dedicated": [
       "turnaround",
       "poses",
@@ -1492,7 +1869,9 @@
       "expressions": false,
       "details": false
     },
-    "status": "Draft individual chart",
+    "status": "Draft individual chart only",
+    "age_canon": "about 22",
+    "age_source": "proposal (no age in docs)",
     "missing_dedicated": [
       "turnaround",
       "poses",
@@ -1518,7 +1897,9 @@
       "expressions": false,
       "details": false
     },
-    "status": "Draft individual chart",
+    "status": "Draft individual chart only",
+    "age_canon": "about 30",
+    "age_source": "proposal (no age in docs)",
     "missing_dedicated": [
       "turnaround",
       "poses",
@@ -1544,7 +1925,9 @@
       "expressions": false,
       "details": false
     },
-    "status": "Draft individual chart",
+    "status": "Draft individual chart only",
+    "age_canon": "about 45",
+    "age_source": "proposal (no age in docs)",
     "missing_dedicated": [
       "turnaround",
       "poses",
@@ -1570,7 +1953,9 @@
       "expressions": false,
       "details": false
     },
-    "status": "Draft individual chart",
+    "status": "Draft individual chart only",
+    "age_canon": "about 30",
+    "age_source": "proposal (no age in docs)",
     "missing_dedicated": [
       "turnaround",
       "poses",
@@ -1596,7 +1981,9 @@
       "expressions": false,
       "details": false
     },
-    "status": "Draft individual chart",
+    "status": "Draft individual chart only",
+    "age_canon": "about 30",
+    "age_source": "proposal (no age in docs)",
     "missing_dedicated": [
       "turnaround",
       "poses",
@@ -1622,7 +2009,9 @@
       "expressions": false,
       "details": false
     },
-    "status": "Draft individual chart",
+    "status": "Draft individual chart only",
+    "age_canon": "about 35",
+    "age_source": "proposal (no age in docs)",
     "missing_dedicated": [
       "turnaround",
       "poses",
@@ -1649,6 +2038,8 @@
       "details": false
     },
     "status": "Shared chart only",
+    "age_canon": "about 35",
+    "age_source": "proposal (no age in docs)",
     "missing_dedicated": [
       "turnaround",
       "poses",
@@ -1675,6 +2066,8 @@
       "details": false
     },
     "status": "Shared chart only",
+    "age_canon": "6 (1295) / 11 (1300)",
+    "age_source": "docs/design/timeline.md §3 (canon table, Dec 2026)",
     "missing_dedicated": [
       "turnaround",
       "poses",
@@ -1701,6 +2094,8 @@
       "details": false
     },
     "status": "Shared chart only",
+    "age_canon": "about 40",
+    "age_source": "proposal (no age in docs)",
     "missing_dedicated": [
       "turnaround",
       "poses",
@@ -1727,6 +2122,8 @@
       "details": false
     },
     "status": "Shared chart only",
+    "age_canon": "about 45",
+    "age_source": "proposal (no age in docs)",
     "missing_dedicated": [
       "turnaround",
       "poses",
@@ -1753,6 +2150,8 @@
       "details": false
     },
     "status": "Shared chart only",
+    "age_canon": "ageless (young-looking adult face)",
+    "age_source": "docs/character-turnaround-briefs.md line 241",
     "missing_dedicated": [
       "turnaround",
       "poses",
@@ -1779,6 +2178,8 @@
       "details": false
     },
     "status": "Shared chart only",
+    "age_canon": "ageless (mature, calm adult face)",
+    "age_source": "docs/character-turnaround-briefs.md St Michael entry (no age given)",
     "missing_dedicated": [
       "turnaround",
       "poses",
@@ -1804,7 +2205,9 @@
       "expressions": false,
       "details": false
     },
-    "status": "Draft individual chart",
+    "status": "Draft individual chart only",
+    "age_canon": "n/a: a fallen angel (pure spirit) in an assumed shape",
+    "age_source": "docs/design/13-liturgy-and-orthodoxy.md (demons are fallen angels)",
     "missing_dedicated": [
       "turnaround",
       "poses",
@@ -1830,7 +2233,9 @@
       "expressions": false,
       "details": false
     },
-    "status": "Draft individual chart",
+    "status": "Draft individual chart only",
+    "age_canon": "n/a: a fallen angel (pure spirit) in an assumed shape",
+    "age_source": "docs/design/13-liturgy-and-orthodoxy.md (demons are fallen angels)",
     "missing_dedicated": [
       "turnaround",
       "poses",
@@ -1856,7 +2261,9 @@
       "expressions": false,
       "details": false
     },
-    "status": "Draft individual chart",
+    "status": "Draft individual chart only",
+    "age_canon": "n/a: a fallen angel (pure spirit) in an assumed shape",
+    "age_source": "docs/design/13-liturgy-and-orthodoxy.md (demons are fallen angels)",
     "missing_dedicated": [
       "turnaround",
       "poses",
@@ -1882,7 +2289,9 @@
       "expressions": false,
       "details": false
     },
-    "status": "Draft individual chart",
+    "status": "Draft individual chart only",
+    "age_canon": "n/a: a fallen angel (pure spirit) in an assumed shape",
+    "age_source": "docs/design/13-liturgy-and-orthodoxy.md (demons are fallen angels)",
     "missing_dedicated": [
       "turnaround",
       "poses",
@@ -1908,7 +2317,9 @@
       "expressions": false,
       "details": false
     },
-    "status": "Draft individual chart",
+    "status": "Draft individual chart only",
+    "age_canon": "n/a: a fallen angel (pure spirit) in an assumed shape",
+    "age_source": "docs/design/13-liturgy-and-orthodoxy.md (demons are fallen angels)",
     "missing_dedicated": [
       "turnaround",
       "poses",
@@ -1934,7 +2345,9 @@
       "expressions": false,
       "details": false
     },
-    "status": "Draft individual chart",
+    "status": "Draft individual chart only",
+    "age_canon": "n/a: a fallen angel (pure spirit) in an assumed shape",
+    "age_source": "docs/design/13-liturgy-and-orthodoxy.md (demons are fallen angels)",
     "missing_dedicated": [
       "turnaround",
       "poses",
@@ -1960,7 +2373,9 @@
       "expressions": false,
       "details": false
     },
-    "status": "Draft individual chart",
+    "status": "Draft individual chart only",
+    "age_canon": "n/a: a fallen angel (pure spirit) in an assumed shape",
+    "age_source": "docs/design/13-liturgy-and-orthodoxy.md (demons are fallen angels)",
     "missing_dedicated": [
       "turnaround",
       "poses",
@@ -1986,7 +2401,9 @@
       "expressions": false,
       "details": false
     },
-    "status": "Draft individual chart",
+    "status": "Draft individual chart only",
+    "age_canon": "n/a: a fallen angel (pure spirit) in an assumed shape",
+    "age_source": "docs/design/13-liturgy-and-orthodoxy.md (demons are fallen angels)",
     "missing_dedicated": [
       "turnaround",
       "poses",
@@ -2012,7 +2429,9 @@
       "expressions": false,
       "details": false
     },
-    "status": "Draft individual chart",
+    "status": "Draft individual chart only",
+    "age_canon": "n/a: a fallen angel (pure spirit) in an assumed shape",
+    "age_source": "docs/design/13-liturgy-and-orthodoxy.md (demons are fallen angels)",
     "missing_dedicated": [
       "turnaround",
       "poses",
@@ -2038,7 +2457,9 @@
       "expressions": false,
       "details": false
     },
-    "status": "Draft individual chart",
+    "status": "Draft individual chart only",
+    "age_canon": "n/a: a fallen angel (pure spirit) in an assumed shape",
+    "age_source": "docs/design/13-liturgy-and-orthodoxy.md (demons are fallen angels)",
     "missing_dedicated": [
       "turnaround",
       "poses",
@@ -2065,6 +2486,8 @@
       "details": false
     },
     "status": "Shared chart only",
+    "age_canon": "adult animal",
+    "age_source": "—",
     "missing_dedicated": [
       "turnaround",
       "poses",
@@ -2091,6 +2514,8 @@
       "details": false
     },
     "status": "Shared chart only",
+    "age_canon": "adult animal",
+    "age_source": "—",
     "missing_dedicated": [
       "turnaround",
       "poses",
@@ -2117,6 +2542,8 @@
       "details": false
     },
     "status": "Shared chart only",
+    "age_canon": "adult animal",
+    "age_source": "—",
     "missing_dedicated": [
       "turnaround",
       "poses",
@@ -2143,6 +2570,8 @@
       "details": false
     },
     "status": "Shared chart only",
+    "age_canon": "adult animal",
+    "age_source": "—",
     "missing_dedicated": [
       "turnaround",
       "poses",
@@ -2169,6 +2598,8 @@
       "details": false
     },
     "status": "Shared chart only",
+    "age_canon": "n/a: a fallen angel (pure spirit) in an assumed shape",
+    "age_source": "docs/design/13-liturgy-and-orthodoxy.md (demons are fallen angels)",
     "missing_dedicated": [
       "turnaround",
       "poses",
@@ -2195,6 +2626,8 @@
       "details": false
     },
     "status": "Shared chart only",
+    "age_canon": "n/a: a fallen angel (pure spirit) in an assumed shape",
+    "age_source": "docs/design/13-liturgy-and-orthodoxy.md (demons are fallen angels)",
     "missing_dedicated": [
       "turnaround",
       "poses",
@@ -2221,6 +2654,8 @@
       "details": false
     },
     "status": "Shared chart only",
+    "age_canon": "n/a: a fallen angel (pure spirit) in an assumed shape",
+    "age_source": "docs/design/13-liturgy-and-orthodoxy.md (demons are fallen angels)",
     "missing_dedicated": [
       "turnaround",
       "poses",
@@ -2247,6 +2682,8 @@
       "details": false
     },
     "status": "Shared chart only",
+    "age_canon": "n/a: a fallen angel (pure spirit) in an assumed shape",
+    "age_source": "docs/design/13-liturgy-and-orthodoxy.md (demons are fallen angels)",
     "missing_dedicated": [
       "turnaround",
       "poses",
@@ -2273,6 +2710,8 @@
       "details": false
     },
     "status": "Shared chart only",
+    "age_canon": "n/a: a fallen angel (pure spirit) in an assumed shape",
+    "age_source": "docs/design/13-liturgy-and-orthodoxy.md (demons are fallen angels)",
     "missing_dedicated": [
       "turnaround",
       "poses",
@@ -2299,6 +2738,8 @@
       "details": false
     },
     "status": "Shared chart only",
+    "age_canon": "n/a: a fallen angel (pure spirit) in an assumed shape",
+    "age_source": "docs/design/13-liturgy-and-orthodoxy.md (demons are fallen angels)",
     "missing_dedicated": [
       "turnaround",
       "poses",
@@ -2325,6 +2766,8 @@
       "details": false
     },
     "status": "Shared chart only",
+    "age_canon": "n/a: a fallen angel (pure spirit) in an assumed shape",
+    "age_source": "docs/design/13-liturgy-and-orthodoxy.md (demons are fallen angels)",
     "missing_dedicated": [
       "turnaround",
       "poses",
@@ -2351,6 +2794,8 @@
       "details": false
     },
     "status": "Shared chart only",
+    "age_canon": "n/a: a fallen angel (pure spirit) in an assumed shape",
+    "age_source": "docs/design/13-liturgy-and-orthodoxy.md (demons are fallen angels)",
     "missing_dedicated": [
       "turnaround",
       "poses",
@@ -2377,6 +2822,8 @@
       "details": false
     },
     "status": "Shared chart only",
+    "age_canon": "about 20",
+    "age_source": "proposal for an anonymous unit type (no age in docs)",
     "missing_dedicated": [
       "turnaround",
       "poses",
@@ -2403,6 +2850,8 @@
       "details": false
     },
     "status": "Shared chart only",
+    "age_canon": "about 25",
+    "age_source": "proposal for an anonymous unit type (no age in docs)",
     "missing_dedicated": [
       "turnaround",
       "poses",
@@ -2429,6 +2878,8 @@
       "details": false
     },
     "status": "Shared chart only",
+    "age_canon": "about 40",
+    "age_source": "proposal for an anonymous unit type (no age in docs)",
     "missing_dedicated": [
       "turnaround",
       "poses",
@@ -2455,6 +2906,8 @@
       "details": false
     },
     "status": "Shared chart only",
+    "age_canon": "about 35",
+    "age_source": "proposal for an anonymous unit type (no age in docs)",
     "missing_dedicated": [
       "turnaround",
       "poses",
@@ -2481,6 +2934,8 @@
       "details": false
     },
     "status": "Shared chart only",
+    "age_canon": "about 35",
+    "age_source": "proposal for an anonymous unit type (no age in docs)",
     "missing_dedicated": [
       "turnaround",
       "poses",
@@ -2507,6 +2962,8 @@
       "details": false
     },
     "status": "Shared chart only",
+    "age_canon": "about 30",
+    "age_source": "proposal for an anonymous unit type (no age in docs)",
     "missing_dedicated": [
       "turnaround",
       "poses",
@@ -2533,6 +2990,8 @@
       "details": false
     },
     "status": "Shared chart only",
+    "age_canon": "about 28",
+    "age_source": "proposal for an anonymous unit type (no age in docs)",
     "missing_dedicated": [
       "turnaround",
       "poses",
@@ -2559,6 +3018,8 @@
       "details": false
     },
     "status": "Shared chart only",
+    "age_canon": "about 15",
+    "age_source": "proposal for an anonymous unit type (no age in docs)",
     "missing_dedicated": [
       "turnaround",
       "poses",
@@ -2585,6 +3046,8 @@
       "details": false
     },
     "status": "Shared chart only",
+    "age_canon": "about 40",
+    "age_source": "proposal for an anonymous unit type (no age in docs)",
     "missing_dedicated": [
       "turnaround",
       "poses",
@@ -2611,6 +3074,8 @@
       "details": false
     },
     "status": "Shared chart only",
+    "age_canon": "about 35",
+    "age_source": "proposal for an anonymous unit type (no age in docs)",
     "missing_dedicated": [
       "turnaround",
       "poses",
@@ -2637,6 +3102,8 @@
       "details": false
     },
     "status": "Shared chart only",
+    "age_canon": "about 30",
+    "age_source": "proposal for an anonymous unit type (no age in docs)",
     "missing_dedicated": [
       "turnaround",
       "poses",
@@ -2663,6 +3130,8 @@
       "details": false
     },
     "status": "Shared chart only",
+    "age_canon": "about 25",
+    "age_source": "proposal for an anonymous unit type (no age in docs)",
     "missing_dedicated": [
       "turnaround",
       "poses",
@@ -2689,6 +3158,8 @@
       "details": false
     },
     "status": "Shared chart only",
+    "age_canon": "about 30",
+    "age_source": "proposal for an anonymous unit type (no age in docs)",
     "missing_dedicated": [
       "turnaround",
       "poses",
@@ -2715,6 +3186,8 @@
       "details": false
     },
     "status": "Shared chart only",
+    "age_canon": "about 35",
+    "age_source": "proposal for an anonymous unit type (no age in docs)",
     "missing_dedicated": [
       "turnaround",
       "poses",
@@ -2741,6 +3214,8 @@
       "details": false
     },
     "status": "Shared chart only",
+    "age_canon": "about 50",
+    "age_source": "proposal for an anonymous unit type (no age in docs)",
     "missing_dedicated": [
       "turnaround",
       "poses",
@@ -2767,6 +3242,8 @@
       "details": false
     },
     "status": "Shared chart only",
+    "age_canon": "about 30",
+    "age_source": "proposal for an anonymous unit type (no age in docs)",
     "missing_dedicated": [
       "turnaround",
       "poses",
@@ -2793,6 +3270,8 @@
       "details": false
     },
     "status": "Shared chart only",
+    "age_canon": "about 25",
+    "age_source": "proposal for an anonymous unit type (no age in docs)",
     "missing_dedicated": [
       "turnaround",
       "poses",
@@ -2819,6 +3298,8 @@
       "details": false
     },
     "status": "Shared chart only",
+    "age_canon": "about 45",
+    "age_source": "proposal for an anonymous unit type (no age in docs)",
     "missing_dedicated": [
       "turnaround",
       "poses",
@@ -2845,6 +3326,8 @@
       "details": false
     },
     "status": "Shared chart only",
+    "age_canon": "about 30",
+    "age_source": "proposal for an anonymous unit type (no age in docs)",
     "missing_dedicated": [
       "turnaround",
       "poses",
@@ -2871,6 +3354,8 @@
       "details": false
     },
     "status": "Shared chart only",
+    "age_canon": "about 30",
+    "age_source": "proposal for an anonymous unit type (no age in docs)",
     "missing_dedicated": [
       "turnaround",
       "poses",
@@ -2897,6 +3382,8 @@
       "details": false
     },
     "status": "Shared chart only",
+    "age_canon": "about 35",
+    "age_source": "proposal for an anonymous unit type (no age in docs)",
     "missing_dedicated": [
       "turnaround",
       "poses",
@@ -2922,7 +3409,9 @@
       "expressions": false,
       "details": false
     },
-    "status": "Draft individual chart",
+    "status": "Draft individual chart only",
+    "age_canon": "n/a: a fallen angel (pure spirit) in an assumed shape",
+    "age_source": "docs/design/13-liturgy-and-orthodoxy.md (demons are fallen angels)",
     "missing_dedicated": [
       "turnaround",
       "poses",
@@ -2948,7 +3437,9 @@
       "expressions": false,
       "details": false
     },
-    "status": "Draft individual chart",
+    "status": "Draft individual chart only",
+    "age_canon": "n/a: a fallen angel (pure spirit) in an assumed shape",
+    "age_source": "docs/design/13-liturgy-and-orthodoxy.md (demons are fallen angels)",
     "missing_dedicated": [
       "turnaround",
       "poses",
@@ -2974,7 +3465,9 @@
       "expressions": false,
       "details": false
     },
-    "status": "Draft individual chart",
+    "status": "Draft individual chart only",
+    "age_canon": "n/a: a fallen angel (pure spirit) in an assumed shape",
+    "age_source": "docs/design/13-liturgy-and-orthodoxy.md (demons are fallen angels)",
     "missing_dedicated": [
       "turnaround",
       "poses",
@@ -2999,43 +3492,43 @@
       "details": false
     },
     "status": "Excluded: explicitly cut",
-    "missing_dedicated": [
-      "turnaround",
-      "poses",
-      "expressions",
-      "details"
-    ]
+    "age_canon": "TBD",
+    "age_source": "—",
+    "missing_dedicated": []
   },
   {
     "id": "agnese",
     "name": "Agnese",
-    "role": "Backstory only",
+    "role": "Backstory (flashback)",
     "chapter": "Backstory",
-    "description": "Bernardo's deceased wife; on-screen depiction not established",
+    "description": "Bernardo's deceased wife; flashback/memory sheets only",
     "folder": "agnese",
     "shared": null,
     "proposal": "",
-    "images": [],
+    "images": [
+      "agnese/expressions.jpg",
+      "agnese/poses.jpg",
+      "agnese/turnaround.jpg"
+    ],
     "dedicated": {
-      "turnaround": false,
-      "poses": false,
-      "expressions": false,
+      "turnaround": true,
+      "poses": true,
+      "expressions": true,
       "details": false
     },
-    "status": "Backstory only; depiction not established",
+    "status": "Draft: 3 of 4 dedicated sheets (flashback)",
+    "age_canon": "about 38 at death (backstory/flashback only)",
+    "age_source": "proposal (no age in docs)",
     "missing_dedicated": [
-      "turnaround",
-      "poses",
-      "expressions",
       "details"
     ]
   },
   {
     "id": "pietruccio",
     "name": "Pietruccio",
-    "role": "Backstory only",
+    "role": "Backstory (flashback)",
     "chapter": "Backstory",
-    "description": "Bernardo's son, seven; on-screen depiction not established",
+    "description": "Bernardo's son, died aged seven; flashback/memory sheets only",
     "folder": "pietruccio",
     "shared": null,
     "proposal": "",
@@ -3046,7 +3539,9 @@
       "expressions": false,
       "details": false
     },
-    "status": "Backstory only; depiction not established",
+    "status": "Missing",
+    "age_canon": "7 (died winter 1298-99; backstory/flashback only)",
+    "age_source": "docs/design/02-characters-npcs.md line 40",
     "missing_dedicated": [
       "turnaround",
       "poses",
@@ -3057,9 +3552,9 @@
   {
     "id": "chiara",
     "name": "Chiara",
-    "role": "Backstory only",
+    "role": "Backstory (flashback)",
     "chapter": "Backstory",
-    "description": "Bernardo's daughter, four; on-screen depiction not established",
+    "description": "Bernardo's daughter, died aged four; flashback/memory sheets only",
     "folder": "chiara",
     "shared": null,
     "proposal": "",
@@ -3070,7 +3565,9 @@
       "expressions": false,
       "details": false
     },
-    "status": "Backstory only; depiction not established",
+    "status": "Missing",
+    "age_canon": "4 (died winter 1298-99; backstory/flashback only)",
+    "age_source": "docs/design/02-characters-npcs.md line 40",
     "missing_dedicated": [
       "turnaround",
       "poses",
@@ -3081,9 +3578,9 @@
   {
     "id": "fulco",
     "name": "Fulco",
-    "role": "Backstory only",
+    "role": "Backstory (flashback)",
     "chapter": "1 backstory",
-    "description": "Monna Lena's deceased husband; depiction not established",
+    "description": "Monna Lena's deceased husband, a Remnant deserter; flashback/memory sheets only",
     "folder": "fulco",
     "shared": null,
     "proposal": "",
@@ -3094,12 +3591,40 @@
       "expressions": false,
       "details": false
     },
-    "status": "Backstory only; depiction not established",
+    "status": "Missing",
+    "age_canon": "about 32 at death (backstory/flashback only)",
+    "age_source": "proposal (no age in docs)",
     "missing_dedicated": [
       "turnaround",
       "poses",
       "expressions",
       "details"
     ]
+  },
+  {
+    "id": "acquasparta",
+    "name": "Cardinal Matteo d'Acquasparta",
+    "role": "Historical cardinal / Major Penitentiary",
+    "chapter": "11/12",
+    "description": "Franciscan cardinal (c.1240–1302), head of the Penitentiary in 1300 (01-story line 217); Fra Matteo serves his household",
+    "folder": "acquasparta",
+    "shared": null,
+    "proposal": "",
+    "images": [
+      "acquasparta/details.jpg",
+      "acquasparta/expressions.jpg",
+      "acquasparta/poses.jpg",
+      "acquasparta/turnaround.jpg"
+    ],
+    "dedicated": {
+      "turnaround": true,
+      "poses": true,
+      "expressions": true,
+      "details": true
+    },
+    "status": "Draft: all four dedicated sheets",
+    "age_canon": "about 60",
+    "age_source": "History: born c.1240 (Wikipedia \"Matteo d'Acquasparta\")",
+    "missing_dedicated": []
   }
 ]

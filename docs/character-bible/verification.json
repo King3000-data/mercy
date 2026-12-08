@@ -1,7 +1,8 @@
 {
-  "image_files_verified": 120,
-  "max_bytes": 906846,
-  "readme_links": "pass",
+  "image_files_verified": 153,
+  "max_bytes": 1000203,
+  "links_checked": 410,
+  "links": "pass",
   "quota_marker_present": false,
   "errors": []
 }
