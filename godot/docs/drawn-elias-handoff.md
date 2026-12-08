@@ -241,3 +241,17 @@ It is credited in `CREDITS.md`.
   characters keep pt4.
 - Live capture: `docs/shots/canva_portrait_dialogue.png` (from `ui_capture.tscn`).
 
+## Dialogue layout (Belmont's Curse match)
+
+The layout lives in `scripts/ui/dialogue_box.gd`. Every value is a fraction of the viewport, set by the constants
+at the top of the file and applied in `_set_layout()`, which re-runs whenever the window is resized.
+- Every speaker uses the same bottom-left slot (`SLOT`). The bust is 35% of the screen height and the screen's
+  bottom edge crops it, with the head top at 65% down the screen. It is drawn in front of the box and faces
+  into it.
+- The box runs from the bust's shoulder to 80% of the width. It is 19% of the screen height and sits 3% above
+  the bottom edge.
+- The frame is translucent parchment with a thin gold rule and an ornate flourish at the bottom-right. The
+  advance glyph sits in a seat centred on the bottom edge.
+- The name is in gold small caps above the box, beside the bust. The text is cream, 2.8% of the screen height,
+  with a gold arrow before it.
+- Faint gold shards drift around the head (`ShardFlecks`).

@@ -23,11 +23,17 @@ const EXPR_FALLBACK := {
 	"grief": ["grief", "fear", "neutral"], "resolve": ["resolve", "anger", "neutral"],
 	"prayer": ["prayer", "grief", "neutral"], "neutral": ["neutral"],
 }
-const BOX_W := 1060.0
-const BOX_H := 206.0
-const PORTRAIT_FRAC := 0.40             ## portrait height as a fraction of the viewport height (Castlevania-style bust)
-const PORTRAIT_TUCK := 0.075            ## fraction of the portrait hidden behind the box's top border
-const PORTRAIT_INSET := 18.0           ## portrait inset from the box's end (px, canvas units)
+## Belmont's Curse layout (all as viewport fractions, so it holds at any resolution/aspect): the speaker's bust
+## sits in the bottom-left corner, cropped by the screen's bottom edge and drawn in front of the box's left end;
+## the low wide box runs from the bust's shoulder to 80% of the width; the name sits above the box beside the bust.
+const SLOT := -1.0                      ## every speaker uses the same bottom-left slot; the speaker swaps
+const PORTRAIT_VIS := 0.35              ## visible bust height (head top at 65% down the screen)
+const PORTRAIT_SHOW := 0.62             ## share of the half-body portrait image above the screen's bottom edge
+const PORTRAIT_X := 0.055               ## bust left edge (fraction of width)
+const BOX_RIGHT := 0.80                 ## box right edge (fraction of width)
+const BOX_HF := 0.19                    ## box height (fraction of height)
+const BOX_BOTTOM := 0.03                ## gap under the box (fraction of height)
+const TEXT_HF := 0.028                  ## dialogue text size (fraction of height)
 
 var root: Control
 var bar_top: ColorRect
@@ -60,6 +66,10 @@ var _blink_t := 3.0
 var _blink_tex: Texture2D
 var _open_tex: Texture2D
 var _panel_base := Vector2.ZERO
+var box_w := 1060.0
+var box_h := 206.0
+var text_mark: LineMark
+var flecks: ShardFlecks
 
 
 static func lines_for(scene_id: String, language := "en") -> Array:
@@ -127,33 +137,15 @@ func _ready() -> void:
 	bar_bottom.anchor_right = 1.0
 	bar_bottom.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(bar_bottom)
-	portrait_holder = Control.new()
-	portrait_holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	portrait_holder.anchor_top = 1.0
-	portrait_holder.anchor_bottom = 1.0
-	portrait_holder.size = _portrait_size()
-	portrait_holder.modulate.a = 0.0
-	root.add_child(portrait_holder)
-	portrait_b = _portrait_rect()
-	portrait_holder.add_child(portrait_b)
-	portrait = _portrait_rect()
-	portrait_holder.add_child(portrait)
 	panel = DialogueFrame.new()
-	panel.anchor_left = 0.5
-	panel.anchor_right = 0.5
-	panel.anchor_top = 1.0
-	panel.anchor_bottom = 1.0
-	panel.size = Vector2(BOX_W, BOX_H)
-	panel.pivot_offset = Vector2(BOX_W * 0.5, BOX_H)
 	panel.visible = false
 	root.add_child(panel)
+	text_mark = LineMark.new()
+	panel.add_child(text_mark)
 	text_lbl = RichTextLabel.new()
 	text_lbl.bbcode_enabled = false
 	text_lbl.scroll_active = false
-	text_lbl.position = Vector2(58, 40)
-	text_lbl.size = Vector2(BOX_W - 116, BOX_H - 72)
 	text_lbl.add_theme_font_override("normal_font", MercyUI.font("body"))
-	text_lbl.add_theme_font_size_override("normal_font_size", 33)
 	text_lbl.add_theme_color_override("default_color", MercyUI.CREAM)
 	text_lbl.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.7))
 	text_lbl.add_theme_constant_override("shadow_offset_y", 2)
@@ -161,21 +153,19 @@ func _ready() -> void:
 	text_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	panel.add_child(text_lbl)
 	name_ribbon = NameRibbon.new()
-	name_ribbon.position = Vector2(BOX_W - 420, -50)
-	name_ribbon.size = Vector2(380, 62)
+	name_ribbon.from_right = false
 	panel.add_child(name_ribbon)
-	name_lbl = MercyUI.label("", "sc", 36, MercyUI.CREAM, 0)
-	name_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	name_lbl = MercyUI.label("", "sc", 34, MercyUI.GOLD, 0)
+	name_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	name_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	name_lbl.set_anchors_preset(Control.PRESET_FULL_RECT)
-	name_lbl.add_theme_color_override("font_shadow_color", Color(0.1, 0.02, 0.0, 0.85))
+	name_lbl.add_theme_color_override("font_shadow_color", Color(0.05, 0.02, 0.0, 0.9))
+	name_lbl.add_theme_constant_override("shadow_offset_y", 2)
 	name_ribbon.add_child(name_lbl)
 	cont = ContinueMark.new()
-	cont.position = Vector2(BOX_W - 72, BOX_H - 50)
 	cont.size = Vector2(28, 30)
 	panel.add_child(cont)
 	cont_glyph = ButtonGlyph.make("attack", 30)
-	cont_glyph.position = Vector2(BOX_W - 128, BOX_H - 54)
 	panel.add_child(cont_glyph)
 	advance_lbl = Label.new()
 	advance_lbl.visible = false
@@ -183,18 +173,33 @@ func _ready() -> void:
 	choice_row = HBoxContainer.new()
 	choice_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	choice_row.add_theme_constant_override("separation", 26)
-	choice_row.position = Vector2(40, BOX_H - 100)
-	choice_row.size = Vector2(BOX_W - 80, 74)
 	choice_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	panel.add_child(choice_row)
-	_set_layout(1.0, true)
+	# the bust (and its gold flecks) is drawn IN FRONT of the box's left end
+	flecks = ShardFlecks.new()
+	flecks.modulate.a = 0.0
+	root.add_child(flecks)
+	portrait_holder = Control.new()
+	portrait_holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	portrait_holder.modulate.a = 0.0
+	root.add_child(portrait_holder)
+	portrait_b = _portrait_rect()
+	portrait_holder.add_child(portrait_b)
+	portrait = _portrait_rect()
+	portrait_holder.add_child(portrait)
+	_set_layout(SLOT, true)
 	root.resized.connect(func() -> void: _set_layout(side, true))
 
 
-## Compact bust: a fixed share of the viewport height, so it scales with any resolution/aspect.
+func _vp() -> Vector2:
+	if root and root.size.x > 0 and root.size.y > 0:
+		return root.size
+	return Vector2(1920, 1080)
+
+
+## Half-body portrait image scaled so its top PORTRAIT_SHOW share is the visible PORTRAIT_VIS of the screen.
 func _portrait_size() -> Vector2:
-	var vh := root.size.y if root and root.size.y > 0 else 1080.0
-	var h := vh * PORTRAIT_FRAC
+	var h := _vp().y * PORTRAIT_VIS / PORTRAIT_SHOW
 	return Vector2(h * 0.8, h)
 
 
@@ -207,29 +212,51 @@ func _portrait_rect() -> TextureRect:
 	return r
 
 
-## Castlevania layout: the box stays centred; the speaker's bust stands on the box's top edge at the speaker's
-## end (Elias left, others right), its bottom tucked behind the box border so it never covers the text.
-func _layout_for(s: float) -> Dictionary:
-	var vw := root.size.x if root and root.size.x > 0 else 1920.0
-	var vh := root.size.y if root and root.size.y > 0 else 1080.0
+func _layout_for(_s: float) -> Dictionary:
+	var vp := _vp()
 	var ps := _portrait_size()
-	var box_x := -BOX_W * 0.5
-	var box_left := vw * 0.5 + box_x
-	var box_top := vh - BOX_H - 52.0
-	var por_x := (box_left + BOX_W - ps.x - PORTRAIT_INSET) if s > 0 else (box_left + PORTRAIT_INSET)
-	var por_y := box_top - ps.y * (1.0 - PORTRAIT_TUCK)
-	return {"box_x": box_x, "por_x": por_x, "por_y": por_y, "ribbon_x": (BOX_W - 420.0 - ps.x * 0.85) if s > 0 else (ps.x * 0.85 + 40.0)}
+	var por_x := vp.x * PORTRAIT_X
+	var por_y := vp.y - ps.y * PORTRAIT_SHOW
+	var bh := vp.y * BOX_HF
+	var bx := por_x + ps.x * 0.70                       # box starts just right of the bust's shoulder
+	var bw := vp.x * BOX_RIGHT - bx
+	var by := vp.y * (1.0 - BOX_BOTTOM) - bh
+	var text_x := maxf(vp.x * 0.05, por_x + ps.x * 0.93 - bx + vp.x * 0.012)
+	return {"por_x": por_x, "por_y": por_y, "box": Rect2(bx, by, bw, bh), "text_x": text_x}
 
 
 func _set_layout(s: float, instant := false) -> void:
-	side = s
+	side = SLOT
+	var vp := _vp()
 	var lay := _layout_for(s)
-	_panel_base = Vector2(root.size.x * 0.5 + lay.box_x, root.size.y - BOX_H - 52.0)
-	portrait.flip_h = s < 0
-	portrait_b.flip_h = s < 0
+	var box: Rect2 = lay.box
+	box_w = box.size.x
+	box_h = box.size.y
+	_panel_base = box.position
+	panel.size = box.size
+	panel.pivot_offset = Vector2(box_w * 0.5, box_h)
+	var tx: float = lay.text_x
+	var fs := int(round(vp.y * TEXT_HF))
+	text_lbl.add_theme_font_size_override("normal_font_size", fs)
+	text_lbl.position = Vector2(tx, box_h * 0.17)
+	text_lbl.size = Vector2(box_w - tx - vp.x * 0.035, box_h * 0.62)
+	text_mark.size = Vector2(fs * 0.5, fs * 0.5)
+	text_mark.position = Vector2(tx - fs * 0.85, box_h * 0.17 + fs * 0.42)
+	var nh := vp.y * 0.05
+	name_ribbon.position = Vector2(tx - 2, -nh - vp.y * 0.004)
+	name_ribbon.size = Vector2(minf(box_w - tx, vp.x * 0.25), nh)
+	name_lbl.add_theme_font_size_override("font_size", int(round(vp.y * 0.032)))
+	cont_glyph.position = Vector2(box_w * 0.5 - 15, box_h - 17)
+	cont.position = Vector2(box_w - 64, box_h - 52)
+	choice_row.position = Vector2(tx, box_h - 92)
+	choice_row.size = Vector2(box_w - tx - 40, 70)
+	portrait.flip_h = true                              # busts face into the box
+	portrait_b.flip_h = true
 	portrait_holder.size = _portrait_size()
-	name_ribbon.position.x = lay.ribbon_x
-	name_ribbon.from_right = s > 0
+	var ph := portrait_holder.size
+	flecks.size = Vector2(ph.x * 0.95, ph.y * 0.42)          # ring around the head, clear of the box and name
+	flecks.position = Vector2(lay.por_x - ph.x * 0.08, lay.por_y - ph.y * 0.06)
+	panel.queue_redraw()
 	if instant:
 		panel.position = _panel_base
 		portrait_holder.position = Vector2(lay.por_x, lay.por_y)
@@ -254,7 +281,7 @@ func open(cine := true) -> void:
 	var tw := create_tween().set_ignore_time_scale(true).set_parallel()
 	if cinematic:
 		tw.tween_property(bar_top, "offset_bottom", 92.0, 0.42).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-		tw.tween_property(bar_bottom, "offset_top", -40.0, 0.42).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		tw.tween_property(bar_bottom, "offset_top", 0.0, 0.42).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	tw.tween_property(panel, "modulate:a", 1.0, 0.22).set_delay(0.08)
 	tw.tween_property(panel, "scale", Vector2.ONE, 0.36).set_delay(0.08).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tw.tween_property(panel, "position:y", _panel_base.y, 0.36).set_delay(0.08).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
@@ -284,7 +311,7 @@ func close() -> void:
 ## Portrait for (who, expr): slides in when the speaker changes, cross-fades + pops on a new expression.
 func show_speaker(who: String, expr: String, display_name: String) -> void:
 	var tex := portrait_for(who, expr)
-	var s := side_for(who)
+	var s := SLOT
 	_open_tex = tex
 	_blink_tex = blink_for(who, expr)
 	_blink_t = randf_range(1.6, 3.2)
@@ -302,7 +329,7 @@ func show_speaker(who: String, expr: String, display_name: String) -> void:
 		portrait_b.texture = null
 		portrait.modulate.a = 1.0
 		portrait_holder.scale = Vector2.ONE
-		portrait_holder.position = Vector2(lay.por_x + s * 120.0, lay.por_y)
+		portrait_holder.position = Vector2(lay.por_x + s * 90.0, lay.por_y)
 		var tw := create_tween().set_ignore_time_scale(true).set_parallel()
 		tw.tween_property(portrait_holder, "position:x", lay.por_x, 0.42).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 		tw.tween_property(portrait_holder, "modulate:a", 1.0, 0.26)
@@ -343,8 +370,11 @@ func _process(dt: float) -> void:
 		elif _blink_t <= 0.0:
 			portrait.texture = _open_tex
 			_blink_t = randf_range(2.6, 5.2)
+	flecks.modulate.a = portrait_holder.modulate.a
+	flecks.t = _t
+	flecks.queue_redraw()
 	var waiting := not typing and _choice_items.is_empty() and panel.visible
-	cont.visible = waiting
+	cont.visible = false                 # BC: only the bottom-centre glyph prompts
 	cont_glyph.visible = waiting
 	cont.bob = _t
 	cont.queue_redraw()
@@ -573,7 +603,7 @@ func choose(options: Array, prompt_line := {}) -> int:
 		await say(prompt_line)
 	_clear_choices()
 	_choice = -1
-	text_lbl.size.y = BOX_H - 124
+	text_lbl.size.y = maxf(box_h * 0.3, box_h - 124.0)
 	for i in options.size():
 		var o: Dictionary = options[i]
 		var p := ChoicePlaque.new()
@@ -604,7 +634,7 @@ func choose(options: Array, prompt_line := {}) -> int:
 	Fx.sfx("ui.blip")
 	await get_tree().create_timer(0.2, true, false, true).timeout
 	_clear_choices()
-	text_lbl.size.y = BOX_H - 72
+	text_lbl.size.y = box_h * 0.62
 	return picked
 
 
@@ -651,34 +681,46 @@ class DialogueFrame:
 			pts.append(Vector2(r.size.x * i / n, r.size.y + rng.randf_range(-1.5, 1.5)))
 		for i in range(5, 0, -1):
 			pts.append(Vector2(rng.randf_range(-1.0, 1.5), r.size.y * i / 6.0))
-		MercyUI.fill_polygon(self, pts, Color(0.07, 0.048, 0.034, 0.94))
-		MercyUI.vgrad(self, Rect2(4, 4, r.size.x - 8, r.size.y * 0.55), Color(0.26, 0.17, 0.10, 0.5), Color(0.10, 0.07, 0.05, 0.0))
-		MercyUI.vgrad(self, Rect2(4, r.size.y * 0.6, r.size.x - 8, r.size.y * 0.4 - 4), Color(0, 0, 0, 0), Color(0, 0, 0, 0.35))
-		MercyUI.speckle(self, r.grow(-8), 160, Color(0.45, 0.32, 0.2, 0.10), 11, Vector2(1, 6))
-		MercyUI.speckle(self, r.grow(-8), 90, Color(0, 0, 0, 0.18), 23, Vector2(2, 9))
+		MercyUI.fill_polygon(self, pts, Color(0.075, 0.052, 0.036, 0.80))
+		MercyUI.vgrad(self, Rect2(4, 4, r.size.x - 8, r.size.y * 0.5), Color(0.25, 0.17, 0.10, 0.30), Color(0.10, 0.07, 0.05, 0.0))
+		MercyUI.vgrad(self, Rect2(4, r.size.y * 0.6, r.size.x - 8, r.size.y * 0.4 - 4), Color(0, 0, 0, 0), Color(0, 0, 0, 0.30))
+		MercyUI.speckle(self, r.grow(-8), 160, Color(0.45, 0.32, 0.2, 0.09), 11, Vector2(1, 6))
+		MercyUI.speckle(self, r.grow(-8), 90, Color(0, 0, 0, 0.16), 23, Vector2(2, 9))
 		var k := clampf(reveal, 0.0, 1.0)
-		var inset := 9.0
+		var inset := 6.0
 		var a := Vector2(inset, inset)
 		var b := Vector2(r.size.x - inset, inset)
 		var c := Vector2(r.size.x - inset, r.size.y - inset)
 		var d := Vector2(inset, r.size.y - inset)
 		var mt := (a + b) * 0.5
 		var mb := (c + d) * 0.5
-		MercyUI.rule(self, mt.lerp(a, k), mt.lerp(b, k), 2.0)
-		MercyUI.rule(self, mb.lerp(d, k), mb.lerp(c, k), 2.0)
+		var gold := Color(MercyUI.GOLD, 0.85)
+		MercyUI.rule(self, mt.lerp(a, k), mt.lerp(b, k), 1.4, gold)
+		MercyUI.rule(self, mb.lerp(d, k), mb.lerp(c, k), 1.4, gold)
 		if k > 0.5:
 			var kv := (k - 0.5) * 2.0
-			MercyUI.rule(self, a, a.lerp(d, kv), 2.0)
-			MercyUI.rule(self, b, b.lerp(c, kv), 2.0)
-		draw_rect(Rect2(Vector2(inset + 6, inset + 6), r.size - Vector2(inset + 6, inset + 6) * 2), Color(MercyUI.GOLD, 0.22 * k), false, 1.0)
-		var s := 0.9 * MercyUI.ease_out_cubic(k)
-		if s > 0.02:
-			MercyUI.corner(self, Vector2(-6, -6), s, 1, 1)
-			MercyUI.corner(self, Vector2(r.size.x + 6, r.size.y + 6), s * 0.85, -1, -1)
-			MercyUI.corner(self, Vector2(r.size.x + 6, -6), s * 0.55, -1, 1)
-			MercyUI.corner(self, Vector2(-6, r.size.y + 6), s * 0.55, 1, -1)
+			MercyUI.rule(self, a, a.lerp(d, kv), 1.4, gold)
+			MercyUI.rule(self, b, b.lerp(c, kv), 1.4, gold)
+		var e := MercyUI.ease_out_cubic(k)
+		if e > 0.02:
+			# small penwork at three corners, the ornate flourish at the bottom-right
+			MercyUI.corner(self, Vector2(-3, -3), 0.32 * e, 1, 1)
+			MercyUI.corner(self, Vector2(r.size.x + 3, -3), 0.32 * e, -1, 1)
+			MercyUI.corner(self, Vector2(-3, r.size.y + 3), 0.32 * e, 1, -1)
+			var br := Vector2(r.size.x + 4, r.size.y + 4)
+			MercyUI.corner(self, br, 1.05 * e, -1, -1)
+			MercyUI.gild(self, MercyUI.curl(br + Vector2(-58, -30) * e, 3.0, 22.0 * e, PI * 0.9, 1.15), 2.6, 1.0)
+			MercyUI.gild(self, MercyUI.curl(br + Vector2(-26, -64) * e, 2.0, 16.0 * e, PI * 1.6, 1.1), 2.2, 0.8)
+			MercyUI.gild(self, MercyUI.bezier(br + Vector2(-8, -8), br + Vector2(14, -40), br + Vector2(8, -90), br + Vector2(26, -120) * e), 2.4, 0.6)
+			MercyUI.gild(self, MercyUI.bezier(br + Vector2(-8, -8), br + Vector2(-40, 12), br + Vector2(-90, 8), br + Vector2(-130, 24) * e), 2.4, 0.6)
 		if k > 0.05:
-			MercyUI.clasp(self, Vector2(r.size.x * 0.5, r.size.y - inset), 90.0 * k)
+			# seat for the advance glyph, centred on the bottom edge: short rules ending in lozenges
+			var m := Vector2(r.size.x * 0.5, r.size.y - inset)
+			draw_circle(m, 21.0, Color(0.06, 0.04, 0.03, 0.95))
+			MercyUI.rule(self, m + Vector2(26, 0), m + Vector2(26 + 70 * k, 0), 1.6)
+			MercyUI.rule(self, m - Vector2(26, 0), m - Vector2(26 + 70 * k, 0), 1.6)
+			MercyUI.lozenge(self, m + Vector2(30 + 70 * k, 0), 5, 4, MercyUI.GOLD)
+			MercyUI.lozenge(self, m - Vector2(30 + 70 * k, 0), 5, 4, MercyUI.GOLD)
 
 
 class NameRibbon:
@@ -704,18 +746,17 @@ class NameRibbon:
 			_tw.tween_property(c, "modulate:a", 1.0, 0.22).set_delay(0.24)
 
 	func _draw() -> void:
-		var r := Rect2(Vector2(24, 8), size - Vector2(48, 16))
 		var a := MercyUI.ease_out_cubic(amount)
-		var w := r.size.x * a
-		var rr := Rect2(Vector2(r.end.x - w if from_right else r.position.x, r.position.y), Vector2(w, r.size.y))
+		var w := (size.x - 8.0) * a
 		if w < 2.0:
 			return
-		MercyUI.ribbon(self, rr, MercyUI.VERMILION.darkened(0.12), 1.0, 22.0 * a)
-		if a < 0.98:
-			var x := rr.position.x if from_right else rr.end.x
-			draw_rect(Rect2(x - 7, r.position.y - 4, 14, r.size.y + 8), MercyUI.GOLD_DEEP)
-			draw_rect(Rect2(x - 5, r.position.y - 3, 10, r.size.y + 6), MercyUI.VERM_DK)
-			draw_rect(Rect2(x - 5, r.position.y - 3, 3, r.size.y + 6), Color(MercyUI.VERM_HI, 0.6))
+		var y := size.y - 3.0
+		var segs := 12
+		for i in segs:
+			var t0 := float(i) / segs
+			var t1 := float(i + 1) / segs
+			draw_line(Vector2(4 + w * t0, y), Vector2(4 + w * t1, y), Color(MercyUI.GOLD, 0.75 * (1.0 - t0)), 1.4, true)
+		MercyUI.lozenge(self, Vector2(4, y), 4, 3, MercyUI.GOLD)
 
 
 class ContinueMark:
@@ -769,3 +810,43 @@ class ChoicePlaque:
 		var tw := f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 		var x := r.position.x + (r.size.x - tw) * 0.5 + (20.0 if action != "" else 0.0)
 		draw_string(f, Vector2(x, r.get_center().y + 10), text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, MercyUI.CREAM.lerp(Color.WHITE, press_t))
+
+
+class LineMark:
+	extends Control
+	## Small gold arrow set before the spoken line.
+	func _init() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	func _draw() -> void:
+		var h := size.y
+		var tri := PackedVector2Array([Vector2(0, 0), Vector2(h * 0.9, h * 0.5), Vector2(0, h)])
+		MercyUI.fill_polygon(self, MercyUI._grow(tri, 1.5), MercyUI.GOLD_DEEP)
+		MercyUI.fill_polygon(self, tri, MercyUI.GOLD)
+
+
+class ShardFlecks:
+	extends Control
+	## A few small gold shards drifting around the speaker's bust (subtle).
+	var t := 0.0
+
+	func _init() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	func _draw() -> void:
+		var rng := RandomNumberGenerator.new()
+		rng.seed = 1300
+		for i in 9:
+			# keep to the bust's outer ring: upper-right arc and the gap above the box
+			var ang := rng.randf_range(-PI * 1.05, PI * 0.05)
+			var rad := rng.randf_range(0.40, 0.50)
+			var c := size * Vector2(0.5, 0.62) + Vector2(cos(ang), sin(ang)) * size * Vector2(rad, rad * 1.3)
+			c += Vector2(sin(t * 0.6 + i), cos(t * 0.45 + i * 1.7)) * 3.0
+			var sz := rng.randf_range(3.0, 7.5)
+			var rot := rng.randf_range(0, TAU) + t * rng.randf_range(-0.4, 0.4)
+			var tri := PackedVector2Array()
+			for q in [Vector2(0, -1.4), Vector2(0.55, 0.6), Vector2(-0.45, 0.8)]:
+				tri.append(c + (q * sz).rotated(rot))
+			var glint := 0.55 + 0.45 * sin(t * 1.7 + i * 2.3)
+			MercyUI.fill_polygon(self, tri, Color(MercyUI.GOLD.lerp(MercyUI.GOLD_HI, glint * 0.5), 0.55 + 0.3 * glint))
+
