@@ -34,5 +34,6 @@ void fragment() {
 }
 
 void light() {
-	DIFFUSE_LIGHT += drawn_band(NORMAL, LIGHT, ATTENUATION, LIGHT_COLOR);
+	// TOWN-V06: fade the band floor with positional falloff (cluster-tile squares otherwise)
+	DIFFUSE_LIGHT += drawn_band(NORMAL, LIGHT, ATTENUATION, LIGHT_COLOR) * (LIGHT_IS_DIRECTIONAL ? 1.0 : clamp(ATTENUATION * 2.0, 0.0, 1.0));
 }

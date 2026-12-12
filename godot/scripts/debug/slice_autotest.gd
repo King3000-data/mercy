@@ -341,7 +341,7 @@ func _fight(mercy: String, timeout: float, shot_name := "", demon_shot := "") ->
 			else:
 				await _tap("attack")
 				await _wait(0.3)
-				if randf() < 0.15:
+				if randf() < (0.6 if str(e.get("kind")) == "shieldbearer" else 0.15):
 					await _tap("heavy")
 					await _wait(0.3)
 			if not shot_done and t - t0 > 2.0:
@@ -363,48 +363,64 @@ func run() -> void:
 		await _wait(0.2)
 	await _wait(0.6)
 	await shot("01_porta_franca")
-	var ok := await _walk_until(func(): return level.busy, 40.0)
-	print("TOMAS reached=", ok, " u=", _p().u)
-	await _wait(3.8)
-	await shot("02_tomas_dialogue")
-	await _tap("attack")
-	await _wait(1.2)
-	await _tap("attack")
-	await _wait(1.8)
-	await shot("03_tomas_portrait2")
-	await _advance_dialogue()
-	await _wait(0.8)
-	await shot("04_sword_card")
-	ok = await _walk_until(func(): return level.active_enc >= 0, 40.0)
-	print("ENC1 started=", ok, " u=", _p().u)
-	await _wait(0.8)
-	await _fight("spare", 70.0, "05_remnant_fight")
-	await _wait(0.5)
-	ok = await _walk_until(func(): return absf(_p().u - 134.0) < 1.0, 30.0)
-	_press("pray")
-	await _wait(1.7)
-	await shot("06_shrine_save")
-	_release_all()
-	print("SHRINE saved checkpoint=", SaveSystem.state.get("checkpoint", {}))
-	ok = await _walk_until(func(): return level.active_enc >= 0, 40.0)
-	print("ENC2 (manifestation) started=", ok)
-	await _wait(1.5)
-	await shot("07_demon_manifestation")
-	await _fight("spare", 60.0, "", "08_demon_broken")
-	await _wait(0.4)
-	await shot("09_expulsus")
-	ok = await _walk_until(func(): return level.active_enc >= 0, 40.0)
-	print("ENC3 started=", ok)
-	await _fight("execute", 60.0, "10_remnant_lane")
-	ok = await _walk_until(func(): return level.active_enc >= 0, 40.0)
-	print("BOSS started=", ok)
-	await _advance_dialogue()
-	await _wait(0.5)
-	_turn_shots()
-	await _fight("spare", 220.0, "11_corrado")   # phase 1 (<=60 s) + THE TURN + phase 2
-	print("BOSS flags spared=", StoryState.flag("corrado_spared"), " executed=", StoryState.flag("corrado_executed"))
-	await shot("12_after_boss")
-	ok = await _walk_until(func(): return level.ended, 30.0)
+	# demo-gaps 2026-12-11: generic walk through the gauntlet (any number of encounters / waves):
+	# walk right; stop for the Tomas scene, the cistern shrine and every encounter, in route order.
+	var n_enc := 0
+	var shrine_done := false
+	var t_start := Time.get_ticks_msec()
+	while not level.ended and (Time.get_ticks_msec() - t_start) < 900000:
+		var ok := await _walk_until(func(): return level.busy or level.active_enc >= 0 or level.ended or (not shrine_done and absf(_p().u - 134.0) < 1.0), 60.0)
+		if not ok:
+			print("AUTOTEST stuck u=", _p().u)
+			break
+		if level.ended:
+			break
+		if not shrine_done and absf(_p().u - 134.0) < 1.0 and level.active_enc < 0 and not level.busy:
+			shrine_done = true
+			_press("pray")
+			await _wait(1.7)
+			await shot("06_shrine_save")
+			_release_all()
+			print("SHRINE saved checkpoint=", SaveSystem.state.get("checkpoint", {}))
+			continue
+		if level.busy and level.active_enc < 0:
+			if not StoryState.flag("slice_tomas_done"):
+				print("TOMAS reached u=", _p().u)
+				await _wait(3.8)
+				await shot("02_tomas_dialogue")
+				await _tap("attack")
+				await _wait(1.2)
+				await _tap("attack")
+				await _wait(1.8)
+				await shot("03_tomas_portrait2")
+				await _advance_dialogue()
+				await _wait(0.8)
+				await shot("04_sword_card")
+			else:
+				await _advance_dialogue()
+			continue
+		if level.active_enc >= 0:
+			var id: String = level.ENCOUNTERS[level.active_enc].id
+			n_enc += 1
+			print("ENC ", n_enc, " ", id, " started u=", snappedf(_p().u, 0.1), " hp=", _p().hp)
+			_p().heal_full()   # QA walkthrough, not a difficulty run
+			if id == "corrado":
+				await _advance_dialogue()
+				await _wait(0.5)
+				_turn_shots()
+				await _fight("spare", 220.0, "11_corrado")   # phase 1 (<=60 s) + THE TURN + phase 2
+				print("BOSS flags spared=", StoryState.flag("corrado_spared"), " executed=", StoryState.flag("corrado_executed"))
+				await shot("12_after_boss")
+				continue
+			var demon: bool = level.ENCOUNTERS[level.active_enc].get("demon", false)
+			if demon:
+				await _wait(1.5)
+				await shot("07_demon_manifestation")
+			await _fight("execute" if id == "remnant_lane" else "spare", 150.0, "05_%02d_%s" % [n_enc, id], "08_demon_broken" if demon else "")
+			if demon:
+				await _wait(0.4)
+				await shot("09_expulsus")
+	print("ENCOUNTERS fought=", n_enc, " of ", level.ENCOUNTERS.size())
 	await _wait(2.5)
 	await shot("13_end_card")
 	_report()

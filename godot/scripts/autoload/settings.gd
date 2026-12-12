@@ -79,10 +79,28 @@ func set_quality(q: int, save := true) -> void:
 		vp.mesh_lod_threshold = 1.0 / maxf(p.lod_bias, 0.1)
 		vp.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][clampi(p.msaa / 2, 0, 2)]
 		vp.positional_shadow_atlas_size = p.shadow_size
+		# demo-gaps 2026-12-11 (Jared: "stair-stepped square blocks of light"): the default quadrant
+		# subdivisions (2/4/16/64) put most shadowed omnis/spots into 64-slot cells (~256 px cubes at
+		# 4096), so their shadows render with huge texels. Use 1/1/4/16 instead: fewer, larger slots.
+		# Only 1-2 key lights per scene may cast positional shadows (candles and small lamps never do).
+		vp.positional_shadow_atlas_quad_0 = Viewport.SHADOW_ATLAS_QUADRANT_SUBDIV_1
+		vp.positional_shadow_atlas_quad_1 = Viewport.SHADOW_ATLAS_QUADRANT_SUBDIV_1
+		vp.positional_shadow_atlas_quad_2 = Viewport.SHADOW_ATLAS_QUADRANT_SUBDIV_4
+		vp.positional_shadow_atlas_quad_3 = Viewport.SHADOW_ATLAS_QUADRANT_SUBDIV_16
+		vp.positional_shadow_atlas_16_bits = true
 		# v0.5: SMAA on High/Ultra; FXAA on Medium/Low (SMAA measured 2.2-2.5 ms GPU on Iris Xe at 1080p
 		# vs ~0.4 ms FXAA, --gpu-profile, FIX-V05-STATUS perf)
 		vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_SMAA if quality >= Quality.HIGH else Viewport.SCREEN_SPACE_AA_FXAA
 	RenderingServer.directional_shadow_atlas_set_size(p.shadow_size, true)
+	# demo-gaps 2026-12-11 (Jared: "lighting looks way off and blocky"): filtered PCF soft shadows on
+	# every preset (stair-stepped edges came from hard / very-low filtering at 2048 texels), and a finer
+	# volumetric-fog froxel grid with the 3D blur filter so light shafts don't step in blocks.
+	var sf: int = [1, 2, 3, 4][quality]
+	RenderingServer.directional_soft_shadow_filter_set_quality(sf)
+	RenderingServer.positional_soft_shadow_filter_set_quality(sf)
+	var fs: Array = [[64, 32], [96, 64], [128, 96], [160, 128]][quality]
+	RenderingServer.environment_set_volumetric_fog_volume_size(fs[0], fs[1])
+	RenderingServer.environment_set_volumetric_fog_filter_active(true)
 	RenderingServer.global_shader_parameter_set("mercy_shader_tier", shader_tier)
 	if save:
 		SaveSystem.set_value("settings.quality", quality)
@@ -99,6 +117,9 @@ func apply_environment(env: Environment) -> void:
 		env.ssao_enabled = false
 		env.ssil_enabled = false
 		env.volumetric_fog_enabled = false
+	if env.volumetric_fog_enabled:
+		env.volumetric_fog_temporal_reprojection_enabled = true   # smooths froxel stepping in shafts
+		env.volumetric_fog_temporal_reprojection_amount = 0.9
 	env.glow_enabled = p.glow
 	# Mobile renderer has no volumetric fog: fall back to depth+height fog so the layers stay readable.
 	env.fog_enabled = true
@@ -107,5 +128,8 @@ func apply_environment(env: Environment) -> void:
 func apply_light(light: Light3D) -> void:
 	var p := preset()
 	light.shadow_enabled = p.shadows or light.is_in_group("always_shadow")
+	# soft, slightly blurred penumbra (painted look; also hides atlas texel stepping on Medium)
+	light.shadow_blur = maxf(light.shadow_blur, 1.5 if quality <= Quality.MEDIUM else 1.2)
+	light.shadow_normal_bias = maxf(light.shadow_normal_bias, 1.2)
 	if not (light is DirectionalLight3D) and not p.get("omni_shadows", true):
 		light.shadow_enabled = false

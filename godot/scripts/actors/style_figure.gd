@@ -9,7 +9,7 @@ const SKIP := ["eyes", "eyelashes", "eyebrows", "garter", "badge", "paternoster"
 	"teeth", "tongue", "hair", "braid", "plait", "coif_tie", "keepsake"]          # + no ink on hair (BC spec)
 ## Room palette ink (draw-to-fix-handoff §1): the room's darkest shadow colour x ~0.45.
 const INK_CHURCH := Color("#130f18")
-const INK_TOWN := Color("#13161d")
+const INK_TOWN := Color("#2a2630")   # demo-gaps: was #13161d (near-black, too harsh)
 
 ## Ink outline (draw-to-fix-handoff §1, v0.5): an inverted hull in SCREEN pixels (1.2 px at 1080 lines),
 ## capped at 6 mm world so close-ups never go thick; coloured from the room palette; no ink on hair; on

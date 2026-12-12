@@ -153,5 +153,6 @@ void light(){
 		// bible §6: foliage shadow takes the area's colour-script hue (shadow_hue 0.7), never grey
 		tint=mix(mix(shadow_tint.rgb,mercy_shadow_tint.rgb*2.2,0.7),vec3(1.0),lit);
 	}
-	DIFFUSE_LIGHT+=tint*band*LIGHT_COLOR/3.14159;
+	// TOWN-V06: the 0.35 band floor ran for omnis outside their range too (square cluster tiles)
+	DIFFUSE_LIGHT+=tint*band*LIGHT_COLOR/3.14159*(LIGHT_IS_DIRECTIONAL?1.0:clamp(ATTENUATION*2.0,0.0,1.0));
 }

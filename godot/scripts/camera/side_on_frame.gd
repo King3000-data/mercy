@@ -18,6 +18,9 @@ static var ORTHO := false  # v0.5: ortho is a flag (`proj=ortho`); r6 verdict: d
 const ORTHO_EYE_DIST := 70.0
 const ORTHO_SIZE := 9.0     # Elias ~1.70 m -> ~19 % of frame height
 static var _ortho_checked := false
+## dev diagnosis hooks (station_shots toggles); defaults are the shipping values
+static var dev_near := 0.08
+static var dev_far := 32000.0
 
 
 static func ortho_enabled() -> bool:
@@ -34,7 +37,7 @@ static func ortho_enabled() -> bool:
 
 ## Apply the shifted frustum to a Camera3D (keep-height aspect).
 static func apply(cam: Camera3D, frame: Dictionary, shake := Vector2.ZERO) -> void:
-	var near := 0.08
+	var near := dev_near
 	var half := tan(deg_to_rad(float(frame.fov) * 0.5))
 	cam.keep_aspect = Camera3D.KEEP_HEIGHT
 	if ortho_enabled():
@@ -67,6 +70,6 @@ static func apply(cam: Camera3D, frame: Dictionary, shake := Vector2.ZERO) -> vo
 			bc.look_at(frame.focus, Vector3.UP)
 		return
 	cam.projection = Camera3D.PROJECTION_FRUSTUM
-	cam.set_frustum(2.0 * near * half, Vector2(shake.x, float(frame.shift) + shake.y) * near, near, 32000.0)
+	cam.set_frustum(2.0 * near * half, Vector2(shake.x, float(frame.shift) + shake.y) * near, near, dev_far)
 	cam.global_position = frame.eye
 	cam.look_at(frame.focus, Vector3.UP)

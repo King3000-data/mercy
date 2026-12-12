@@ -7,7 +7,7 @@ render_mode blend_mix, depth_draw_opaque, cull_back, diffuse_lambert;
 
 uniform vec4 sheen_color : source_color = vec4(0.75, 0.78, 0.95, 1.0);
 uniform float sheen_strength : hint_range(0.0, 2.0) = 0.45;
-uniform float band_mix : hint_range(0.0, 1.0) = 0.6;
+uniform float band_mix : hint_range(0.0, 1.0) = 0.42; // demo-gaps: softer (was 0.6)
 
 void fragment() {
 	vec3 alb = mercy_albedo(UV);

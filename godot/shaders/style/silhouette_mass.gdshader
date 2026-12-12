@@ -53,5 +53,5 @@ void fragment(){
 void light(){
 	float nd=dot(NORMAL,LIGHT);
 	float band=0.5*smoothstep(-0.05,0.1,nd)+0.5*smoothstep(0.35,0.5,nd);
-	DIFFUSE_LIGHT+=mix(vec3(0.62,0.52,0.56),vec3(1.0),band)*(0.5+0.4*band)*LIGHT_COLOR*max(ATTENUATION,0.45)/3.14159;
+	DIFFUSE_LIGHT+=mix(vec3(0.62,0.52,0.56),vec3(1.0),band)*(0.5+0.4*band)*LIGHT_COLOR*(LIGHT_IS_DIRECTIONAL?max(ATTENUATION,0.45):ATTENUATION)/3.14159; // TOWN-V06: no floor for omnis (square cluster tiles)
 }

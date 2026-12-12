@@ -21,6 +21,37 @@ var hip_l: BoneAttachment3D
 var meshes: Array = []
 var layer: AnimLayer   # Round 3 procedural breathing/weight/attack arc/hit spring/secondary motion
 var foot: FootIK      # v0.2c ground contact: sole tracking, pelvis + two-bone leg IK (after layer)
+## demo-gaps 2026-12-11: non-humanoid rigs (the wolf / smoke-dog) keep their own authored clips;
+## gameplay clip names are mapped through `alias` ("Jog_Fwd" -> "Gallop").
+var alias := {}
+var native_rig := false
+
+
+## Quadrupeds and other non-UAL rigs: native AnimationPlayer, no retarget, no biped foot IK.
+func setup_native(path: String, clip_alias: Dictionary) -> CharacterModel:
+	glb_path = path
+	alias = clip_alias
+	native_rig = true
+	var ps: PackedScene = load(path)
+	model = ps.instantiate()
+	add_child(model)
+	var sks := model.find_children("*", "Skeleton3D", true, false)
+	skel = sks[0] if sks.size() > 0 else null
+	meshes = model.find_children("*", "MeshInstance3D", true, false)
+	for m in meshes:
+		(m as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	anim = model.find_child("AnimationPlayer", true, false)
+	if anim:
+		anim.playback_default_blend_time = 0.15
+		for a in anim.get_animation_list():
+			if a.begins_with("Idle") or a in ["Walk", "Gallop"]:
+				anim.get_animation(a).loop_mode = Animation.LOOP_LINEAR
+	play("Idle")
+	return self
+
+
+func _clip(n: String) -> String:
+	return String(alias.get(n, n))
 
 
 func setup(path: String, clips: Array = CLIPS) -> CharacterModel:
@@ -91,10 +122,11 @@ func _socket(ue: String, _humanoid: String) -> BoneAttachment3D:
 
 
 func has_clip(n: String) -> bool:
-	return anim != null and anim.has_animation(n)
+	return anim != null and anim.has_animation(_clip(n))
 
 
 func play(n: String, blend := 0.12, speed := 1.0, restart := false) -> void:
+	n = _clip(n)
 	if anim == null or not anim.has_animation(n):
 		return
 	if n == current and not restart and anim.is_playing():
@@ -109,6 +141,7 @@ func play(n: String, blend := 0.12, speed := 1.0, restart := false) -> void:
 
 ## Holds a single frame of a clip (stances), fraction 0..1.
 func hold(n: String, frac: float, blend := 0.08) -> void:
+	n = _clip(n)
 	if anim == null or not anim.has_animation(n):
 		return
 	if current != n:

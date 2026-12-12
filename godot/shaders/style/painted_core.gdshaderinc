@@ -359,7 +359,7 @@ vec3 drawn_world_albedo(float cam_dist){
   float dirt=1.0-step(0.32+wob,hb);
   float damp=(1.0-step(0.95+wob*1.6,hb))*(1.0-dirt);
   col=mix(col,col*vec3(0.74,0.70,0.66),damp*drawn_base_dirt);
-  col=mix(col,vec3(0.36,0.29,0.21),dirt*0.85*drawn_base_dirt);
+  col=mix(col,vec3(0.36,0.29,0.21),dirt*0.55*drawn_base_dirt);
  }
  return col*(1.0-wetness*0.16);
 }
@@ -407,6 +407,13 @@ void fragment(){
 }
 
 void light(){
+ // TOWN-V06 (Jared: "blocky, stair-stepped light"): root cause found by toggling one suspect per
+ // capture (diag1: noomni removed the squares, noshadow / scale1 / nofx did not). Forward+ runs
+ // light() for every omni whose CLUSTER TILE covers the pixel, including pixels outside its range
+ // (ATTENUATION = 0 there). Any term not multiplied by the light's falloff therefore paints the
+ // light's screen-space cluster tiles as flat squares. Every positional contribution below is
+ // now scaled by `pa` (1 for the directional key, falloff for omni/spot).
+ float pa=LIGHT_IS_DIRECTIONAL?1.0:ATTENUATION;
  if(drawn_global()&&family!=10&&family!=11&&family!=12){
   // bible ramp (masonry/ground column): 3 values only, shadows take the area's colour-script hue.
   // Foliage uses shadow_hue 0.7 and a little wrap so leaf masses don't go black underneath.
@@ -414,27 +421,30 @@ void light(){
   // strong blue shadow sides); the mid band is a half-tone. Openings/lip/bank keep the old path.
   float nl=dot(NORMAL,LIGHT);
   if(family==5)nl=nl*0.7+0.15;
-  float lv=min(nl,ATTENUATION*2.0-1.0);
-  float lit=smoothstep(0.33,0.37,lv);
-  float mid=smoothstep(-0.12,-0.08,lv);
+  // demo-gaps 2026-12-11 (Jared: "blocky, stair-stepped light"): the old ramp thresholded
+  // min(nl, ATTENUATION*2-1) through a narrow smoothstep. That re-hardened the soft PCF shadow
+  // edge into a texel staircase, and positional lights (whose ATTENUATION is distance falloff)
+  // added a flat floor out to omni_range: hard-edged discs. Now the painted ramp is built on the
+  // surface angle alone and the shadow / falloff term stays a smooth multiplier.
+  float lit=smoothstep(0.22,0.46,nl);
+  float mid=smoothstep(-0.22,0.02,nl);
   float hue=family==5?0.7:0.6;
-  // v0.5 (Jared: "the whole town just looks like dark contrast"): the shadow band was 0.18x the
-  // tint, i.e. near-black. BC shadows are deep COLOURED mid-darks: lift to a cool violet half-shade.
-  vec3 sh=mix(vec3(0.30,0.28,0.36),mercy_shadow_tint.rgb*0.62,0.5)*(0.82+hue*0.3);
+  vec3 sh=mix(vec3(0.38,0.35,0.43),mercy_shadow_tint.rgb*0.70,0.45)*(0.82+hue*0.3);
   vec3 md=mix(vec3(0.64),mercy_shadow_tint.rgb*(0.64*1.5),hue*0.35);
-  vec3 v=mix(mix(sh,md,mid),vec3(1.0),lit);
+  vec3 full=mix(mix(sh,md,mid),vec3(1.0),lit);
+  vec3 v=LIGHT_IS_DIRECTIONAL?mix(sh,full,ATTENUATION):full*ATTENUATION;
   DIFFUSE_LIGHT+=LIGHT_COLOR/PI*v;
  } else {
  float nd=dot(NORMAL,LIGHT);
  if(family==5)nd=nd*0.7+0.15; // foliage wraps light a little (not into a white top)
- float att=smoothstep(0.35,0.65,ATTENUATION);
+ float att=ATTENUATION;   // smooth: no re-hardening of PCF edges / distance falloff (see above)
  // three readable bands: core shadow / half tone / lit
  float band=0.42*smoothstep(-0.04,0.06,nd)*att+0.58*smoothstep(0.34,0.46,nd)*att;
  if(family==5)band*=0.72;
- if(family==13)band=0.18+0.82*band;
+ if(family==13)band=(0.18+0.82*band)*pa;
  vec3 tint=mix(family==5?vec3(0.50,0.78,0.52):shade.rgb*1.6,vec3(1.0),band);
  // v0.5: openings / foreground lip / bank never fall to black: a tinted floor of light
- float flo=(family==10||family==11||family==12)?0.24:0.0;
+ float flo=((family==10||family==11||family==12)?0.24:0.0)*pa;
  DIFFUSE_LIGHT+=(tint*band+vec3(0.70,0.56,0.52)*flo*(1.0-band))*LIGHT_COLOR/3.14159;
  }
 }

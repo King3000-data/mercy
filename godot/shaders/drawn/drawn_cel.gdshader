@@ -24,5 +24,7 @@ void fragment() {
 }
 
 void light() {
-	DIFFUSE_LIGHT += drawn_band(NORMAL, LIGHT, ATTENUATION, LIGHT_COLOR);
+	// TOWN-V06: positional lights also run outside their range (cluster tiles); fade the shadow-band
+	// floor with falloff or every omni paints square tiles on the character
+	DIFFUSE_LIGHT += drawn_band(NORMAL, LIGHT, ATTENUATION, LIGHT_COLOR) * (LIGHT_IS_DIRECTIONAL ? 1.0 : clamp(ATTENUATION * 2.0, 0.0, 1.0));
 }

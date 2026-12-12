@@ -16,6 +16,9 @@ const MODELS := {
 	"spearman": "res://assets/characters/elias/elias_modular.glb",
 	"crossbow": "res://assets/characters/elias/elias_modular.glb",
 	"larva": "res://assets/characters/elias/elias_modular.glb",
+	"torchbearer": "res://assets/characters/elias/elias_modular.glb",
+	"shieldbearer": "res://assets/characters/elias/elias_modular.glb",
+	"hound": "res://assets/characters/beasts/wolf.glb",
 	"corrado": "res://assets/characters/elias/elias_modular.glb",
 }
 
@@ -74,10 +77,14 @@ func setup_enemy(lvl: Node, k: String, at_u: float, at_lat := 0.0) -> Enemy:
 	facing = -1.0
 	visual = CharacterModel.new()
 	add_child(visual)
-	visual.setup(MODELS[k])
-	preload("res://scripts/actors/style_cast.gd").dress(visual,k)
-	if k != "larva":
-		preload("res://scripts/actors/style_figure.gd").outline(visual, 0.012, Color("#130f18") if (Game.level and Game.level.get_script().get_global_name() == "ChurchLevel") else Color("#13161d"))
+	if k == "hound":
+		# smoke-dog (06 §larvae): the authored wolf rig and clips, never a stretched biped
+		visual.setup_native(MODELS[k], HOUND_CLIPS)
+	else:
+		visual.setup(MODELS[k])
+		preload("res://scripts/actors/style_cast.gd").dress(visual, "spearman" if k in ["torchbearer", "shieldbearer"] else k)
+	if k not in ["larva", "hound"]:
+		preload("res://scripts/actors/style_figure.gd").outline(visual, 0.012, Color("#130f18") if (Game.level and Game.level.get_script().get_global_name() == "ChurchLevel") else Color("#2a2630"))
 	match k:
 		"spearman":
 			max_hp = 4.0
@@ -99,6 +106,29 @@ func setup_enemy(lvl: Node, k: String, at_u: float, at_lat := 0.0) -> Enemy:
 			_make_demon_look()
 			if visual.layer:
 				visual.layer.profile = "demon"
+		"torchbearer":
+			# firebrand: torch in the left hand, sweeps close, hurls a fire-pot at range
+			max_hp = 3.0
+			who = "remnant_torchbearer"
+			aggro = 14.0
+			_attach(Fx.make_spear(), true)
+			_attach(_make_torch(), false)
+			visual.set_tint(Color(0.5, 0.32, 0.2), 0.1)
+		"shieldbearer":
+			# shield-bearer: turns frontal light blows on his buckler; heavy blows / rolls behind break it
+			max_hp = 5.0
+			mass = 85.0
+			who = "remnant_shieldbearer"
+			_attach(Fx.make_spear(), true)
+			_attach(Fx.make_buckler(), false)
+		"hound":
+			max_hp = 3.0
+			mass = 45.0
+			who = "larva"
+			can_yield = false
+			aggro = 16.0
+			body_height = 0.9
+			_make_demon_look(false)
 		"corrado":
 			max_hp = 30.0
 			mass = 90.0
@@ -146,7 +176,56 @@ func _make_aim_line() -> void:
 	level.add_child(aim_line)
 
 
-func _make_demon_look() -> void:
+const HOUND_CLIPS := {"Jog_Fwd": "Gallop", "Sword_Idle": "Idle", "Punch_Cross": "Attack", "Punch_Jab": "Attack",
+	"Hit_Chest": "Idle_HitReact_Left", "Hit_Head": "Idle_HitReact_Right", "Death01": "Death", "Crouch_Idle": "Idle_2_HeadLow",
+	"Spell_Simple_Shoot": "Attack"}
+
+
+func _make_torch() -> Node3D:
+	var t := Node3D.new()
+	t.name = "Torch"
+	var haft := MeshInstance3D.new()
+	var cm := CylinderMesh.new()
+	cm.top_radius = 0.028
+	cm.bottom_radius = 0.022
+	cm.height = 0.62
+	cm.radial_segments = 8
+	haft.mesh = cm
+	var wm := StandardMaterial3D.new()
+	wm.albedo_color = Color(0.24, 0.16, 0.1)
+	wm.roughness = 0.9
+	haft.material_override = wm
+	t.add_child(haft)
+	var head := MeshInstance3D.new()
+	var hm := CylinderMesh.new()
+	hm.top_radius = 0.05
+	hm.bottom_radius = 0.035
+	hm.height = 0.12
+	hm.radial_segments = 8
+	head.mesh = hm
+	var pitch := StandardMaterial3D.new()
+	pitch.albedo_color = Color(0.08, 0.05, 0.04)
+	pitch.emission_enabled = true
+	pitch.emission = Color(0.6, 0.2, 0.05)
+	head.material_override = pitch
+	head.position.y = 0.33
+	t.add_child(head)
+	var fire := FireFX.make("torch", true, false)
+	fire.position.y = 0.38
+	fire.set_meta("upright", true)
+	t.add_child(fire)
+	return t
+
+
+func _process(_d: float) -> void:
+	# the torch flame burns upward whatever the arm does
+	for w in weapon_parts:
+		if is_instance_valid(w) and w.name == "Torch":
+			var f: Node3D = w.get_child(2)
+			f.global_basis = Basis.IDENTITY
+
+
+func _make_demon_look(humanoid := true) -> void:
 	# A body of shadow and air (Aquinas: assumed bodies). Round 3: an opaque ink-black mass (reads
 	# as one menacing silhouette, no sorting artefacts) with an ember rim, ember eyes and smoke.
 	var m := StandardMaterial3D.new()
@@ -159,7 +238,8 @@ func _make_demon_look() -> void:
 	m.emission = Color(0.07, 0.012, 0.012)
 	m.cull_mode = BaseMaterial3D.CULL_DISABLED
 	visual.set_override(m)
-	preload("res://scripts/actors/style_figure.gd").demon(visual, m)
+	if humanoid:
+		preload("res://scripts/actors/style_figure.gd").demon(visual, m)
 	smoke = CPUParticles3D.new()
 	smoke.amount = 28
 	smoke.lifetime = 1.4
@@ -208,7 +288,7 @@ func _make_demon_look() -> void:
 
 
 func is_demon() -> bool:
-	return kind == "larva"
+	return kind == "larva" or kind == "hound"
 
 
 func is_human() -> bool:
@@ -312,6 +392,15 @@ func _ai_approach(p: Player, du: float, dist: float, lane_ok: bool, delta: float
 		"larva":
 			speed = 4.4
 			reach = 3.4
+		"hound":
+			speed = 6.4
+			reach = 3.6
+		"torchbearer":
+			speed = 3.0
+			reach = 9.0 if cooldown <= -1.5 else 2.4   # hurls only after holding back a while
+		"shieldbearer":
+			speed = 2.4
+			reach = 2.3
 		"corrado":
 			speed = float(boss_phase_data().get("speed", 3.0))
 			reach = 2.3  # v0.5: hit reach matches the visible blade (no phantom 2.8-4.2 m hits)
@@ -365,6 +454,15 @@ static func attack_table(k: String, ph := 1) -> Array:
 			return [{"name": "bolt", "windup": 1.0, "active": 0.05, "recover": 1.6, "dmg": 1.0, "clip": "Spell_Simple_Shoot"}]
 		"larva":
 			return [{"name": "rake", "windup": 0.5, "active": 0.32, "recover": 0.7, "dmg": 1.0, "reach": 1.8, "lunge": 9.0, "clip": "Punch_Cross"}]
+		"hound":
+			# crouch-and-spring: the head drops and the eyes flare (0.55 s), then a long low leap
+			return [{"name": "spring", "windup": 0.55, "active": 0.34, "recover": 0.9, "dmg": 1.0, "reach": 1.9, "lunge": 11.0, "clip": "Attack", "crouch": "Idle_2_HeadLow"}]
+		"torchbearer":
+			return [{"name": "sweep", "windup": 0.6, "active": 0.22, "recover": 0.7, "dmg": 1.0, "reach": 2.5, "lunge": 4.0, "clip": "Sword_Attack"},
+				{"name": "firepot", "windup": 0.9, "active": 0.05, "recover": 1.3, "dmg": 1.0, "clip": "Spell_Simple_Shoot", "ranged": true}]
+		"shieldbearer":
+			return [{"name": "shove", "windup": 0.6, "active": 0.2, "recover": 0.8, "dmg": 0.5, "reach": 1.9, "lunge": 6.0, "clip": "Punch_Jab", "push": true},
+				{"name": "thrust", "windup": 0.65, "active": 0.18, "recover": 0.7, "dmg": 1.0, "reach": 2.6, "lunge": 4.0, "clip": "Punch_Jab"}]
 		"corrado":
 			if ph == 1:
 				return [
@@ -385,6 +483,9 @@ func _begin_attack(dist: float) -> void:
 	st_t = 0.0
 	atk_hit = false
 	var opts := attack_table(kind, phase)
+	if kind == "torchbearer":
+		var far := dist > 3.5
+		opts = opts.filter(func(a): return bool(a.get("ranged", false)) == far)
 	# v0.5 boss fairness: never the same Corrado move three times running
 	if opts.size() > 1 and _last_moves.size() >= 2 and _last_moves[-1] == _last_moves[-2]:
 		opts = opts.filter(func(a): return a.name != _last_moves[-1])
@@ -393,7 +494,7 @@ func _begin_attack(dist: float) -> void:
 	if _last_moves.size() > 4:
 		_last_moves.pop_front()
 	var clip: String = atk.clip
-	visual.hold(clip, 0.12, 0.1)
+	visual.hold(String(atk.get("crouch", clip)), 0.12 if not atk.has("crouch") else 0.5, 0.1)
 	flash = 1.0
 	Fx.sfx("demon.growl" if is_demon() else ("voice.attack.crossbow" if kind == "crossbow" else "voice.attack"), center())
 	if atk.get("unblockable", false):
@@ -435,9 +536,14 @@ func _windup(p: Player, du: float, _delta: float) -> void:
 		visual.play(clip, 0.04, 1.6, true)
 		if visual.layer:
 			visual.layer.attack(is_demon() or kind == "corrado")
-		if visual.has_clip(clip):
-			visual.anim.seek(0.25 * visual.anim.get_animation(clip).length, true)
-		if kind == "crossbow":
+		if visual.has_clip(clip) and kind != "hound":
+			visual.anim.seek(0.25 * visual.anim.get_animation(visual._clip(clip)).length, true)
+		if atk.get("ranged", false) and kind == "torchbearer":
+			var b := Bolt.new()
+			level.add_child(b)
+			b.launch(level, self, center() + Vector3.UP * 0.5, p.center(), "firepot")
+			Fx.sfx("swing.medium", center())
+		elif kind == "crossbow":
 			level.spawn_bolt(self, p)
 			Fx.sfx("crossbow.loose", center())
 		else:
@@ -450,13 +556,15 @@ func _attack(p: Player, du: float, delta: float) -> void:
 	var act: float = atk.active
 	if st_t < act:
 		vu = facing * float(atk.get("lunge", 0.0))
-		if not atk_hit and kind != "crossbow":
+		if not atk_hit and kind != "crossbow" and not atk.get("ranged", false):
 			var reach: float = atk.get("reach", 2.0)
 			if signf(du) == facing and absf(du) <= reach and absf(p.lat - lat) < 1.2 and absf(p.y - y) < 1.7:
 				atk_hit = true
 				var landed: bool = p.take_hit(float(atk.dmg) * level.damage_mult(), u, self, bool(atk.get("unblockable", false)))
 				if landed and atk.get("pull", false):
 					p.vu = -facing * 7.0
+				if atk.get("push", false):
+					p.vu = facing * 9.0   # shield shove: sends Elias back even through his guard
 	else:
 		vu = move_toward(vu, 0.0, 30.0 * delta)
 		state = "recover"
@@ -503,6 +611,10 @@ func take_damage(dmg: float, from_dir: float, knock: float, heavy: bool, holy :=
 		if chance > 0.0 and randf() < chance:
 			_boss_deflect(from_dir, float(pd.get("shove", 4.0)))
 			return false
+	# shield-bearer: light blows from the front ring off the buckler (heavy / from behind land)
+	if kind == "shieldbearer" and not heavy and not holy and state in ["idle", "approach", "recover"] and signf(-from_dir) == facing:
+		_boss_deflect(from_dir, 3.0)
+		return false
 	lethal_context = combat_context(false)
 	hp -= dmg
 	flash = 1.0

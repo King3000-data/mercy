@@ -46,6 +46,9 @@ var _time := 0.0
 var _base := {}
 var _ptype := ""
 var quality_scale := 1.0
+## demo-gaps 2026-12-11: scales how far a mood's contrast / vignette depart from neutral (1 = as
+## authored). Levels whose look already carries strong value design (town) set < 1.
+var contrast_damp := 1.0
 
 
 static func db() -> Dictionary:
@@ -307,7 +310,7 @@ func _apply() -> void:
 	env.fog_light_color = (_base["fog"] as Color).lerp(cur["fog"], W_FOG)
 	env.fog_density = _base["fog_d"] * cur["fog_mul"]
 	env.tonemap_exposure = _base["exposure"] * cur["exposure"]
-	env.adjustment_contrast = _base["contrast"] * cur["contrast"]
+	env.adjustment_contrast = _base["contrast"] * (1.0 + (float(cur["contrast"]) - 1.0) * contrast_damp)
 	env.adjustment_saturation = _base["saturation"] * cur["saturation"]
 	env.glow_intensity = lerpf(_base["glow"], cur["glow"], W_GLOW)
 	env.glow_bloom = lerpf(_base["bloom"], cur["bloom"], W_GLOW)
@@ -332,7 +335,7 @@ func _apply() -> void:
 		m.set_shader_parameter("highlight_tint", cur["highlight_tint"])
 		m.set_shader_parameter("tint_amount", cur["tint_amount"])
 		m.set_shader_parameter("brightness", cur["brightness"])
-		m.set_shader_parameter("vignette", cur["vignette"])
+		m.set_shader_parameter("vignette", cur["vignette"] * lerpf(0.6, 1.0, contrast_damp))
 		m.set_shader_parameter("vignette_col", cur["vignette_col"])
 		m.set_shader_parameter("hurt", _hurt)
 		m.set_shader_parameter("flicker", cur["flicker"])

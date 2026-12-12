@@ -35,6 +35,7 @@ static func material(label: String) -> ShaderMaterial:
 ## switched by the global `mercy_drawn_world` (default on since v0.3; launch arg `world=painted` turns it
 ## off), so both looks share one material. Call again after overriding `family` (style_dressing._mat).
 const DRAWN_DIR:="res://assets/environment/drawn/"
+const GROUND_DIR:="res://assets/env/ground/"
 const DRAWN_SKIP:=["linen","madder","woad","bark","lip","hole","leaf","foliage","wicker","iron","metal","glow","flame","cloth","banner","sil_"]
 static var _tex_cache:={}
 static func _drawn(m: ShaderMaterial, family: int, label: String) -> void:
@@ -53,8 +54,15 @@ static func _drawn(m: ShaderMaterial, family: int, label: String) -> void:
   2: tex="drawn_wood.png";tile=1.6;dirt=0.0
   3: tex="drawn_roof_coppi.png";tile=2.0;dirt=0.0
  if tex=="":return
+ # env-assets pass (Jared: proper roads/grass): Codex-painted ground tileables in assets/env/ground/
+ # replace the scripted ground paint when present (cobble lanes, ash-strewn earth, dry grass).
+ var groundtex:={4:"ground_grass_dry.png",7:"ground_earth_ash.png",8:"ground_cobble.png"}
+ if groundtex.has(family) and ResourceLoader.exists(GROUND_DIR+groundtex[family]):
+  tex=GROUND_DIR+groundtex[family]
+  tile={4:3.5,7:3.0,8:2.4}[family]
  if not _tex_cache.has(tex):
-  _tex_cache[tex]=load(DRAWN_DIR+tex) if ResourceLoader.exists(DRAWN_DIR+tex) else null
+  var tp:=tex if tex.begins_with("res://") else DRAWN_DIR+tex
+  _tex_cache[tex]=load(tp) if ResourceLoader.exists(tp) else null
  if _tex_cache[tex]==null:return
  m.set_shader_parameter("drawn_paint",_tex_cache[tex])
  m.set_shader_parameter("drawn_on",1.0)

@@ -20,8 +20,21 @@ func _ready() -> void:
 	run.call_deferred()
 
 
+var _last_progress := 0.0
+var _stalled := false
+
+
+## Watchdog (music-helper bug: the prologue hung after "DRAMA rising"): if no beat lands for
+## `stall=` seconds (default 180) the run prints where it stuck and quits with code 3.
 func _process(delta: float) -> void:
 	t += delta
+	if not _stalled and t - _last_progress > float(level.args.get("stall", "180")):
+		_stalled = true
+		var d = level.drama
+		print("CHURCHTEST STALL t=%.1f last_beats=%s level.stage=%s drama.stage=%s waiting=%s busy=%s u=%.2f" % [t, str(_beats.slice(-3)), level.stage, d.stage if d else "?", d.waiting if d else "?", level.busy, level.player.u])
+		print("CHURCHTEST STALL done=%s player.state=%s cutscene=%s" % [str(d.done.keys()) if d else "?", level.player.state, level.player.get("cutscene")])
+		_release_all()
+		get_tree().quit(3)
 	if level.player and not level.player.dead:
 		level.player.hp = level.player.max_hp
 
@@ -78,94 +91,228 @@ func _walk_to(u: float, timeout := 20.0) -> void:
 	await _wait(0.3)
 
 
+## `diag`: lighting toggle-one-at-a-time at fixed views (sanctuary 30.5, nave 13). Each variant
+## restores the previous before the next, so every capture differs from `base` by one factor.
+func diag_check() -> void:
+	await _wait(4.0)
+	var e: Environment = level.world_env.environment
+	var lights: Array = level.find_children("*", "Light3D", true, false)
+	var variants := ["base", "no_shadows", "no_omni", "no_spot", "no_dir", "drawn_off", "no_ssao", "no_glow", "no_fog", "no_grade", "no_cards", "scale_1", "shadow_hard"]
+	for u in [30.5, 13.0]:
+		level.player.u = u
+		level.player.y = level.ground_at(u, 0, 0)
+		level.cam_u = u
+		await _wait(1.5)
+		for v in variants:
+			var undo: Array = []
+			match v:
+				"no_shadows":
+					for l in lights:
+						undo.append([l, "shadow_enabled", l.shadow_enabled])
+						l.shadow_enabled = false
+				"no_omni", "no_spot", "no_dir":
+					var cls: String = {"no_omni": "OmniLight3D", "no_spot": "SpotLight3D", "no_dir": "DirectionalLight3D"}[v]
+					for l in lights:
+						if l.is_class(cls):
+							undo.append([l, "visible", l.visible])
+							l.visible = false
+				"drawn_off":
+					RenderingServer.global_shader_parameter_set("mercy_drawn_world", 0.0)
+				"no_ssao":
+					undo.append([e, "ssao_enabled", e.ssao_enabled])
+					e.ssao_enabled = false
+				"no_glow":
+					undo.append([e, "glow_enabled", e.glow_enabled])
+					e.glow_enabled = false
+				"no_fog":
+					undo.append([e, "fog_enabled", e.fog_enabled])
+					undo.append([e, "volumetric_fog_enabled", e.volumetric_fog_enabled])
+					e.fog_enabled = false
+					e.volumetric_fog_enabled = false
+				"no_grade":
+					for n in level.find_children("*", "CanvasLayer", true, false):
+						if n.name.to_lower().contains("grade") or n.name.to_lower().contains("mood"):
+							undo.append([n, "visible", n.visible])
+							n.visible = false
+				"no_cards":
+					for n in level.find_children("*", "MeshInstance3D", true, false):
+						var nm := String(n.name)
+						if nm.begins_with("MoonShaft") or nm.contains("Beam") or nm.contains("Halo") or nm.contains("Mote"):
+							undo.append([n, "visible", n.visible])
+							n.visible = false
+				"scale_1":
+					var vp := get_viewport()
+					undo.append([vp, "scaling_3d_scale", vp.scaling_3d_scale])
+					vp.scaling_3d_scale = 1.0
+				"shadow_hard":
+					RenderingServer.directional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_HARD)
+					RenderingServer.positional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_HARD)
+			await _wait(0.6)
+			await shot("diag_u%04.1f_%s" % [u, v])
+			for r in undo:
+				r[0].set(r[1], r[2])
+			if v == "drawn_off":
+				RenderingServer.global_shader_parameter_set("mercy_drawn_world", 1.0)
+			if v == "shadow_hard":
+				RenderingServer.directional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_HIGH)
+				RenderingServer.positional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM)
+	print("CHURCHTEST diag done scale=", get_viewport().scaling_3d_scale, " mode=", get_viewport().scaling_3d_mode, " fogvol=", e.volumetric_fog_enabled, " drawn=", RenderingServer.global_shader_parameter_get("mercy_drawn_world"), " lights=", lights.size())
+	get_tree().quit()
+
+
+## `paintcheck`: gameplay-camera shots along the nave for wall-painting placement review, then quit.
+func paint_check() -> void:
+	await _wait(4.0)
+	for u in [2.5, 6.0, 9.5, 13.0, 16.5, 20.0, 23.5, 27.0, 30.5, 33.0]:
+		level.player.u = u
+		level.player.y = level.ground_at(u, 0, 0)
+		level.cam_u = u
+		await _wait(1.6)
+		await shot("paint_u%04.1f" % u)
+	print("CHURCHTEST paintcheck done")
+	get_tree().quit()
+
+
+var _shot_n := 0
+var _beats: Array = []
+
+
+func _on_beat(n: String) -> void:
+	_beats.append(n)
+	_last_progress = t
+	_shot_n += 1
+	var tag := "%02d_%s" % [_shot_n, n]
+	await _wait(1.1)          # let the eased camera and blends settle: what a player sees
+	await shot(tag)
+
+
+func _hold(a: String, s: float) -> void:
+	_press(a)
+	await _wait(s)
+	_release_all()
+
+
+func _nearest_enemy() -> Node:
+	var best: Node = null
+	for e in level.enemies:
+		if is_instance_valid(e) and e.state != "gone":
+			if best == null or absf(e.u - level.player.u) < absf(best.u - level.player.u):
+				best = e
+	return best
+
+
+## v0.5 drama pass: plays the whole prologue (P2-P13) through the real input actions and the
+## ChurchDrama `waiting` hooks, with a capture at every staged beat (drama.beat signal).
 func run() -> void:
+	if level.args.has("diag"):
+		await diag_check()
+		return
+	if level.args.has("paintcheck"):
+		await paint_check()
+		return
 	print("CHURCHTEST start")
-	if level.args.has("nomods"):   # diag: render without procedural modifiers
-		level.player.visual.layer.active = false
-		if level.player.visual.foot:
-			level.player.visual.foot.active = false
-	if level.args.has("meshdump"):
-		for mi in level.player.visual.find_children("*", "MeshInstance3D", true, false):
-			print("MESH ", mi.name, " vis=", mi.is_visible_in_tree(), " aabb=", mi.get_aabb().size)
+	var d: ChurchDrama = level.drama
+	d.beat.connect(_on_beat)
 	await _wait(1.0)
-	await shot("01_title")
-	await _wait(3.6)
-	await shot("02_mass")
-	await _advance()
-	await _walk_to(level.STOUP_U)
-	await _tap("interact")
-	await _wait(0.6)
-	await _walk_to(level.MIRA_U + 0.6)
-	await _tap("interact")
-	await _wait(1.2)
-	await shot("03_mira")
-	await _advance()
-	await _walk_to(level.TOMAS_AT + 0.6)
-	await _tap("interact")
-	await _wait(1.2)
-	await shot("04_tomas")
-	await _advance()
-	await _walk_to(level.anselm.global_position.x - 0.8)
-	await _tap("interact")
-	await _wait(1.5)
-	await _tap("ui_accept")
-	await _wait(1.0)
-	await shot("05_confession")
-	await _advance()
-	await _walk_to(level.PRAY_U)
-	await shot("06_altar")
-	print("CHURCH at_altar u=", level.player.u, " state=", level.player.state, " on_ground=", level.player.on_ground, " control=", level.player.control, " busy=", level.busy, " stage=", level.stage)
-	_press("pray")
-	for k in 8:
-		await _wait(0.2)
-		if level.args.has("verbose"):
-			print("CHURCH praying state=", level.player.state, " hold=", level.player.pray_hold, " pressed=", Input.is_action_pressed("pray"), " ctl=", level.player.control, " clip=", level.player.visual.current)
-	_release_all()
-	await _wait(1.0)
-	print("CHURCH after_pray state=", level.player.state, " hold=", level.player.pray_hold, " stage=", level.stage)
-	await shot("07_prayer")
-	await _advance()
-	await _wait(1.0)
-	# fight the thieves: guard on wind-up (buckler), strike otherwise
-	var t0 := t
-	var shot_done := false
-	while level.stage == "fight" and t - t0 < 60.0:
-		var best: Node = null
-		for e in level.enemies:
-			if is_instance_valid(e) and e.state != "gone":
-				if best == null or absf(e.u - level.player.u) < absf(best.u - level.player.u):
-					best = e
-		if best == null:
-			await _wait(0.1)
+	await shot("00_title")
+	var plan := ["mira", "mira", "mira", "mira", "tomas", "confess", "leave_anselm", "pray"]
+	var t_end := t + float(level.args.get("budget", "1500"))
+	var fight_shot := false
+	while t < t_end:
+		var p: Player = level.player
+		if d.stage == "leave" and level.stage == "after":
+			if d.beads.size() > 0:
+				await _walk_to(float(d.beads[0].def.u))
+				await _tap("interact")
+				await _wait(1.0)
+				continue
+			break
+		match d.waiting:
+			"hold_pray":
+				await _hold("pray", 6.6)
+				continue
+			"knock":
+				await _walk_to(d.waiting_u)
+				await _tap("interact")
+				await _wait(0.5)
+				continue
+			"hold_or_attack":
+				await _hold("guard", 3.4)
+				continue
+			"lamp", "candle":
+				await _walk_to(d.waiting_u)
+				await _tap("interact")
+				await _wait(0.5)
+				continue
+			"cecco":
+				await _walk_to(d.waiting_u)
+				await _hold("interact", 3.0)
+				continue
+		if level.busy:
+			await _tap("jump")    # advances lines and picks the focused choice
+			await _wait(0.3)
 			continue
-		var du: float = best.u - level.player.u
-		if best.state == "yield":
-			_release_all()
-			_press("pray")
-			await _wait(1.4)
-			_release_all()
-			continue
-		if absf(du) > 1.7:
-			_release_all()
-			_press("move_right" if du > 0 else "move_left")
-			await _wait(0.08)
-		else:
-			_release_all()
-			level.player.facing = signf(du) if du != 0 else 1.0
-			if best.state == "windup":
-				_press("guard")
-				await _wait(0.4)
+		if level.stage == "fight" or level.stage == "legion":
+			var e := _nearest_enemy()
+			if e == null:
 				_release_all()
-				if not shot_done:
-					shot_done = true
-					await shot("08_buckler")
+				await _wait(0.1)
+				continue
+			var du: float = e.u - p.u
+			if absf(du) > 1.2:
+				_release_all()
+				_press("move_right" if du > 0 else "move_left")
+				await _wait(0.08)
 			else:
-				await _tap("attack")
-				await _wait(0.15)
+				_release_all()
+				p.facing = signf(du) if du != 0 else 1.0
+				if e.state == "windup":
+					await _hold("guard", 0.4)
+					if not fight_shot:
+						fight_shot = true
+						await shot("fight_buckler")
+				elif e.state == "yield":
+					await _hold("pray", 1.4)
+				else:
+					await _tap("attack")
+					await _wait(0.15)
+			continue
+		if d.stage == "vigil" and not plan.is_empty():
+			var goal: String = plan[0]
+			print("CHURCHTEST plan %s u=%.2f done=%s" % [goal, p.u, str(d.done.keys())])
+			match goal:
+				"mira":
+					await _walk_to(d.mira.u + 0.8)
+				"tomas":
+					await _walk_to(d.tomas.u + 0.8)
+				"confess":
+					await _walk_to(d.anselm.u - 0.8)
+				"leave_anselm":
+					await _walk_to(level.ANSELM_U - 5.0)
+					plan.pop_front()
+					await _wait(1.0)
+					continue
+				"pray":
+					await _walk_to(level.PRAY_U)
+					await _hold("pray", 1.8)
+					await _wait(1.0)
+					if d.stage == "vigil":
+						continue
+					plan.pop_front()
+					continue
+			await _tap("interact")
+			await _wait(0.8)
+			if goal == "confess":
+				await _tap("ui_accept")
+			plan.pop_front()
+			continue
+		await _wait(0.2)
 	_release_all()
-	print("CHURCH fight stage=", level.stage, " t=", snappedf(t - t0, 0.1))
-	await _wait(1.0)
-	await _advance()
-	await shot("09_after")
+	print("CHURCHTEST beats=", _beats)
+	print("CHURCHTEST flags let_go=", SaveSystem.state.get("let_go"), " beads=", SaveSystem.state.get("beads", 0), " stage=", level.stage, "/", d.stage)
+	await shot("99_end")
 	await _walk_to(level.DOOR_U, 30.0)
-	print("CHURCHTEST done stage=", level.stage, " confessed=", level.confessed, " talked=", level.talked.keys())
+	print("CHURCHTEST done stage=", level.stage)
+	if not level.args.has("stay"):
+		await _wait(1.0)
+		get_tree().quit(0)

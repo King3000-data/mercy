@@ -1,0 +1,202 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+  svg{width:100%;height:auto;display:block}
+  .t{fill:var(--foreground);font-size:13px;font-weight:600}
+  .s{fill:var(--muted-foreground);font-size:10.5px}
+  .h{fill:var(--foreground);font-size:16px;font-weight:700}
+  .hs{fill:var(--muted-foreground);font-size:11.5px}
+  .box{fill:var(--card);stroke:var(--border);stroke-width:1.5;rx:8}
+  .boss{stroke:#c0392b;stroke-width:2.5}
+  .hub{stroke:var(--accent);stroke-width:2.5}
+  .path{stroke:var(--muted-foreground);stroke-width:2;fill:none;marker-end:url(#a)}
+  .alt{stroke:var(--muted-foreground);stroke-width:1.6;fill:none;stroke-dasharray:5 4;marker-end:url(#a)}
+  .band{fill:var(--accent);opacity:.06}
+  .tag{font-size:10px;font-weight:700}
+</style></head><body>
+<svg viewBox="0 0 940 1010" xmlns="http://www.w3.org/2000/svg" font-family="inherit">
+<defs>
+  <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0,0 L10,5 L0,10 z" fill="currentColor" style="color:var(--muted-foreground)"/></marker>
+  <g id="fire"><path d="M0,-11 C5,-5 6,0 3,4 C2,1 0,0 -1,-2 C-2,2 -5,2 -4,5 C-8,1 -6,-5 0,-11z" fill="#e67e22"/><path d="M0,-4 C2,-1 2,2 0,4 C-2,2 -2,-1 0,-4z" fill="#f9d36b"/></g>
+</defs>
+
+<!-- ============ PROLOGUE ============ -->
+<rect class="band" x="0" y="0" width="940" height="420" rx="12"/>
+<text class="h" x="16" y="28">PROLOGUE — Monteriggioni, 10 March 1295, night</text>
+<text class="hs" x="16" y="46">~50–60 min · Elias 16, Mira 6 · cold, clear tramontana night · the town burns</text>
+
+<!-- church -->
+<rect class="box boss" x="16" y="70" width="190" height="200"/>
+<text class="t" x="28" y="92">1 · Santa Maria Assunta</text>
+<text class="s" x="28" y="110">Vigil free roam: nave, sanctuary,</text>
+<text class="s" x="28" y="124">bell-tower stair, sacristy, crypt</text>
+<text class="s" x="28" y="138">4 quiet moments with Mira · Tomas</text>
+<text class="s" x="28" y="156">The bell · the doors break · riders</text>
+<text class="s" x="28" y="170">Tomas falls · Mira taken · the curse</text>
+<text class="tag" x="28" y="190" fill="#c0392b">BOSS: LEGION (3 phases)</text>
+<text class="s" x="28" y="208">The cost · Cecco under the beam</text>
+<text class="s" x="28" y="226">Roof truss falls, nave burning</text>
+<text class="s" x="28" y="256">≈ 30–35 min</text>
+<use href="#fire" x="190" y="232"/>
+
+<!-- piazza -->
+<rect class="box hub" x="240" y="120" width="140" height="100"/>
+<text class="t" x="252" y="142">2 · Piazza in flames</text>
+<text class="s" x="252" y="160">Burning houses round</text>
+<text class="s" x="252" y="174">the church; well, stalls</text>
+<text class="s" x="252" y="188">First raider wave</text>
+<text class="s" x="252" y="208">Choose a route ▸</text>
+<use href="#fire" x="364" y="208"/>
+<path class="path" d="M206,170 L238,170"/>
+
+<!-- three routes -->
+<rect class="box" x="425" y="62" width="200" height="74"/>
+<text class="t" x="437" y="82">3a · Main street</text>
+<text class="s" x="437" y="99">Houses on fire both sides, collapsing</text>
+<text class="s" x="437" y="113">balconies, raiders + torch-throwers</text>
+<text class="s" x="437" y="127">Fast, loud, most fighting</text>
+<use href="#fire" x="612" y="78"/>
+
+<rect class="box" x="425" y="146" width="200" height="74"/>
+<text class="t" x="437" y="166">3b · Back lanes &amp; cistern</text>
+<text class="s" x="437" y="183">Gardens, smoke, the cistern cross</text>
+<text class="s" x="437" y="197">Larvae in the smoke, shepherds</text>
+<text class="s" x="437" y="211">to spare, secrets, a shrine</text>
+
+<rect class="box" x="425" y="230" width="200" height="74"/>
+<text class="t" x="437" y="250">3c · Wall-walk &amp; towers</text>
+<text class="s" x="437" y="267">Climb a tower, run the walls,</text>
+<text class="s" x="437" y="281">crossbowmen, see the riders below</text>
+<text class="s" x="437" y="295">Hardest route, best view</text>
+
+<path class="path" d="M380,150 C400,120 405,100 423,100"/>
+<path class="path" d="M380,170 L423,183"/>
+<path class="path" d="M380,195 C400,230 405,267 423,267"/>
+<path class="alt" d="M525,136 L525,145"/>
+<path class="alt" d="M525,220 L525,229"/>
+
+<!-- gate -->
+<rect class="box boss" x="665" y="120" width="130" height="100"/>
+<text class="t" x="677" y="142">4 · Porta Fiorentina</text>
+<text class="s" x="677" y="160">Routes rejoin at</text>
+<text class="s" x="677" y="174">the north gate</text>
+<text class="tag" x="677" y="194" fill="#c0392b">BOSS: CORRADO</text>
+<text class="s" x="677" y="210">THE TURN · mercy</text>
+<path class="path" d="M625,100 C645,100 650,150 663,150"/>
+<path class="path" d="M625,183 L663,175"/>
+<path class="path" d="M625,267 C645,267 650,200 663,200"/>
+
+<!-- fields -->
+<rect class="box" x="815" y="100" width="115" height="140"/>
+<text class="t" x="825" y="122">5 · The fields</text>
+<text class="s" x="825" y="140">Burning hay, vines</text>
+<text class="s" x="825" y="154">and farms below</text>
+<text class="s" x="825" y="168">the walls; outriders</text>
+<text class="s" x="825" y="182">Mira's riders' torches</text>
+<text class="s" x="825" y="196">vanish into the</text>
+<text class="s" x="825" y="210">dark. Elias falls.</text>
+<use href="#fire" x="912" y="226"/>
+<path class="path" d="M795,170 L813,170"/>
+
+<!-- dawn -->
+<rect class="box" x="640" y="320" width="290" height="80"/>
+<text class="t" x="652" y="342">6 · Dawn: the graves &amp; the oath</text>
+<text class="s" x="652" y="360">Back at the church: Tomas and Anselm buried.</text>
+<text class="s" x="652" y="374">"Help me find her." · Card: "Five years later."</text>
+<text class="s" x="652" y="390">Montage of five paintings (time skip)</text>
+<path class="path" d="M872,240 L872,318"/>
+<text class="s" x="16" y="320">Burning: the piazza, main street, the church roof,</text>
+<text class="s" x="16" y="334">farms beyond the gate. Smoke drifts with one wind.</text>
+<text class="s" x="16" y="356">Routes 3a–3c each have their own fights, secrets</text>
+<text class="s" x="16" y="370">and a shrine; replay to try the others.</text>
+
+<!-- ============ ACT 1 ============ -->
+<rect class="band" x="0" y="440" width="940" height="560" rx="12"/>
+<text class="h" x="16" y="468">ACT 1 — The Burning Valley, 11–12 March 1300</text>
+<text class="hs" x="16" y="486">~75–90 min main path, +20–40 min side paths · Elias 21 · grey, then rain all night, fog at dawn</text>
+<path class="path" d="M785,400 C760,440 560,470 520,540"/>
+
+<!-- hub -->
+<rect class="box hub" x="370" y="540" width="210" height="130"/>
+<text class="t" x="382" y="562">A · Monteriggioni (hub)</text>
+<text class="s" x="382" y="580">Burnt village at dawn, Don Bindo</text>
+<text class="s" x="382" y="594">The church, now infested: larvae</text>
+<text class="s" x="382" y="608">Smithy shrine: the guardian angel</text>
+<text class="s" x="382" y="622">Giacomina &amp; Pietro · Gualtieri</text>
+<text class="s" x="382" y="636">Foragers in the lanes · Cecco again</text>
+<text class="s" x="382" y="656">Gates shut Compline → Prime</text>
+<use href="#fire" x="565" y="556"/>
+
+<!-- west: abbey -->
+<rect class="box hub" x="16" y="560" width="170" height="100"/>
+<text class="t" x="28" y="582">E · Abbadia a Isola</text>
+<text class="s" x="28" y="600">Second hub, 3 km west</text>
+<text class="s" x="28" y="614">Refugees, confession,</text>
+<text class="s" x="28" y="628">herb garden, Monna Vanna</text>
+<text class="s" x="28" y="646">Burns if not warned</text>
+<path class="path" d="M368,600 L188,610"/>
+<text class="s" x="230" y="598">Via Francigena road</text>
+
+<!-- south: terraces -> mill -->
+<rect class="box" x="200" y="720" width="170" height="90"/>
+<text class="t" x="212" y="742">B · Terraces &amp; farms</text>
+<text class="s" x="212" y="760">Vines and olives below</text>
+<text class="s" x="212" y="774">the walls, still burning</text>
+<text class="s" x="212" y="788">Monna Lena's hut</text>
+<use href="#fire" x="355" y="736"/>
+<path class="path" d="M420,670 L330,718"/>
+
+<rect class="box boss" x="16" y="720" width="160" height="110"/>
+<text class="t" x="28" y="742">C · Mill on the Staggia</text>
+<text class="s" x="28" y="760">Gano steals grain</text>
+<text class="s" x="28" y="774">Ford: staff vault gate</text>
+<text class="tag" x="28" y="794" fill="#c0392b">BOSS: burnt-mill fight</text>
+<text class="s" x="28" y="810">(see question below)</text>
+<path class="path" d="M200,765 L178,765"/>
+
+<!-- east: woods -->
+<rect class="box" x="620" y="560" width="190" height="110"/>
+<text class="t" x="632" y="582">D · Charcoal woods</text>
+<text class="s" x="632" y="600">Smoking metati, wolves,</text>
+<text class="s" x="632" y="614">Remnant scouts, Lupino,</text>
+<text class="s" x="632" y="628">ridge wall (climb gate),</text>
+<text class="s" x="632" y="642">Bear's den · Gaoler (optional)</text>
+<path class="path" d="M582,605 L618,610"/>
+
+<rect class="box" x="400" y="720" width="190" height="90"/>
+<text class="t" x="412" y="742">F · Cave by the chestnuts</text>
+<text class="s" x="412" y="760">Rain night: race the 2nd bell</text>
+<text class="s" x="412" y="774">to save the hidden families</text>
+<text class="s" x="412" y="788">Will-o'-wisps on flooded fields</text>
+<path class="path" d="M475,670 L490,718"/>
+
+<rect class="box" x="620" y="700" width="190" height="110"/>
+<text class="t" x="632" y="722">G · Rocca Vecchia camp</text>
+<text class="s" x="632" y="740">Ruined fortress, infiltration</text>
+<text class="s" x="632" y="754">Mira (11) on a cart: she knocks</text>
+<text class="s" x="632" y="768">three times · Ugolino with the pyx</text>
+<text class="s" x="632" y="782">Undercroft larvae · Ruffo</text>
+<use href="#fire" x="795" y="716"/>
+<path class="path" d="M715,670 L715,698"/>
+<path class="alt" d="M592,765 L618,760"/>
+
+<rect class="box boss" x="620" y="840" width="190" height="80"/>
+<text class="t" x="632" y="862">H · The gorge, fog dawn</text>
+<text class="tag" x="632" y="882" fill="#c0392b">BOSS: THE HOUND</text>
+<text class="s" x="632" y="900">EXPULSUS by the abbey monk</text>
+<path class="path" d="M715,810 L715,838"/>
+
+<rect class="box" x="300" y="860" width="250" height="80"/>
+<text class="t" x="312" y="882">I · Burial &amp; the road to Siena</text>
+<text class="s" x="312" y="900">Graves by the church, Mass for the dead</text>
+<text class="s" x="312" y="914">Pietro gives Mira's ribbon · end card</text>
+<path class="path" d="M618,880 L552,895"/>
+
+<text class="s" x="16" y="870">Dashed = optional link</text>
+<text class="s" x="16" y="884">Red border = boss · Blue = hub</text>
+<text class="s" x="16" y="898">Flame = area on fire</text>
+<text class="s" x="16" y="930">Total first play ≈ 2 h 15 – 3 h</text>
+<text class="s" x="16" y="944">(spec 15: Prologue + Act 1)</text>
+</svg>
+</body></html>

@@ -48,35 +48,35 @@
 		},
 		{
 			"name": "Father Anselm",
-			"text": "Elias. You are staying?",
+			"text": "Elias. Tomas. And the smallest watchman in Monteriggioni. You are staying?",
 			"id": "pro.vespers.003",
 			"speaker": "anselm",
 			"emotion": "neutral"
 		},
 		{
 			"name": "Elias",
-			"text": "A while, Father. It's Mamma's night. Papa wants us to keep the vigil until your Mass at dawn.",
+			"text": "All night, Father. It's Mamma's night. Six years today.",
 			"id": "pro.vespers.004",
 			"speaker": "elias",
 			"emotion": "neutral"
 		},
 		{
 			"name": "Father Anselm",
-			"text": "Then keep Him company. The Body of the Lord is in the aumbry, there, behind the little iron door.",
+			"text": "Cecilia. I remember her singing louder than the whole choir, and never once in tune.",
 			"id": "pro.vespers.005",
+			"speaker": "anselm",
+			"emotion": "grief"
+		},
+		{
+			"name": "Father Anselm",
+			"text": "I'll say Mass for her at first light. Keep the vigil until then, and I'll be glad of the company.",
+			"id": "pro.vespers.006",
 			"speaker": "anselm",
 			"emotion": "neutral"
 		},
 		{
 			"name": "Father Anselm",
-			"text": "Keep the lamp. It keeps watch with Him.",
-			"id": "pro.vespers.006",
-			"speaker": "anselm",
-			"emotion": "resolve"
-		},
-		{
-			"name": "Father Anselm",
-			"text": "Trim the candles, and say your prayers before the altar. Pray for our new Holy Father too. He will need it. I'll be here if you'd like to confess.",
+			"text": "And pray for our new Holy Father. An old lawyer from Anagni, they say, and very clever. Clever men need the most prayers.",
 			"id": "pro.vespers.007",
 			"speaker": "anselm",
 			"emotion": "neutral"
@@ -113,7 +113,7 @@
 		},
 		{
 			"name": "Mira",
-			"text": "Then I'll pray for her. And for the sad lord at the ashes. He was crying.",
+			"text": "Then stay with me. I don't want to keep watch on my own.",
 			"id": "pro.mira.005",
 			"speaker": "mira",
 			"emotion": "neutral"
@@ -122,7 +122,7 @@
 	"pro.tomas": [
 		{
 			"name": "Tomas",
-			"text": "Couldn't sit at home. Don't ask me why.",
+			"text": "Come here. You've walked past this a thousand times.",
 			"id": "pro.tomas.001",
 			"speaker": "tomas",
 			"emotion": "neutral"
@@ -143,10 +143,10 @@
 		},
 		{
 			"name": "Tomas",
-			"text": "I'll sit at the back. Keep your sister by you tonight, Elias. Whatever happens.",
+			"text": "Now. The mason's knock. Three taps with the knuckle. A sound stone rings. A cracked one coughs.",
 			"id": "pro.tomas.004",
 			"speaker": "tomas",
-			"emotion": "fear"
+			"emotion": "neutral"
 		}
 	],
 	"pro.confess_ask": [
@@ -226,7 +226,7 @@
 		},
 		{
 			"name": "Elias",
-			"text": "We adore You, O Christ, and we bless You, because by Your holy Cross You have redeemed the world.",
+			"text": "Keep Mamma. Keep Papa, so he can sleep. Keep Mira. Keep this house.",
 			"id": "pro.pray.002",
 			"speaker": "elias",
 			"emotion": "prayer"
@@ -241,64 +241,106 @@
 			"emotion": "fear"
 		},
 		{
-			"name": "Vieri, a shepherd",
-			"text": "Where is the mason? The big one, with the hammer! You've hidden him in here!",
+			"name": "Elias",
+			"text": "No one, Father. No one touched it. The rope is still swinging.",
 			"id": "pro.bell.002",
-			"speaker": "remnant",
-			"emotion": "anger"
+			"speaker": "elias",
+			"emotion": "fear"
 		},
 		{
 			"name": "Father Anselm",
-			"text": "This is God's house. Elias, take your sister behind the screen.",
+			"text": "Bells don't ring themselves.",
 			"id": "pro.bell.003",
 			"speaker": "anselm",
-			"emotion": "resolve"
-		},
-		{
-			"name": "Father Anselm",
-			"text": "(kneeling at the aumbry, low) Domine, non sum dignus...",
-			"id": "pro.consume.001",
-			"speaker": "anselm",
-			"emotion": "prayer"
+			"emotion": "fear"
 		}
 	],
 	"pro.after": [
 		{
 			"name": "Tomas",
 			"text": "(to the shepherd) You've lost children. Look at you.",
-			"id": "pro.tomas_dying.001",
+			"id": "pro.after.001",
 			"speaker": "tomas",
 			"emotion": "grief"
 		},
 		{
+			"name": "Vieri",
+			"text": "They told me... a big man with a hammer. They showed me the token. My boys were in the loft.",
+			"id": "pro.after.002",
+			"speaker": "vieri",
+			"emotion": "grief"
+		},
+		{
 			"name": "Tomas",
-			"text": "(to Elias, pressing the sword and his chisel into his hands) Don't make them pay for it. Bring her home.",
-			"id": "pro.tomas_dying.002",
+			"text": "I know. I can see it on you. Someone lied to you, friend.",
+			"id": "pro.after.003",
 			"speaker": "tomas",
 			"emotion": "grief"
 		},
 		{
 			"name": "Father Anselm",
-			"text": "Put it out. He is not here: I have received Him.",
-			"id": "pro.anselm_last.001",
+			"text": "(crawling to him) Tomas. Are you sorry for your sins?",
+			"id": "pro.after.004",
 			"speaker": "anselm",
 			"emotion": "prayer"
+		},
+		{
+			"name": "Tomas",
+			"text": "All of them, Father.",
+			"id": "pro.after.005",
+			"speaker": "tomas",
+			"emotion": "prayer"
+		},
+		{
+			"name": "Father Anselm",
+			"text": "Ego te absolvo a peccatis tuis, in nomine Patris, et Filii, et Spiritus Sancti. Amen.",
+			"id": "pro.after.006",
+			"speaker": "anselm",
+			"emotion": "prayer"
+		},
+		{
+			"name": "Tomas",
+			"text": "(to Elias, pressing the sword and his chisel into his hands) Don't make them pay for it. Bring her home.",
+			"id": "pro.after.007",
+			"speaker": "tomas",
+			"emotion": "grief"
 		}
 	],
 	"pro.doors": [
 		{
 			"name": "Tomas",
-			"text": "Hold her. Whatever happens.",
+			"text": "Mira. Come here, little one. Give Elias your hand.",
 			"id": "pro.doors.001",
 			"speaker": "tomas",
 			"emotion": "fear"
+		},
+		{
+			"name": "Tomas",
+			"text": "Hold her. Whatever happens.",
+			"id": "pro.doors.002",
+			"speaker": "tomas",
+			"emotion": "fear"
+		},
+		{
+			"name": "Elias",
+			"text": "Papa, what do they want?",
+			"id": "pro.doors.003",
+			"speaker": "elias",
+			"emotion": "fear"
+		},
+		{
+			"name": "Tomas",
+			"text": "Me, by the sound of it. Stay behind me.",
+			"id": "pro.doors.004",
+			"speaker": "tomas",
+			"emotion": "resolve"
 		}
 	],
 	"pro.taken": [
 		{
 			"name": "Mira",
 			"text": "Knock, Elias. I'll hear you.",
-			"id": "pro.lastlook.001",
+			"id": "pro.taken.001",
 			"speaker": "mira",
 			"emotion": "fear"
 		}
@@ -328,6 +370,667 @@
 			"id": "act1.corrado_turn.001",
 			"speaker": "nuccio",
 			"emotion": "fear"
+		}
+	],
+	"pro.vespers_aumbry": [
+		{
+			"name": "Father Anselm",
+			"text": "Come. You keep this watch with Someone.",
+			"id": "pro.vespers_aumbry.001",
+			"speaker": "anselm",
+			"emotion": "neutral"
+		},
+		{
+			"name": "Father Anselm",
+			"text": "The Body of the Lord is here, behind the little iron door. Your father set this stone.",
+			"id": "pro.vespers_aumbry.002",
+			"speaker": "anselm",
+			"emotion": "prayer"
+		},
+		{
+			"name": "Father Anselm",
+			"text": "Keep the lamp. It keeps watch with Him. If the oil runs low, you wake me before you touch anything.",
+			"id": "pro.vespers_aumbry.003",
+			"speaker": "anselm",
+			"emotion": "resolve"
+		},
+		{
+			"name": "Elias",
+			"text": "Yes, Father.",
+			"id": "pro.vespers_aumbry.004",
+			"speaker": "elias",
+			"emotion": "neutral"
+		},
+		{
+			"name": "Father Anselm",
+			"text": "Trim the candles. Say your prayers before the altar. I'll be at my chair if you'd like to confess.",
+			"id": "pro.vespers_aumbry.005",
+			"speaker": "anselm",
+			"emotion": "neutral"
+		}
+	],
+	"pro.mira_menu": [
+		{
+			"name": "Mira",
+			"text": "What shall we do now, Elias?",
+			"id": "pro.mira_menu.001",
+			"speaker": "mira",
+			"emotion": "neutral"
+		}
+	],
+	"pro.sparrow": [
+		{
+			"name": "Mira",
+			"text": "Is it finished? Show me. Show me!",
+			"id": "pro.sparrow.001",
+			"speaker": "mira",
+			"emotion": "neutral"
+		},
+		{
+			"name": "Elias",
+			"text": "Nearly. It's from the alabaster Papa left over from the aumbry. Look: the head, the tail...",
+			"id": "pro.sparrow.002",
+			"speaker": "elias",
+			"emotion": "neutral"
+		},
+		{
+			"name": "Mira",
+			"text": "It's a sparrow. Father Anselm says not one of them falls without God seeing.",
+			"id": "pro.sparrow.003",
+			"speaker": "mira",
+			"emotion": "neutral"
+		},
+		{
+			"name": "Mira",
+			"text": "But it can't fly with one wing.",
+			"id": "pro.sparrow.004",
+			"speaker": "mira",
+			"emotion": "grief"
+		},
+		{
+			"name": "Elias",
+			"text": "Tomorrow.",
+			"id": "pro.sparrow.005",
+			"speaker": "elias",
+			"emotion": "neutral"
+		},
+		{
+			"name": "Mira",
+			"text": "Promise?",
+			"id": "pro.sparrow.006",
+			"speaker": "mira",
+			"emotion": "neutral"
+		},
+		{
+			"name": "Elias",
+			"text": "Tomorrow. I'll finish the other wing tomorrow.",
+			"id": "pro.sparrow.007",
+			"speaker": "elias",
+			"emotion": "resolve"
+		}
+	],
+	"pro.song": [
+		{
+			"name": "Mira",
+			"text": "Sing Mamma's song. The one she sang when the wind came through the shutters.",
+			"id": "pro.song.001",
+			"speaker": "mira",
+			"emotion": "neutral"
+		},
+		{
+			"name": "Elias",
+			"text": "I don't know the words, Mira. Nobody does any more.",
+			"id": "pro.song.002",
+			"speaker": "elias",
+			"emotion": "neutral"
+		},
+		{
+			"name": "Mira",
+			"text": "Then hum it. You hum it the same as she did. Papa says so.",
+			"id": "pro.song.003",
+			"speaker": "mira",
+			"emotion": "neutral"
+		}
+	],
+	"pro.song_end": [
+		{
+			"name": "Mira",
+			"text": "(half asleep) ...when I'm big I'll make words for it...",
+			"id": "pro.song_end.001",
+			"speaker": "mira",
+			"emotion": "neutral"
+		},
+		{
+			"name": "Elias",
+			"text": "(softly) Then you'll have to teach them to me.",
+			"id": "pro.song_end.002",
+			"speaker": "elias",
+			"emotion": "neutral"
+		}
+	],
+	"pro.ave": [
+		{
+			"name": "Elias",
+			"text": "Kneel with me. For Mamma.",
+			"id": "pro.ave.001",
+			"speaker": "elias",
+			"emotion": "prayer"
+		},
+		{
+			"name": "Elias",
+			"text": "Ave Maria, gratia plena, Dominus tecum;",
+			"id": "pro.ave.002",
+			"speaker": "elias",
+			"emotion": "prayer"
+		},
+		{
+			"name": "Mira",
+			"text": "benedicta tu in mulieribus, et benedictus fructus ventris tui, Iesus Christus. Amen.",
+			"id": "pro.ave.003",
+			"speaker": "mira",
+			"emotion": "prayer"
+		},
+		{
+			"name": "Mira",
+			"text": "And for Mamma. And for Papa, so he can sleep. And for the sad lord at the ashes.",
+			"id": "pro.ave.004",
+			"speaker": "mira",
+			"emotion": "prayer"
+		},
+		{
+			"name": "Elias",
+			"text": "The sad lord?",
+			"id": "pro.ave.005",
+			"speaker": "elias",
+			"emotion": "neutral"
+		},
+		{
+			"name": "Mira",
+			"text": "On Ash Wednesday. A lord at the back with a grey horse. He was crying, and nobody prayed for him.",
+			"id": "pro.ave.006",
+			"speaker": "mira",
+			"emotion": "grief"
+		},
+		{
+			"name": "Elias",
+			"text": "Then we will. Amen.",
+			"id": "pro.ave.007",
+			"speaker": "elias",
+			"emotion": "prayer"
+		}
+	],
+	"pro.knock": [
+		{
+			"name": "Mira",
+			"text": "Let's do the knock! Like through the wall at home. I'll go behind the pier, and you answer.",
+			"id": "pro.knock.001",
+			"speaker": "mira",
+			"emotion": "neutral"
+		},
+		{
+			"name": "Elias",
+			"text": "Quietly. Three, and I answer three.",
+			"id": "pro.knock.002",
+			"speaker": "elias",
+			"emotion": "neutral"
+		}
+	],
+	"pro.knock_end": [
+		{
+			"name": "Mira",
+			"text": "(peeking out) You always know it's me.",
+			"id": "pro.knock_end.001",
+			"speaker": "mira",
+			"emotion": "neutral"
+		},
+		{
+			"name": "Elias",
+			"text": "Three knocks. It's always you.",
+			"id": "pro.knock_end.002",
+			"speaker": "elias",
+			"emotion": "neutral"
+		},
+		{
+			"name": "Mira",
+			"text": "And if I knock, you come. Always.",
+			"id": "pro.knock_end.003",
+			"speaker": "mira",
+			"emotion": "resolve"
+		},
+		{
+			"name": "Elias",
+			"text": "Always.",
+			"id": "pro.knock_end.004",
+			"speaker": "elias",
+			"emotion": "neutral"
+		}
+	],
+	"pro.board": [
+		{
+			"name": "Elias",
+			"text": "SANCTA MARIA. MCCXXXV. Grandfather was an apprentice when they cut these letters.",
+			"id": "pro.board.001",
+			"speaker": "elias",
+			"emotion": "neutral"
+		},
+		{
+			"name": "Elias",
+			"text": "Sixty years this house has kept the Lord in Monteriggioni.",
+			"id": "pro.board.002",
+			"speaker": "elias",
+			"emotion": "neutral"
+		}
+	],
+	"pro.madonna": [
+		{
+			"name": "Elias",
+			"text": "Our Lady on her gold. Mamma used to say she looks at whoever is most tired in the room.",
+			"id": "pro.madonna.001",
+			"speaker": "elias",
+			"emotion": "prayer"
+		},
+		{
+			"name": "Elias",
+			"text": "Tonight that's Papa.",
+			"id": "pro.madonna.002",
+			"speaker": "elias",
+			"emotion": "neutral"
+		}
+	],
+	"pro.tomas_back": [
+		{
+			"name": "Tomas",
+			"text": "Couldn't sit at home. Don't ask me why.",
+			"id": "pro.tomas_back.001",
+			"speaker": "tomas",
+			"emotion": "neutral"
+		},
+		{
+			"name": "Elias",
+			"text": "You haven't slept for two weeks, Papa.",
+			"id": "pro.tomas_back.002",
+			"speaker": "elias",
+			"emotion": "neutral"
+		},
+		{
+			"name": "Tomas",
+			"text": "A man asked about your sister, at the market. A lord's man. He looked at her the way a buyer looks at a mule.",
+			"id": "pro.tomas_back.003",
+			"speaker": "tomas",
+			"emotion": "fear"
+		},
+		{
+			"name": "Tomas",
+			"text": "Pay me no mind. Go on. I'll keep the back of the church.",
+			"id": "pro.tomas_back.004",
+			"speaker": "tomas",
+			"emotion": "neutral"
+		}
+	],
+	"pro.tomas_knock": [
+		{
+			"name": "Tomas",
+			"text": "Hear that? Sound. That's what we knock through the walls on a job: it's sound; I'm here.",
+			"id": "pro.tomas_knock.001",
+			"speaker": "tomas",
+			"emotion": "neutral"
+		},
+		{
+			"name": "Elias",
+			"text": "Mira and I knock it through the wall at home.",
+			"id": "pro.tomas_knock.002",
+			"speaker": "elias",
+			"emotion": "neutral"
+		},
+		{
+			"name": "Tomas",
+			"text": "I know. I hear you both. Every night. It's the best sound in the house.",
+			"id": "pro.tomas_knock.003",
+			"speaker": "tomas",
+			"emotion": "grief"
+		},
+		{
+			"name": "Tomas",
+			"text": "And this: the mason's grip. Fingers in the joint, not on the face. A wall will hold you if you hold it right.",
+			"id": "pro.tomas_knock.004",
+			"speaker": "tomas",
+			"emotion": "neutral"
+		},
+		{
+			"name": "Tomas",
+			"text": "Keep your sister by you tonight, Elias. Whatever happens.",
+			"id": "pro.tomas_knock.005",
+			"speaker": "tomas",
+			"emotion": "fear"
+		}
+	],
+	"pro.anselm_leaves": [
+		{
+			"name": "Father Anselm",
+			"text": "The oil for the lamp is in the sacristy. I'll fetch it before the night gets old. Keep watch.",
+			"id": "pro.anselm_leaves.001",
+			"speaker": "anselm",
+			"emotion": "neutral"
+		}
+	],
+	"pro.shouts": [
+		{
+			"name": "A shepherd",
+			"text": "The mason! Where's the mason? The big one with the hammer!",
+			"id": "pro.shouts.001",
+			"speaker": "shepherd",
+			"emotion": "anger"
+		},
+		{
+			"name": "A shepherd",
+			"text": "Giannino! Bettuccio! Where are my boys?",
+			"id": "pro.shouts.002",
+			"speaker": "shepherd",
+			"emotion": "grief"
+		},
+		{
+			"name": "A shepherd",
+			"text": "They're in the church! Burn them out if they won't come!",
+			"id": "pro.shouts.003",
+			"speaker": "shepherd",
+			"emotion": "anger"
+		}
+	],
+	"pro.consume": [
+		{
+			"name": "Father Anselm",
+			"text": "(kneeling at the aumbry, low) Domine, non sum dignus...",
+			"id": "pro.consume.001",
+			"speaker": "anselm",
+			"emotion": "prayer"
+		},
+		{
+			"name": "Father Anselm",
+			"text": "Corpus Domini nostri Iesu Christi custodiat animam meam in vitam aeternam. Amen.",
+			"id": "pro.consume.002",
+			"speaker": "anselm",
+			"emotion": "prayer"
+		}
+	],
+	"pro.tomas_stand": [
+		{
+			"name": "Vieri",
+			"text": "That's him. A big mason with a hammer. That's the man who burned my boys.",
+			"id": "pro.tomas_stand.001",
+			"speaker": "vieri",
+			"emotion": "anger"
+		},
+		{
+			"name": "Tomas",
+			"text": "I've burned no one. Look at me, man. Look at my children.",
+			"id": "pro.tomas_stand.002",
+			"speaker": "tomas",
+			"emotion": "resolve"
+		},
+		{
+			"name": "Vieri",
+			"text": "They said you'd say that. They said you'd hide behind the priest.",
+			"id": "pro.tomas_stand.003",
+			"speaker": "vieri",
+			"emotion": "grief"
+		}
+	],
+	"pro.anselm_door": [
+		{
+			"name": "Father Anselm",
+			"text": "You will not take a child out of God's house.",
+			"id": "pro.anselm_door.001",
+			"speaker": "anselm",
+			"emotion": "resolve"
+		}
+	],
+	"pro.curse": [
+		{
+			"name": "Fra Ugolino",
+			"text": "The pyx. Bring me the pyx.",
+			"id": "pro.curse.001",
+			"speaker": "ugolino",
+			"emotion": "neutral"
+		},
+		{
+			"name": "A shepherd",
+			"text": "The priest had it, Brother. There's nothing in it. He ate them.",
+			"id": "pro.curse.002",
+			"speaker": "shepherd",
+			"emotion": "fear"
+		},
+		{
+			"name": "Fra Ugolino",
+			"text": "Then you have taken me nothing at all.",
+			"id": "pro.curse.003",
+			"speaker": "ugolino",
+			"emotion": "anger"
+		},
+		{
+			"name": "Fra Ugolino",
+			"text": "Let this house be desolate.",
+			"id": "pro.curse.004",
+			"speaker": "ugolino",
+			"emotion": "anger"
+		}
+	],
+	"pro.flee": [
+		{
+			"name": "A shepherd",
+			"text": "God forgive us. What did we let in?",
+			"id": "pro.flee.001",
+			"speaker": "shepherd",
+			"emotion": "fear"
+		},
+		{
+			"name": "A shepherd",
+			"text": "Out! Out! Leave it!",
+			"id": "pro.flee.002",
+			"speaker": "shepherd",
+			"emotion": "fear"
+		}
+	],
+	"pro.legion": [
+		{
+			"name": "Elias",
+			"text": "Papa...",
+			"id": "pro.legion.001",
+			"speaker": "elias",
+			"emotion": "fear"
+		},
+		{
+			"name": "Father Anselm",
+			"text": "(from the doorway) Elias. Stand over him. Don't let it have the lamp.",
+			"id": "pro.legion.002",
+			"speaker": "anselm",
+			"emotion": "prayer"
+		}
+	],
+	"pro.exsurgat": [
+		{
+			"name": "Father Anselm",
+			"text": "Elias... lift the lamp. Before the Cross.",
+			"id": "pro.exsurgat.001",
+			"speaker": "anselm",
+			"emotion": "prayer"
+		},
+		{
+			"name": "Father Anselm",
+			"text": "Exsurgat Deus, et dissipentur inimici eius: et fugiant qui oderunt eum a facie eius.",
+			"id": "pro.exsurgat.002",
+			"speaker": "anselm",
+			"emotion": "prayer"
+		}
+	],
+	"pro.exsurgat_end": [
+		{
+			"name": "Father Anselm",
+			"text": "Sicut deficit fumus, deficiant: sicut fluit cera a facie ignis, sic pereant peccatores a facie Dei.",
+			"id": "pro.exsurgat_end.001",
+			"speaker": "anselm",
+			"emotion": "prayer"
+		}
+	],
+	"pro.vieri_runs": [
+		{
+			"name": "Vieri",
+			"text": "No. No, no. What have I done...",
+			"id": "pro.vieri_runs.001",
+			"speaker": "vieri",
+			"emotion": "fear"
+		}
+	],
+	"pro.anselm_last": [
+		{
+			"name": "Father Anselm",
+			"text": "My God, I am sorry for all my sins, because they offend You, Who are all good. Have mercy on me.",
+			"id": "pro.anselm_last.001",
+			"speaker": "anselm",
+			"emotion": "prayer"
+		},
+		{
+			"name": "Elias",
+			"text": "Proficiscere, anima christiana, de hoc mundo, in nomine Dei Patris omnipotentis, qui te creavit.",
+			"id": "pro.anselm_last.002",
+			"speaker": "elias",
+			"emotion": "prayer"
+		},
+		{
+			"name": "Father Anselm",
+			"text": "Put it out. He is not here: I have received Him.",
+			"id": "pro.anselm_last.003",
+			"speaker": "anselm",
+			"emotion": "prayer"
+		}
+	],
+	"pro.cecco": [
+		{
+			"name": "Cecco",
+			"text": "Don't. Please. It's on my legs, I can't...",
+			"id": "pro.cecco.001",
+			"speaker": "cecco",
+			"emotion": "fear"
+		},
+		{
+			"name": "Cecco",
+			"text": "I only took the cross. Uncle Vieri said they'd hidden everything here. I can't let go of it. I can't.",
+			"id": "pro.cecco.002",
+			"speaker": "cecco",
+			"emotion": "fear"
+		}
+	],
+	"pro.cecco_spared": [
+		{
+			"name": "Cecco",
+			"text": "...you lifted it. Why did you lift it?",
+			"id": "pro.cecco_spared.001",
+			"speaker": "cecco",
+			"emotion": "fear"
+		},
+		{
+			"name": "Elias",
+			"text": "Go home, Cecco. Leave the cross.",
+			"id": "pro.cecco_spared.002",
+			"speaker": "elias",
+			"emotion": "grief"
+		}
+	],
+	"pro.cecco_left": [
+		{
+			"name": "Cecco",
+			"text": "(behind him, very small) Please...",
+			"id": "pro.cecco_left.001",
+			"speaker": "cecco",
+			"emotion": "fear"
+		}
+	],
+	"pro.dawn": [
+		{
+			"name": "Elias",
+			"text": "A canon came up from Marmoraia at first light. They are side by side in the churchyard. Papa and Father Anselm.",
+			"id": "pro.dawn.001",
+			"speaker": "elias",
+			"emotion": "grief"
+		}
+	],
+	"pro.bead_1": [
+		{
+			"name": "Elias",
+			"text": "A bone bead. She counted the Aves on these with her thumb, and lost count, and started again.",
+			"id": "pro.bead_1.001",
+			"speaker": "elias",
+			"emotion": "grief"
+		},
+		{
+			"name": "Mira",
+			"text": "(remembered) Ten little ones and one big one. The big one is for the Our Father, Elias. Don't skip it.",
+			"id": "pro.bead_1.002",
+			"speaker": "mira",
+			"emotion": "neutral"
+		}
+	],
+	"pro.bead_2": [
+		{
+			"name": "Elias",
+			"text": "Papa carved these from a ewe's knucklebone for her First Communion. She never took it off.",
+			"id": "pro.bead_2.001",
+			"speaker": "elias",
+			"emotion": "grief"
+		},
+		{
+			"name": "Mira",
+			"text": "(remembered) If I hold it in bed, Mamma can hear me. That's the rule.",
+			"id": "pro.bead_2.002",
+			"speaker": "mira",
+			"emotion": "neutral"
+		}
+	],
+	"pro.bead_3": [
+		{
+			"name": "Elias",
+			"text": "Here, by the step. The cord's end is still knotted on it.",
+			"id": "pro.bead_3.001",
+			"speaker": "elias",
+			"emotion": "grief"
+		},
+		{
+			"name": "Mira",
+			"text": "(remembered) Hail Mary, full of grace... you say the next bit. I always forget the next bit.",
+			"id": "pro.bead_3.002",
+			"speaker": "mira",
+			"emotion": "neutral"
+		}
+	],
+	"pro.bead_4": [
+		{
+			"name": "Elias",
+			"text": "In the doorway. She was holding it when they took her.",
+			"id": "pro.bead_4.001",
+			"speaker": "elias",
+			"emotion": "grief"
+		},
+		{
+			"name": "Elias",
+			"text": "I'll find every one. I'll string them again, and put it back in your hand.",
+			"id": "pro.bead_4.002",
+			"speaker": "elias",
+			"emotion": "grief"
+		}
+	],
+	"pro.chisel": [
+		{
+			"name": "Tomas",
+			"text": "Take it. My chisel. A mason never goes anywhere without one.",
+			"id": "pro.chisel.001",
+			"speaker": "tomas",
+			"emotion": "grief"
+		},
+		{
+			"name": "Tomas",
+			"text": "Stone gives way if you find where it was laid. Remember that.",
+			"id": "pro.chisel.002",
+			"speaker": "tomas",
+			"emotion": "grief"
 		}
 	]
 }

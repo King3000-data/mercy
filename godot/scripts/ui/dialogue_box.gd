@@ -82,6 +82,7 @@ static func lines_for(scene_id: String, language := "en") -> Array:
 
 
 func play_scene(scene_id: String) -> void:
+	Music.beat_for_scene(scene_id)   # music pass v0.6: scene -> score cue (Music.SCENE_BEATS)
 	await play(lines_for(scene_id, TranslationServer.get_locale().get_slice("_", 0)))
 
 
@@ -527,7 +528,7 @@ func _start_voice(line: Dictionary) -> float:
 	voice.play()
 	var mb := AudioServer.get_bus_index("Music")
 	if mb >= 0:
-		AudioServer.set_bus_volume_db(mb, music_db - 6.0)
+		AudioServer.set_bus_volume_db(mb, music_db) # Music applies the single bounded dialogue duck
 	return voice.stream.get_length()
 
 

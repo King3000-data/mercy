@@ -15,14 +15,41 @@ const Justice = preload("res://scripts/story/justice.gd")
 
 const SHRINES := [{"u": 8.0, "name": "Wayside cross, Via Francigena"}, {"u": 134.0, "name": "Cross by the cistern"}, {"u": 187.0, "name": "Cross on the north street"}]
 const ENCOUNTERS := [
-	{"id": "remnant_piazza", "trigger": 96.0, "lock": [84.0, 128.0], "music": "legion",
-		"spawn": [["spearman", 120.0], ["spearman", 89.0], ["crossbow", 126.0]]},
-	{"id": "manifestation", "trigger": 156.0, "lock": [146.0, 186.0], "music": "dread",
-		"spawn": [["larva", 176.0]]},
+	# demo-gaps 2026-12-11 (Jared: "a lot more enemies... think of the original demos"): the chase is a
+	# Castlevania gauntlet along the real lane. Spawn = [kind, u, wave]; all staged hidden at load so a
+	# wave switching on costs nothing. "early" = trigger this many metres before `trigger`;
+	# "after_tomas" = waits for the sword scene; "demon" = demon mood + Legion's eyes in the facades.
+	# Kinds: spearman (thrust), crossbow (aimed bolt), torchbearer (sweep / lobbed fire-pot),
+	# shieldbearer (blocks light blows from the front, shoves), larva (rake), hound (smoke-dog spring).
+	# Breathers: Tomas (70), the cistern shrine (134), the eyes going dark after the manifestation.
+	{"id": "gate_outriders", "trigger": 26.0, "lock": [14.0, 46.0], "music": "combat",
+		"toast": "Raiders on the Romea road! The Remnant is at the gate.",
+		"spawn": [["spearman", 40.0, 0], ["spearman", 16.0, 0], ["crossbow", 45.0, 1], ["torchbearer", 44.0, 1], ["spearman", 18.0, 1]],
+		"wave_toast": ["A torch! They mean to fire the gatehouse."]},
+	{"id": "street_torchers", "trigger": 79.0, "lock": [74.0, 90.0], "music": "combat", "after_tomas": true,
+		"toast": "They are firing the houses!",
+		"spawn": [["torchbearer", 88.0, 0], ["spearman", 75.0, 0], ["torchbearer", 89.5, 1], ["crossbow", 90.0, 1], ["shieldbearer", 76.0, 1]],
+		"wave_toast": ["More torches up the street."]},
+	{"id": "remnant_piazza", "trigger": 96.0, "early": 6.0, "lock": [90.0, 128.0], "music": "legion", "after_tomas": true,
+		"spawn": [["spearman", 120.0, 0], ["spearman", 92.0, 0], ["crossbow", 126.0, 0], ["torchbearer", 116.0, 0],
+			["shieldbearer", 124.0, 1], ["spearman", 93.0, 1], ["torchbearer", 95.0, 1], ["crossbow", 127.0, 1],
+			["shieldbearer", 118.0, 2], ["crossbow", 127.5, 2], ["spearman", 91.0, 2], ["torchbearer", 122.0, 2]],
+		"wave_toast": ["More of them, down the church steps!", "Hold! They will not stop coming."]},
+	{"id": "cistern_lane", "trigger": 139.0, "lock": [136.0, 150.0], "music": "combat",
+		"toast": "Smoke pours down the lane by the cistern.",
+		"spawn": [["spearman", 148.0, 0], ["crossbow", 150.0, 0], ["torchbearer", 147.0, 0], ["hound", 137.0, 1], ["larva", 149.0, 1]],
+		"wave_toast": ["Something runs on four legs in the smoke behind you."]},
+	{"id": "manifestation", "trigger": 156.0, "lock": [150.0, 186.0], "music": "demons", "demon": true,
+		"spawn": [["larva", 176.0, 0], ["larva", 163.0, 0], ["hound", 182.0, 0],
+			["hound", 152.0, 1], ["larva", 184.0, 1], ["hound", 170.0, 1],
+			["larva", 151.0, 2], ["hound", 185.0, 2], ["larva", 168.0, 2]],
+		"wave_toast": ["The breathing is everywhere now. Many voices, one breath.", "Pray, boy. Pray as you strike."]},
 	{"id": "remnant_lane", "trigger": 196.0, "lock": [188.0, 222.0], "music": "combat",
-		"spawn": [["spearman", 214.0], ["crossbow", 220.0]]},
-	{"id": "corrado", "trigger": 212.0, "lock": [199.0, 219.0], "music": "boss_corrado",
-		"spawn": [["corrado", 216.0]]},
+		"spawn": [["spearman", 214.0, 0], ["crossbow", 220.0, 0], ["shieldbearer", 210.0, 0],
+			["spearman", 190.0, 1], ["torchbearer", 212.0, 1], ["crossbow", 219.0, 1], ["shieldbearer", 191.0, 1]],
+		"wave_toast": ["The rearguard turns back for you."]},
+	{"id": "corrado", "trigger": 212.0, "lock": [199.0, 219.0], "music": "boss_captain",
+		"spawn": [["corrado", 216.0, 0]]},
 ]
 const TOMAS_U := 70.0
 const END_U := 217.0
@@ -187,8 +214,10 @@ func _build_world() -> void:
 	e.fog_sky_affect = 0.08
 	e.volumetric_fog_density = 0.00015
 	e.adjustment_enabled = true
-	e.adjustment_contrast = 1.16
-	e.adjustment_saturation = 1.06
+	# demo-gaps 2026-12-11 (Jared: "still too much contrast"): neutral base grade; moods add a damped
+	# amount on top (MoodDirector.contrast_damp).
+	e.adjustment_contrast = 1.0
+	e.adjustment_saturation = 1.0
 	world_env.environment = e
 	add_child(world_env)
 	sun = DirectionalLight3D.new()
@@ -248,7 +277,67 @@ func _build_world() -> void:
 	mood = MoodDirector.new()
 	add_child(mood)
 	mood.bind(e, key_light, fill, painted_sky, sun)
+	mood.contrast_damp = 0.45   # demo-gaps: softer value range in the town
+	_raid_fires()
 	mood.set_layer("base", "town_peace", 0.01)
+
+
+# ---------------------------------------------------------------- the raid burns the town (15 v0.5, 18)
+## Roofs burning on the far side of the lane (never between camera and Elias), plus smouldering eaves.
+## Uses the shared FireFX set (layered flame, embers, wind-drifted smoke lit orange at the base and
+## fading grey-blue, flickering light). Placed by ray on real roofs after physics is up; one light per
+## two fires keeps the clustered light count low on the Iris Xe.
+const RAID_FIRE_U := [12.0, 33.0, 50.0, 62.0, 84.0, 101.0, 113.0, 125.0, 141.0, 158.0, 172.0, 186.0, 198.0, 210.0]
+
+func _raid_fires() -> void:
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	var space := get_world_3d().direct_space_state
+	var n := 0
+	for i in RAID_FIRE_U.size():
+		var u: float = RAID_FIRE_U[i]
+		var g := rail.pos(u, 0.0)
+		var far := -rail.side(u)
+		# 1. find the far-side facade at window height (Jared: no flames floating in the sky,
+		#    no flat flames stuck on walls: every fire belongs to a building we can see)
+		var a := g + Vector3.UP * 2.4
+		var q := PhysicsRayQueryParameters3D.create(a, a + far * 16.0)
+		q.collision_mask = 1
+		var hf := space.intersect_ray(q)
+		if hf.is_empty():
+			continue
+		var fpos: Vector3 = hf.position
+		var fn: Vector3 = hf.normal
+		# 2. the same building's roof, just behind the facade
+		var r0 := fpos - fn * 1.6 + Vector3.UP * 22.0
+		var qr := PhysicsRayQueryParameters3D.create(r0, r0 + Vector3.DOWN * 30.0)
+		qr.collision_mask = 1
+		var hr := space.intersect_ray(qr)
+		if hr.is_empty() or (hr.position as Vector3).y < g.y + 3.0 or (hr.position as Vector3).y > g.y + 16.0:
+			continue
+		var holder := Node3D.new()
+		holder.name = "RaidFire%d" % i
+		add_child(holder)
+		# roof burning through: the big layered house fire + smoke column, sat INTO the roof
+		var roof := FireFX.make("house" if i % 3 != 2 else "brazier", false, false)
+		_strip_shimmer(roof)
+		holder.add_child(roof)
+		roof.global_position = (hr.position as Vector3) - Vector3.UP * 0.35
+		if i % 3 == 2:
+			roof.scale = Vector3.ONE * 2.2
+		# fire licking out of a window / doorway below it, and its light on the walls and street
+		var win := FireFX.make("brazier", true, false)
+		_strip_shimmer(win)
+		holder.add_child(win)
+		win.global_position = fpos + fn * 0.12 - Vector3.UP * 0.4
+		n += 1
+	print("RAID fires placed=", n, " of ", RAID_FIRE_U.size())
+
+
+func _strip_shimmer(f: Node) -> void:
+	var shim := f.get_node_or_null("Shimmer")
+	if shim:   # the shimmer quad read as a dark rectangle against the painted sky
+		shim.free()
 
 
 func _build_player() -> void:
@@ -299,6 +388,9 @@ func _build_camera() -> void:
 	add_child(cam)
 	Game.camera = cam
 	preload("res://scripts/world/style_world.gd").ink_camera(cam)
+	var ink_q := cam.get_node_or_null("DepthNormalInk") as MeshInstance3D
+	if ink_q:   # demo-gaps 2026-12-11: lighter world line in the town (contrast)
+		(ink_q.material_override as ShaderMaterial).set_shader_parameter("strength", 0.62)
 
 
 func _build_ui() -> void:
@@ -472,7 +564,8 @@ func _physics_process(delta: float) -> void:
 	_music()
 	_shrine_check(delta)
 	enemies = enemies.filter(func(x): return is_instance_valid(x) and x.state != "gone")
-	if active_enc >= 0 and _encounter_clear():
+	_process_eyes()
+	if active_enc >= 0 and _encounter_clear() and not _next_wave():
 		_end_encounter()
 
 
@@ -563,7 +656,10 @@ func _process(delta: float) -> void:
 				RenderingServer.viewport_set_measure_render_time(vp, true)
 			print("PERFTICK u=%.0f fps=%d nodes=%d draws=%d prims=%d proc=%.2f phys=%.2f rcpu=%.2f rgpu=%.2f enem=%d scale=%.2f" % [player.u if player else -1.0, Engine.get_frames_per_second(), Performance.get_monitor(Performance.OBJECT_NODE_COUNT), Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME), Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0, Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0, RenderingServer.viewport_get_measured_render_time_cpu(vp) + RenderingServer.get_frame_setup_time_cpu(), RenderingServer.viewport_get_measured_render_time_gpu(vp), enemies.size(), get_viewport().scaling_3d_scale])
 	if mood and player:
-		mood.drive(player, String(ENCOUNTERS[active_enc].id) if active_enc >= 0 else "")
+		var mid := ""
+		if active_enc >= 0:
+			mid = "demon" if ENCOUNTERS[active_enc].get("demon", false) else String(ENCOUNTERS[active_enc].id)
+		mood.drive(player, mid)
 	if Input.is_action_just_pressed("pause") and not busy and not ended:
 		hud.toggle_pause()
 
@@ -594,8 +690,8 @@ func _update_camera(delta: float) -> void:
 
 func _music() -> void:
 	var u := player.u
-	zone_music = "road" if u < 40.0 else ("orchard" if u < 230.0 else "gate")
-	Music.request("zone", zone_music)
+	zone_music = "road" if u < 40.0 else ("chase_town" if u < 230.0 else "gate")
+	Music.request("zone", "ridge" if zone_music == "chase_town" and style_fork != null and style_fork.active else zone_music)   # music v0.6: wall-walk route cue
 	if active_enc >= 0:
 		var m: String = ENCOUNTERS[active_enc].music
 		Music.request("boss" if ENCOUNTERS[active_enc].id == "corrado" else "combat", m)
@@ -861,9 +957,9 @@ func _beats() -> void:
 			var enc: Dictionary = ENCOUNTERS[i]
 			if StoryState.flag("enc_" + enc.id):
 				continue
-			if i == 0 and not StoryState.flag("slice_tomas_done"):
+			if enc.get("after_tomas", false) and not StoryState.flag("slice_tomas_done"):
 				continue
-			if u >= float(enc.trigger) - (6.0 if i == 0 else 0.0):
+			if u >= float(enc.trigger) - float(enc.get("early", 0.0)) and u <= float(enc.lock[1]):
 				_start_encounter(i)
 				return
 	if u >= END_U and StoryState.flag("enc_corrado"):
@@ -874,21 +970,12 @@ func _start_encounter(i: int) -> void:
 	active_enc = i
 	var enc: Dictionary = ENCOUNTERS[i]
 	lock = Vector2(enc.lock[0], enc.lock[1])
-	var staged: Array = _staged.get(i, [])
-	for si in enc.spawn.size():
-		var s: Array = enc.spawn[si]
-		var e: Enemy
-		if si < staged.size() and is_instance_valid(staged[si]):
-			e = staged[si]
-			_unstage(e)
-		else:
-			e = Enemy.new()
-			add_child(e)
-			e.setup_enemy(self, s[0], float(s[1]), 0.0)
-		e.defeated.connect(_on_enemy_defeated)
-		enemies.append(e)
-		if s[0] == "corrado":
-			boss = e
+	wave = 0
+	_spawn_wave(i, 0)
+	if enc.has("toast"):
+		Game.show_toast(String(enc.toast), 2.4)
+	if enc.get("demon", false):
+		_legion_signs(enc)
 	match enc.id:
 		"remnant_piazza":
 			Fx.sfx("env.bell.toll")
@@ -900,7 +987,153 @@ func _start_encounter(i: int) -> void:
 			hud.show_boss("Corrado da Cave", "Sword for hire")
 			_corrado_intro()
 		_:
-			Fx.sfx("voice.alert.crossbow", rail.pos(214.0, 0.0))
+			Fx.sfx("voice.alert.crossbow", rail.pos(float(enc.spawn[0][1]), 0.0))
+
+
+var wave := 0
+
+static func _wave_of(s: Array) -> int:
+	return int(s[2]) if s.size() > 2 else 0
+
+
+func _waves(enc: Dictionary) -> int:
+	var n := 0
+	for s in enc.spawn:
+		n = maxi(n, _wave_of(s) + 1)
+	return n
+
+
+## Switch on (or build, if staging was skipped) every spawn of wave `w` of encounter `i`.
+func _spawn_wave(i: int, w: int) -> void:
+	var enc: Dictionary = ENCOUNTERS[i]
+	var staged: Array = _staged.get(i, [])
+	for si in enc.spawn.size():
+		var s: Array = enc.spawn[si]
+		if _wave_of(s) != w:
+			continue
+		var e: Enemy
+		if si < staged.size() and is_instance_valid(staged[si]):
+			e = staged[si]
+			_unstage(e)
+		else:
+			e = Enemy.new()
+			add_child(e)
+			e.setup_enemy(self, s[0], float(s[1]), 0.0)
+		if not e.defeated.is_connected(_on_enemy_defeated):
+			e.defeated.connect(_on_enemy_defeated)
+		enemies.append(e)
+		if s[0] == "corrado":
+			boss = e
+		if w > 0 and e.is_human():
+			e.aggro = maxf(e.aggro, 30.0)   # later waves come straight for Elias
+
+
+## Next wave when the current one is down (yielded men still kneel: they count as down).
+func _next_wave() -> bool:
+	var enc: Dictionary = ENCOUNTERS[active_enc]
+	if wave + 1 >= _waves(enc):
+		return false
+	for e in enemies:
+		if is_instance_valid(e) and e.state == "yield":
+			return false   # resolve the mercy beat first
+	wave += 1
+	_spawn_wave(active_enc, wave)
+	var wt: Array = enc.get("wave_toast", [])
+	if wave - 1 < wt.size():
+		Game.show_toast(String(wt[wave - 1]), 2.2)
+	Fx.sfx("demon.growl" if enc.get("demon", false) else "voice.alert", player.center())
+	return true
+
+
+# ---------------------------------------------------------------- Legion signs (06: eyes, breathing)
+## Legion is not fought in the town (it kills no one; P10 is the church). Here it is only SEEN: pairs of
+## ember eyes open one by one in the facades and timbers on the far side of the lane while the larvae
+## fight, blink, follow Elias, and shut when the encounter ends. Eyes are placed on real geometry
+## (ray hits), never in the air.
+var _eyes: Array = []
+
+func _legion_signs(enc: Dictionary) -> void:
+	var space := get_world_3d().direct_space_state
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.albedo_color = Color(1.0, 0.42, 0.12)
+	var iris := StandardMaterial3D.new()
+	iris.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	iris.albedo_color = Color(0.08, 0.0, 0.0)
+	var eye_mesh := SphereMesh.new()
+	eye_mesh.radius = 0.5
+	eye_mesh.height = 1.0
+	eye_mesh.radial_segments = 12
+	eye_mesh.rings = 6
+	var u0: float = enc.lock[0]
+	var u1: float = enc.lock[1]
+	var n := 0
+	var k := 0
+	while n < 12 and k < 40:
+		k += 1
+		var u := lerpf(u0, u1, fmod(k * 0.618034, 1.0))
+		var base := rail.pos(u, 0.0)
+		var h := 1.8 + fmod(k * 1.37, 3.6)
+		var from := base + Vector3.UP * h
+		var q := PhysicsRayQueryParameters3D.create(from, from - rail.side(u) * 14.0)
+		q.collision_mask = 1
+		var hit := space.intersect_ray(q)
+		if hit.is_empty() or (hit.normal as Vector3).y > 0.4:
+			continue
+		var pair := Node3D.new()
+		pair.name = "LegionEyes"
+		add_child(pair)
+		var nrm: Vector3 = hit.normal
+		pair.global_position = (hit.position as Vector3) + nrm * 0.04
+		pair.look_at(pair.global_position + nrm, Vector3.UP)
+		var s := 0.7 + fmod(k * 0.41, 0.7)
+		for side in [-1.0, 1.0]:
+			var e := MeshInstance3D.new()
+			e.mesh = eye_mesh
+			e.material_override = mat
+			e.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			e.position = Vector3(side * 0.11 * s, 0.0, 0.0)
+			e.scale = Vector3(0.12 * s, 0.0, 0.02)
+			e.rotation.z = side * -0.18
+			pair.add_child(e)
+			var pupil := MeshInstance3D.new()
+			pupil.mesh = eye_mesh
+			pupil.material_override = iris
+			pupil.position = Vector3(0, 0, 0.3)
+			pupil.scale = Vector3(0.18, 0.9, 0.5)
+			e.add_child(pupil)
+			var tw := e.create_tween()
+			tw.tween_interval(0.4 + n * 0.35)
+			tw.tween_property(e, "scale:y", 0.045 * s, 0.5).set_trans(Tween.TRANS_SINE)
+			var blink := e.create_tween().set_loops()
+			blink.tween_interval(2.0 + fmod(k * 0.77, 2.5))
+			blink.tween_property(e, "scale:y", 0.004, 0.08)
+			blink.tween_property(e, "scale:y", 0.045 * s, 0.12)
+		_eyes.append(pair)
+		n += 1
+	Fx.sfx("demon.breath", player.center())
+
+
+func _close_eyes() -> void:
+	for pair in _eyes:
+		if is_instance_valid(pair):
+			var tw: Tween = pair.create_tween()
+			tw.tween_property(pair, "scale", Vector3(1.0, 0.0, 1.0), 0.6)
+			tw.tween_callback(pair.queue_free)
+	_eyes.clear()
+
+
+func _process_eyes() -> void:
+	# the eyes follow Elias (turn on their facade a little)
+	if _eyes.is_empty() or player == null:
+		return
+	var t := player.center()
+	for pair in _eyes:
+		if is_instance_valid(pair):
+			for e in pair.get_children():
+				var pupil: Node3D = e.get_child(0)
+				var d: Vector3 = pair.global_transform.affine_inverse() * t
+				pupil.position.x = clampf(d.x * 0.05, -0.3, 0.3)
 
 
 func _manifestation_intro() -> void:
@@ -930,6 +1163,7 @@ func _encounter_clear() -> bool:
 func _end_encounter() -> void:
 	var enc: Dictionary = ENCOUNTERS[active_enc]
 	StoryState.set_flag("enc_" + enc.id)
+	_close_eyes()
 	active_enc = -1
 	lock = Vector2(-1, -1)
 	if enc.id == "corrado":
@@ -1496,6 +1730,7 @@ func _end_slice() -> void:
 		line = "Corrado walks out through the gate with his boy. \"I owe you a son.\""
 	elif StoryState.flag("corrado_bound"):
 		line = "Corrado sits bound at the gate. His boy will not look at you."
+	Music.beat("endcard")   # music pass v0.6: end-card cue (Music.BEATS)
 	await hud.end_card("The riders are gone into the dark with Mira.", line, 4.5)
 	await hud.end_card(StoryDates.time_skip("card", "Five years later."), "End of the demo", 4.0)
 	SaveSystem.save_slot(SaveSystem.active_slot, "manual")

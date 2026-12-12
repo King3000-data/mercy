@@ -22,8 +22,8 @@ void light() {
 	float nd = dot(NORMAL, LIGHT);
 	float band = 0.45 * smoothstep(-0.05, 0.05, nd) + 0.55 * smoothstep(0.45, 0.55, nd);
 	vec3 sh = vec3(0.52, 0.48, 0.62);
-	DIFFUSE_LIGHT += mix(sh, vec3(1.0), band) * (0.55 + 0.45 * band) * LIGHT_COLOR * max(ATTENUATION, 0.5) / PI;
+	DIFFUSE_LIGHT += mix(sh, vec3(1.0), band) * (0.55 + 0.45 * band) * LIGHT_COLOR * (LIGHT_IS_DIRECTIONAL ? max(ATTENUATION, 0.5) : ATTENUATION) / PI;
 	// painted steel glint (boss and rim only)
 	float h = dot(normalize(LIGHT + VIEW), NORMAL);
-	SPECULAR_LIGHT += vec3(step(0.93, h)) * ALBEDO * 0.9 * LIGHT_COLOR / PI;
+	SPECULAR_LIGHT += vec3(step(0.93, h)) * ALBEDO * 0.9 * LIGHT_COLOR / PI * (LIGHT_IS_DIRECTIONAL ? 1.0 : ATTENUATION);
 }

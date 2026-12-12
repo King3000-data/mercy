@@ -301,6 +301,31 @@ These cues are from round 3. Round 4 only added `?v=` cache busting and the `.m4
 | `boss_malacoda` | *Unholy Knight* (USUAN1700052) | Kevin MacLeod | CC BY 4.0 | Final boss: Malacoda (legacy `boss` and `boss2` cues) | Cut 0:00–2:01 |
 | `victory` | *Long Road Ahead* (USUAN1100588) | Kevin MacLeod | CC BY 4.0 | After Malacoda falls, until Calvary | Section 1:28–2:26 |
 
+### Music pass v0.6 (2026-12-11): the 1295 demo cue map
+
+Cues are now chosen in Godot by `scripts/autoload/music.gd` (tables `CUES`, `BEATS`, `SCENE_BEATS`); every cue change is logged to `user://music_cues.log`. Each new file below was downloaded from incompetech, trimmed of silence, normalised (two-pass `loudnorm=I=-16:TP=-1.5:LRA=11`, linear), and encoded as 48 kHz stereo Ogg Vorbis q5. The licence on every incompetech track page was read in a browser on 2026-12-11: "Licensed under Creative Commons: By Attribution 4.0 License". Catalogue instrument lists contain no synths, electric guitar or drum kit.
+
+| Cue | Piece (ISRC) | Instruments (catalogue) | Where it plays | Attribution |
+|---|---|---|---|---|
+| `boss_legion` | *Unholy Knight* (USUAN1700052) | Organ, choir, strings, brass, winds, percussion | P10: the Legion boss in the church | "Unholy Knight" Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0 License, http://creativecommons.org/licenses/by/4.0/ |
+| `boss_captain` | *Stoneworld Battle* (USUAN1100352) | Percussion, tubas, trombones, horns, baritones, strings | The 1295 gate boss: the masked Captain of the Count's riders (and his gate confrontation) | "Stoneworld Battle" Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0 License, http://creativecommons.org/licenses/by/4.0/ |
+| `chase_town` | *Five Armies* (USUAN1100875) | Strings, horns, trombones, trumpets, woodwinds, marimba, percussion | The town chase through burning Monteriggioni (u 40 to 230) | "Five Armies" Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0 License, http://creativecommons.org/licenses/by/4.0/ |
+| `demons` | *Halls of the Undead* (USUAN1100355) | Pipe organ, choir, brass, chimes, percussion | P9 Ugolino's curse; the demon manifestation in the town | "Halls of the Undead" Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0 License, http://creativecommons.org/licenses/by/4.0/ |
+| `turn` | *For the Fallen* (USUAN1100704) | Brass, strings, percussion | The boss's turn (mercy moment) at the gate | "For the Fallen" Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0 License, http://creativecommons.org/licenses/by/4.0/ |
+| `lament` | *Lost Time* (USUAN1500032) | Violas, cellos, basses | P11 the cost: after the wind-only silence, from the absolution. (The spec asks for "one viola"; this is a low-string ensemble: violas, cellos and basses, not a solo viola.) | "Lost Time" Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0 License, http://creativecommons.org/licenses/by/4.0/ |
+| `lullaby` | *Heavy Heart* (USUAN1600002; licence re-read on its incompetech page 2026-12-11: CC BY 4.0) | Lute, cellos, basses, pennywhistle | Mamma's song (P3), Mira's knock (P8), the oath (P13) | "Heavy Heart" Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0 License, http://creativecommons.org/licenses/by/4.0/ |
+| `endcard` | *Long Road Ahead* (USUAN1100588) | Choir, strings, brass, percussion | The demo's end cards (plays once) | "Long Road Ahead" Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0 License, http://creativecommons.org/licenses/by/4.0/ |
+
+**Diegetic chant, `ave`:** *Ave Maria*, Gregorian antiphon (Vespers *de Confessore non Pontifice*), sung by the Schola Gregoriana of the Pallottine Seminary, Ołtarzew, conducted by Fr Dariusz Smolarek; recorded 2007-06-08; source Fundacja Caecilianum and WSD SAC (permission ticket 2008031210015414). File: https://commons.wikimedia.org/wiki/File:Schola_Gregoriana-Ave_Maria.ogg. Licence: **CC BY-SA 3.0** (https://creativecommons.org/licenses/by-sa/3.0). Edit: only the first 33.8 s are used: the angel's and Elizabeth's greetings, "Ave Maria, gratia plena, Dominus tecum, benedicta tu in mulieribus, et benedictus fructus ventris tui", the form prayed by 1300. The added "Jesus" and the "Sancta Maria, Mater Dei ..." petition (post-1300) are cut; the cut point (inside the breath after "tui": the final syllable decays 33.0–34.1 s and "Je-sus" enters at 34.15 s) was placed from the loudness envelope and pitch track and checked against the Commons score (File:Ave maria gregorian chant.gif). Normalised to -16 LUFS, faded out within the breath. The edited file `assets/audio/music/ave.ogg` is shared under the same CC BY-SA 3.0 licence. It plays once when Elias and Mira pray the Angelic Salutation (P3); then the church choir returns.
+
+**Re-encoded, same piece:** `ambush` (*Interloper*) was re-encoded audio-only (the old file carried a video stream). The broken Opus `tension` file was removed; its piece (*Halls of the Undead*) is now `demons`, and the legacy name `tension` aliases to it.
+
+**Alias changes:** `ave` is now its own chant cue (no longer redirected to `church`). `boss` now plays `boss_legion` (Malacoda is not in the demo; `boss_malacoda` stays for the full game). `boss_corrado` (*Clash Defiant*) is kept for Corrado's 1300 fight at the burnt mill.
+
+**Route cues in the town chase (reused files, credited above):** main street = `chase_town` (*Five Armies*); wall-walk = `ridge` (*Moonlight Hall*, USUAN1200095, CC BY 4.0, "Moonlight Hall" Kevin MacLeod (incompetech.com)); back lanes (beat `chase_lanes`, for when that route is built) = `lane` (*Darkling*, USUAN1700050, CC BY 4.0, "Darkling" Kevin MacLeod (incompetech.com)).
+
+**Mixing rules in code:** dialogue ducking never lowers the score below 0.55 of its level; while music plays, the Ambience bus is lowered by up to 10 dB (`AMB_DUCK_DB`); the dialogue box no longer ducks the Music bus. Per-cue trims: `turn` +3 dB and `lament` +2 dB so both sit above the fire ambience (an Amplify effect, independent of the player's volume slider).
+
 ### Removed or replaced in round 4
 
 **Removed from the repo.** `MUS.ALIAS` redirects these names.
@@ -583,3 +608,20 @@ Legacy files kept in `assets/audio/sfx/*.ogg` (bell.ogg = church-bell by qubodup
 - Elias BC rebuild (`assets/characters/elias_drawn/elias_bc.glb` and `textures/elias_bc_*.png`, built by `blender/scripts/build_elias_bc.py`). The body, costume and props are made by script for this project on the credited MPFB/MakeHuman body and garments, and the painted albedo is procedural.
   - The hair mass was shaped against a guide mesh. That guide was AI-generated with **Tencent Hunyuan3D** (image-to-3D, Hugging Face Space) from the approved Elias 16 model target (`../docs/character-bible/elias/model_target_approved.png`).
   - The guide was used only to fit the hair silhouette. The face is a hand-built mesh, the clumps, locks and paint are original, and no Hunyuan3D mesh is shipped as-is.
+
+## Fire ambience (music pass v0.6, 2026-12-11)
+
+Positional loops played by `scripts/audio/fire_ambience.gd` (attached to every fire built by `FireFX.make`, on the Ambience bus, inverse-distance falloff, at most 8 voices). Files in `assets/audio/sfx/fire_amb/`: downmixed to mono, 48 kHz, crossfaded into seamless loops, loudness-normalised, Ogg Vorbis. Licences read from each OpenGameArt page on 2026-12-11.
+
+| File | Source | Author | Licence | Edit |
+|---|---|---|---|---|
+| `amb_fire_torch.ogg` (torches, braziers) | "Fireplace Sound loop", https://opengameart.org/content/fireplace-sound-loop | pagdev | CC0 1.0 | 18 s from 0:02, band-limited 220 Hz to 9 kHz, 2 s crossfade loop, -22 LUFS |
+| `amb_fire_house.ogg` (burning houses) | "Fire Loop", https://opengameart.org/content/fire-loop, layered with the pagdev loop above | qubodup | CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/) | Roar looped and low-passed at 5 kHz, layered with pagdev crackle, 16 s crossfade loop, -18 LUFS |
+| `amb_fire_embers.ogg` (smouldering; played +2 dB louder than v0.6's first mix) | "Fire Crackling", https://opengameart.org/content/fire-crackling | antumdeluge | CC0 1.0 | Sparse pops, high-passed at 400 Hz, 7.6 s loop |
+
+Attribution: "Fire Loop" by qubodup (opengameart.org), CC BY 3.0. The CC0 works need no attribution but are credited anyway.
+
+## Environment assets pass (11 Dec 2026, env-assets helper)
+- **Church furnishings 3D models** — `assets/env/church/church_{altar,stoup,madonna,bench,chair,lamp}.glb`: concept paintings **AI-generated with ChatGPT image generation** (Codex CLI, owner's subscription; one locked style prompt, words only), converted to 3D with **Meshy image-to-3D** (owner's Meshy subscription credits), then rescaled to real size, decimated and texture-resized in Blender (`mercy-workfiles/envassets/process.py`). Shaded in game by `shaders/env/env_prop.gdshader`.
+- **Ground tileables** — `assets/env/ground/ground_{cobble,earth_ash,grass_dry,flagstone}.png`: **AI-generated with ChatGPT image generation** (Codex CLI), made seamless (half-offset cross blend) and graded to the drawn-world exposure (`mercy-workfiles/envassets/gen_tex.py`, `grade_tex.py`). Used by `scripts/world/style_world.gd`.
+- **Fire / smoke VFX** — `scripts/world/fire_fx.gd`, `fire_light.gd`, `shaders/env/fire_flame.gdshader`, `smoke_puff.gdshader`, `heat_shimmer.gdshader`: original procedural shaders (no external assets).

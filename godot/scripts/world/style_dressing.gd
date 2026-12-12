@@ -21,6 +21,9 @@ var lights_placed := 0
 var stats := {"trees": 0, "facades": 0, "hidden": 0, "lip": 0, "eave_full": 0, "eave_trim": 0, "eave_none": 0}
 var _rp := PackedVector2Array()
 var r3: RefCounted
+## The demo town is the raid night (15-demo-spec): no spring flowers, dry straw-olive grass.
+## Set false before build() for a daytime/spring visit.
+var burning_night := true
 var pt: RefCounted   # Round 3 painted trees (painted_trees.gd)
 const TREE_KEYS := ["olive", "oak", "cypress", "almond", "chestnut"]
 
@@ -106,12 +109,16 @@ func _make_materials() -> void:
 	glow.albedo_color = Color(1.0, 0.7, 0.35)
 	glow.emission_enabled = true
 	glow.emission = Color(1.0, 0.62, 0.28)
-	glow.emission_energy_multiplier = 3.0
+	glow.emission_energy_multiplier = 1.4
 	glow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	glow.albedo_color = Color(0.95, 0.62, 0.30)   # horn panes lit from inside
 	mats["glow"] = glow
-	var flame := ShaderMaterial.new()   # Round 3: animated torch flame
+	# demo-gaps 2026-12-11 (Jared: "flat flame sprites stuck on wall faces"): the Round-3 flame shader
+	# was applied to the lantern's glass box, so every lantern drew a flat flame on the wall. The
+	# glass is glass again; a real FireFX lamp flame burns inside it (_lantern).
+	var flame := ShaderMaterial.new()
 	flame.shader = preload("res://shaders/style/flame.gdshader")
-	mats["glow"] = flame
+	mats["flame"] = flame
 
 func _make_meshes() -> void:
 	var box := BoxMesh.new()
@@ -137,7 +144,8 @@ func _make_meshes() -> void:
 		meshes["chestnut%d_far" % v] = pt.tree_mesh("chestnut", v, true)
 	meshes["shrub"] = _tree_mesh("shrub", 0)
 	meshes["shrub_dark"] = _tree_mesh("shrub_dark", 1)
-	meshes["grass"] = _grass_mesh(Color(0.14, 0.19, 0.09), Color(0.38, 0.46, 0.20), mats.leaf)
+	meshes["grass"] = _grass_mesh(Color(0.20, 0.18, 0.09), Color(0.52, 0.47, 0.24), mats.leaf) if burning_night \
+		else _grass_mesh(Color(0.14, 0.19, 0.09), Color(0.38, 0.46, 0.20), mats.leaf)
 	meshes["grass_dark"] = _grass_mesh(Color(0.14, 0.12, 0.15), Color(0.26, 0.22, 0.20), mats.leaf)
 	meshes["flowers"] = _flower_mesh()
 	# v0.4: hand-painted foliage sprites (AI-generated, edited) replace the procedural card trees
@@ -336,6 +344,10 @@ func _flower_mesh() -> ArrayMesh:
 
 # ------------------------------------------------------------------ batching
 func _put(key: String, p: Vector3, scale: Vector3, yaw: float, span := 32.0, basis_override = null) -> void:
+	# env-assets pass (Jared: "spring flowers on a burning night"): the raid night has no flowers;
+	# grass uses the dry late-summer palette (see burning_night).
+	if burning_night and key == "flowers":
+		return
 	var chunk := Vector2i(floori(p.x / span), floori(p.z / span))
 	var id := key + str(chunk)
 	# v0.3 perf: trees farther than SHADOW_TREE_DIST from the lane go into separate batches that do
@@ -956,6 +968,9 @@ func _lantern(p: Vector3, fb: Basis) -> void:
 		l.position = p + fb.z * 0.3
 		add_child(l)
 		lights_placed += 1
+	var lf := FireFX.make("lamp", false, false)   # small real flame behind the horn panes
+	lf.position = p - Vector3.UP * 0.1
+	add_child(lf)
 
 # ------------------------------------------------------------------ props on the far verge
 func _props() -> void:
