@@ -674,6 +674,9 @@ func _solid(a: Node) -> bool:
 		return false
 	if a is Player:
 		return a.state not in ["roll", "cutscene", "dead"]
+	# helper #7: a mounted rider's gallop pass goes through Elias's line (he must roll or be ridden down)
+	if a.has_meta("mounted") and a.state == "attack":
+		return false
 	# TOWN-V06 (Jared: "actors overlap/clip into Elias"): manifest demons are solid as well; once
 	# broken they scatter (not solid) so Elias can step in to banish them
 	return a.state not in ["gone", "yield", "broken"]

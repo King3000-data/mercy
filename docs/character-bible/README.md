@@ -1058,6 +1058,7 @@ The detailed lead-cast notes above describe the intended reference design; numer
   - Cloak / mantle (wool) — heavy — slow swing, lags behind turns, flares on run
   - Short hair — light — minimal, flicks on hits
 - Generated design proposal (not additional story canon): FRA UGOLINO at about 50: apostate of Segarelli's Apostolics and the Count's chaplain; gaunt preacher in a coarse undyed mantle; no occult symbols.
+- **Head (Jared, 12 Dec 2026, canon): monastic TONSURE** - a shaved round crown with a ring of short dark-brown hair threaded with grey; full beard kept (same dark brown, greying). His portrait is being regenerated this way; the in-game church figure (P9, `church_drama.gd` `_tonsure()` on the Anselm-based stage model) matches it: bare skin crown, hair ring, full beard. Older drafts (chart.jpg) without the tonsure are superseded on this point.
 - Sampled illustration palette: #C99B6D, #8A6C4F, #A08E73, #664E37, #DFB88D, #3D2D20.
 - Do: preserve the approved identity, chapter role, period clothing, full-body proportions and reverent prayer where appropriate. Do not: substitute another face, invent heraldry as canon, modernize clothing, use occult marks, or copy unresolved errors. Human eyes never glow; fallen Elias remains human.
 

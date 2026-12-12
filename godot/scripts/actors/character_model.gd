@@ -7,7 +7,9 @@ extends Node3D
 
 const CLIPS := ["Idle", "Jog_Fwd", "Sprint", "Walk", "Jump", "Jump_Start", "Jump_Land", "Roll", "Sword_Attack", "Sword_Idle",
 	"Punch_Jab", "Punch_Cross", "Hit_Chest", "Hit_Head", "Death01", "Crouch_Idle", "Spell_Simple_Shoot", "Interact",
-	"Idle_Talking", "Fixing_Kneeling", "Sitting_Idle", "Push", "Spell_Simple_Idle", "PickUp_Table"]
+	"Idle_Talking", "Fixing_Kneeling", "Sitting_Idle", "Push", "Spell_Simple_Idle", "PickUp_Table",
+	# helper #7: MERCY-authored clips (assets/characters/anims/mercy_anims.glb, see Retarget.EXTRA)
+	"Knockdown_Back", "GetUp_Back", "Ride_Idle", "Ride_Charge", "Carried_Over"]
 
 @export var glb_path := ""
 var model: Node3D

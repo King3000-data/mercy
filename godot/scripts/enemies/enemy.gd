@@ -370,7 +370,8 @@ func _physics_process(delta: float) -> void:
 		"attack":
 			_attack(p, du, delta)
 		"recover":
-			vu = move_toward(vu, 0.0, 20.0 * delta)
+			# helper #7: a horse at the gallop runs out its pass (slows over ~1.5 s), it does not stop dead
+			vu = move_toward(vu, 0.0, (6.5 if has_meta("mounted") else 20.0) * delta)
 			if st_t > float(atk.get("recover", 0.5)):
 				_release()
 				state = "approach"
@@ -534,7 +535,20 @@ func _begin_attack(dist: float) -> void:
 	# v0.5 boss fairness: never the same Corrado move three times running
 	if opts.size() > 1 and _last_moves.size() >= 2 and _last_moves[-1] == _last_moves[-2]:
 		opts = opts.filter(func(a): return a.name != _last_moves[-1])
+	if has_meta("mounted"):
+		# helper #7: in the saddle the captain only cuts from horseback or rides Elias down
+		opts = opts.filter(func(a): return a.name in ["cut", "ride_down"])
 	atk = (opts[randi() % opts.size()] as Dictionary).duplicate()
+	if has_meta("mounted") and atk.name == "ride_down":
+		# the ride-down is a real gallop pass: the horse charges THROUGH Elias's line (not solid
+		# while it passes, see SliceLevel._solid) and runs out beyond him before wheeling
+		atk.lunge = 9.0
+		atk.active = 0.75
+		atk.reach = 2.6
+		atk.recover = 1.6
+	elif has_meta("mounted") and atk.name == "cut":
+		atk.lunge = 6.0
+		atk.active = 0.3
 	_last_moves.append(atk.name)
 	if _last_moves.size() > 4:
 		_last_moves.pop_front()

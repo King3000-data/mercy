@@ -152,11 +152,22 @@ func _physics_process(delta: float) -> void:
 			if st_t > 0.38:
 				_to_free()
 		"down":
-			# helper #6 knockdown (gate captain's ride-down blow): thrown flat on the Death01 fall
-			# (held at the floor frame), a beat on the ground, then the same clip reversed = get-up.
+			# helper #7: thrown flat on his back (Knockdown_Back = UAL Hit_Knockback), a beat on the
+			# ground, then a real get-up from the back (GetUp_Back = UAL LayToIdle), not Death01
+			# reversed. Falls back to the old Death01 hold only if the clips are missing.
 			vu = move_toward(vu, 0.0, 10.0 * delta)
 			iframes = maxf(iframes, 0.2)
-			if st_t < 0.75:
+			if visual.has_clip("GetUp_Back"):
+				if st_t < KD_FALL:
+					visual.hold("Knockdown_Back", clampf(st_t / KD_FALL, 0.0, 1.0), 0.06)
+				elif st_t < KD_FALL + KD_LIE:
+					visual.hold("Knockdown_Back", 1.0, 0.05)
+				elif st_t < KD_FALL + KD_LIE + KD_RISE:
+					visual.hold("GetUp_Back", (st_t - KD_FALL - KD_LIE) / KD_RISE, 0.08)
+				else:
+					iframes = 0.5
+					_to_free()
+			elif st_t < 0.75:
 				visual.hold("Death01", clampf(st_t / 0.75, 0.0, 1.0) * 0.97, 0.08)
 			elif st_t < 1.45:
 				visual.hold("Death01", 0.97, 0.05)
@@ -444,6 +455,10 @@ func take_hit(dmg: float, from_u: float, attacker: Node = null, unblockable := f
 
 ## helper #6: a heavy blow (gate captain's ride-down) throws Elias flat; he gets up on his own
 ## after a readable beat (state "down"). Never while dead or in a cutscene.
+const KD_FALL := 0.83   # Knockdown_Back clip length (thrown back, lands flat)
+const KD_LIE := 0.6     # a readable beat flat on his back
+const KD_RISE := 1.5    # GetUp_Back (rolls up through a sit to his feet)
+
 func knock_down(from_u: float) -> void:
 	if dead or state == "cutscene":
 		return

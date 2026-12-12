@@ -167,8 +167,9 @@ func _build_church() -> void:
 	(plaster as ShaderMaterial).set_shader_parameter("pigment", Color("a07c58"))
 	# floor, nave walls, west front, apse
 	_box(root, Vector3(LEN + 28.0, 0.4, 20.0), Vector3(LEN * 0.5, -0.2, 2.0), floor_m, true)   # v0.6: runs under both raked end walls and the apse
-	_box(root, Vector3(36.6, 10.0, 0.6), Vector3(17.2, 5.0, -4.3), plaster)                  # north wall, west corner -> chancel arch
-	_box(root, Vector3(37.3, 1.1, 0.7), Vector3(16.65, 0.55, -4.25), stone)          # stone dado
+	# (v0.6c-2: both start at the west front's corner; the old stubs poked 1-2 m out past it into the piazza view)
+	_box(root, Vector3(35.8, 10.0, 0.6), Vector3(17.6, 5.0, -4.3), plaster)                  # north wall, west corner -> chancel arch
+	_box(root, Vector3(35.6, 1.1, 0.7), Vector3(17.5, 0.55, -4.25), stone)          # stone dado
 	# v0.6 (Jared: "where are the front and back of the church?"): the real west front (raked stone
 	# wall, Romanesque portal, oak doors in a deep reveal) and the real east end (semicircular apse,
 	# half-dome, Madonna painted on the curved wall, solid voussoir chancel arch). See ChurchEnds.
@@ -368,6 +369,16 @@ func _build_church() -> void:
 	var corpus: Node3D = preload("res://scripts/world/crucifix.gd").corpus(cross, 1.15)
 	corpus.position = Vector3(0, 1.83, 0.0)  # hands on the crossbar
 	cross.add_child(corpus)
+	# the altar candles light the painted face from below and in front (it read as a black
+	# silhouette against the lit wall); warm, soft, no shadow, short range so the vigil stays dark
+	var cl := OmniLight3D.new()
+	cl.name = "CroceCandleLight"
+	cl.light_color = Color(1.0, 0.72, 0.45)
+	cl.light_energy = 1.1
+	cl.omni_range = 2.8
+	cl.omni_attenuation = 1.4
+	cl.position = Vector3(0, 0.6, 1.3)
+	cross.add_child(cl)
 	_dress_church(root, wood)
 	# lighting (v0.5 night vigil, Jared): dark church, warm candle and lamp pools, cool moonlight
 	# through the lancets, deep corners. Soft filtered shadows; no clipped whites.

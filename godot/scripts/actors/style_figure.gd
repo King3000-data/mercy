@@ -174,26 +174,43 @@ static func _shroud() -> ArrayMesh:
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var r := RandomNumberGenerator.new()
 	r.seed = 6661
-	var cols := 14
-	var rows := 8
+	# helper #7 (TOWN-V06 "flat dark-green wing plane at its back"): the old sheet flared 1.05 m
+	# out to the sides behind the hunched spine and read edge-on as one flat wing. Now a draped,
+	# volumetric mantle: it wraps the shoulders (not only the back), hangs close to the body with
+	# deep vertical folds, has a real thickness (outer + inner shell joined at the torn hem), and
+	# its tongues trail down and back like smoke, never out sideways.
+	var cols := 22
+	var rows := 9
 	var grid: Array = []
+	var inner: Array = []
+	var tongues: Array = []
+	for i in cols + 1:
+		tongues.append(0.85 + 0.5 * r.randf() if i % 2 == 0 else 0.5 + 0.3 * r.randf())
 	for i in cols + 1:
 		var s := float(i) / cols
-		var tongue := 0.75 + 0.6 * r.randf() if i % 2 == 0 else 0.45 + 0.3 * r.randf()
 		var col: Array = []
+		var icol: Array = []
 		for j in rows + 1:
 			var t := float(j) / rows
-			var a := lerpf(-1.55, 1.55, s)                  # behind the body only (a = 0 is the back)
-			var rad := lerpf(0.34, 1.05, t)                 # flares out like torn wings
-			var x := sin(a) * rad
-			var z := -cos(a) * rad * 0.6 - 0.1 - t * 0.25
-			var yy := 0.35 - t * (1.15 * tongue + 0.1) + absf(sin(a)) * (1.0 - t) * 0.35
+			var a := lerpf(-2.2, 2.2, s)                    # round the shoulders to the front edges
+			var fold := 0.035 * sin(s * TAU * 4.0) * t      # vertical folds deepen toward the hem
+			var rad := lerpf(0.2, 0.36, t) + fold            # hangs close; flares only slightly
+			var x := sin(a) * rad * 1.15
+			var z := -cos(a) * rad - t * 0.22                # trails behind (smoke drift)
+			var yy := 0.32 - t * (1.15 * tongues[i] + 0.1)
 			col.append(Vector3(x, yy, z))
+			icol.append(Vector3(x * 0.9, yy + 0.01, z * 0.9 + 0.02))
 		grid.append(col)
+		inner.append(icol)
 	for i in cols:
 		for j in rows:
-			var q := [grid[i][j], grid[i + 1][j], grid[i + 1][j + 1], grid[i][j + 1]]
-			for idx in [0, 1, 2, 0, 2, 3]:
-				st.add_vertex(q[idx])
+			for g in [grid, inner]:
+				var q := [g[i][j], g[i + 1][j], g[i + 1][j + 1], g[i][j + 1]]
+				for idx in [0, 1, 2, 0, 2, 3]:
+					st.add_vertex(q[idx])
+		# the torn hem joins the two shells (thickness at the edge, no razor-thin silhouette)
+		var h := [grid[i][rows], grid[i + 1][rows], inner[i + 1][rows], inner[i][rows]]
+		for idx in [0, 1, 2, 0, 2, 3]:
+			st.add_vertex(h[idx])
 	st.generate_normals()
 	return st.commit()

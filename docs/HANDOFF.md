@@ -6,6 +6,11 @@
 - Paint-over proof NOT done: ChatGPT image quota hit; resets Sat 12 Dec 16:09 CST. Run `mercy-workfiles/canon/paint_proof.sh`, then drift-check vs blockouts. `run_npr.sh` = rough NPR Blender prototype (not for approval).
 - Hold all mass generation / Meshy / new level geometry until Jared approves the canon.
 
+## 12 Dec 2026 ~03:30: dialogue speakers without portraits (silhouette bug)
+- The black silhouette showed for ugolino, shepherd, vieri and cecco: they had no `assets/portraits/<who>/`. narrator ("Five years later.") now shows an empty slot.
+- Code done: `dialogue_box.gd` has `NO_PORTRAIT` + `PORTRAIT_ALIAS` (riders→rider, shepherds→shepherd, masked/gate captain→captain, …) and warns on the silhouette fallback. The new `tests/test_dialogue_portraits.gd` is RED until the busts exist; it scans every `data/dialogue/*/*.json` speaker.
+- Busts NOT generated (image quota). Everything is ready in `mercy-workfiles/portraits_speakers/` (README.md). After 16:09 and after paint_proof finishes: `bash run_all.sh` → review → eyes.json → `speakers_build.py set all` → `install.sh` → import + tests + capture. Captain/rider stay helmed (no face, Ruffo reveal later).
+
 ## 11 Dec 2026 update (supersedes the Elias sections below)
 - **v0.5 demo shipped**: GitHub release `v0.5` (zip `MERCY-windows-v0.5.zip`), built from this commit. Previous stale v0.5 build kept locally as `godot/builds/*v0.5-stale-2026-12-08*`.
 - **In-game Elias is now the Meshy model** (Pro plan, image-to-3D t2.5, smart topology ~15k tris) bound to the unchanged 81-bone `Elias` rig, repainted to the MERCY palette, 1.763 m / 5'9". Old cloak (`elias_bc_cape`, woad, hood) kept because the Meshy cloak tore in motion; hair back reweighted onto `hair_back_*` spring chain. Old procedural Elias archived in `godot/blender/_archive/elias_bc_pre_meshy_2026-12-11/` (.gdignore). Bind work: `godot/blender/meshy/` (.gdignore).

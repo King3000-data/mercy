@@ -186,8 +186,43 @@ func paint_check() -> void:
 	for nm in ["church_candlestick_n", "church_candlestick_s", "church_altar", "AltarCross", "Dossal", "church_pricket_w"]:
 		var nd := level.find_child(nm, true, false) as Node3D
 		print("CHURCHTEST node %s %s" % [nm, (str(nd.global_position) + " vis=" + str(nd.is_visible_in_tree()) + " scale=" + str(nd.global_transform.basis.get_scale())) if nd else "MISSING"])
+	if level.args.has("closeups"):
+		await _closeups()
 	print("CHURCHTEST paintcheck done")
 	get_tree().quit()
+
+
+## v0.6c review shots (`closeups`): the croce + titulus, the closed west portal, the doors swung
+## open on the piazza, and Fra Ugolino's tonsure. Uses the drama's cinematic camera.
+func _closeups() -> void:
+	var d: ChurchDrama = level.drama
+	var plan := [["cross", 25.2, 1.6, 2.6], ["cross_wide", 25.0, 0.9, 0.8], ["doors_closed", 2.2, 0.6, 1.2]]
+	for p in plan:
+		d.cam_to(p[1], p[2], p[3], true)
+		await _wait(1.8)
+		await shot("cu_" + p[0])
+	# open the doors as P6 leaves them, the outer GLB leaves gone, the bar against the wall
+	for lf in d._door_leaves():
+		lf.rotation.y = (1.0 if lf.name == "LeafS" else -1.0) * 1.68
+	var bar := level.env.find_child("DoorBar", true, false) as Node3D
+	if bar:
+		bar.transform = Transform3D(Basis(Vector3.FORWARD, -1.2), Vector3(2.45, 1.2, 0.4))
+	preload("res://scripts/level/church_ends.gd").portal_broken(level.env)
+	if d.outside_glow:
+		d.outside_glow.light_energy = 1.4   # as P6 leaves it after the break
+	for p in [["doors_open", 2.2, 0.6, 1.2], ["doors_open_close", 1.4, 1.0, 2.4], ["doors_open_wide", 3.5, 0.6, 0.0]]:
+		d.cam_to(p[1], p[2], p[3], true)
+		await _wait(1.8)
+		await shot("cu_" + p[0])
+	# Ugolino's tonsure, standing in the nave
+	var ug: StageActor = d._spawn("res://assets/characters/anselm/anselm.glb", "ugolino", 6.0, 0.7, Color(0.38, 0.38, 0.36, 0.5))
+	d._tonsure(ug)
+	ug.visible = true
+	ug.face(-1.0, 0.1)
+	d.cam_to(6.0, 1.7, 4.5, true)
+	await _wait(2.0)
+	await shot("cu_ugolino")
+	print("CHURCHTEST closeups done")
 
 
 var _shot_n := 0

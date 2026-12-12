@@ -202,6 +202,8 @@ static func _library_from(src_path: String, root: Node, skel: Skeleton3D, names:
 					var d_low := minf(dg[d_ank[0]].origin.y, dg[d_ank[1]].origin.y)
 					pelvis_want.y += d_rest + (s_low - s_rest) * ratio - d_low
 				da.position_track_insert_key(pos_t, time, pelvis_pg.affine_inverse() * pelvis_want)
+		if an in ["Ride_Idle", "Carried_Over"]:
+			da.loop_mode = Animation.LOOP_LINEAR   # helper #7: authored loops (glTF carries no loop flag)
 		lib.add_animation(an, da)
 	_cache[key] = lib
 	# The off-tree source instance is only needed while baking. It is not SceneTree-owned;

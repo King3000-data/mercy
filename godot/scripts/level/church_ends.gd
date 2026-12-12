@@ -172,8 +172,16 @@ static func west_front(L: Node, root: Node3D, stone: Material, stone_dk: Materia
 	# two oak leaves of vertical planks on their own hinge pivots (LeafN/LeafS: church_drama swings
 	# them open into the nave when the Count's men break the bar): ledges, iron strap hinges with
 	# split ends, studs, a ring pull on a round escutcheon
-	var oak: Material = StyleWorld.material("oak_door")
-	var oak_dk: Material = L._m(Color(0.25, 0.155, 0.085))
+	# v0.6c-2: plain StandardMaterial oak in three close tones (the painted-world "oak" read pale grey
+	# and the near-black alternate planks made the leaves look like a cage); planks butt together
+	var oak_tones: Array[Material] = []
+	for c in [Color(0.42, 0.28, 0.16), Color(0.37, 0.245, 0.14), Color(0.45, 0.31, 0.18)]:
+		var om := StandardMaterial3D.new()
+		om.albedo_color = c
+		om.roughness = 0.88
+		oak_tones.append(om)
+	var oak: Material = oak_tones[0]
+	var oak_dk: Material = L._m(Color(0.3, 0.19, 0.11))
 	var studm: Material = L._m(Color(0.16, 0.16, 0.17), 0.5)
 	for side in [-1.0, 1.0]:
 		var hinge := Node3D.new()
@@ -185,29 +193,35 @@ static func west_front(L: Node, root: Node3D, stone: Material, stone_dk: Materia
 		var n := 5
 		for k in n:
 			var pz: float = cx - w * 0.5 + w * (k + 0.5) / n
-			L._box(hinge, Vector3(w / n - 0.01, door_h - 0.02, 0.07), Vector3(pz, door_h * 0.5, 0.0), oak if k % 2 == 0 else oak_dk)
-		L._box(hinge, Vector3(w, door_h - 0.02, 0.04), Vector3(cx, door_h * 0.5, -0.05), oak_dk)   # backing boards (no gaps)
+			L._box(hinge, Vector3(w / n - 0.004, door_h - 0.02, 0.07 + 0.006 * (k % 2)), Vector3(pz, door_h * 0.5, 0.0), oak_tones[(k * 2 + int(side > 0.0)) % 3])
+		for k in n:   # the street face: the same planks (a flat board read as a slab when the leaf swings round)
+			var pz2: float = cx - w * 0.5 + w * (k + 0.5) / n
+			L._box(hinge, Vector3(w / n - 0.004, door_h - 0.02, 0.04 + 0.006 * ((k + 1) % 2)), Vector3(pz2, door_h * 0.5, -0.05), oak_tones[(k + 2) % 3])
+		for hy in [0.5, door_h - 0.5]:   # the same strap hinges show on the street face
+			L._box(hinge, Vector3(w * 0.88, 0.07, 0.02), Vector3(cx + side * w * 0.06, hy, -0.08), iron)
+		for ly in [0.35, door_h * 0.5, door_h - 0.35]:   # ledges (battens) across the inner face
+			L._box(hinge, Vector3(w - 0.06, 0.14, 0.035), Vector3(cx, ly, 0.05), oak_dk)
 		for hy in [0.5, door_h - 0.5]:
-			L._box(hinge, Vector3(w * 0.88, 0.05, 0.02), Vector3(cx + side * w * 0.06, hy, 0.045), iron)   # strap hinge
-			L._box(hinge, Vector3(0.12, 0.13, 0.02), Vector3(side * -0.04, hy, 0.045), iron)                 # hinge knuckle plate
+			L._box(hinge, Vector3(w * 0.88, 0.07, 0.02), Vector3(cx + side * w * 0.06, hy + 0.2, 0.075), iron)   # strap hinge
+			L._box(hinge, Vector3(0.12, 0.15, 0.02), Vector3(side * -0.04, hy + 0.2, 0.075), iron)                 # hinge knuckle plate
 			for sy in [-1.0, 1.0]:                                                                         # split (scrolled) end
-				var sp: MeshInstance3D = L._box(hinge, Vector3(0.16, 0.035, 0.02), Vector3(-side * (w * 0.88) + side * 0.02, hy + sy * 0.04, 0.045), iron)
+				var sp: MeshInstance3D = L._box(hinge, Vector3(0.16, 0.04, 0.02), Vector3(-side * (w * 0.88) + side * 0.02, hy + 0.2 + sy * 0.045, 0.075), iron)
 				sp.rotation.z = sy * side * 0.5
 			for k in 5:
-				L._cyl(hinge, 0.016, 0.02, Vector3(-side * (0.1 + k * w * 0.18), hy, 0.06), studm).rotation.x = PI * 0.5
-		for r in 4:   # rows of studs where the planks are nailed to the ledges behind
+				L._cyl(hinge, 0.016, 0.02, Vector3(-side * (0.1 + k * w * 0.18), hy + 0.2, 0.09), studm).rotation.x = PI * 0.5
+		for r in 3:   # nail heads where the planks are clenched through the ledges
 			for k in n:
-				L._cyl(hinge, 0.013, 0.018, Vector3(cx - w * 0.5 + w * (k + 0.5) / n, 0.95 + r * 0.32, 0.045), studm).rotation.x = PI * 0.5
-		var esc: MeshInstance3D = L._cyl(hinge, 0.07, 0.012, Vector3(-side * (w - 0.16), 1.15, 0.045), iron)
+				L._cyl(hinge, 0.013, 0.018, Vector3(cx - w * 0.5 + w * (k + 0.5) / n, [0.35, door_h * 0.5, door_h - 0.35][r], 0.07), studm).rotation.x = PI * 0.5
+		var esc: MeshInstance3D = L._cyl(hinge, 0.07, 0.012, Vector3(-side * (w - 0.16), 1.15, 0.075), iron)
 		esc.rotation.x = PI * 0.5
-		var ring := MeshInstance3D.new()
+		var pull := MeshInstance3D.new()
 		var tm := TorusMesh.new()
 		tm.inner_radius = 0.05
 		tm.outer_radius = 0.068
-		ring.mesh = tm
-		ring.material_override = iron
-		ring.position = Vector3(-side * (w - 0.16), 1.06, 0.07)
-		hinge.add_child(ring)
+		pull.mesh = tm
+		pull.material_override = iron
+		pull.position = Vector3(-side * (w - 0.16), 1.06, 0.07)
+		hinge.add_child(pull)
 	# the drop bar across both leaves in its iron keepers (P6: it splits and is flung against the wall)
 	var bar: MeshInstance3D = L._box(d, Vector3(2.0 * half_w + 0.5, 0.14, 0.1), Vector3(0, 1.3, 0.12), oak_dk)
 	bar.name = "DoorBar"
@@ -288,26 +302,27 @@ static func _piazza(L: Node, wf: Node3D, t: float) -> void:
 	var roof: Material = StyleWorld.material("roof_coppi")
 	var wood: Material = StyleWorld.material("wood_shutter")
 	var stone: Material = StyleWorld.material("travertine_dressed")
-	L._box(pz, Vector3(16.0, 0.2, 24.0), Vector3(-t - 8.0, -0.1, PORTAL_AT), cob, true)       # the paved square
+	L._box(pz, Vector3(16.0, 0.2, 24.0), Vector3(-t - 8.0, -0.094, PORTAL_AT), cob, true)     # the paved square (6 mm proud of the church floor slab under it: no z-fight)
 	L._box(pz, Vector3(1.4, 0.16, 3.2), Vector3(-t - 0.7, 0.08, PORTAL_AT), stone, true)      # the church step
 	# house fronts across the square, with a lane between them
-	var fronts := [[-6.0, 4.2, 7.2, plas], [-0.6, 4.6, 8.4, plas2], [5.2, 4.4, 6.6, plas], [-10.8, 4.8, 7.8, plas2]]
+	# (v0.6c-2: two storeys, set back 13 m, so the night sky and the moon show over the roofs through the door)
+	var fronts := [[-6.0, 4.2, 5.2, plas], [-0.6, 4.6, 5.8, plas2], [5.2, 4.4, 4.9, plas], [-10.8, 4.8, 5.5, plas2]]
 	for h in fronts:
 		var hz: float = PORTAL_AT + h[0]
 		var hw: float = h[1]
 		var hh: float = h[2]
-		var hx: float = -t - 11.0
+		var hx: float = -t - 13.0
 		L._box(pz, Vector3(1.0, hh, hw), Vector3(hx, hh * 0.5, hz), h[3])
 		var eave: MeshInstance3D = L._box(pz, Vector3(1.9, 0.14, hw + 0.3), Vector3(hx + 0.2, hh + 0.35, hz), roof)
 		eave.rotation.z = -0.32
 		L._box(pz, Vector3(0.12, 2.1, 1.1), Vector3(hx + 0.52, 1.05, hz - hw * 0.22), wood)   # door
 		L._box(pz, Vector3(0.16, 0.18, 1.4), Vector3(hx + 0.55, 2.2, hz - hw * 0.22), stone)  # lintel
-		for wy in [3.6, 5.6]:
+		for wy in [3.4]:
 			if wy + 1.0 > hh:
 				continue
 			for wzk in [-0.18, 0.24]:
 				var wz: float = hz + wzk * hw
-				var lit: bool = absf(hz - PORTAL_AT + 6.0) < 1.0 and wy < 4.0 and wzk > 0.0
+				var lit: bool = absf(hz - PORTAL_AT + 6.0) < 1.0 and wzk > 0.0
 				L._box(pz, Vector3(0.1, 1.0, 0.6), Vector3(hx + 0.5, wy, wz), L._m(Color(0.95, 0.62, 0.3), 1.0, Color(1.0, 0.55, 0.22), 0.6) if lit else L._m(Color(0.05, 0.045, 0.05)))
 				for s in [-1.0, 1.0]:   # shutters folded back
 					L._box(pz, Vector3(0.06, 1.0, 0.3), Vector3(hx + 0.56, wy, wz + s * 0.46), wood)
@@ -324,11 +339,11 @@ static func _piazza(L: Node, wf: Node3D, t: float) -> void:
 	var sky := StandardMaterial3D.new()
 	sky.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	sky.albedo_color = Color(0.05, 0.07, 0.15)
-	L._box(pz, Vector3(0.1, 20.0, 40.0), Vector3(-t - 14.0, 10.0, PORTAL_AT), sky).name = "NightSky"
+	L._box(pz, Vector3(0.1, 20.0, 40.0), Vector3(-t - 16.0, 10.0, PORTAL_AT), sky).name = "NightSky"
 	var moonm := StandardMaterial3D.new()
 	moonm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	moonm.albedo_color = Color(0.85, 0.88, 0.95)
-	var mn: MeshInstance3D = L._cyl(pz, 0.55, 0.05, Vector3(-t - 13.9, 9.6, PORTAL_AT + 1.4), moonm)
+	var mn: MeshInstance3D = L._cyl(pz, 0.55, 0.05, Vector3(-t - 15.9, 7.4, PORTAL_AT - 1.2), moonm)
 	mn.rotation.z = PI * 0.5
 	var starm := StandardMaterial3D.new()
 	starm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -336,7 +351,7 @@ static func _piazza(L: Node, wf: Node3D, t: float) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 1295
 	for k in 40:
-		L._box(pz, Vector3(0.05, 0.05, 0.05), Vector3(-t - 13.9, rng.randf_range(8.0, 19.0), PORTAL_AT + rng.randf_range(-18.0, 18.0)), starm)
+		L._box(pz, Vector3(0.05, 0.05, 0.05), Vector3(-t - 15.9, rng.randf_range(6.2, 19.0), PORTAL_AT + rng.randf_range(-18.0, 18.0)), starm)
 	# moonlight over the square (cool, from high behind the church), and a warm spill from the lit window
 	var ml := SpotLight3D.new()
 	ml.name = "PiazzaMoon"
@@ -350,10 +365,10 @@ static func _piazza(L: Node, wf: Node3D, t: float) -> void:
 	pz.add_child(ml)
 	var wlit := OmniLight3D.new()
 	wlit.light_color = Color(1.0, 0.6, 0.3)
-	wlit.light_energy = 0.8
+	wlit.light_energy = 0.35
 	wlit.omni_range = 4.0
 	wlit.shadow_enabled = false
-	wlit.position = Vector3(-t - 9.8, 3.2, PORTAL_AT - 6.0 + 1.0)
+	wlit.position = Vector3(-t - 11.8, 3.2, PORTAL_AT - 6.0 + 1.0)
 	pz.add_child(wlit)
 
 

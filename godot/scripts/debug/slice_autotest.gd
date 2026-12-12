@@ -537,7 +537,20 @@ func _captain_shots() -> void:
 	await _wait(3.0)
 	await shot("11b_captain_fight")
 	var seen := 0
+	var pass_shot := false
+	var kd_shot := false
 	while is_instance_valid(gc) and not gc.done and w < 260.0:
+		# helper #7: a mounted gallop pass mid-charge, and Elias thrown flat / getting up
+		if not pass_shot and is_instance_valid(gc.boss) and gc.boss.has_meta("mounted") and gc.boss.state == "attack" and gc.boss.atk.get("name", "") == "ride_down":
+			pass_shot = true
+			await _wait(0.2)
+			await shot("11b2_gallop_pass")
+		if not kd_shot and _p().state == "down":
+			kd_shot = true
+			await _wait(1.0)
+			await shot("11b3_elias_down")
+			await _wait(0.9)
+			await shot("11b4_elias_getup")
 		if gc.knockdowns > seen:
 			seen = gc.knockdowns
 			await _wait(1.0)
@@ -547,5 +560,12 @@ func _captain_shots() -> void:
 		await get_tree().process_frame
 		w += get_process_delta_time()
 	if is_instance_valid(gc) and gc.done:
+		var g := 0.0
+		while is_instance_valid(gc) and (gc.grey == null or not gc.grey.arrived()) and g < 10.0:
+			await get_tree().process_frame
+			g += get_process_delta_time()
+		await shot("11e0_grey_mira_gate")
+		await _wait(0.8)
+		await shot("11e1_grey_wheels")
 		await _wait(2.4)
 		await shot("11e_captain_final")

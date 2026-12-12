@@ -142,7 +142,7 @@ func _spawn(path: String, who: String, u: float, lat: float, tint := Color(0, 0,
 ## coif, surcoat; "captain" = the Count's riders in blackened mail and the closed great helm).
 func _spawn_human(kind: String, who: String, u: float, lat: float, tint := Color(0, 0, 0, 0)) -> StageActor:
 	var a := _spawn("res://assets/characters/elias/elias_modular.glb", who, u, lat, tint)
-	preload("res://scripts/actors/style_cast.gd").dress(a.model, kind)
+	preload("res://scripts/actors/style_cast.gd").dress(a.model, kind, hash(who))   # per-figure dye (villagers)
 	return a
 
 
@@ -1056,9 +1056,76 @@ func _mira_taken(rider: StageActor) -> void:
 
 # ================================================================== P9 Ugolino
 
+## Jared (12 Dec 2026, bible canon): Fra Ugolino wears a monastic TONSURE - a shaved round crown
+## with a ring of short dark-brown hair threaded with grey - and keeps a full beard. Built on the
+## head socket of his stage model in the same rest space as StyleCast's hats (+Z = face).
+func _tonsure(a: StageActor) -> void:
+	var head := a.model._socket("head", "Head")
+	if head == null:
+		return
+	var rest := Node3D.new()
+	rest.name = "Tonsure"
+	head.add_child(rest)
+	rest.basis = a.model.skel.get_bone_global_rest(head.bone_idx).basis.orthonormalized().inverse()
+	rest.position = Vector3(0, 0.16, 0)
+	rest.scale = Vector3.ONE * 0.78
+	var over := StandardMaterial3D.new()   # the same grey wash the drama lays over his figure
+	over.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	over.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	over.albedo_color = Color(0.38, 0.38, 0.36, 0.35)
+	var mk := func(c: Color, rough: float) -> StandardMaterial3D:
+		var m := StandardMaterial3D.new()
+		m.albedo_color = c
+		m.roughness = rough
+		m.diffuse_mode = BaseMaterial3D.DIFFUSE_TOON
+		m.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
+		return m
+	var skin: StandardMaterial3D = mk.call(Color(0.74, 0.56, 0.44), 0.7)
+	var hair: StandardMaterial3D = mk.call(Color(0.27, 0.21, 0.16), 1.0)   # dark brown, greying
+	var grey: StandardMaterial3D = mk.call(Color(0.46, 0.43, 0.4), 1.0)
+	# the shaved crown: a skin cap over the top of the skull
+	var cap := MeshInstance3D.new()
+	cap.name = "TonsureCrown"
+	var cm := SphereMesh.new()
+	cm.radius = 0.15
+	cm.height = 0.15
+	cm.is_hemisphere = true
+	cap.mesh = cm
+	cap.material_override = skin
+	cap.position = Vector3(0, 0.045, -0.012)
+	cap.scale = Vector3(1.0, 1.05, 1.12)
+	rest.add_child(cap)
+	# the ring (corona) of short hair hugging the skull below the shaved crown (thin: a thick torus
+	# read as the brim of an iron hat), grey threads in it
+	for k in 2:
+		var ring := MeshInstance3D.new()
+		ring.name = "TonsureRing%d" % k
+		var tm := TorusMesh.new()
+		tm.inner_radius = 0.136 if k == 0 else 0.14
+		tm.outer_radius = 0.16 if k == 0 else 0.156
+		tm.rings = 24
+		ring.mesh = tm
+		ring.material_override = hair if k == 0 else grey
+		ring.position = Vector3(0, 0.0 + 0.02 * k, -0.012)
+		ring.scale = Vector3(1.0, 1.6 if k == 0 else 0.6, 1.12)
+		rest.add_child(ring)
+	# the full beard: jaw, chin and moustache in one rounded mass
+	var beard := MeshInstance3D.new()
+	beard.name = "UgolinoBeard"
+	var bm := SphereMesh.new()
+	bm.radius = 0.1
+	bm.height = 0.2
+	beard.mesh = bm
+	beard.material_override = hair
+	beard.position = Vector3(0, -0.2, 0.075)
+	beard.scale = Vector3(1.12, 1.0, 0.72)
+	rest.add_child(beard)
+	for mi: MeshInstance3D in [cap, beard]:
+		mi.material_overlay = over
 func _curse() -> void:
 	stage = "p9"
 	ugolino = _spawn("res://assets/characters/anselm/anselm.glb", "ugolino", StageActor.PORTAL_OUT.x, StageActor.PORTAL_OUT.y, Color(0.38, 0.38, 0.36, 0.5))
+	_tonsure(ugolino)
 	ugolino.visible = false
 	await ugolino.enter_west(0.4, -1.8, 0.7)
 	await ugolino.walk_to(anselm.u + 0.9, 0.7, false, -1.4)

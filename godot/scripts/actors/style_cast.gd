@@ -1,6 +1,6 @@
 extends RefCounted
 ## Period kit on the existing CC0 human base; no UAL mannequin geometry.
-static func dress(visual: CharacterModel, kind: String) -> void:
+static func dress(visual: CharacterModel, kind: String, variant := 0) -> void:
 	var look := EliasLook.new()
 	look.character = visual.model
 	look.armour = EliasLook.Armour.MAIL if kind in ["corrado", "captain"] else EliasLook.Armour.GAMBESON
@@ -24,6 +24,18 @@ static func dress(visual: CharacterModel, kind: String) -> void:
 		"spearman": {"surcoat": Color("8a3a2c"), "gambeson": Color("8c7556"), "boots": Color("4a3226")},
 		"crossbow": {"surcoat": Color("6e6248"), "gambeson": Color("7e6a4e"), "boots": Color("4a3226")},
 	}
+	# church v0.6c: villagers no longer share one pale grey kit. Per-figure undyed/woad/madder/weld/
+	# russet cloth (common village dyes c.1300), picked by `variant` (stable per figure name).
+	if kind == "villager":
+		var pal := [
+			{"surcoat": Color("a8643e"), "gambeson": Color("b09a78"), "coif": Color("d8ccb0"), "boots": Color("6a4a36")},   # russet
+			{"surcoat": Color("6e809e"), "gambeson": Color("a89878"), "coif": Color("d0c8b4"), "boots": Color("5a4434")},   # woad blue
+			{"surcoat": Color("7e8656"), "gambeson": Color("9a8a6a"), "coif": Color("c8bc9c"), "boots": Color("5e4836")},   # weld + woad green
+			{"surcoat": Color("9a7a58"), "gambeson": Color("8c7a62"), "coif": Color("e0d4bc"), "boots": Color("4e3a2c")},   # undyed brown wool
+			{"surcoat": Color("9e4c3c"), "gambeson": Color("b0a080"), "coif": Color("d4c8ac"), "boots": Color("5a4030")},   # madder red
+			{"surcoat": Color("b08c4c"), "gambeson": Color("8a7a64"), "coif": Color("cfc3a6"), "boots": Color("624634")},   # weld ochre
+		]
+		dyes["villager"] = pal[absi(variant) % pal.size()]
 	if dyes.has(kind):
 		for n in look._meshes:
 			var mi2 = look._meshes[n]
@@ -76,12 +88,25 @@ static func dress(visual: CharacterModel, kind: String) -> void:
 			_helm_mesh = great_helm()
 		helm.mesh = _helm_mesh
 		var hm := preload("res://scripts/world/style_world.gd").material("iron")
-		hm.set_shader_parameter("pigment", Color("2c2f36"))
+		# helper #7 (Jared: "reads as a hood"): a near-black drum lost its edges at night and merged
+		# with the dark coif; it is now grey blackened iron with bright riveted reinforcing bands
+		# (brow band above the sight, a band below it, the rolled lower rim) so the flat top, the
+		# hard drum edge and the slit read as forged metal at gameplay size.
+		hm.set_shader_parameter("pigment", Color("5a5f6a"))
 		helm.material_override = hm
 		# covers crown to chin (rest sits at the brow, 0.78-scaled): drop and stretch the drum
 		helm.position.y = -0.25
 		helm.scale = Vector3(1.08, 1.3, 1.08)
 		rest.add_child(helm)
+		var bands := MeshInstance3D.new()
+		bands.name = "HelmBands"
+		bands.mesh = _helm_bands()
+		var bm := preload("res://scripts/world/style_world.gd").material("iron")
+		bm.set_shader_parameter("pigment", Color("8e939c"))
+		bands.material_override = bm
+		bands.position.y = -0.25
+		bands.scale = Vector3(1.08, 1.3, 1.08)
+		rest.add_child(bands)
 		var slit := MeshInstance3D.new()
 		slit.name = "HelmSlit"
 		slit.mesh = _helm_slit()
@@ -93,6 +118,8 @@ static func dress(visual: CharacterModel, kind: String) -> void:
 		slit.scale = Vector3(1.08, 1.3, 1.08)
 		rest.add_child(slit)
 	else:
+		if kind == "villager":
+			return   # v0.6c: shepherds and townsmen go bare-headed in a linen coif (no iron hat), own dye kept
 		# v0.2c cappello di ferro: lathed, slightly pointed rounded crown with a raised comb ridge,
 		# a riveted brow band, and a BROAD brim sloping down and out at ~18 deg (not a pith helmet:
 		# crown and brim meet at a hard angle, brim is flat-sectioned and wider than the shoulders' half).
@@ -158,6 +185,42 @@ static func _helm_slit() -> ArrayMesh:
 	arc.call(c - 0.07, c + 0.07, 0.05, 0.165)     # vertical strip down the face
 	st.generate_normals()
 	return st.commit()
+
+## helper #7: raised reinforcing bands of the great helm (closed rings proud of the drum, with a
+## square section so they catch light): brow band above the sight, a band under it, the lower rim,
+## and the vertical front strap (cross-shaped face of a c.1290 helm) with rivet bumps.
+static func _helm_bands() -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var ring := func(a0: float, a1: float, y0: float, y1: float, r0: float, r1: float) -> void:
+		var n := maxi(2, int((a1 - a0) / TAU * 40.0))
+		for k in n:
+			var b0 := lerpf(a0, a1, float(k) / n)
+			var b1 := lerpf(a0, a1, float(k + 1) / n)
+			var pt := func(b: float, y: float, r: float) -> Vector3:
+				return Vector3(cos(b) * r * 0.97, y, sin(b) * r * 1.06)
+			var o0: Vector3 = pt.call(b0, y0, r1)
+			var o1: Vector3 = pt.call(b1, y0, r1)
+			var o2: Vector3 = pt.call(b1, y1, r1)
+			var o3: Vector3 = pt.call(b0, y1, r1)
+			var t0: Vector3 = pt.call(b0, y1, r0)
+			var t1: Vector3 = pt.call(b1, y1, r0)
+			var u0: Vector3 = pt.call(b0, y0, r0)
+			var u1: Vector3 = pt.call(b1, y0, r0)
+			for q in [[o0, o1, o2, o3], [o3, o2, t1, t0], [u1, u0, o0, o1]]:
+				for idx in [0, 2, 1, 0, 3, 2, 0, 1, 2, 0, 2, 3]:
+					st.add_vertex(q[idx])
+	var c := PI * 0.5
+	ring.call(0.0, TAU, 0.186, 0.204, 0.146, 0.162)       # brow band (above the sight slit)
+	ring.call(0.0, TAU, 0.143, 0.161, 0.148, 0.163)       # band below the slit
+	ring.call(0.0, TAU, 0.0, 0.022, 0.152, 0.168)         # rolled lower rim
+	ring.call(c - 0.1, c + 0.1, 0.204, 0.25, 0.145, 0.161)    # strap up to the crown (the dark breath strip below stays open)
+	for k in 9:   # rivet heads along the brow band
+		var b := c - 1.3 + 2.6 * k / 8.0
+		ring.call(b - 0.035, b + 0.035, 0.189, 0.201, 0.16, 0.172)
+	st.generate_normals()
+	return st.commit()
+
 
 static func _horn(side: float) -> ArrayMesh:
 	var st:=SurfaceTool.new();st.begin(Mesh.PRIMITIVE_TRIANGLES)
