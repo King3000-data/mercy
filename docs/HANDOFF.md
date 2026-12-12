@@ -71,10 +71,29 @@ No purchases/credits/trials ever. No posting on X. Don't touch "Data Workbench".
 - `requiem` and `fields` are not church cues.
 
 ### Not run
-- `test_church_prologue` and `runner.tscn` have NOT been re-run after these changes.
+- (superseded by the v0.6b section below)
 
 ### Open
-- `p12_cecco` body readability.
-- `p6_riders` framing.
-- `p3_ave` box overlap.
-- Frame-step of the bead scatter and truss fall.
+- (see v0.6b below)
+
+## Church helper v0.6b, 12 Dec 2026 ~03:00 (see docs/CHURCH-V06-STATUS.md, "v0.6b" table)
+- Ends fixed per the coordinator's set5 review:
+  - Elias 3/4-front at idle (`actor.gd` `rw *= 0.5`).
+  - Sanctuary as one unit in the chancel-arch mouth (`ChurchEnds.altar_xform()` drives the altar, dossal 1.95 m, candlesticks and prickets; two-step footpace).
+  - Madonna fresco moved into the conch.
+  - Stray slab-joint strip removed.
+  - Sacristy door with a swinging leaf in the right pier; Anselm now walks through it.
+- `ALTAR_U` is 37.4 and `PRAY_U` is 32.6. LEN is still 36.
+- Best after shots: `mercy-workfiles/caps/church_v06/set9/church_paint_u00.0.png` (west) and `set9/church_paint_u35.0.png` (east). Before shots are in `before/`.
+- Drama:
+  - p3_ave and p6_riders framing fixed (full10/full11).
+  - Crowd was HEADLESS: the UAL peasant/ranger GLBs have no head or hands. Now `_spawn_human` uses `elias_modular.glb` + `StyleCast.dress` ("villager"; riders "captain" with great helm).
+  - Cecco re-staged with a floor candle; the truss is pinned on his shins by `_pin_truss_on`.
+  - Bead arcs are ballistic; the truss gets an impact kick and a camera swing.
+  - Autotest arg `seq` frame-steps the beads and truss.
+- Tests: `test_church_prologue` PASS (1 test, 0 failed, 1374 asserts). For the full runner, see the status doc.
+- Open:
+  - Villagers have no StyleCast dye entry, so they look uniform in pale grey with kettle hats. Add a "villager" dye in `style_cast.gd` (not church-owned).
+  - Cecco's dialogue portrait is a blank silhouette.
+  - The bead scatter happens off-camera during gameplay, so frame-steps can't show it.
+  - Truss frame-step inconclusive (see status).

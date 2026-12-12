@@ -1325,17 +1325,20 @@ func _pin_truss_on(a: StageActor) -> void:
 	if truss == null or a == null:
 		return
 	var sk := a.find_children("*", "Skeleton3D", true, false)
-	if sk.is_empty():
-		return
-	var s := sk[0] as Skeleton3D
+	var s: Skeleton3D = null if sk.is_empty() else sk[0] as Skeleton3D
 	var pts: Array[Vector3] = []
-	for b in ["calf_l", "foot_l", "calf_r", "foot_r"]:
-		var i := s.find_bone(b)
-		if i >= 0:
-			pts.append(s.global_transform * s.get_bone_global_pose(i).origin)
-	if pts.size() < 4:
-		return
-	var shin := (pts[0] + pts[1] + pts[2] + pts[3]) * 0.25
+	if s:
+		for b in ["calf_l", "foot_l", "calf_r", "foot_r"]:
+			var i := s.find_bone(b)
+			if i < 0:
+				i = s.find_bone({"calf_l": "LeftLowerLeg", "foot_l": "LeftFoot", "calf_r": "RightLowerLeg", "foot_r": "RightFoot"}[b])
+			if i >= 0:
+				pts.append(s.global_transform * s.get_bone_global_pose(i).origin)
+	# fallback: Death01 falls back off the root, so the feet stay near it
+	var shin: Vector3 = a.global_position + Vector3(0.25, 0.1, 0.0)
+	if pts.size() == 4:
+		shin = (pts[0] + pts[1] + pts[2] + pts[3]) * 0.25
+	print("CHURCH pin_truss bones=%d shin=%s root=%s" % [pts.size(), shin, a.global_position])
 	var yaw := -0.5
 	var dir := Vector3(cos(yaw), 0.0, -sin(yaw))   # local +x of Basis(UP, yaw)
 	var at := 0.9                                  # the shin point sits 0.9 m east of the beam centre
