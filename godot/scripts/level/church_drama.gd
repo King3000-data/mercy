@@ -1433,7 +1433,7 @@ func _pin_truss_on(a: StageActor) -> void:
 	var top := maxf(shin.y + 0.06 + half_h, rest + 0.05)
 	var tilt := atan2(top - rest, at + 1.9)        # west end (local x -1.9) on the floor
 	var c := shin - dir * at
-	c.z += 0.17   # v0.6c: just on the camera side of his shins, so the beam visibly lies ACROSS them (it read as behind)
+	c.z += 0.17   # v0.6c: nudged to the camera side of his shins (full13: STILL reads behind him, open item)
 	c.y = rest + sin(tilt) * 1.9
 	truss.transform = Transform3D(Basis(Vector3.UP, yaw) * Basis(Vector3.BACK, tilt), c)
 	_pin_z = truss.rotation.z

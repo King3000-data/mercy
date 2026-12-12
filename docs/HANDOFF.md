@@ -1,5 +1,11 @@
 # MERCY — session handoff (updated 2026-12-12, Sat 01:15 CST)
 
+## 12 Dec 2026 ~04:40: church repair (v0.6c, see docs/CHURCH-V06-STATUS.md "v0.6c")
+- The church builds and plays again: `church_ends.gd` parse errors fixed; `test_church_prologue` PASS; `full13` whole prologue 50 beats, 0 script errors.
+- Done: Romanesque portal with oak plank leaves on both faces + strap hinges; doors swing on hinges, the bar is flung; piazza view cleaned (no wall stub, cooler, no z-fight); INRI unlit; painted croce on one chain, candle-lit; villagers dyed per figure (`StyleCast.dress(..., variant)`); Fra Ugolino tonsure + beard (`church_drama._tonsure`, character bible updated).
+- OPEN: Cecco still reads behind the beam (p12); beads too small to see; truss falls as a black silhouette; no sky through the door from the gameplay camera; croce apron needs a real PD Commons texture.
+- Captures: `mercy-workfiles/caps/church_v06/c7_a4/church_cu_*.png`, `full13/`.
+
 ## 12 Dec 2026: canonical town + church (Phase 1, awaiting Jared's approval)
 - The 61 level sheets in `docs/design/level-sheets/` are **SUPERSEDED** (inconsistent; banner in their MANIFEST.md/index.html; `_tools/STOP` set). The one canon is `docs/design/canon/`: `CANON.md` (spec, numbered buildings, house types, palette, calm/fire lighting, route mapping), `canon_town_1295.json`, `index.html` (review page), `town_plan_labelled.png`, `blockout/` (23 views).
 - Generators (no git): `mercy-workfiles/canon/` — `canon_data.py` → JSON; `run_blender.sh` (build_town.py, HEAVY.lock) → .blend + renders; `plan_labels.py`; `make_canon_md.py` (CANON.md is generated, edit the script); `make_index.py`.

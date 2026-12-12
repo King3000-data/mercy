@@ -51,3 +51,28 @@ Frame-step:
 - Truss: `seq_truss_sheet11.png` was captured before the fall. The trigger is now `d.truss != null`; `full12` should capture it.
 
 Test: `tests/test_church_prologue.gd::test_church_builds_with_lenten_furniture` (env altar, Lenten frontal, dossal, two candlesticks, two prickets, crucifix + titulus + corpus, mason's mark, aumbry, no veils/flowers). Last PASS `test_church.log` (1164 asserts); re-run pending after this session.
+
+## v0.6c (12 Dec ~03:10-04:40, church repair helper "church7")
+
+The previous helper hit its cap with `church_ends.gd` not compiling (`Nonexistent function 'west_end' in base 'GDScript'`). Fixed and verified, and the portal, doors and cross were finished. Captures: `mercy-workfiles/caps/church_v06/c7_a4/` (close-ups, 1920x1080) and `full13/` (whole prologue).
+
+| Item | State |
+|------|-------|
+| church_ends.gd parse errors | FIXED. `_arch_ring` was declared twice (the portal one is now `_portal_ring`); `ring` shadowed a local in `_door_leaves` (now `pull`); untyped `:=` on Variants (`lit`, `hx`, `plas2`, `q[j]`); `for ar in [[..]]` is now `for ar: Vector2 in [...]`. Check script `hermes/cache/scratch/church7/check.gd`: all 7 church scripts `can_instantiate()`, and `west_end()` returns. |
+| Door leaf reparenting | REMOVED from `church_drama._rig_door`. `door_leaf` is the hinged `LeafS` from `ChurchEnds._door_leaves`. Both leaves swing, and the bar is flung against the wall, ending at `(2.45, 1.2, 0.4)`, clear of the jamb orders. See `full13/church_15_p6_door_breaks.png` (bar in flight) and `church_17_p6_riders.png`. |
+| Oak leaves | Rebuilt in plain oak, three close tones. The painted-world "oak_door" read grey, and alternating near-black planks read as a cage. Each leaf now has 5 planks on BOTH faces (the street face was a flat board and read as a slab once swung), three ledges, strap hinges with split ends, nail rows and a ring pull. See `c7_a4/church_cu_doors_closed.png` and `church_cu_doors_open_close.png`. |
+| Piazza through the door | The north wall and dado no longer poke 1-2 m past the west corner into the view (they started at x -1.1 / -2.0, now -0.3). House fronts are two storeys, set back 13 m. The cobble slab is 6 mm proud of the church floor (no z-fight). Added a cool `PiazzaMoonFill`; the warm window spill is down to 0.35. Through the door: dark cobbles and a moonlit house front with its door. LIMIT: sky and moon never show through the door from the gameplay camera (the eye is about level with the door head), so the night reads only from the cool light. |
+| INRI titulus | Unlit (`shaded = true`): dark letters on a weathered board, no glow. See `c7_a4/church_cu_cross.png`. |
+| Painted cross | Croce dipinta on ONE chain, no swing bar: azurite apron with a red border, gilt edges, square terminals, corpus. It read as a black silhouette, so a small shadowless warm `CroceCandleLight` (the altar candles) now lights its face. TODO: a real PD Commons croce texture on the apron (it is flat paint now). |
+| Villager dye | `style_cast.gd`: `dress(visual, kind, variant := 0)`. Each villager gets one of 6 period dyes (russet, woad, weld+woad green, undyed brown, madder, weld ochre) picked by `hash(who)`, and goes bare-headed in the coif (no iron hat). Riders unchanged. See `full13/church_17_p6_riders.png`. |
+| Fra Ugolino tonsure | `church_drama._tonsure()`: shaved skin crown, a thin ring of dark-brown hair with a grey band, full beard (see the character bible). Only partly verified: in `full13/church_26_p9_ugolino.png` he is small and behind the crowd, and the `closeups` frame missed him. |
+| Cecco pinned (p12) | NOT FIXED. `full13/church_43_p12_cecco.png` still shows the beam BEHIND his legs. The log prints `CHURCH pin_truss bones=4 shin=(19.80, 0.06, -0.83)`, and the beam was moved +0.17 m toward the camera. Suspect: after `lie_now()` (Death01) the leg mesh depth does not match the calf/foot bone origins. Next: print the beam's and Cecco's mesh AABBs at the mark, then place the beam from the AABB. |
+| Beads | The camera now hard-cuts to the door on the seizure (`cam_to(..., true)`), but the 4 cm beads are still too small to read at this zoom (`full13/church_seq_beads_*`). Needs a glint or a closer cut. |
+| Truss fall | Frame-step `full13/church_seq_truss_00-13`: the truss visibly falls through the frame, but as an unlit black silhouette. |
+
+Runs (12 Dec):
+- `c7_a1`..`c7_a4`, test_church_prologue: `RESULT 1 tests, 0 failed, 1838-1886 asserts` (the count varies with the crowd).
+- `full13`: `CHURCHTEST done stage=after`, 50 beats, 0 SCRIPT ERRORs.
+- Full runner: `caps/church_v06/runner_c7.log`.
+
+Note: other helpers' in-progress edits (player.gd `KD_*`, the new `class_name Mount`) broke two capture runs mid-session. Running `--headless --import` refreshes the class cache.
