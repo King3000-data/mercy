@@ -31,6 +31,7 @@ var bow: Node3D
 var _last_u := 0.0
 var _yaw := 0.0
 var _hold_clip := ""
+var _dbg := 0
 
 
 static func spawn(lv: Node, at_u: float, at_lat: float, face: float, grey := false) -> Mount:
@@ -153,6 +154,16 @@ func _process(delta: float) -> void:
 	if rider and is_instance_valid(rider):
 		_seat_on(rider, seat, 0.0)
 		rider.rotation.y = lerp_angle(rider.rotation.y, _yaw - rider.get_parent().global_rotation.y, 0.5)
+	_dbg += 1
+	if OS.has_feature("mount_debug") and _dbg % 90 == 1:
+		var pel := Vector3.INF
+		if rider and is_instance_valid(rider) and rider.skel:
+			var bi := Retarget.find_bone(rider.skel, "pelvis")
+			if bi >= 0:
+				pel = rider.skel.global_transform * rider.skel.get_bone_global_pose(bi).origin
+		print("MOUNTDBG ", name, " u=", snappedf(u, 0.1), " pos=", global_position.snapped(Vector3.ONE * 0.01), " vis=", is_visible_in_tree(), " clip=", model.current,
+			" seat=", seat.global_position.snapped(Vector3.ONE * 0.01) if seat else Vector3.INF, " rider=", rider.current if rider and is_instance_valid(rider) else "-",
+			" pel=", pel.snapped(Vector3.ONE * 0.01), " carried=", carried.current if carried and is_instance_valid(carried) else "-")
 	if carried and is_instance_valid(carried) and bow:
 		var side: Vector3 = level.rail.side(clampf(u, 0.0, level.rail.length)) if level.rail.has_method("side") else Vector3.BACK
 		carried.global_rotation = Vector3(0.0, atan2(side.x, side.z), 0.0)

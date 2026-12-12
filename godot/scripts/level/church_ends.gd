@@ -302,83 +302,129 @@ static func _piazza(L: Node, wf: Node3D, t: float) -> void:
 	var roof: Material = StyleWorld.material("roof_coppi")
 	var wood: Material = StyleWorld.material("wood_shutter")
 	var stone: Material = StyleWorld.material("travertine_dressed")
-	L._box(pz, Vector3(16.0, 0.2, 24.0), Vector3(-t - 8.0, -0.094, PORTAL_AT), cob, true)     # the paved square (6 mm proud of the church floor slab under it: no z-fight)
+	L._box(pz, Vector3(30.0, 0.2, 60.0), Vector3(-t - 15.0, -0.094, PORTAL_AT), cob, true)     # the paved square (6 mm proud of the church floor slab under it: no z-fight)
 	L._box(pz, Vector3(1.4, 0.16, 3.2), Vector3(-t - 0.7, 0.08, PORTAL_AT), stone, true)      # the church step
-	# house fronts across the square, with a lane between them
-	# (v0.6c-2: two storeys, set back 13 m, so the night sky and the moon show over the roofs through the door)
-	var fronts := [[-6.0, 4.2, 5.2, plas], [-0.6, 4.6, 5.8, plas2], [5.2, 4.4, 4.9, plas], [-10.8, 4.8, 5.5, plas2]]
+	# v0.6d (coordinator: through the open doors the outside read as dark stone / void): the vista is
+	# composed ALONG THE SIGHTLINE from the gameplay camera through the door (cam ~(3.98, 1.12, 9.15)
+	# world at u 2.5), so the slot always frames, near to far: lit cobbles, the well, a row of house
+	# fronts with one warm lit window, and over their roofline the night sky with the moon placed
+	# inside the slot. slot_y(r, f) = the world height seen at fraction f of the 2.8 m door opening,
+	# r metres beyond the door.
+	var cam_l: Vector3 = wf.transform.affine_inverse() * Vector3(3.98, 1.12, 9.15)
+	var door_l := Vector3(-t * 0.5, 0.0, PORTAL_AT)
+	var dir := door_l - cam_l
+	dir.y = 0.0
+	var dh := maxf(dir.length(), 2.0)
+	dir = dir.normalized()
+	if dir.x > -0.35:   # never let the vista run along the wall
+		dir = Vector3(-0.35, 0.0, signf(dir.z) * sqrt(1.0 - 0.35 * 0.35))
+	var side := dir.cross(Vector3.UP).normalized()
+	var eye_y := 1.12
+	var slot_y := func(r: float, f: float) -> float:
+		return eye_y + (f * 2.8 - eye_y) * (dh + r) / dh
+	var at := func(r: float, lat: float, y: float) -> Vector3:
+		return door_l + dir * r + side * lat + Vector3.UP * y
+	# box basis: local +X back toward the church, +Z across the view
+	var bx := -dir
+	var bf := Basis(bx, Vector3.UP, bx.cross(Vector3.UP))
+	var ob := func(size: Vector3, pos: Vector3, mat: Material) -> MeshInstance3D:
+		var mi: MeshInstance3D = L._box(pz, size, pos, mat)
+		mi.basis = bf
+		return mi
+	# house fronts across the square (two storeys, roofline at about half the door slot)
+	var hr := 10.0
+	var lit_m: Material = L._m(Color(0.98, 0.66, 0.32), 1.0, Color(1.0, 0.58, 0.24), 1.1)
+	var dark_m: Material = L._m(Color(0.05, 0.045, 0.05))
+	var lit_pos := Vector3.ZERO
+	var fronts := [[-6.6, 5.0, 0.95, plas2], [-1.4, 5.2, 1.0, plas], [3.7, 4.8, 0.9, plas2], [8.4, 5.0, 1.05, plas]]
 	for h in fronts:
-		var hz: float = PORTAL_AT + h[0]
+		var lat: float = h[0]
 		var hw: float = h[1]
-		var hh: float = h[2]
-		var hx: float = -t - 13.0
-		L._box(pz, Vector3(1.0, hh, hw), Vector3(hx, hh * 0.5, hz), h[3])
-		var eave: MeshInstance3D = L._box(pz, Vector3(1.9, 0.14, hw + 0.3), Vector3(hx + 0.2, hh + 0.35, hz), roof)
-		eave.rotation.z = -0.32
-		L._box(pz, Vector3(0.12, 2.1, 1.1), Vector3(hx + 0.52, 1.05, hz - hw * 0.22), wood)   # door
-		L._box(pz, Vector3(0.16, 0.18, 1.4), Vector3(hx + 0.55, 2.2, hz - hw * 0.22), stone)  # lintel
-		for wy in [3.4]:
-			if wy + 1.0 > hh:
-				continue
-			for wzk in [-0.18, 0.24]:
-				var wz: float = hz + wzk * hw
-				var lit: bool = absf(hz - PORTAL_AT + 6.0) < 1.0 and wzk > 0.0
-				L._box(pz, Vector3(0.1, 1.0, 0.6), Vector3(hx + 0.5, wy, wz), L._m(Color(0.95, 0.62, 0.3), 1.0, Color(1.0, 0.55, 0.22), 0.6) if lit else L._m(Color(0.05, 0.045, 0.05)))
-				for s in [-1.0, 1.0]:   # shutters folded back
-					L._box(pz, Vector3(0.06, 1.0, 0.3), Vector3(hx + 0.56, wy, wz + s * 0.46), wood)
-				L._box(pz, Vector3(0.2, 0.08, 0.8), Vector3(hx + 0.55, wy - 0.55, wz), stone)   # sill
-	# the well (vera da pozzo) on the square: a round stone curb, iron arch and pulley
-	var wl := Vector3(-t - 5.5, 0.0, PORTAL_AT + 2.2)
-	L._cyl(pz, 0.75, 0.85, wl + Vector3(0, 0.425, 0), stone)
+		var hh: float = clampf(slot_y.call(hr, 0.56) * float(h[2]), 3.8, 6.2)
+		var mat: Material = h[3]
+		ob.call(Vector3(1.0, hh, hw), at.call(hr, lat, hh * 0.5), mat).name = "PiazzaHouse"
+		var eave: MeshInstance3D = ob.call(Vector3(1.9, 0.14, hw + 0.3), at.call(hr - 0.2, lat, hh + 0.3), roof)
+		eave.basis = bf * Basis(Vector3.FORWARD, 0.32)
+		ob.call(Vector3(0.12, 2.1, 1.1), at.call(hr - 0.52, lat - hw * 0.22, 1.05), wood)    # door
+		ob.call(Vector3(0.16, 0.18, 1.4), at.call(hr - 0.55, lat - hw * 0.22, 2.2), stone)   # lintel
+		var wy := clampf(hh * 0.64, 2.6, hh - 1.0)
+		for wzk in [-0.2, 0.24]:
+			var wl_lat: float = lat + wzk * hw
+			var lit: bool = absf(lat + 1.4) < 0.1 and wzk > 0.0
+			var win: MeshInstance3D = ob.call(Vector3(0.1, 1.0, 0.6), at.call(hr - 0.5, wl_lat, wy), lit_m if lit else dark_m)
+			if lit:
+				win.name = "PiazzaLitWindow"
+				lit_pos = at.call(hr - 0.5, wl_lat, wy)
+			for s in [-1.0, 1.0]:   # shutters folded back
+				ob.call(Vector3(0.06, 1.0, 0.3), at.call(hr - 0.56, wl_lat + s * 0.46, wy), wood)
+			ob.call(Vector3(0.2, 0.08, 0.8), at.call(hr - 0.55, wl_lat, wy - 0.55), stone)   # sill
+	# the well (vera da pozzo) on the square, in the middle distance of the slot
+	var wl: Vector3 = at.call(4.2, -0.5, 0.0)
+	L._cyl(pz, 0.75, 0.85, wl + Vector3(0, 0.425, 0), stone).name = "PiazzaWell"
 	L._cyl(pz, 0.55, 0.05, wl + Vector3(0, 0.86, 0), L._m(Color(0.02, 0.02, 0.03)))
+	var irn: Material = L._m(Color(0.15, 0.15, 0.16), 0.6)
 	for s in [-1.0, 1.0]:
-		L._box(pz, Vector3(0.06, 1.5, 0.06), wl + Vector3(0, 1.6, s * 0.62), L._m(Color(0.15, 0.15, 0.16), 0.6))
-	L._box(pz, Vector3(0.06, 0.06, 1.3), wl + Vector3(0, 2.35, 0), L._m(Color(0.15, 0.15, 0.16), 0.6))
-	L._cyl(pz, 0.12, 0.06, wl + Vector3(0, 2.2, 0), L._m(Color(0.3, 0.2, 0.12))).rotation.z = PI * 0.5
-	# sky: deep night blue with a few stars and the moon low over the roofs
-	var sky := StandardMaterial3D.new()
-	sky.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	sky.albedo_color = Color(0.05, 0.07, 0.15)
-	L._box(pz, Vector3(0.1, 20.0, 40.0), Vector3(-t - 16.0, 10.0, PORTAL_AT), sky).name = "NightSky"
+		L._box(pz, Vector3(0.06, 1.5, 0.06), wl + side * s * 0.62 + Vector3(0, 1.6, 0), irn)
+	ob.call(Vector3(0.06, 0.06, 1.3), wl + Vector3(0, 2.35, 0), irn)
+	var pul: MeshInstance3D = L._cyl(pz, 0.12, 0.06, wl + Vector3(0, 2.2, 0), L._m(Color(0.3, 0.2, 0.12)))
+	pul.basis = bf * Basis(Vector3.RIGHT, PI * 0.5)
+	# sky card behind the roofs: night blue, paler toward the horizon, stars, and the moon in the slot
+	var sr := 18.0
+	for band in [[0.0, 9.0, Color(0.11, 0.14, 0.27)], [9.0, 30.0, Color(0.05, 0.07, 0.16)]]:
+		var skm := StandardMaterial3D.new()
+		skm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		skm.albedo_color = band[2]
+		var y0: float = band[0]
+		var y1: float = band[1]
+		ob.call(Vector3(0.1, y1 - y0, 60.0), at.call(sr, 0.0, (y0 + y1) * 0.5), skm).name = "NightSky"
 	var moonm := StandardMaterial3D.new()
 	moonm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	moonm.albedo_color = Color(0.85, 0.88, 0.95)
-	var mn: MeshInstance3D = L._cyl(pz, 0.55, 0.05, Vector3(-t - 15.9, 7.4, PORTAL_AT - 1.2), moonm)
-	mn.rotation.z = PI * 0.5
+	moonm.albedo_color = Color(0.93, 0.94, 0.98)
+	var moon_y: float = slot_y.call(sr - 0.2, 0.84)
+	var moon_lat := 0.38 * (dh + sr) / dh
+	var mn: MeshInstance3D = L._cyl(pz, 0.9, 0.05, at.call(sr - 0.2, moon_lat, moon_y), moonm)
+	mn.name = "PiazzaMoonDisc"
+	mn.basis = bf * Basis(Vector3.FORWARD, PI * 0.5)
+	var halm := StandardMaterial3D.new()
+	halm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	halm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	halm.albedo_color = Color(0.55, 0.62, 0.85, 0.22)
+	var hal: MeshInstance3D = L._cyl(pz, 2.0, 0.02, at.call(sr - 0.15, moon_lat, moon_y), halm)
+	hal.basis = mn.basis
 	var starm := StandardMaterial3D.new()
 	starm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	starm.albedo_color = Color(0.6, 0.65, 0.8)
+	starm.albedo_color = Color(0.7, 0.75, 0.9)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 1295
-	for k in 40:
-		L._box(pz, Vector3(0.05, 0.05, 0.05), Vector3(-t - 15.9, rng.randf_range(6.2, 19.0), PORTAL_AT + rng.randf_range(-18.0, 18.0)), starm)
+	for k in 60:
+		ob.call(Vector3(0.06, 0.07, 0.07), at.call(sr - 0.1, rng.randf_range(-22.0, 22.0), rng.randf_range(slot_y.call(sr, 0.5), 24.0)), starm)
 	# moonlight over the square (cool, from high behind the church), and a warm spill from the lit window
 	var ml := SpotLight3D.new()
 	ml.name = "PiazzaMoon"
 	ml.light_color = Color(0.55, 0.65, 1.0)
-	ml.light_energy = 1.6
-	ml.spot_range = 22.0
-	ml.spot_angle = 40.0
+	ml.light_energy = 2.2
+	ml.spot_range = 26.0
+	ml.spot_angle = 45.0
 	ml.shadow_enabled = false
-	ml.position = Vector3(-t - 2.0, 12.0, PORTAL_AT - 3.0)
-	ml.transform = Transform3D(Basis.looking_at(Vector3(-t - 9.0, 0.0, PORTAL_AT - 2.0) - ml.position, Vector3.UP), ml.position)
+	var mlp: Vector3 = at.call(-1.0, 1.0, 12.0)
+	ml.transform = Transform3D(Basis.looking_at(at.call(7.0, 0.0, 0.0) - mlp, Vector3.UP), mlp)
 	pz.add_child(ml)
 	var wlit := OmniLight3D.new()
+	wlit.name = "PiazzaWindowLight"
 	wlit.light_color = Color(1.0, 0.6, 0.3)
-	wlit.light_energy = 0.35
-	wlit.omni_range = 4.0
+	wlit.light_energy = 1.0
+	wlit.omni_range = 5.0
 	wlit.shadow_enabled = false
-	wlit.position = Vector3(-t - 11.8, 3.2, PORTAL_AT - 6.0 + 1.0)
+	wlit.position = (lit_pos - dir * 1.2) if lit_pos != Vector3.ZERO else at.call(hr - 1.2, 0.0, 3.0)
 	pz.add_child(wlit)
-	# cool moon fill on the stretch of square and house front actually seen through the door from the
-	# side camera (the roofline and sky sit above the door head at that camera height)
+	# cool moon fill on the stretch of square, well and house fronts the slot actually frames
 	var mfill := OmniLight3D.new()
 	mfill.name = "PiazzaMoonFill"
 	mfill.light_color = Color(0.5, 0.6, 0.95)
-	mfill.light_energy = 1.3
-	mfill.omni_range = 9.0
+	mfill.light_energy = 2.0
+	mfill.omni_range = 12.0
 	mfill.shadow_enabled = false
-	mfill.position = Vector3(-t - 7.0, 4.5, PORTAL_AT - 2.0)
+	mfill.position = at.call(5.5, 0.0, 5.0)
 	pz.add_child(mfill)
 
 

@@ -73,6 +73,6 @@ The previous helper hit its cap with `church_ends.gd` not compiling (`Nonexisten
 Runs (12 Dec):
 - `c7_a1`..`c7_a4`, test_church_prologue: `RESULT 1 tests, 0 failed, 1838-1886 asserts` (the count varies with the crowd).
 - `full13`: `CHURCHTEST done stage=after`, 50 beats, 0 SCRIPT ERRORs.
-- Full runner: `caps/church_v06/runner_c7.log`.
+- Full runner: `caps/church_v06/runner_c7.log`: `RESULT 113 tests, 4 failed, 3767 asserts, 804.4 s`. test_church_prologue ok (1840). None of the 4 failures is church code: 3 are test_dialogue_portraits (vieri/shepherd emotion portraits missing, the portraits helper's work in progress) and 1 is test_foot_contact (demon cross_slope sole penetration 0.019 m vs 0.015).
 
 Note: other helpers' in-progress edits (player.gd `KD_*`, the new `class_name Mount`) broke two capture runs mid-session. Running `--headless --import` refreshes the class cache.

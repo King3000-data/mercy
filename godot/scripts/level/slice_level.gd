@@ -48,8 +48,10 @@ const ENCOUNTERS := [
 		"spawn": [["spearman", 214.0, 0], ["crossbow", 220.0, 0], ["shieldbearer", 210.0, 0],
 			["spearman", 190.0, 1], ["torchbearer", 212.0, 1], ["crossbow", 219.0, 1], ["shieldbearer", 191.0, 1]],
 		"wave_toast": ["The rearguard turns back for you."]},
-	{"id": "captain", "trigger": 212.0, "lock": [199.0, 219.0], "music": "boss_captain", "arena_cam": true,
-		"spawn": [["captain", 216.0, 0]]},
+	# helper #7: the arena sits clear of the gate tower (u>=214 is hidden behind its near wall at the
+	# 0.70 arena camera: horses, Elias's knockdown and the grey rider were occluded there)
+	{"id": "captain", "trigger": 204.0, "lock": [195.0, 213.0], "music": "boss_captain", "arena_cam": true,
+		"spawn": [["captain", 209.5, 0]]},
 	# helper #6: Corrado's full two-phase fight (THE TURN, Nuccio, the mercy beat) is the 1300 burnt
 	# mill boss now (demo-progression); in 1295 he only hesitates (GateCaptain intro). The encounter
 	# is kept intact and relocatable ("mill": skipped by the 1295 lane, still driven by tests/probes).

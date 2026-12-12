@@ -328,21 +328,47 @@ func _build_church() -> void:
 	# by ONE chain to an iron eye on the top terminal. Profile: chestnut upright and arm with gilt
 	# edges, the broad apron (tabellone) behind the body painted azurite with a red border, square
 	# terminals at the arm ends, top (cimasa) and foot; the 3D corpus on it; a plain weathered titulus.
-	var dk_blue := _m(Color(0.09, 0.13, 0.26))
-	var vermil := _m(Color(0.48, 0.1, 0.07))
-	var gilt := _m(Color(0.62, 0.47, 0.2), 0.55)
-	var chest := _m(Color(0.32, 0.2, 0.11))
-	_box(cross, Vector3(0.2, 2.75, 0.06), Vector3(0, 1.2, -0.06), chest)                 # upright
-	_box(cross, Vector3(1.62, 0.2, 0.06), Vector3(0, 1.9, -0.06), chest)                 # arm
-	_box(cross, Vector3(0.56, 1.5, 0.02), Vector3(0, 1.08, -0.02), vermil)               # apron border
-	_box(cross, Vector3(0.48, 1.42, 0.022), Vector3(0, 1.08, -0.015), dk_blue)           # apron field
-	for tp in [Vector3(-0.83, 1.9, 0), Vector3(0.83, 1.9, 0), Vector3(0, 2.6, 0), Vector3(0, -0.12, 0)]:
-		_box(cross, Vector3(0.36, 0.36, 0.05), tp + Vector3(0, 0, -0.06), gilt)            # terminal frame
-		_box(cross, Vector3(0.3, 0.3, 0.052), tp + Vector3(0, 0, -0.055), dk_blue)         # painted roundel field
-		_box(cross, Vector3(0.12, 0.12, 0.054), tp + Vector3(0, 0, -0.05), vermil)
-	for ed in [Vector3(0.105, 1.15, 0), Vector3(-0.105, 1.15, 0)]:
-		_box(cross, Vector3(0.012, 2.6, 0.065), ed + Vector3(0, 0, -0.06), gilt)           # gilt edges
-	# one chain from the iron eye on the cimasa straight up to the tie-beam hook
+	# v0.6d (coordinator: the flat block-built croce read as a dim silhouette): the croce IS a real
+	# Tuscan croce dipinta - Coppo di Marcovaldo, Crucifix, c.1261-74 (San Gimignano, Pinacoteca):
+	# Christus patiens, head fallen on His right shoulder, no crown of thorns, the IHS NAZARENUS REX
+	# IUDEORUM titulus and the Passion stories on the apron, all painted on the shaped panel
+	# (public-domain photograph, Wikimedia Commons; CREDITS.md). Cut-out panel, a dark chestnut back
+	# 3 cm behind it for the board's thickness, lit softly by the altar candles (no emissive glow).
+	var croce_tex := _tex("croce_coppo.png")
+	var ch := 2.9
+	var cw := ch * 1093.0 / 1309.0
+	var cy := 1.24
+	if croce_tex:
+		for k in 2:
+			var q := QuadMesh.new()
+			q.size = Vector2(cw, ch)
+			var pmi := MeshInstance3D.new()
+			pmi.mesh = q
+			var pm := StandardMaterial3D.new()
+			pm.albedo_texture = croce_tex
+			pm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+			pm.alpha_scissor_threshold = 0.5
+			pm.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+			pm.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
+			pm.roughness = 0.9
+			if k == 0:
+				pm.emission_enabled = true          # tempera and gold keep a faint read in the dark ...
+				pm.emission_texture = croce_tex      # ... far under the glow threshold (no halo)
+				pm.emission = Color(0.0, 0.0, 0.0)
+				pm.emission_energy_multiplier = 0.16
+				pmi.name = "CrocePainted"
+			else:
+				pm.albedo_color = Color(0.16, 0.1, 0.06)   # the chestnut board behind the paint
+				pm.cull_mode = BaseMaterial3D.CULL_DISABLED
+				pmi.name = "CroceBoard"
+			pmi.material_override = pm
+			pmi.position = Vector3(0, cy, -0.03 * k)
+			pmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			cross.add_child(pmi)
+	else:
+		_box(cross, Vector3(0.2, ch, 0.06), Vector3(0, cy, -0.03), _m(Color(0.32, 0.2, 0.11)))
+	# one chain from the iron eye on the top roundel straight up to the tie-beam hook
+	var top_y := cy + ch * 0.5
 	var eye := MeshInstance3D.new()
 	var etm := TorusMesh.new()
 	etm.inner_radius = 0.03
@@ -350,35 +376,24 @@ func _build_church() -> void:
 	eye.mesh = etm
 	eye.material_override = iron
 	eye.rotation.x = PI * 0.5
-	eye.position = Vector3(0, 2.83, -0.06)
+	eye.position = Vector3(0, top_y + 0.04, -0.015)
 	cross.add_child(eye)
-	var ch_len := 9.0 - 2.42 - 2.86
-	_cyl(cross, 0.012, ch_len, Vector3(0, 2.86 + ch_len * 0.5, -0.06), iron).name = "CrossChain"
-	var tit := Label3D.new()
-	tit.text = "I·N·R·I"
-	tit.font_size = 36
-	tit.pixel_size = 0.0036
-	tit.modulate = Color(0.16, 0.1, 0.07)   # dark painted letters
-	tit.outline_size = 0
-	tit.shaded = true                      # takes scene light only (it glowed like neon unshaded)
-	tit.double_sided = false
-	tit.position = Vector3(0, 2.3, 0.0)
-	tit.name = "Titulus"
-	_box(cross, Vector3(0.46, 0.15, 0.03), Vector3(0, 2.3, -0.02), _m(Color(0.47, 0.39, 0.27)))   # weathered board
-	cross.add_child(tit)
-	var corpus: Node3D = preload("res://scripts/world/crucifix.gd").corpus(cross, 1.15)
-	corpus.position = Vector3(0, 1.83, 0.0)  # hands on the crossbar
-	cross.add_child(corpus)
-	# the altar candles light the painted face from below and in front (it read as a black
-	# silhouette against the lit wall); warm, soft, no shadow, short range so the vigil stays dark
-	var cl := OmniLight3D.new()
+	var ch_len := 9.0 - 2.42 - (top_y + 0.08)
+	_cyl(cross, 0.012, ch_len, Vector3(0, top_y + 0.08 + ch_len * 0.5, -0.015), iron).name = "CrossChain"
+	# the altar candles light the painted Christ softly from below and in front: a broad warm wash,
+	# no shadow, short range so the vigil stays dark around it
+	var cl := SpotLight3D.new()
 	cl.name = "CroceCandleLight"
-	cl.light_color = Color(1.0, 0.72, 0.45)
-	cl.light_energy = 1.1
-	cl.omni_range = 2.8
-	cl.omni_attenuation = 1.4
-	cl.position = Vector3(0, 0.6, 1.3)
+	cl.light_color = Color(1.0, 0.76, 0.52)
+	cl.light_energy = 2.2
+	cl.spot_range = 5.5
+	cl.spot_angle = 34.0
+	cl.spot_angle_attenuation = 1.3
+	cl.shadow_enabled = false
+	cl.light_specular = 0.0
+	cl.position = Vector3(0, 0.1, 2.6)
 	cross.add_child(cl)
+	cl.rotation.x = atan2(cy + 0.2 - 0.1, 2.6)   # aimed up at the Christ's chest from the altar
 	_dress_church(root, wood)
 	# lighting (v0.5 night vigil, Jared): dark church, warm candle and lamp pools, cool moonlight
 	# through the lancets, deep corners. Soft filtered shadows; no clipped whites.
@@ -691,18 +706,21 @@ func _dress_church(root: Node, wood: Material) -> void:
 	_box(root, Vector3(37.3, 0.1, 0.05), Vector3(16.65, 3.6, -3.97), red)
 	_box(root, Vector3(37.3, 0.04, 0.05), Vector3(16.65, 3.68, -3.96), ochre)
 	# saints frescoes in the bays (hand-painted; plausible c.1300 Tuscan programme)
-	var saints := _tex("saints_fresco.png")
-	if saints:
-		# fresco register 1.42-3.70 m between the dado band and the window band; one panel per bay,
-		# centred under that bay's lancet and clear of the piers (6, 13, 20, 26), door and side altar
-		# v0.5 layout: register 1.45-3.45 m; every panel >= 0.4 m clear of piers (6, 13, 20, 26 +-0.45),
-		# the west door (0.95-2.65), the side altar (10.3-11.5) and the crypt gate (23.5-25.1)
-		var fh := 2.0
-		for f in [[4.3, Vector2(0.0, 0), "FrescoSaints1"], [8.0, Vector2(0.6, 0), "FrescoSaints2"], [21.75, Vector2(0.2, 0), "FrescoSaints4"]]:
-			_painting(root, saints, Vector2(fh * 0.8, fh), Vector3(f[0], 2.45, -3.95), Vector2(0.4, 1), f[1]).name = f[2]
-			_frame(root, Vector2(fh * 0.8, fh), Vector3(f[0], 2.45, -3.96), gold, 0.06)
-		_painting(root, saints, Vector2(fh * 2.0, fh), Vector3(16.5, 2.45, -3.95)).name = "FrescoSaints3"
-		_frame(root, Vector2(fh * 2.0, fh), Vector3(16.5, 2.45, -3.96), gold, 0.06)
+	# v0.6d (coordinator: one twin-saint image repeated down the nave): four DIFFERENT real Tuscan
+	# panels of c.1235-1285, each with a purpose in the bay it hangs in (public-domain photographs,
+	# Wikimedia Commons; CREDITS.md): St Francis by the door the friars use, the penitent Magdalen
+	# over the bench where the town comes to confess, St Peter enthroned (the Church's keys) mid-nave,
+	# and St Michael, captain of the heavenly host, nearest the chancel where Legion rises.
+	# Register 1.45-3.45 m; every panel >= 0.4 m clear of the piers (6, 13, 20, 26 +-0.45), the west
+	# door (0.95-2.65), the side altar (10.3-11.5) and the crypt gate (23.5-25.1).
+	var fh := 2.0
+	for f in [[4.3, "panel_francis.png", 0.8, "PanelStFrancis"], [8.0, "panel_magdalen.png", 0.8, "PanelMagdalen"], [16.5, "panel_peter.png", 1.5, "PanelStPeter"], [21.75, "panel_michael.png", 0.8, "PanelStMichael"]]:
+		var ptex := _tex(f[1])
+		if ptex == null:
+			continue
+		var psz := Vector2(fh * float(f[2]), fh)
+		_painting(root, ptex, psz, Vector3(f[0], 2.45, -3.95), Vector2.ONE, Vector2.ZERO, 0.09).name = f[3]
+		_frame(root, psz, Vector3(f[0], 2.45, -3.96), gold, 0.06)
 	# (apse, half-dome, Madonna fresco on the curved wall and the chancel arch: ChurchEnds.east_end)
 	# (the altar group is placed by ChurchEnds.altar_xform)
 	var iron := _m(Color(0.20, 0.19, 0.20), 0.6)

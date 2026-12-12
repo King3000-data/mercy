@@ -197,7 +197,7 @@ func _knockdown_beat(final: bool) -> void:
 		horse.dismount()
 		horse.follow = null
 		Fx.sfx("env.horse", horse.global_position)
-		horse.ride_to(gate_u - 1.2, 7.5)
+		horse.ride_to(gate_u - 7.5, 7.5)
 		boss.visual.rotation.x = 0.0
 	await _fall(boss, FALL_T)
 	if not final:
@@ -260,7 +260,7 @@ func _knockdown_beat(final: bool) -> void:
 ## (she struggles: Carried_Over loop, draped toward the camera so she reads), wheels at the gate,
 ## and is gone through it.
 func _grey_rider() -> void:
-	var from_u := arena.x - 6.0
+	var from_u := arena.x - 4.0
 	grey = Mount.spawn(level, from_u, -0.55, 1.0, true)
 	var rider := CharacterModel.new()
 	grey.add_child(rider)
@@ -281,7 +281,7 @@ func _grey_rider() -> void:
 	print("CAPTAIN grey rider: Mira carried clip=", mira.has_clip("Carried_Over"))
 	Fx.sfx("env.horse", level.rail.pos(clampf(from_u + 4.0, 0.0, level.rail.length), 0.0))
 	Game.show_toast("Hooves behind him. A grey horse, and Mira across its saddle.", 2.6)
-	grey.ride_to(gate_u - 2.5, 8.5)
+	grey.ride_to(gate_u - 7.0, 8.5)
 	var guard := 0.0
 	while not grey.arrived() and guard < 8.0:
 		guard += get_process_delta_time()

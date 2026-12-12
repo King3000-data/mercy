@@ -1,7 +1,7 @@
 # MERCY — session handoff (updated 2026-12-12, Sat 01:15 CST)
 
 ## 12 Dec 2026 ~04:40: church repair (v0.6c, see docs/CHURCH-V06-STATUS.md "v0.6c")
-- The church builds and plays again: `church_ends.gd` parse errors fixed; `test_church_prologue` PASS; `full13` whole prologue 50 beats, 0 script errors.
+- The church builds and plays again: `church_ends.gd` parse errors fixed; `test_church_prologue` PASS; `full13` whole prologue 50 beats, 0 script errors. Full runner `RESULT 113 tests, 4 failed, 3767 asserts, 804.4 s`: none of the failures is church code (3 dialogue-portrait files for vieri/shepherd emotions, 1 demon foot-contact 0.019 m vs 0.015).
 - Done: Romanesque portal with oak plank leaves on both faces + strap hinges; doors swing on hinges, the bar is flung; piazza view cleaned (no wall stub, cooler, no z-fight); INRI unlit; painted croce on one chain, candle-lit; villagers dyed per figure (`StyleCast.dress(..., variant)`); Fra Ugolino tonsure + beard (`church_drama._tonsure`, character bible updated).
 - OPEN: Cecco still reads behind the beam (p12); beads too small to see; truss falls as a black silhouette; no sky through the door from the gameplay camera; croce apron needs a real PD Commons texture.
 - Captures: `mercy-workfiles/caps/church_v06/c7_a4/church_cu_*.png`, `full13/`.

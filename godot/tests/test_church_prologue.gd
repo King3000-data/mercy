@@ -80,8 +80,14 @@ func test_church_builds_with_lenten_furniture() -> void:
 	var cross: Node = level.find_child("AltarCrucifix", true, false)
 	check(cross != null, "hanging crucifix above the altar")
 	if cross:
-		check(cross.find_child("Titulus", true, false) != null, "INRI titulus")
-		check(cross.get_child_count() >= 4, "crucifix carries a corpus")
+		# v0.6d: the croce is a real Tuscan croce dipinta (Coppo di Marcovaldo, Christus patiens), its
+		# corpus and IHS NAZARENUS REX IUDEORUM titulus painted on the panel
+		var painted := cross.find_child("CrocePainted", true, false) as MeshInstance3D
+		check(painted != null, "painted croce (Christus patiens) on the hanging crucifix")
+		if painted:
+			var pm := painted.material_override as StandardMaterial3D
+			check(pm != null and pm.albedo_texture != null and pm.albedo_texture.resource_path.ends_with("croce_coppo.png"), "croce carries the Coppo di Marcovaldo painted crucifix")
+		check(cross.find_child("CrossChain", true, false) != null, "croce hung on its chain")
 	check(level.find_child("MasonMark", true, false) != null, "Tomas's mason's mark on the aumbry")
 	check(level.find_child("church_aumbry", true, false) != null, "env aumbry present")
 	# nothing that Lent 1300 forbids

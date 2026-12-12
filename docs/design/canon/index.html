@@ -1,7 +1,135 @@
-<!doctype html><html><head><meta charset='utf-8'><title>MERCY canon: Monteriggioni 1295</title><style>body{font-family:Georgia,serif;background:#efe7d8;color:#3a2e2a;margin:0;padding:24px 40px;max-width:1700px}h1{margin:0 0 4px}h2{border-bottom:2px solid #b9a27f;padding-bottom:4px;margin-top:40px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(520px,1fr));gap:18px}figure{margin:0;background:#f8f2e6;border:1px solid #cdbb9c;padding:8px}figure img{width:100%;display:block}figcaption{font-size:14px;margin-top:6px}code{background:#e4d9c4;padding:0 3px}.sw{display:inline-block;width:150px;margin:4px;font-size:13px}.sw div{height:38px;border:1px solid #8a7a6a}.trio{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}.missing{display:flex;align-items:center;justify-content:center;min-height:200px;background:#e4d9c4;border:1px dashed #9a8a7a;font-size:15px;text-align:center;padding:10px}table{border-collapse:collapse}td,th{border:1px solid #cdbb9c;padding:3px 8px;font-size:14px}.note{background:#f6e3c8;border-left:5px solid #b4745a;padding:10px 14px}</style></head><body>
+<!doctype html><html><head><meta charset='utf-8'><title>MERCY canon: Monteriggioni 1295</title><style>body{font-family:Georgia,serif;background:#efe7d8;color:#3a2e2a;margin:0;padding:24px 40px;max-width:1700px}h1{margin:0 0 4px}h2{border-bottom:2px solid #b9a27f;padding-bottom:4px;margin-top:40px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(520px,1fr));gap:18px}figure{margin:0;background:#f8f2e6;border:1px solid #cdbb9c;padding:8px}figure img{width:100%;display:block}figcaption{font-size:14px;margin-top:6px}code{background:#e4d9c4;padding:0 3px}.sw{display:inline-block;width:150px;margin:4px;font-size:13px}.sw div{height:38px;border:1px solid #8a7a6a}.trio{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}.missing{display:flex;align-items:center;justify-content:center;min-height:200px;background:#e4d9c4;border:1px dashed #9a8a7a;font-size:15px;text-align:center;padding:10px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}.cap{font-size:14px;margin:2px 0 8px;color:#6a5a4a}table{border-collapse:collapse}td,th{border:1px solid #cdbb9c;padding:3px 8px;font-size:14px}.note{background:#f6e3c8;border-left:5px solid #b4745a;padding:10px 14px}</style></head><body>
 <h1>MERCY canon: Monteriggioni &amp; Santa Maria Assunta, 10 March 1295</h1>
 <p>Canon 1.0 (2026-12-12). One data file &rarr; one Blender model &rarr; every picture. Full spec: <a href='CANON.md'>CANON.md</a> &middot; data: <a href='canon_town_1295.json'>canon_town_1295.json</a>. The 61 older level sheets are <b>superseded</b> (<a href='../level-sheets/index.html'>archive</a>).</p>
-<div class='note'><b>For Jared's approval:</b> the plan, the church and the 3-view paint-over proof below. Nothing else gets painted until this canon is approved.</div>
+<div class='note'><b>For Jared:</b> the drawings come first (every area, calm and burning, plus object sheets for Meshy). The spec, the grey blockout and the older proofs follow as reference. Desktop: MERCY shortcut target = <code>docs/design/canon/index.html</code> (this page); '03 Level design sheets (for Meshy)' opens <code>docs/design/canon/drawings</code>.</div>
+<h2>Drawings: every view, calm and burning (rendered from the one Blender model)</h2>
+<p>Ink + watercolour drawings rendered straight from <code>canon_town_1295.blend</code> with the 23 canon cameras (<code>mercy-workfiles/canon/draw_render.py</code> + <code>drawpost.py</code>), so every view shows the same town, the same church and the same towers by construction. No image AI. Left: calm, before the raid. Right: burning, the night of 10 March 1295. Click any picture for full size.</p>
+<h3>Labelled plan (drawing)</h3><div class='pair'>
+<figure><a href='drawings/town_plan_labelled_calm.png'><img loading='lazy' src='drawings/town_plan_labelled_calm.png'></a><figcaption>calm</figcaption></figure>
+<figure><a href='drawings/town_plan_labelled_fire.png'><img loading='lazy' src='drawings/town_plan_labelled_fire.png'></a><figcaption>fire</figcaption></figure>
+</div>
+<h3>town_plan_top</h3><p class='cap'>Top-down plan, north up, 1 px = 0.121 m</p><div class='pair'>
+<figure><a href='drawings/town_plan_top_calm.png'><img loading='lazy' src='drawings/town_plan_top_calm.png'></a><figcaption>calm</figcaption></figure>
+<figure><a href='drawings/town_plan_top_fire.png'><img loading='lazy' src='drawings/town_plan_top_fire.png'></a><figcaption>burning</figcaption></figure>
+</div>
+<h3>aerial_town</h3><p class='cap'>3/4 aerial of the whole walled town from the south-west</p><div class='pair'>
+<figure><a href='drawings/aerial_town_calm.png'><img loading='lazy' src='drawings/aerial_town_calm.png'></a><figcaption>calm</figcaption></figure>
+<figure><a href='drawings/aerial_town_fire.png'><img loading='lazy' src='drawings/aerial_town_fire.png'></a><figcaption>burning</figcaption></figure>
+</div>
+<h3>church_long_section</h3><p class='cap'>TRUE long section: cut on the nave axis, looking north = the GAME CAMERA view of the nave (crypt below the sanctuary); north wall, trusses and campanile behind</p><div class='pair'>
+<figure><a href='drawings/church_long_section_calm.png'><img loading='lazy' src='drawings/church_long_section_calm.png'></a><figcaption>calm</figcaption></figure>
+<figure><a href='drawings/church_long_section_fire.png'><img loading='lazy' src='drawings/church_long_section_fire.png'></a><figcaption>burning</figcaption></figure>
+</div>
+<h3>aerial_piazza</h3><p class='cap'>Piazza + church west front</p><div class='pair'>
+<figure><a href='drawings/aerial_piazza_calm.png'><img loading='lazy' src='drawings/aerial_piazza_calm.png'></a><figcaption>calm</figcaption></figure>
+<figure><a href='drawings/aerial_piazza_fire.png'><img loading='lazy' src='drawings/aerial_piazza_fire.png'></a><figcaption>burning</figcaption></figure>
+</div>
+<h3>aerial_main_street</h3><p class='cap'>Route 3a main street to Porta Fiorentina</p><div class='pair'>
+<figure><a href='drawings/aerial_main_street_calm.png'><img loading='lazy' src='drawings/aerial_main_street_calm.png'></a><figcaption>calm</figcaption></figure>
+<figure><a href='drawings/aerial_main_street_fire.png'><img loading='lazy' src='drawings/aerial_main_street_fire.png'></a><figcaption>burning</figcaption></figure>
+</div>
+<h3>aerial_back_lanes</h3><p class='cap'>Route 3b back lanes &amp; cistern, from the ESE</p><div class='pair'>
+<figure><a href='drawings/aerial_back_lanes_calm.png'><img loading='lazy' src='drawings/aerial_back_lanes_calm.png'></a><figcaption>calm</figcaption></figure>
+<figure><a href='drawings/aerial_back_lanes_fire.png'><img loading='lazy' src='drawings/aerial_back_lanes_fire.png'></a><figcaption>burning</figcaption></figure>
+</div>
+<h3>aerial_wall_walk</h3><p class='cap'>Route 3c: wall stair at T4, wall-walk T4-T3-T2-T1 to the gate</p><div class='pair'>
+<figure><a href='drawings/aerial_wall_walk_calm.png'><img loading='lazy' src='drawings/aerial_wall_walk_calm.png'></a><figcaption>calm</figcaption></figure>
+<figure><a href='drawings/aerial_wall_walk_fire.png'><img loading='lazy' src='drawings/aerial_wall_walk_fire.png'></a><figcaption>burning</figcaption></figure>
+</div>
+<h3>aerial_gate</h3><p class='cap'>Porta Fiorentina from inside the town</p><div class='pair'>
+<figure><a href='drawings/aerial_gate_calm.png'><img loading='lazy' src='drawings/aerial_gate_calm.png'></a><figcaption>calm</figcaption></figure>
+<figure><a href='drawings/aerial_gate_fire.png'><img loading='lazy' src='drawings/aerial_gate_fire.png'></a><figcaption>burning</figcaption></figure>
+</div>
+<h3>aerial_gate_outside</h3><p class='cap'>Porta Fiorentina from the fields road</p><div class='pair'>
+<figure><a href='drawings/aerial_gate_outside_calm.png'><img loading='lazy' src='drawings/aerial_gate_outside_calm.png'></a><figcaption>calm</figcaption></figure>
+<figure><a href='drawings/aerial_gate_outside_fire.png'><img loading='lazy' src='drawings/aerial_gate_outside_fire.png'></a><figcaption>burning</figcaption></figure>
+</div>
+<h3>elev_piazza_north</h3><p class='cap'>Piazza: looking north from the cut at y=-34 (piazza south edge); church on the right</p><div class='pair'>
+<figure><a href='drawings/elev_piazza_north_calm.png'><img loading='lazy' src='drawings/elev_piazza_north_calm.png'></a><figcaption>calm</figcaption></figure>
+<figure><a href='drawings/elev_piazza_north_fire.png'><img loading='lazy' src='drawings/elev_piazza_north_fire.png'></a><figcaption>burning</figcaption></figure>
+</div>
+<h3>elev_route3a_main_street</h3><p class='cap'>Route 3a: section along the main-street centreline x=-15.5, looking west (camera east); piazza at left, Porta Fiorentina at right</p><div class='pair'>
+<figure><a href='drawings/elev_route3a_main_street_calm.png'><img loading='lazy' src='drawings/elev_route3a_main_street_calm.png'></a><figcaption>calm</figcaption></figure>
+<figure><a href='drawings/elev_route3a_main_street_fire.png'><img loading='lazy' src='drawings/elev_route3a_main_street_fire.png'></a><figcaption>burning</figcaption></figure>
+</div>
+<h3>elev_route3b_back_lanes_s</h3><p class='cap'>Route 3b south leg (piazza -&gt; cistern), cut on the lane centreline, looking outward (west)</p><div class='pair'>
+<figure><a href='drawings/elev_route3b_back_lanes_s_calm.png'><img loading='lazy' src='drawings/elev_route3b_back_lanes_s_calm.png'></a><figcaption>calm</figcaption></figure>
+<figure><a href='drawings/elev_route3b_back_lanes_s_fire.png'><img loading='lazy' src='drawings/elev_route3b_back_lanes_s_fire.png'></a><figcaption>burning</figcaption></figure>
+</div>
+<h3>elev_route3b_back_lanes_n</h3><p class='cap'>Route 3b north leg (cistern -&gt; main street), cut on the lane centreline, looking outward (north-west)</p><div class='pair'>
+<figure><a href='drawings/elev_route3b_back_lanes_n_calm.png'><img loading='lazy' src='drawings/elev_route3b_back_lanes_n_calm.png'></a><figcaption>calm</figcaption></figure>
+<figure><a href='drawings/elev_route3b_back_lanes_n_fire.png'><img loading='lazy' src='drawings/elev_route3b_back_lanes_n_fire.png'></a><figcaption>burning</figcaption></figure>
+</div>
+<h3>elev_route3c_wall_walk</h3><p class='cap'>Route 3c: the wall-walk T4 -&gt; G1 seen from inside the town (houses nearer than 14 m to the chord removed by the cut)</p><div class='pair'>
+<figure><a href='drawings/elev_route3c_wall_walk_calm.png'><img loading='lazy' src='drawings/elev_route3c_wall_walk_calm.png'></a><figcaption>calm</figcaption></figure>
+<figure><a href='drawings/elev_route3c_wall_walk_fire.png'><img loading='lazy' src='drawings/elev_route3c_wall_walk_fire.png'></a><figcaption>burning</figcaption></figure>
+</div>
+<h3>elev_route4_gate_inside</h3><p class='cap'>Porta Fiorentina, inner face (section at y=76)</p><div class='pair'>
+<figure><a href='drawings/elev_route4_gate_inside_calm.png'><img loading='lazy' src='drawings/elev_route4_gate_inside_calm.png'></a><figcaption>calm</figcaption></figure>
+<figure><a href='drawings/elev_route4_gate_inside_fire.png'><img loading='lazy' src='drawings/elev_route4_gate_inside_fire.png'></a><figcaption>burning</figcaption></figure>
+</div>
+<h3>elev_route4_gate_outside</h3><p class='cap'>Porta Fiorentina, outer face from the fields</p><div class='pair'>
+<figure><a href='drawings/elev_route4_gate_outside_calm.png'><img loading='lazy' src='drawings/elev_route4_gate_outside_calm.png'></a><figcaption>calm</figcaption></figure>
+<figure><a href='drawings/elev_route4_gate_outside_fire.png'><img loading='lazy' src='drawings/elev_route4_gate_outside_fire.png'></a><figcaption>burning</figcaption></figure>
+</div>
+<h3>church_plan</h3><p class='cap'>Church plan cut 1.6 m above the nave floor (roofs removed by the cut)</p><div class='pair'>
+<figure><a href='drawings/church_plan_calm.png'><img loading='lazy' src='drawings/church_plan_calm.png'></a><figcaption>calm</figcaption></figure>
+<figure><a href='drawings/church_plan_fire.png'><img loading='lazy' src='drawings/church_plan_fire.png'></a><figcaption>burning</figcaption></figure>
+</div>
+<h3>church_north_elevation</h3><p class='cap'>North flank elevation from OUTSIDE (camera beyond every clip): campanile at the west end (right), crypt-stair annex, lancets, apse (left)</p><div class='pair'>
+<figure><a href='drawings/church_north_elevation_calm.png'><img loading='lazy' src='drawings/church_north_elevation_calm.png'></a><figcaption>calm</figcaption></figure>
+<figure><a href='drawings/church_north_elevation_fire.png'><img loading='lazy' src='drawings/church_north_elevation_fire.png'></a><figcaption>burning</figcaption></figure>
+</div>
+<h3>church_west_elevation</h3><p class='cap'>West front (facade on the piazza) + campanile</p><div class='pair'>
+<figure><a href='drawings/church_west_elevation_calm.png'><img loading='lazy' src='drawings/church_west_elevation_calm.png'></a><figcaption>calm</figcaption></figure>
+<figure><a href='drawings/church_west_elevation_fire.png'><img loading='lazy' src='drawings/church_west_elevation_fire.png'></a><figcaption>burning</figcaption></figure>
+</div>
+<h3>church_east_elevation</h3><p class='cap'>East end: apse with half-cone roof, east gable</p><div class='pair'>
+<figure><a href='drawings/church_east_elevation_calm.png'><img loading='lazy' src='drawings/church_east_elevation_calm.png'></a><figcaption>calm</figcaption></figure>
+<figure><a href='drawings/church_east_elevation_fire.png'><img loading='lazy' src='drawings/church_east_elevation_fire.png'></a><figcaption>burning</figcaption></figure>
+</div>
+<h3>church_south_elevation</h3><p class='cap'>South flank elevation from OUTSIDE (no cut): churchyard wall in front, lancets, sacristy; campanile behind at the west end (left)</p><div class='pair'>
+<figure><a href='drawings/church_south_elevation_calm.png'><img loading='lazy' src='drawings/church_south_elevation_calm.png'></a><figcaption>calm</figcaption></figure>
+<figure><a href='drawings/church_south_elevation_fire.png'><img loading='lazy' src='drawings/church_south_elevation_fire.png'></a><figcaption>burning</figcaption></figure>
+</div>
+<h3>church_nave_interior</h3><p class='cap'>Nave from inside the west door, eye 1.6 m, toward the altar and apse</p><div class='pair'>
+<figure><a href='drawings/church_nave_interior_calm.png'><img loading='lazy' src='drawings/church_nave_interior_calm.png'></a><figcaption>calm</figcaption></figure>
+<figure><a href='drawings/church_nave_interior_fire.png'><img loading='lazy' src='drawings/church_nave_interior_fire.png'></a><figcaption>burning</figcaption></figure>
+</div>
+<h3>church_sanctuary_interior</h3><p class='cap'>Sanctuary: chancel step, altar, hanging cross, chancel arch, apse half-dome; aumbry left</p><div class='pair'>
+<figure><a href='drawings/church_sanctuary_interior_calm.png'><img loading='lazy' src='drawings/church_sanctuary_interior_calm.png'></a><figcaption>calm</figcaption></figure>
+<figure><a href='drawings/church_sanctuary_interior_fire.png'><img loading='lazy' src='drawings/church_sanctuary_interior_fire.png'></a><figcaption>burning</figcaption></figure>
+</div>
+<h2>Object sheets for Meshy (front / side / three-quarter, plain paper)</h2><p>Same model, same style, each object isolated. Single views for image-to-3D are in <code>drawings/objects/views/</code>. Meshy runs need Jared's OK on credits first.</p><div class='grid'>
+<figure><a href='drawings/objects/campanile.png'><img loading='lazy' src='drawings/objects/campanile.png'></a><figcaption>campanile</figcaption></figure>
+<figure><a href='drawings/objects/church.png'><img loading='lazy' src='drawings/objects/church.png'></a><figcaption>church</figcaption></figure>
+<figure><a href='drawings/objects/cistern_cross.png'><img loading='lazy' src='drawings/objects/cistern_cross.png'></a><figcaption>cistern_cross</figcaption></figure>
+<figure><a href='drawings/objects/gate_porta_fiorentina.png'><img loading='lazy' src='drawings/objects/gate_porta_fiorentina.png'></a><figcaption>gate_porta_fiorentina</figcaption></figure>
+<figure><a href='drawings/objects/house_type_A.png'><img loading='lazy' src='drawings/objects/house_type_A.png'></a><figcaption>house_type_A</figcaption></figure>
+<figure><a href='drawings/objects/house_type_B.png'><img loading='lazy' src='drawings/objects/house_type_B.png'></a><figcaption>house_type_B</figcaption></figure>
+<figure><a href='drawings/objects/house_type_C.png'><img loading='lazy' src='drawings/objects/house_type_C.png'></a><figcaption>house_type_C</figcaption></figure>
+<figure><a href='drawings/objects/house_type_D.png'><img loading='lazy' src='drawings/objects/house_type_D.png'></a><figcaption>house_type_D</figcaption></figure>
+<figure><a href='drawings/objects/prop_church_altar.png'><img loading='lazy' src='drawings/objects/prop_church_altar.png'></a><figcaption>prop_church_altar</figcaption></figure>
+<figure><a href='drawings/objects/prop_church_aumbry.png'><img loading='lazy' src='drawings/objects/prop_church_aumbry.png'></a><figcaption>prop_church_aumbry</figcaption></figure>
+<figure><a href='drawings/objects/prop_church_bench.png'><img loading='lazy' src='drawings/objects/prop_church_bench.png'></a><figcaption>prop_church_bench</figcaption></figure>
+<figure><a href='drawings/objects/prop_church_candlestick.png'><img loading='lazy' src='drawings/objects/prop_church_candlestick.png'></a><figcaption>prop_church_candlestick</figcaption></figure>
+<figure><a href='drawings/objects/prop_church_chair.png'><img loading='lazy' src='drawings/objects/prop_church_chair.png'></a><figcaption>prop_church_chair</figcaption></figure>
+<figure><a href='drawings/objects/prop_church_lamp.png'><img loading='lazy' src='drawings/objects/prop_church_lamp.png'></a><figcaption>prop_church_lamp</figcaption></figure>
+<figure><a href='drawings/objects/prop_church_madonna.png'><img loading='lazy' src='drawings/objects/prop_church_madonna.png'></a><figcaption>prop_church_madonna</figcaption></figure>
+<figure><a href='drawings/objects/prop_church_portal.png'><img loading='lazy' src='drawings/objects/prop_church_portal.png'></a><figcaption>prop_church_portal</figcaption></figure>
+<figure><a href='drawings/objects/prop_church_pricket.png'><img loading='lazy' src='drawings/objects/prop_church_pricket.png'></a><figcaption>prop_church_pricket</figcaption></figure>
+<figure><a href='drawings/objects/prop_church_stoup.png'><img loading='lazy' src='drawings/objects/prop_church_stoup.png'></a><figcaption>prop_church_stoup</figcaption></figure>
+<figure><a href='drawings/objects/prop_church_votive_stand.png'><img loading='lazy' src='drawings/objects/prop_church_votive_stand.png'></a><figcaption>prop_church_votive_stand</figcaption></figure>
+<figure><a href='drawings/objects/prop_town_barrel.png'><img loading='lazy' src='drawings/objects/prop_town_barrel.png'></a><figcaption>prop_town_barrel</figcaption></figure>
+<figure><a href='drawings/objects/prop_town_cart.png'><img loading='lazy' src='drawings/objects/prop_town_cart.png'></a><figcaption>prop_town_cart</figcaption></figure>
+<figure><a href='drawings/objects/prop_town_crates.png'><img loading='lazy' src='drawings/objects/prop_town_crates.png'></a><figcaption>prop_town_crates</figcaption></figure>
+<figure><a href='drawings/objects/prop_town_stall.png'><img loading='lazy' src='drawings/objects/prop_town_stall.png'></a><figcaption>prop_town_stall</figcaption></figure>
+<figure><a href='drawings/objects/prop_town_well.png'><img loading='lazy' src='drawings/objects/prop_town_well.png'></a><figcaption>prop_town_well</figcaption></figure>
+<figure><a href='drawings/objects/tower.png'><img loading='lazy' src='drawings/objects/tower.png'></a><figcaption>tower</figcaption></figure>
+<figure><a href='drawings/objects/wall_section.png'><img loading='lazy' src='drawings/objects/wall_section.png'></a><figcaption>wall_section</figcaption></figure>
+<figure><a href='drawings/objects/well.png'><img loading='lazy' src='drawings/objects/well.png'></a><figcaption>well</figcaption></figure>
+</div>
+<h2 style='margin-top:70px'>Reference: spec, blockout and earlier proofs (secondary)</h2>
 <h2>1. Spec summary</h2><table>
 <tr><th>Wall</th><td>570.0 m circuit, 10.0 m high, 14 open-backed towers (16.0 m), 2 gate towers</td></tr>
 <tr><th>Gates</th><td>G1 Porta Fiorentina (north, to the fields: route 4 + boss Corrado) &middot; G2 Porta Romea (south, road to Siena)</td></tr>

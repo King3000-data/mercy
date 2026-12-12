@@ -1592,8 +1592,15 @@ func _dawn() -> void:
 # ================================================================== Mira's beads
 
 func _cord_snaps() -> void:
+	# v0.6d (coordinator: the beads were too small to see): a brief close cut on Mira's hands as the
+	# paternoster cord snaps - a glint of bone and a spray of loose beads rattling over the flags,
+	# the four story beads (bigger, catching the candle light) among them - then back to the wide.
+	var snap_at: Vector3 = mira.global_position + Vector3(0, 0.95, 0)
+	cam_to(mira.u + 0.2, -0.25, 6.2, true)
 	_mark("p8_cord")
 	Fx.sfx("env.latch", mira.global_position + Vector3.UP, {"volume_db": -14.0, "pitch": 1.8})
+	Fx.burst(L, snap_at, Color(1.0, 0.86, 0.6), 26, 2.2, 0.45, 0.03, -6.0, true)   # the glint as it parts
+	_loose_beads(snap_at)
 	for d in BEADS:
 		if StoryState.flag("bead_" + d.id):
 			continue
@@ -1618,6 +1625,39 @@ func _cord_snaps() -> void:
 		tw.tween_property(b, "position:y", to.y, 0.05).set_ease(Tween.EASE_IN)
 		beads.append({"def": d, "node": b})
 		Fx.sfx("ui.tick", to, {"volume_db": -18.0})
+	await _wait(1.3)
+	if stage == "p8":
+		cam_to(L.DOOR_U + 1.4, 1.0, 0.9, true)
+
+
+## the rest of the cord: ~30 loose bone beads that spray from the snap, bounce and roll to rest
+## around Mira's feet (decor only; they glint in the candle light and are swept up after the scene)
+func _loose_beads(from: Vector3) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 1300
+	var holder := Node3D.new()
+	holder.name = "LooseBeads"
+	L.add_child(holder)
+	for k in 30:
+		var b := Node3D.new()
+		holder.add_child(b)
+		_build_bead(b)
+		b.position = from + Vector3(rng.randf_range(-0.05, 0.05), rng.randf_range(-0.05, 0.05), rng.randf_range(-0.05, 0.05))
+		var ang := rng.randf_range(0.0, TAU)
+		var dist := rng.randf_range(0.35, 1.9)
+		var to := from + Vector3(cos(ang) * dist, 0.0, sin(ang) * dist * 0.7)
+		to.y = 0.03
+		var p0: Vector3 = b.position
+		var dur := 0.3 + dist * 0.18
+		var apex := rng.randf_range(0.15, 0.5)
+		var tw := create_tween()
+		var fly := func(t: float) -> void:
+			if is_instance_valid(b):
+				b.position = p0.lerp(to, t) + Vector3(0, 4.0 * apex * t * (1.0 - t), 0)
+		tw.tween_method(fly, 0.0, 1.0, dur)
+		var roll := to + Vector3(cos(ang), 0, sin(ang)) * rng.randf_range(0.05, 0.3)
+		tw.tween_property(b, "position", roll + Vector3(0, 0.03, 0), 0.25).set_ease(Tween.EASE_OUT)
+	get_tree().create_timer(14.0).timeout.connect(holder.queue_free)
 
 
 static func _build_bead(holder: Node3D) -> void:
@@ -1625,12 +1665,12 @@ static func _build_bead(holder: Node3D) -> void:
 	bone.albedo_color = Color(0.86, 0.8, 0.66)
 	bone.roughness = 0.55
 	bone.emission_enabled = true          # a faint catch of candle light so a player can find it
-	bone.emission = Color(0.5, 0.42, 0.3)
-	bone.emission_energy_multiplier = 0.25
+	bone.emission = Color(0.62, 0.52, 0.36)
+	bone.emission_energy_multiplier = 0.55
 	var m := MeshInstance3D.new()
 	var sp := SphereMesh.new()
-	sp.radius = 0.022
-	sp.height = 0.04
+	sp.radius = 0.03
+	sp.height = 0.056
 	m.mesh = sp
 	m.material_override = bone
 	holder.add_child(m)
@@ -1675,3 +1715,4 @@ func _take_bead(b: Dictionary) -> void:
 	await _say(b.def.scene)
 	L.player.visual.play("Idle", 0.4)
 	_cut(false)
+                                                       
