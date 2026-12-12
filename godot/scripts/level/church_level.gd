@@ -166,7 +166,10 @@ func _build_church() -> void:
 	plaster = SW.material("church_intonaco")
 	(plaster as ShaderMaterial).set_shader_parameter("pigment", Color("a07c58"))
 	# floor, nave walls, west front, apse
-	_box(root, Vector3(LEN + 28.0, 0.4, 20.0), Vector3(LEN * 0.5, -0.2, 2.0), floor_m, true)   # v0.6: runs under both raked end walls and the apse
+	# v0.6d-2: the floor stops at x 0 on the west (the piazza now lies 2 m lower outside the raked west
+	# front); the wedge between x 0 and the raked wall is floored in ChurchEnds.west_front. Top sits 6 mm
+	# under that wedge's top (no z-fight where they overlap).
+	_box(root, Vector3(LEN + 14.0, 0.4, 20.0), Vector3((LEN + 14.0) * 0.5, -0.206, 2.0), floor_m, true)   # runs under the raked chancel wall and the apse
 	# (v0.6c-2: both start at the west front's corner; the old stubs poked 1-2 m out past it into the piazza view)
 	_box(root, Vector3(35.8, 10.0, 0.6), Vector3(17.6, 5.0, -4.3), plaster)                  # north wall, west corner -> chancel arch
 	_box(root, Vector3(35.6, 1.1, 0.7), Vector3(17.5, 0.55, -4.25), stone)          # stone dado

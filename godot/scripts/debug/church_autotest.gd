@@ -229,13 +229,16 @@ func _closeups() -> void:
 		hc.fov = 35.0
 		level.add_child(hc)
 		var head := ton.global_position + Vector3(0, -0.05, 0)
-		hc.global_position = head + Vector3(0.6, 0.45, 0.65)
+		var fwd: Vector3 = ug.model.global_basis.z
+		fwd.y = 0.0
+		fwd = fwd.normalized() if fwd.length() > 0.01 else Vector3(0, 0, 1)
+		hc.global_position = head + fwd * 0.6 + Vector3(0, 0.5, 0)
 		hc.look_at(head, Vector3.UP)
 		var prev := get_viewport().get_camera_3d()
 		hc.make_current()
 		await _wait(0.6)
 		await shot("cu_ugolino_tonsure")
-		hc.global_position = head + Vector3(0.25, 0.75, 0.45)
+		hc.global_position = head + fwd * 0.3 + Vector3(0, 0.8, 0)
 		hc.look_at(head, Vector3.UP)
 		await _wait(0.3)
 		await shot("cu_ugolino_tonsure_top")

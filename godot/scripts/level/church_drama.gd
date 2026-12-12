@@ -1069,8 +1069,8 @@ func _tonsure(a: StageActor) -> void:
 	rest.basis = a.model.skel.get_bone_global_rest(head.bone_idx).basis.orthonormalized().inverse()
 	# v0.6d (c7_d1 close-up: the crown read as a bowler hat floating over a smaller head): sized to
 	# the model's skull and seated on it, so it reads as shaved skin ringed by hair
-	rest.position = Vector3(0, 0.1, 0)
-	rest.scale = Vector3.ONE * 0.5
+	rest.position = Vector3(0, 0.12, 0)
+	rest.scale = Vector3.ONE * 0.64
 	var over := StandardMaterial3D.new()   # the same grey wash the drama lays over his figure
 	over.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	over.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -1083,6 +1083,8 @@ func _tonsure(a: StageActor) -> void:
 		m.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
 		return m
 	var skin: StandardMaterial3D = mk.call(Color(0.74, 0.56, 0.44), 0.7)
+	skin.emission_enabled = true   # full14: the shaved crown went dark brown with the light behind him; keep it reading as skin
+	skin.emission = Color(0.36, 0.27, 0.21)
 	var hair: StandardMaterial3D = mk.call(Color(0.27, 0.21, 0.16), 1.0)   # dark brown, greying
 	var grey: StandardMaterial3D = mk.call(Color(0.46, 0.43, 0.4), 1.0)
 	# the shaved crown: a skin cap over the top of the skull

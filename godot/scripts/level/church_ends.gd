@@ -25,6 +25,7 @@ const ARCH_R := 1.7            # intrados radius (opening 3.4 m)
 const IMPOST := 3.1            # springing height above the sanctuary floor
 const APSE_R := 1.82
 const WALL_T := 0.9
+const PIAZZA_Y := -2.0     # the piazza lies 2 m below the church's parvis (see _piazza)
 
 
 ## World-space far ends (nave faces) of the two raked walls, for the camera clamp.
@@ -302,7 +303,17 @@ static func _piazza(L: Node, wf: Node3D, t: float) -> void:
 	var roof: Material = StyleWorld.material("roof_coppi")
 	var wood: Material = StyleWorld.material("wood_shutter")
 	var stone: Material = StyleWorld.material("travertine_dressed")
-	L._box(pz, Vector3(30.0, 0.2, 60.0), Vector3(-t - 15.0, -0.094, PORTAL_AT), cob, true)     # the paved square (6 mm proud of the church floor slab under it: no z-fight)
+	var flm: ShaderMaterial = StyleWorld.material("church_piazza_floor")   # same as the nave floor (church_level)
+	flm.set_shader_parameter("pigment", Color("a07e60"))
+	L._box(pz, Vector3(t + 9.0, 0.4, 26.0), Vector3((9.0 - t) * 0.5, -0.2, 9.0), flm, true)   # nave floor wedge inside the raked front
+	# v0.6d-2: the church stands on a raised sagrato; three broad steps go DOWN 2 m to the piazza.
+	# The gameplay eye is about level with the door head, so only a square lying below the parvis
+	# leaves the night sky (and the moon) showing over the far roofs through the door slot.
+	L._box(pz, Vector3(3.0, 0.2, 60.0), Vector3(-t - 1.5, -0.094, PORTAL_AT), cob, true)      # the parvis (sagrato)
+	for k in 3:
+		var top := -0.5 * (k + 1)
+		L._box(pz, Vector3(0.5, top + 2.15, 60.0), Vector3(-t - 3.25 - 0.5 * k, (top - 2.15) * 0.5, PORTAL_AT), stone)
+	L._box(pz, Vector3(40.0, 0.2, 80.0), Vector3(-t - 4.5 - 20.0, PIAZZA_Y - 0.1, PORTAL_AT), cob, true)   # the piazza
 	L._box(pz, Vector3(1.4, 0.16, 3.2), Vector3(-t - 0.7, 0.08, PORTAL_AT), stone, true)      # the church step
 	# v0.6d (coordinator: through the open doors the outside read as dark stone / void): the vista is
 	# composed ALONG THE SIGHTLINE from the gameplay camera through the door (cam ~(3.98, 1.12, 9.15)
@@ -333,7 +344,7 @@ static func _piazza(L: Node, wf: Node3D, t: float) -> void:
 		return mi
 	# house fronts across the square: 20 m away, low, so their roofline sits at about 60% of the
 	# slot and the night sky shows above (c7_d1: at 10 m the fronts filled the slot and read as a wall)
-	var hr := 20.0
+	var hr := 18.0
 	var lit_m: Material = L._m(Color(0.98, 0.66, 0.32), 1.0, Color(1.0, 0.58, 0.24), 1.1)
 	var dark_m: Material = L._m(Color(0.05, 0.045, 0.05))
 	var lit_pos := Vector3.ZERO
@@ -343,12 +354,12 @@ static func _piazza(L: Node, wf: Node3D, t: float) -> void:
 		var hw: float = h[1]
 		var hh: float = h[2]
 		var mat: Material = h[3]
-		ob.call(Vector3(1.0, hh, hw), at.call(hr, lat, hh * 0.5), mat).name = "PiazzaHouse"
-		var eave: MeshInstance3D = ob.call(Vector3(1.9, 0.14, hw + 0.3), at.call(hr - 0.2, lat, hh + 0.3), roof)
+		ob.call(Vector3(1.0, hh, hw), at.call(hr, lat, PIAZZA_Y + hh * 0.5), mat).name = "PiazzaHouse"
+		var eave: MeshInstance3D = ob.call(Vector3(1.9, 0.14, hw + 0.3), at.call(hr - 0.2, lat, PIAZZA_Y + hh + 0.3), roof)
 		eave.basis = bf * Basis(Vector3.FORWARD, 0.32)
-		ob.call(Vector3(0.12, 2.1, 1.1), at.call(hr - 0.52, lat - hw * 0.22, 1.05), wood)    # door
-		ob.call(Vector3(0.16, 0.18, 1.4), at.call(hr - 0.55, lat - hw * 0.22, 2.2), stone)   # lintel
-		var wy := minf(hh - 1.1, 2.3)
+		ob.call(Vector3(0.12, 2.1, 1.1), at.call(hr - 0.52, lat - hw * 0.22, PIAZZA_Y + 1.05), wood)    # door
+		ob.call(Vector3(0.16, 0.18, 1.4), at.call(hr - 0.55, lat - hw * 0.22, PIAZZA_Y + 2.2), stone)   # lintel
+		var wy := PIAZZA_Y + minf(hh - 1.1, 2.3)
 		for wzk in [-0.2, 0.24]:
 			var wl_lat: float = lat + wzk * hw
 			var lit: bool = absf(lat - 1.6) < 0.1 and wzk < 0.0
@@ -360,7 +371,7 @@ static func _piazza(L: Node, wf: Node3D, t: float) -> void:
 				ob.call(Vector3(0.06, 1.0, 0.3), at.call(hr - 0.56, wl_lat + s * 0.46, wy), wood)
 			ob.call(Vector3(0.2, 0.08, 0.8), at.call(hr - 0.55, wl_lat, wy - 0.55), stone)   # sill
 	# the well (vera da pozzo) on the square, in the middle distance of the slot
-	var wl: Vector3 = at.call(5.5, 0.4, 0.0)
+	var wl: Vector3 = at.call(8.0, 0.4, PIAZZA_Y)
 	L._cyl(pz, 0.75, 0.85, wl + Vector3(0, 0.425, 0), stone).name = "PiazzaWell"
 	L._cyl(pz, 0.55, 0.05, wl + Vector3(0, 0.86, 0), L._m(Color(0.02, 0.02, 0.03)))
 	var irn: Material = L._m(Color(0.15, 0.15, 0.16), 0.6)
@@ -370,8 +381,8 @@ static func _piazza(L: Node, wf: Node3D, t: float) -> void:
 	var pul: MeshInstance3D = L._cyl(pz, 0.12, 0.06, wl + Vector3(0, 2.2, 0), L._m(Color(0.3, 0.2, 0.12)))
 	pul.basis = bf * Basis(Vector3.RIGHT, PI * 0.5)
 	# sky card behind the roofs: night blue, paler toward the horizon, stars, and the moon in the slot
-	var sr := 32.0
-	for band in [[0.0, 6.0, Color(0.13, 0.17, 0.32)], [6.0, 11.0, Color(0.08, 0.11, 0.23)], [11.0, 40.0, Color(0.04, 0.06, 0.15)]]:
+	var sr := 34.0
+	for band in [[PIAZZA_Y, 6.0, Color(0.13, 0.17, 0.32)], [6.0, 11.0, Color(0.08, 0.11, 0.23)], [11.0, 40.0, Color(0.04, 0.06, 0.15)]]:
 		var skm := StandardMaterial3D.new()
 		skm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		skm.albedo_color = band[2]
@@ -381,7 +392,7 @@ static func _piazza(L: Node, wf: Node3D, t: float) -> void:
 	var moonm := StandardMaterial3D.new()
 	moonm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	moonm.albedo_color = Color(0.93, 0.94, 0.98)
-	var moon_y: float = slot_y.call(sr - 0.2, 0.83)
+	var moon_y := 4.6   # clear of the roofline (~2 m at 18 m), well under the door-head sightline from eye 1.1 m
 	var moon_lat := 0.3 * (dh + sr) / dh
 	var mn: MeshInstance3D = L._cyl(pz, 1.5, 0.05, at.call(sr - 0.2, moon_lat, moon_y), moonm)
 	mn.name = "PiazzaMoonDisc"
@@ -398,7 +409,7 @@ static func _piazza(L: Node, wf: Node3D, t: float) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 1295
 	for k in 90:
-		ob.call(Vector3(0.06, 0.12, 0.12), at.call(sr - 0.1, rng.randf_range(-40.0, 40.0), rng.randf_range(slot_y.call(sr, 0.66), 34.0)), starm)
+		ob.call(Vector3(0.06, 0.12, 0.12), at.call(sr - 0.1, rng.randf_range(-40.0, 40.0), rng.randf_range(2.2, 34.0)), starm)
 	# moonlight over the square (cool, from high behind the church), and a warm spill from the lit window
 	var ml := SpotLight3D.new()
 	ml.name = "PiazzaMoon"
@@ -408,7 +419,7 @@ static func _piazza(L: Node, wf: Node3D, t: float) -> void:
 	ml.spot_angle = 45.0
 	ml.shadow_enabled = false
 	var mlp: Vector3 = at.call(-1.0, 1.0, 16.0)
-	ml.transform = Transform3D(Basis.looking_at(at.call(13.0, 0.0, 0.0) - mlp, Vector3.UP), mlp)
+	ml.transform = Transform3D(Basis.looking_at(at.call(13.0, 0.0, PIAZZA_Y) - mlp, Vector3.UP), mlp)
 	pz.add_child(ml)
 	var wlit := OmniLight3D.new()
 	wlit.name = "PiazzaWindowLight"
@@ -416,7 +427,7 @@ static func _piazza(L: Node, wf: Node3D, t: float) -> void:
 	wlit.light_energy = 1.4
 	wlit.omni_range = 6.0
 	wlit.shadow_enabled = false
-	wlit.position = (lit_pos - dir * 1.2) if lit_pos != Vector3.ZERO else at.call(hr - 1.2, 0.0, 3.0)
+	wlit.position = (lit_pos - dir * 1.2) if lit_pos != Vector3.ZERO else at.call(hr - 1.2, 0.0, PIAZZA_Y + 2.0)
 	pz.add_child(wlit)
 	# cool moon fill on the stretch of square, well and house fronts the slot actually frames
 	var mfill := OmniLight3D.new()
@@ -425,7 +436,7 @@ static func _piazza(L: Node, wf: Node3D, t: float) -> void:
 	mfill.light_energy = 1.5
 	mfill.omni_range = 14.0
 	mfill.shadow_enabled = false
-	mfill.position = at.call(7.0, 0.0, 5.0)
+	mfill.position = at.call(9.0, 0.0, PIAZZA_Y + 4.5)
 	pz.add_child(mfill)
 	var ffill := OmniLight3D.new()   # cool moonlight on the far house fronts
 	ffill.name = "PiazzaFrontsFill"
@@ -433,7 +444,7 @@ static func _piazza(L: Node, wf: Node3D, t: float) -> void:
 	ffill.light_energy = 1.1
 	ffill.omni_range = 12.0
 	ffill.shadow_enabled = false
-	ffill.position = at.call(hr - 6.0, 0.0, 6.0)
+	ffill.position = at.call(hr - 6.0, 0.0, PIAZZA_Y + 5.0)
 	pz.add_child(ffill)
 
 
