@@ -13,6 +13,7 @@ extends RefCounted
 ## The camera clamp (church_level._clamp_church_camera) uses west_end()/east_end_pt(): as long as a
 ## frame-edge ray meets a raked wall inside its far end, the wall hides everything beyond it.
 
+const StyleWorld := preload("res://scripts/world/style_world.gd")
 const SPLAY := 0.72            # rad the west wall is raked toward the camera
 const WEST_LEN := 15.0         # along the raked wall, from the north-west corner
 const PORTAL_AT := 2.4         # portal centre, metres along the raked wall from the corner
@@ -59,7 +60,7 @@ static func west_front(L: Node, root: Node3D, stone: Material, stone_dk: Materia
 	# stone dado and the nave's painted bands carried round from the north wall (not across the door)
 	var red: Material = L._m(Color(0.58, 0.16, 0.12))
 	var gold: Material = L._gold()
-	for seg in [Vector2(-0.3, a - 0.2), Vector2(b + 0.2, WEST_LEN)]:
+	for seg in [Vector2(-0.3, a - 0.72), Vector2(b + 0.72, WEST_LEN)]:   # (clear of the jamb orders)
 		var ln: float = seg.y - seg.x
 		var mid: float = (seg.x + seg.y) * 0.5
 		L._box(wf, Vector3(0.12, 1.1, ln), Vector3(0.06, 0.55, mid), stone_dk)
@@ -72,16 +73,31 @@ static func west_front(L: Node, root: Node3D, stone: Material, stone_dk: Materia
 		L._box(wf, Vector3(0.05, 0.04, ln2), Vector3(0.04, 3.68, mid2), L._m(Color(0.72, 0.52, 0.22)))
 	# corner pilaster where the west front meets the north wall (the end reads as its own plane)
 	L._box(wf, Vector3(0.36, 8.4, 0.7), Vector3(0.18, 4.2, 0.15), stone_dk)
-	# rear-arch: a flat stone lintel with relieving voussoirs over it, jamb reveals
-	L._box(wf, Vector3(0.5, 0.36, 2.0 * half_w + 0.5), Vector3(0.05, door_h + 0.18, PORTAL_AT), stone_dk)
-	for k in 7:
-		var ang := PI * (0.12 + 0.76 * k / 6.0)
-		var v: MeshInstance3D = L._box(wf, Vector3(0.14, 0.42, 0.32), Vector3(0.02, door_h + 0.36 + sin(ang) * 0.75, PORTAL_AT + cos(ang) * 1.35), stone_dk if k % 2 == 0 else stone)
-		v.rotation.x = -(ang - PI * 0.5)
+	# v0.6c (Jared: "the front doors don't look like proper doors"): a recessed Romanesque portal on
+	# the nave face: stepped jamb orders with a nook colonnette and cushion capital each side, a plain
+	# lintel, a plain tympanum with a painted cross, and two clean concentric voussoir rings
+	var spring := door_h + 0.3
+	L._box(wf, Vector3(0.22, 0.3, 2.0 * half_w + 0.44), Vector3(0.11, door_h + 0.15, PORTAL_AT), stone_dk)   # lintel
 	for side in [-1.0, 1.0]:
-		L._box(wf, Vector3(0.16, door_h + 0.36, 0.2), Vector3(0.02, (door_h + 0.36) * 0.5, PORTAL_AT + side * (half_w + 0.1)), stone_dk)
+		L._box(wf, Vector3(0.2, spring, 0.22), Vector3(0.1, spring * 0.5, PORTAL_AT + side * (half_w + 0.11)), stone)          # 1st order
+		L._box(wf, Vector3(0.1, spring, 0.3), Vector3(0.05, spring * 0.5, PORTAL_AT + side * (half_w + 0.6)), stone)           # 2nd order
+		L._cyl(wf, 0.075, spring - 0.42, Vector3(0.16, 0.24 + (spring - 0.42) * 0.5, PORTAL_AT + side * (half_w + 0.33)), stone_dk)   # colonnette
+		L._box(wf, Vector3(0.26, 0.2, 0.26), Vector3(0.16, 0.12, PORTAL_AT + side * (half_w + 0.33)), stone_dk)              # base
+		L._box(wf, Vector3(0.26, 0.2, 0.26), Vector3(0.16, spring - 0.08, PORTAL_AT + side * (half_w + 0.33)), stone_dk)     # cushion capital
+		L._box(wf, Vector3(0.3, 0.07, 0.95), Vector3(0.15, spring + 0.025, PORTAL_AT + side * (half_w + 0.38)), stone)       # impost
+	var tym := _half_disc(half_w + 0.22, 24)
+	var tymi := MeshInstance3D.new()
+	tymi.name = "Tympanum"
+	tymi.mesh = tym
+	tymi.material_override = stone
+	tymi.position = Vector3(0.06, spring, PORTAL_AT)
+	wf.add_child(tymi)
+	L._box(wf, Vector3(0.02, 0.62, 0.09), Vector3(0.075, spring + 0.56, PORTAL_AT), red)      # painted cross on the tympanum
+	L._box(wf, Vector3(0.02, 0.09, 0.42), Vector3(0.075, spring + 0.66, PORTAL_AT), red)
+	_portal_ring(wf, PORTAL_AT, spring, half_w + 0.22, half_w + 0.5, 0.0, 0.22, 13, stone_dk, stone)   # inner order
+	_portal_ring(wf, PORTAL_AT, spring, half_w + 0.5, half_w + 0.75, 0.0, 0.12, 17, stone, stone_dk)   # outer order
 	# moonlit oculus over the portal: stone ring, cool glass with lead cames, a soft cool spot
-	var oc_y := 4.55
+	var oc_y := spring + half_w + 1.55
 	var ring := MeshInstance3D.new()
 	var tor := TorusMesh.new()
 	tor.inner_radius = 0.36
@@ -142,13 +158,9 @@ static func west_front(L: Node, root: Node3D, stone: Material, stone_dk: Materia
 	var portal: Node3D = EnvProps.spawn("church_portal", wf, Vector3(-t * 0.72, 0.0, PORTAL_AT), -90.0)
 	if portal:
 		portal.add_to_group("env_props")
-	# the night street beyond the doors (seen only when the doors are broken in)
-	var night := StandardMaterial3D.new()
-	night.albedo_color = Color(0.04, 0.05, 0.09)
-	night.emission_enabled = true
-	night.emission = Color(0.10, 0.12, 0.22)
-	night.emission_energy_multiplier = 0.35
-	L._box(wf, Vector3(0.1, 6.0, 6.0), Vector3(-3.5, 3.0, PORTAL_AT), night).name = "Street"
+	# v0.6c: the night piazza beyond the doors (canon: the west front opens on Piazza Roma with the
+	# well): cobbles, house fronts with shutters and a lit window or two, the well, sky and moon
+	_piazza(L, wf, t)
 	# WestDoor: at the inner face of the opening, +Z into the nave
 	var d := Node3D.new()
 	d.name = "WestDoor"
@@ -157,21 +169,50 @@ static func west_front(L: Node, root: Node3D, stone: Material, stone_dk: Materia
 	var anchor := Node3D.new()
 	anchor.name = "Anchor"            # child 0: never reparented into the leaf
 	d.add_child(anchor)
-	# two oak leaves (plank faces, ledges and braces, strap hinges, ring handle) - the falling Leaf
-	var oak: Material = L._m(Color(0.42, 0.27, 0.15))
-	var oak_dk: Material = L._m(Color(0.26, 0.16, 0.09))
+	# two oak leaves of vertical planks on their own hinge pivots (LeafN/LeafS: church_drama swings
+	# them open into the nave when the Count's men break the bar): ledges, iron strap hinges with
+	# split ends, studs, a ring pull on a round escutcheon
+	var oak: Material = StyleWorld.material("oak_door")
+	var oak_dk: Material = L._m(Color(0.25, 0.155, 0.085))
+	var studm: Material = L._m(Color(0.16, 0.16, 0.17), 0.5)
 	for side in [-1.0, 1.0]:
-		var cx: float = side * half_w * 0.5
-		L._box(d, Vector3(half_w - 0.02, door_h - 0.02, 0.07), Vector3(cx, door_h * 0.5, 0.0), oak)
-		for k in 4:
-			L._box(d, Vector3(0.012, door_h - 0.06, 0.075), Vector3(cx - half_w * 0.375 + k * half_w * 0.25, door_h * 0.5, 0.0), oak_dk)
-		for hy in [0.45, door_h - 0.45]:
-			L._box(d, Vector3(half_w - 0.1, 0.12, 0.05), Vector3(cx, hy, 0.055), oak_dk)          # ledges
-			L._box(d, Vector3(half_w * 0.85, 0.05, 0.02), Vector3(cx + side * 0.04, hy, 0.09), iron)  # strap hinge
-		var br: MeshInstance3D = L._box(d, Vector3(0.1, door_h - 1.0, 0.04), Vector3(cx, door_h * 0.5, 0.05), oak_dk)
-		br.rotation.z = side * 0.42
-		L._cyl(d, 0.06, 0.012, Vector3(side * 0.12, 1.15, 0.1), iron).rotation.x = PI * 0.5  # ring handle
-	L._box(d, Vector3(0.06, 0.12, 0.08), Vector3(0, 1.3, 0.06), iron)                     # drop bar keeper
+		var hinge := Node3D.new()
+		hinge.name = "LeafS" if side > 0.0 else "LeafN"
+		hinge.position = Vector3(side * half_w, 0.0, 0.0)
+		d.add_child(hinge)
+		var w := half_w - 0.015
+		var cx: float = -side * w * 0.5
+		var n := 5
+		for k in n:
+			var pz: float = cx - w * 0.5 + w * (k + 0.5) / n
+			L._box(hinge, Vector3(w / n - 0.01, door_h - 0.02, 0.07), Vector3(pz, door_h * 0.5, 0.0), oak if k % 2 == 0 else oak_dk)
+		L._box(hinge, Vector3(w, door_h - 0.02, 0.04), Vector3(cx, door_h * 0.5, -0.05), oak_dk)   # backing boards (no gaps)
+		for hy in [0.5, door_h - 0.5]:
+			L._box(hinge, Vector3(w * 0.88, 0.05, 0.02), Vector3(cx + side * w * 0.06, hy, 0.045), iron)   # strap hinge
+			L._box(hinge, Vector3(0.12, 0.13, 0.02), Vector3(side * -0.04, hy, 0.045), iron)                 # hinge knuckle plate
+			for sy in [-1.0, 1.0]:                                                                         # split (scrolled) end
+				var sp: MeshInstance3D = L._box(hinge, Vector3(0.16, 0.035, 0.02), Vector3(-side * (w * 0.88) + side * 0.02, hy + sy * 0.04, 0.045), iron)
+				sp.rotation.z = sy * side * 0.5
+			for k in 5:
+				L._cyl(hinge, 0.016, 0.02, Vector3(-side * (0.1 + k * w * 0.18), hy, 0.06), studm).rotation.x = PI * 0.5
+		for r in 4:   # rows of studs where the planks are nailed to the ledges behind
+			for k in n:
+				L._cyl(hinge, 0.013, 0.018, Vector3(cx - w * 0.5 + w * (k + 0.5) / n, 0.95 + r * 0.32, 0.045), studm).rotation.x = PI * 0.5
+		var esc: MeshInstance3D = L._cyl(hinge, 0.07, 0.012, Vector3(-side * (w - 0.16), 1.15, 0.045), iron)
+		esc.rotation.x = PI * 0.5
+		var ring := MeshInstance3D.new()
+		var tm := TorusMesh.new()
+		tm.inner_radius = 0.05
+		tm.outer_radius = 0.068
+		ring.mesh = tm
+		ring.material_override = iron
+		ring.position = Vector3(-side * (w - 0.16), 1.06, 0.07)
+		hinge.add_child(ring)
+	# the drop bar across both leaves in its iron keepers (P6: it splits and is flung against the wall)
+	var bar: MeshInstance3D = L._box(d, Vector3(2.0 * half_w + 0.5, 0.14, 0.1), Vector3(0, 1.3, 0.12), oak_dk)
+	bar.name = "DoorBar"
+	for side in [-1.0, 1.0]:
+		L._box(d, Vector3(0.06, 0.2, 0.14), Vector3(side * (half_w + 0.15), 1.3, 0.1), iron).name = "BarKeeper"
 	# a thread of cold moonlight under the door
 	var spill := OmniLight3D.new()
 	spill.light_color = Color(0.6, 0.7, 1.0)
@@ -180,6 +221,140 @@ static func west_front(L: Node, root: Node3D, stone: Material, stone_dk: Materia
 	spill.position = Vector3(0, 0.4, 0.6)
 	d.add_child(spill)
 	return d
+
+
+## v0.6c: a half-disc (tympanum) in the local Y-Z plane facing +X, radius r, flat edge on y = 0.
+static func _half_disc(r: float, seg: int) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_normal(Vector3.RIGHT)
+	for i in seg:
+		var a0 := PI * i / seg
+		var a1 := PI * (i + 1) / seg
+		st.set_uv(Vector2(0.5, 1.0))
+		st.add_vertex(Vector3.ZERO)
+		st.set_uv(Vector2(0.5 + 0.5 * cos(a1), 1.0 - sin(a1)))
+		st.add_vertex(Vector3(0, sin(a1) * r, cos(a1) * r))
+		st.set_uv(Vector2(0.5 + 0.5 * cos(a0), 1.0 - sin(a0)))
+		st.add_vertex(Vector3(0, sin(a0) * r, cos(a0) * r))
+	return st.commit()
+
+
+## v0.6c: a semicircular ring of `n` wedge voussoirs (radial joints, alternating tones) in the
+## local Y-Z plane about (y = spring, z = cz), from x = x0 to x0 + depth (proud of the wall face).
+static func _portal_ring(parent: Node3D, cz: float, spring: float, r_in: float, r_out: float, x0: float, depth: float, n: int, m_a: Material, m_b: Material) -> void:
+	var gap := 0.006
+	for i in n:
+		var a0 := PI * i / n + gap
+		var a1 := PI * (i + 1) / n - gap
+		var p := PackedVector3Array()
+		for ar: Vector2 in [Vector2(a0, r_in), Vector2(a1, r_in), Vector2(a1, r_out), Vector2(a0, r_out)]:
+			p.append(Vector3(0, spring + sin(ar.x) * ar.y, cz + cos(ar.x) * ar.y))
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var f := Vector3(x0 + depth, 0, 0)
+		var bk := Vector3(x0, 0, 0)
+		var quads := [
+			[p[0] + f, p[1] + f, p[2] + f, p[3] + f],          # face (toward the nave)
+			[p[3] + bk, p[2] + bk, p[1] + bk, p[0] + bk],      # back
+			[p[1] + bk, p[1] + f, p[0] + f, p[0] + bk],        # intrados
+			[p[3] + bk, p[3] + f, p[2] + f, p[2] + bk],        # extrados
+			[p[0] + bk, p[0] + f, p[3] + f, p[3] + bk],        # joint
+			[p[2] + bk, p[2] + f, p[1] + f, p[1] + bk],        # joint
+		]
+		for q in quads:
+			for tri in [[0, 1, 2], [0, 2, 3]]:
+				for j in tri:
+					var qv: Vector3 = q[j]
+					st.set_uv(Vector2(qv.z, qv.y) * 0.5)
+					st.add_vertex(qv)
+		st.generate_normals()
+		var mi := MeshInstance3D.new()
+		mi.name = "Voussoir"
+		mi.mesh = st.commit()
+		mi.material_override = m_a if i % 2 == 0 else m_b
+		parent.add_child(mi)
+
+
+## v0.6c: the night piazza seen through the west doors (wf-local: -X is outside, +Z along the front).
+static func _piazza(L: Node, wf: Node3D, t: float) -> void:
+	var pz := Node3D.new()
+	pz.name = "PiazzaOutside"
+	wf.add_child(pz)
+	var cob: Material = StyleWorld.material("piazza_cobble")
+	var plas: Material = StyleWorld.material("plaster_house")
+	var plas2: ShaderMaterial = StyleWorld.material("plaster_house_ochre")
+	plas2.set_shader_parameter("pigment", Color("b39a74"))
+	var roof: Material = StyleWorld.material("roof_coppi")
+	var wood: Material = StyleWorld.material("wood_shutter")
+	var stone: Material = StyleWorld.material("travertine_dressed")
+	L._box(pz, Vector3(16.0, 0.2, 24.0), Vector3(-t - 8.0, -0.1, PORTAL_AT), cob, true)       # the paved square
+	L._box(pz, Vector3(1.4, 0.16, 3.2), Vector3(-t - 0.7, 0.08, PORTAL_AT), stone, true)      # the church step
+	# house fronts across the square, with a lane between them
+	var fronts := [[-6.0, 4.2, 7.2, plas], [-0.6, 4.6, 8.4, plas2], [5.2, 4.4, 6.6, plas], [-10.8, 4.8, 7.8, plas2]]
+	for h in fronts:
+		var hz: float = PORTAL_AT + h[0]
+		var hw: float = h[1]
+		var hh: float = h[2]
+		var hx: float = -t - 11.0
+		L._box(pz, Vector3(1.0, hh, hw), Vector3(hx, hh * 0.5, hz), h[3])
+		var eave: MeshInstance3D = L._box(pz, Vector3(1.9, 0.14, hw + 0.3), Vector3(hx + 0.2, hh + 0.35, hz), roof)
+		eave.rotation.z = -0.32
+		L._box(pz, Vector3(0.12, 2.1, 1.1), Vector3(hx + 0.52, 1.05, hz - hw * 0.22), wood)   # door
+		L._box(pz, Vector3(0.16, 0.18, 1.4), Vector3(hx + 0.55, 2.2, hz - hw * 0.22), stone)  # lintel
+		for wy in [3.6, 5.6]:
+			if wy + 1.0 > hh:
+				continue
+			for wzk in [-0.18, 0.24]:
+				var wz: float = hz + wzk * hw
+				var lit: bool = absf(hz - PORTAL_AT + 6.0) < 1.0 and wy < 4.0 and wzk > 0.0
+				L._box(pz, Vector3(0.1, 1.0, 0.6), Vector3(hx + 0.5, wy, wz), L._m(Color(0.95, 0.62, 0.3), 1.0, Color(1.0, 0.55, 0.22), 0.6) if lit else L._m(Color(0.05, 0.045, 0.05)))
+				for s in [-1.0, 1.0]:   # shutters folded back
+					L._box(pz, Vector3(0.06, 1.0, 0.3), Vector3(hx + 0.56, wy, wz + s * 0.46), wood)
+				L._box(pz, Vector3(0.2, 0.08, 0.8), Vector3(hx + 0.55, wy - 0.55, wz), stone)   # sill
+	# the well (vera da pozzo) on the square: a round stone curb, iron arch and pulley
+	var wl := Vector3(-t - 5.5, 0.0, PORTAL_AT + 2.2)
+	L._cyl(pz, 0.75, 0.85, wl + Vector3(0, 0.425, 0), stone)
+	L._cyl(pz, 0.55, 0.05, wl + Vector3(0, 0.86, 0), L._m(Color(0.02, 0.02, 0.03)))
+	for s in [-1.0, 1.0]:
+		L._box(pz, Vector3(0.06, 1.5, 0.06), wl + Vector3(0, 1.6, s * 0.62), L._m(Color(0.15, 0.15, 0.16), 0.6))
+	L._box(pz, Vector3(0.06, 0.06, 1.3), wl + Vector3(0, 2.35, 0), L._m(Color(0.15, 0.15, 0.16), 0.6))
+	L._cyl(pz, 0.12, 0.06, wl + Vector3(0, 2.2, 0), L._m(Color(0.3, 0.2, 0.12))).rotation.z = PI * 0.5
+	# sky: deep night blue with a few stars and the moon low over the roofs
+	var sky := StandardMaterial3D.new()
+	sky.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	sky.albedo_color = Color(0.05, 0.07, 0.15)
+	L._box(pz, Vector3(0.1, 20.0, 40.0), Vector3(-t - 14.0, 10.0, PORTAL_AT), sky).name = "NightSky"
+	var moonm := StandardMaterial3D.new()
+	moonm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	moonm.albedo_color = Color(0.85, 0.88, 0.95)
+	var mn: MeshInstance3D = L._cyl(pz, 0.55, 0.05, Vector3(-t - 13.9, 9.6, PORTAL_AT + 1.4), moonm)
+	mn.rotation.z = PI * 0.5
+	var starm := StandardMaterial3D.new()
+	starm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	starm.albedo_color = Color(0.6, 0.65, 0.8)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 1295
+	for k in 40:
+		L._box(pz, Vector3(0.05, 0.05, 0.05), Vector3(-t - 13.9, rng.randf_range(8.0, 19.0), PORTAL_AT + rng.randf_range(-18.0, 18.0)), starm)
+	# moonlight over the square (cool, from high behind the church), and a warm spill from the lit window
+	var ml := SpotLight3D.new()
+	ml.name = "PiazzaMoon"
+	ml.light_color = Color(0.55, 0.65, 1.0)
+	ml.light_energy = 1.6
+	ml.spot_range = 22.0
+	ml.spot_angle = 40.0
+	ml.shadow_enabled = false
+	ml.position = Vector3(-t - 2.0, 12.0, PORTAL_AT - 3.0)
+	ml.transform = Transform3D(Basis.looking_at(Vector3(-t - 9.0, 0.0, PORTAL_AT - 2.0) - ml.position, Vector3.UP), ml.position)
+	pz.add_child(ml)
+	var wlit := OmniLight3D.new()
+	wlit.light_color = Color(1.0, 0.6, 0.3)
+	wlit.light_energy = 0.8
+	wlit.omni_range = 4.0
+	wlit.shadow_enabled = false
+	wlit.position = Vector3(-t - 9.8, 3.2, PORTAL_AT - 6.0 + 1.0)
+	pz.add_child(wlit)
 
 
 ## Hide the GLB portal (doors broken in): the street shows through the opening.

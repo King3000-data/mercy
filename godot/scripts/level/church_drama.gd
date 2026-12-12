@@ -101,6 +101,16 @@ func _rig_rope() -> void:
 			c.reparent(rope_pivot, true)
 
 
+## v0.6c: the two west-door leaves (hinge pivots built by ChurchEnds.west_front).
+func _door_leaves() -> Array[Node3D]:
+	var out: Array[Node3D] = []
+	for nm in ["LeafN", "LeafS"]:
+		var n := L.env.find_child(nm, true, false) as Node3D
+		if n:
+			out.append(n)
+	return out
+
+
 func _rig_door() -> void:
 	var d: Node3D = L.env.get_node_or_null("WestDoor")
 	if d == null:
@@ -110,15 +120,11 @@ func _rig_door() -> void:
 		d.name = "WestDoor"
 		d.position = Vector3(L.DOOR_U - 0.2, 0, -3.93)
 		L.env.add_child(d)
-	door_leaf = Node3D.new()
-	door_leaf.name = "Leaf"
-	d.add_child(door_leaf)
-	var kids := d.get_children()
-	for i in range(1, kids.size()):
-		if kids[i] is MeshInstance3D:
-			kids[i].reparent(door_leaf, true)
+	# v0.6c: the oak leaves are hinged pivots of their own (LeafN/LeafS, see _door_leaves); nothing is
+	# reparented any more (the old loop dragged the bar keepers into a phantom leaf)
+	door_leaf = d.get_node_or_null("LeafS") as Node3D
 	outside_glow = OmniLight3D.new()
-	outside_glow.light_color = Color(1.0, 0.5, 0.2)
+	outside_glow.light_color = Color(0.55, 0.65, 1.0)   # v0.6c: moonlight + torchlight from the piazza, not an orange slab
 	outside_glow.light_energy = 0.0
 	outside_glow.omni_range = 6.0
 	outside_glow.position = Vector3(0, 1.4, 0.4)
@@ -819,23 +825,36 @@ func _shouts() -> void:
 		await _wait(1.1 if k else 0.6)
 		Fx.sfx("env.door.big", Vector3(L.DOOR_U, 1.3, -3.9))
 		L.cam_shake = 0.35 + 0.1 * k
-		var jolt := create_tween()
-		jolt.tween_property(door_leaf, "rotation:x", -0.05 - 0.03 * k, 0.07)
-		jolt.tween_property(door_leaf, "rotation:x", 0.0, 0.25)
+		var jolt := create_tween().set_parallel(true)
+		for lf in _door_leaves():   # the leaves bow in against the bar on each blow
+			var sd := 1.0 if lf.name == "LeafS" else -1.0
+			jolt.tween_property(lf, "rotation:y", sd * (0.03 + 0.015 * k), 0.07)
+			jolt.chain().tween_property(lf, "rotation:y", 0.0, 0.25)
 		Fx.burst(L, Vector3(L.DOOR_U - 0.2, 2.6, -3.7), Color(0.6, 0.55, 0.5), 12, 1.0, 1.2, 0.03, -4.0, false)
 		for f in L.flames:
 			f.gust(0.4 + 0.2 * k)
 	await _wait(0.9)
 	Fx.sfx("env.collapse", Vector3(L.DOOR_U, 1.3, -3.6))
-	var fall := create_tween()
-	fall.tween_property(door_leaf, "rotation:x", 1.42, 0.55).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	fall.tween_property(door_leaf, "rotation:x", 1.33, 0.12)
-	fall.tween_property(door_leaf, "rotation:x", 1.42, 0.1)
+	# v0.6c: the bar splits and is flung aside to lean against the west wall; both leaves crash open
+	# on their hinges (they used to fall flat into the nave like a loose plank)
+	var fall := create_tween().set_parallel(true)
+	for lf in _door_leaves():
+		var sd := 1.0 if lf.name == "LeafS" else -1.0
+		fall.tween_property(lf, "rotation:y", sd * 1.75, 0.45).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		fall.chain().tween_property(lf, "rotation:y", sd * 1.6, 0.15)
+		fall.chain().tween_property(lf, "rotation:y", sd * 1.68, 0.12)
+	var bar := L.env.find_child("DoorBar", true, false) as Node3D
+	if bar:
+		# lands upright-ish against the wall beside the south jamb (door-local: +x along the wall, +z in)
+		# (clear of the jamb orders, the dado and the lantern; its foot on the floor, top against the wall)
+		var to := Transform3D(Basis(Vector3.FORWARD, -1.2), Vector3(2.45, 1.2, 0.4))
+		fall.tween_property(bar, "transform", to, 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	Fx.burst(L, Vector3(L.DOOR_U - 0.2, 0.3, -3.0), Color(0.6, 0.52, 0.45), 26, 2.4, 1.0, 0.05, -5.0, false)
 	L.cam_shake = 0.9
 	for f in L.flames:
 		f.gust(1.2)
-	outside_glow.light_energy = 3.2
+	outside_glow.light_energy = 1.4
+	ChurchEnds.portal_broken(L.env)   # the outer GLB leaves go: the piazza shows through
 	_mark("p6_door_breaks")
 	await _wait(0.8)
 	await _enter_crowd()

@@ -35,4 +35,19 @@ Before shots: `caps/church_v06/before/u00_before.png`, `before/u35_before.png`. 
 
 Runs: `full9` (12 Dec ~01:20): `CHURCHTEST done`, 50 beats, no stall, no script errors. `test_church2.log`: `RESULT 1 tests, 0 failed, 1374 asserts`.
 
+Later runs (12 Dec, 02:00-02:35):
+- `full11`: `CHURCHTEST done stage=after`, all 50 beats incl. bead_church_1-4, 0 SCRIPT ERRORs.
+- `test_church3`: `RESULT 1 tests, 0 failed, 1374 asserts, 8.9 s`.
+- Full runner (`runner_full.log`): `RESULT 110 tests, 2 failed, 3042 asserts, 795.0 s`.
+  - FAIL `test_foot_contact.gd::test_feet_never_sink_or_float` (known pre-existing).
+  - FAIL `test_run_symmetry.gd::test_run_speed_and_anim_identical_left_and_right` ("faces the run direction", heading 0.71 < 0.9). This was caused by the new 0.5 idle stance. Fixed: `actor.gd` now blends `rw` from 0.5 at rest to 0.72 at run speed (`|vu|` >= 1.5). A re-run (`tests4.log`, `full12`) is queued behind another agent's HEAVY.lock.
+
+Crowd: full9/full10 showed the shepherds, Vieri and the riders HEADLESS, with no hands. The UAL `male_peasant` / `male_ranger` outfits carry no head mesh (probe `scripts/debug/probe_ual_heads.gd`, `probe_heads.log`). `church_drama._spawn_human` now builds them on `elias_modular.glb` + `StyleCast.dress` ("villager"; the riders are "captain": blackened mail and the closed great helm). Verified complete in `full11/church_17_p6_riders.png`, but all villagers wear the same pale grey kit and kettle hat. A per-figure dye is needed in `style_cast.gd`, which is not church-owned.
+
+Cecco: full11 still shows the beam BEHIND him. `_pin_truss_on` now falls back to the root position if no calf/foot bones are found, and prints `CHURCH pin_truss` (verify in full12).
+
+Frame-step:
+- Beads: `seq_beads_sheet11.png`. The scatter happens while the player camera is elsewhere, so the frames show the wall, not the beads. The ballistic code is in place but unverified on screen.
+- Truss: `seq_truss_sheet11.png` was captured before the fall. The trigger is now `d.truss != null`; `full12` should capture it.
+
 Test: `tests/test_church_prologue.gd::test_church_builds_with_lenten_furniture` (env altar, Lenten frontal, dossal, two candlesticks, two prickets, crucifix + titulus + corpus, mason's mark, aumbry, no veils/flowers). Last PASS `test_church.log` (1164 asserts); re-run pending after this session.

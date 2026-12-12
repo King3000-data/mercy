@@ -18,6 +18,17 @@ const GOLD := MercyUI.GOLD
 const CPS := 46.0                       ## characters per second, unvoiced
 const PAUSES := {",": 0.11, ";": 0.2, ":": 0.2, ".": 0.32, "!": 0.32, "?": 0.32, "—": 0.18, "…": 0.4}
 const LEFT_SPEAKERS := ["elias"]
+## Speakers without a bust (title cards, narration): the portrait slot stays empty, never a silhouette.
+const NO_PORTRAIT := ["narrator", "card", ""]
+## Dialogue speaker id -> portrait folder for roles that share one bust (unnamed riders/shepherds) and
+## alternate ids used by stage actors. Every other speaker id IS its folder under assets/portraits/.
+## The masked captain keeps his helm bust: his face/name (Ruffo) is a later reveal.
+const PORTRAIT_ALIAS := {
+	"riders": "rider", "silent_rider": "rider",
+	"shepherds": "shepherd", "shepherd2": "shepherd", "shepherd_2": "shepherd",
+	"masked_captain": "captain", "gate_captain": "captain",
+	"vieri2": "vieri", "fra_ugolino": "ugolino", "cecco_young": "cecco",
+}
 const EXPR_FALLBACK := {
 	"fear": ["fear", "grief", "neutral"], "anger": ["anger", "resolve", "neutral"],
 	"grief": ["grief", "fear", "neutral"], "resolve": ["resolve", "anger", "neutral"],
@@ -466,6 +477,9 @@ func advance() -> void:
 
 ## Painted portraits live in res://assets/portraits/<who>/<expr>.png (+ <expr>_blink.png).
 static func portrait_path(who: String, expr: String) -> String:
+	if who in NO_PORTRAIT:
+		return ""
+	who = PORTRAIT_ALIAS.get(who, who)
 	# The illustrated set wins across ALL fallbacks before any legacy per-character render is considered,
 	# so a missing expression shows the new neutral rather than an old-style portrait.
 	# Elias: a bust for his current moral look (assets/portraits/elias/<look>/<expr>.png) wins when it exists;
@@ -499,9 +513,13 @@ func blink_for(who: String, expr: String) -> Texture2D:
 
 
 func portrait_for(who: String, expr: String) -> Texture2D:
+	if who in NO_PORTRAIT:
+		return null   # narration: empty slot
 	var p := portrait_path(who, expr)
 	if p != "":
 		return _res(p)
+	# Last resort only: tests/test_dialogue_portraits.gd fails if any dialogue speaker reaches this.
+	push_warning("DialogueBox: no portrait for speaker '%s'" % who)
 	var styled := "res://assets/ui/portraits/%s.png" % who
 	if ResourceLoader.exists(styled):
 		return load(styled)

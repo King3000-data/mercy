@@ -49,8 +49,30 @@ static func _ue(name: String) -> String:
 static var _src_scene: Node = null
 
 
+## helper #7: MERCY-authored clips on the same UE/UAL bone names (riding seat, thrown-flat knockdown
+## and get-up, Mira carried over the saddle) live in a second source baked the same way.
+const EXTRA := "res://assets/characters/anims/mercy_anims.glb"
+const EXTRA_CLIPS := ["Ride_Idle", "Ride_Charge", "Knockdown_Back", "Down_Back", "GetUp_Back", "Carried_Over"]
+
+
 ## Returns an AnimationLibrary whose tracks address `skel` relative to `root` (the AnimationPlayer root).
 static func library_for(root: Node, skel: Skeleton3D, names: PackedStringArray = []) -> AnimationLibrary:
+	var base := PackedStringArray()
+	var extra := PackedStringArray()
+	for n in names:
+		if n in EXTRA_CLIPS:
+			extra.append(n)
+		else:
+			base.append(n)
+	if names.size() > 0 and base.size() == 0:
+		base.append("Idle")
+	var lib := _library_from(SOURCE, root, skel, base)
+	if (names.size() == 0 or extra.size() > 0) and ResourceLoader.exists(EXTRA):
+		lib = _library_from(EXTRA, root, skel, extra if extra.size() > 0 else PackedStringArray(EXTRA_CLIPS))
+	return lib
+
+
+static func _library_from(src_path: String, root: Node, skel: Skeleton3D, names: PackedStringArray = []) -> AnimationLibrary:
 	var key := "%s|%d|%s" % [skel.get_bone_name(1), skel.get_bone_count(), str(root.get_path_to(skel))]
 	var ua := find_bone(skel, "upperarm_l")
 	if ua >= 0:
@@ -67,7 +89,7 @@ static func library_for(root: Node, skel: Skeleton3D, names: PackedStringArray =
 		if all_have:
 			return lib
 	if _src_scene == null:
-		_src_scene = (load(SOURCE) as PackedScene).instantiate()
+		_src_scene = (load(src_path) as PackedScene).instantiate()
 	var src_skel: Skeleton3D = _src_scene.find_children("*", "Skeleton3D", true, false)[0]
 	var src_ap: AnimationPlayer = _src_scene.find_child("AnimationPlayer", true, false)
 	var src_model := _chain(_src_scene, src_skel)

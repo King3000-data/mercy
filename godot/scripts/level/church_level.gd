@@ -322,30 +322,48 @@ func _build_church() -> void:
 	# v0.6: no free-ended rood beam poking into the nave (the triumphal arch is now the raked east
 	# wall); the croce hangs from the tie-beam of the truss over the chancel step on two iron chains
 	root.add_child(cross)
-	for sx in [-0.84, 0.84]:   # v0.6b: full-size sticks near the mensa ends, clear against the dossal
-		_cyl(cross, 0.011, 9.0 - 2.42 - 1.98, Vector3(sx, 1.98 + (9.0 - 2.42 - 1.98) * 0.5, -0.06), iron).name = "CrossChain"
-		for k in 3:   # links at the eye on the cross-arm and at the tie-beam hook
-			var lk := MeshInstance3D.new()
-			var tm := TorusMesh.new()
-			tm.inner_radius = 0.018
-			tm.outer_radius = 0.032
-			lk.mesh = tm
-			lk.material_override = iron
-			lk.rotation.x = PI * 0.5 if k % 2 == 0 else 0.0
-			lk.rotation.z = 0.0 if k % 2 == 0 else PI * 0.5
-			lk.position = Vector3(sx, (2.02 + k * 0.05) if k < 2 else (9.0 - 2.42 - 0.04), -0.06)
-			cross.add_child(lk)
-	_box(cross, Vector3(0.16, 2.9, 0.08), Vector3(0, 1.2, -0.06), wood)
-	_box(cross, Vector3(1.8, 0.16, 0.08), Vector3(0, 1.9, -0.06), wood)
+	# v0.6c (Jared: it read as a swing - a pole with a bar slung on two chains): a painted Tuscan
+	# croce dipinta, Christus patiens (c. 1290s), hung cleanly from the tie-beam of the chancel truss
+	# by ONE chain to an iron eye on the top terminal. Profile: chestnut upright and arm with gilt
+	# edges, the broad apron (tabellone) behind the body painted azurite with a red border, square
+	# terminals at the arm ends, top (cimasa) and foot; the 3D corpus on it; a plain weathered titulus.
+	var dk_blue := _m(Color(0.09, 0.13, 0.26))
+	var vermil := _m(Color(0.48, 0.1, 0.07))
+	var gilt := _m(Color(0.62, 0.47, 0.2), 0.55)
+	var chest := _m(Color(0.32, 0.2, 0.11))
+	_box(cross, Vector3(0.2, 2.75, 0.06), Vector3(0, 1.2, -0.06), chest)                 # upright
+	_box(cross, Vector3(1.62, 0.2, 0.06), Vector3(0, 1.9, -0.06), chest)                 # arm
+	_box(cross, Vector3(0.56, 1.5, 0.02), Vector3(0, 1.08, -0.02), vermil)               # apron border
+	_box(cross, Vector3(0.48, 1.42, 0.022), Vector3(0, 1.08, -0.015), dk_blue)           # apron field
+	for tp in [Vector3(-0.83, 1.9, 0), Vector3(0.83, 1.9, 0), Vector3(0, 2.6, 0), Vector3(0, -0.12, 0)]:
+		_box(cross, Vector3(0.36, 0.36, 0.05), tp + Vector3(0, 0, -0.06), gilt)            # terminal frame
+		_box(cross, Vector3(0.3, 0.3, 0.052), tp + Vector3(0, 0, -0.055), dk_blue)         # painted roundel field
+		_box(cross, Vector3(0.12, 0.12, 0.054), tp + Vector3(0, 0, -0.05), vermil)
+	for ed in [Vector3(0.105, 1.15, 0), Vector3(-0.105, 1.15, 0)]:
+		_box(cross, Vector3(0.012, 2.6, 0.065), ed + Vector3(0, 0, -0.06), gilt)           # gilt edges
+	# one chain from the iron eye on the cimasa straight up to the tie-beam hook
+	var eye := MeshInstance3D.new()
+	var etm := TorusMesh.new()
+	etm.inner_radius = 0.03
+	etm.outer_radius = 0.05
+	eye.mesh = etm
+	eye.material_override = iron
+	eye.rotation.x = PI * 0.5
+	eye.position = Vector3(0, 2.83, -0.06)
+	cross.add_child(eye)
+	var ch_len := 9.0 - 2.42 - 2.86
+	_cyl(cross, 0.012, ch_len, Vector3(0, 2.86 + ch_len * 0.5, -0.06), iron).name = "CrossChain"
 	var tit := Label3D.new()
 	tit.text = "I·N·R·I"
 	tit.font_size = 36
-	tit.pixel_size = 0.004
-	tit.modulate = Color(0.85, 0.12, 0.10)
+	tit.pixel_size = 0.0036
+	tit.modulate = Color(0.16, 0.1, 0.07)   # dark painted letters
 	tit.outline_size = 0
-	tit.position = Vector3(0, 2.52, 0)
+	tit.shaded = true                      # takes scene light only (it glowed like neon unshaded)
+	tit.double_sided = false
+	tit.position = Vector3(0, 2.3, 0.0)
 	tit.name = "Titulus"
-	_box(cross, Vector3(0.5, 0.18, 0.03), Vector3(0, 2.52, -0.02), _m(Color(0.93, 0.88, 0.74)))
+	_box(cross, Vector3(0.46, 0.15, 0.03), Vector3(0, 2.3, -0.02), _m(Color(0.47, 0.39, 0.27)))   # weathered board
 	cross.add_child(tit)
 	var corpus: Node3D = preload("res://scripts/world/crucifix.gd").corpus(cross, 1.15)
 	corpus.position = Vector3(0, 1.83, 0.0)  # hands on the crossbar

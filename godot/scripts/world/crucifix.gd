@@ -345,7 +345,7 @@ static func _mat(key: String) -> StandardMaterial3D:
 		"wood": m.albedo_color = Color(0.4, 0.27, 0.17)     # squared chestnut
 		"roof": m.albedo_color = Color(0.3, 0.22, 0.15)     # weathered boards
 		"stone": m.albedo_color = Color(0.6, 0.56, 0.48)
-		"titulus": m.albedo_color = Color(0.5, 0.1, 0.07)   # red board, gilt letters
+		"titulus": m.albedo_color = Color(0.47, 0.39, 0.27)   # v0.6c: weathered wooden board, dark painted letters (no neon)
 	_m[key] = m
 	return m
 
@@ -425,7 +425,7 @@ static func wayside(host: Node, H := 3.4, roof := true) -> Node3D:
 	lb.text = "I·N·R·I"
 	lb.font_size = 48
 	lb.pixel_size = 0.0016
-	lb.modulate = Color(0.94, 0.8, 0.45)
+	lb.modulate = Color(0.16, 0.1, 0.07)
 	lb.outline_size = 0
 	lb.shaded = true
 	lb.double_sided = false

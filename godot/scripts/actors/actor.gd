@@ -136,10 +136,10 @@ func _face_visual() -> void:
 			var rc := wrapf(visual.rotation.y - cam_a, -PI, PI)
 			var rw := wrapf(want - cam_a, -PI, PI)
 			if self is Player:
-				# v0.6b: at rest a true three-quarter-front stance (45 deg off the camera; at 65 deg the
-				# cape read as his back); running blends back to 65 deg so he still faces the run
-				# (test_run_symmetry: heading > 0.9)
-				rw *= lerpf(0.5, 0.72, clampf(absf(vu) / 1.5, 0.0, 1.0))
+				# v0.6b: at rest / in cutscene poses a true three-quarter-front stance (45 deg off the
+				# camera; at 65 deg the cape read as his back); once he runs he faces straight along the
+				# run direction (test_run_symmetry: heading near 1.0)
+				rw *= lerpf(0.5, 1.0, clampf((absf(vu) - 0.3) / 1.2, 0.0, 1.0))
 				want = cam_a + rw
 			if self is Player and placed and absf(rc) <= PI * 0.5 + 0.25 and absf(rw) <= PI * 0.5 + 0.25:
 				visual.rotation.y = cam_a + lerpf(rc, rw, 0.35)
