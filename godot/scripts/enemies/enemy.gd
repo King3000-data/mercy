@@ -259,9 +259,10 @@ func _make_demon_look(humanoid := true) -> void:
 	if kind == "hound":
 		# TOWN-V06 #4: the hound is hip height now (fit 1.05 m); smoke streams off its back and flanks
 		# and trails behind it so the body reads as smoke, not a wolf
-		smoke.amount = 40
-		smoke.lifetime = 1.1
-		smoke.emission_box_extents = Vector3(0.55, 0.22, 0.18)
+		# helper #5: denser, longer trail (the fray alone did not read at gameplay size)
+		smoke.amount = 56
+		smoke.lifetime = 1.6
+		smoke.emission_box_extents = Vector3(0.6, 0.25, 0.2)
 		smoke.position = Vector3(0, 0.62, 0)
 		smoke.local_coords = false
 	smoke.gravity = Vector3(0, 0.9, 0)

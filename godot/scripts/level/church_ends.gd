@@ -3,47 +3,76 @@ extends RefCounted
 ## The real ends of the church in the side-on cutaway (Jared, v0.6: "where are the front and back
 ## of the church?"). Replaces the near-black 0.8 x 10 x 10 silhouette boxes.
 ##
-## West front: a 0.9 m stone wall hinged at the north-west corner and splayed toward the camera
-## (a theatre-set rake) so its INNER face, the oak doors and the rear-arch read from the gameplay
-## camera. The Romanesque portal GLB sits in the outer half of the wall thickness, front to the
-## street; the nave sees the plank door leaves inside the reveal (the drama's WestDoor/Leaf).
-##
-## East end: a semicircular apse (plan radius 3.1 m) with a half-dome, opened by a solid
-## voussoir chancel arch. Our Lady is painted ON the curved apse wall (fresco, no frame).
+## Both ends are THEATRE-RAKED stage walls (a box set): hinged at the north-wall corners and splayed
+## toward the camera, so the side-on gameplay camera sees their inner faces, never their edges.
+## West front: 0.9 m stone wall with the Romanesque portal GLB in its outer half, oak leaves in the
+## inner reveal (the drama's WestDoor/Leaf), a moonlit oculus over the rear-arch and a lantern.
+## East end: the chancel-arch wall raked the same way: a solid voussoir arch opens into a
+## semicircular apse with a lapis half-dome; Our Lady (with angels) is painted ON the curved wall.
 ## Coordinates: x = nave axis (door 0 -> altar 31 -> apse), z = -4.3 north wall, camera at +z.
+## The camera clamp (church_level._clamp_church_camera) uses west_end()/east_end_pt(): as long as a
+## frame-edge ray meets a raked wall inside its far end, the wall hides everything beyond it.
 
-const SPLAY := 0.55            # rad the west wall is raked toward the camera
-const WEST_LEN := 10.0         # along the raked wall, from the north-west corner
+const SPLAY := 0.72            # rad the west wall is raked toward the camera
+const WEST_LEN := 15.0         # along the raked wall, from the north-west corner
 const PORTAL_AT := 2.4         # portal centre, metres along the raked wall from the corner
-const APSE_C := Vector3(35.5, 0.18, -1.2)
-const APSE_R := 3.1
-const APSE_SPRING := 6.2
-const APSE_A0 := -PI * 0.5     # north end of the apse curve
-const APSE_A1 := deg_to_rad(28.0)   # cut-away end (the camera side)
+const E_HINGE := Vector3(35.0, 0.18, -4.3)   # north-east corner (sanctuary floor level)
+const E_SPLAY := 0.95          # rad the chancel-arch wall is raked toward the camera
+const E_LEN := 13.0
+const ARCH_Z := 2.7            # arch centre, metres along the raked east wall
+const ARCH_R := 1.7            # intrados radius (opening 3.4 m)
+const IMPOST := 3.1            # springing height above the sanctuary floor
+const APSE_R := 1.82
+const WALL_T := 0.9
+
+
+## World-space far ends (nave faces) of the two raked walls, for the camera clamp.
+static func west_end() -> Vector3:
+	return Vector3(-sin(SPLAY) * WEST_LEN, 0.0, -4.3 + cos(SPLAY) * WEST_LEN)
+
+
+static func east_end_pt() -> Vector3:
+	return E_HINGE + Vector3(sin(E_SPLAY) * E_LEN, 0.0, cos(E_SPLAY) * E_LEN)
 
 
 ## Builds the west front; returns the WestDoor node (drama contract: child 0 is not a mesh,
 ## mesh children after it become the falling Leaf; local +Z points into the nave).
-static func west_front(L: Node, root: Node3D, stone: Material, stone_dk: Material, wood: Material, iron: Material) -> Node3D:
+static func west_front(L: Node, root: Node3D, stone: Material, stone_dk: Material, _wood: Material, iron: Material) -> Node3D:
 	var wf := Node3D.new()
 	wf.name = "WestFront"
 	wf.position = Vector3(0, 0, -4.3)
 	wf.rotation.y = -SPLAY            # local +Z runs along the wall toward the camera; local +X = into the nave
 	root.add_child(wf)
-	var t := 0.9
+	var t := WALL_T
 	var half_w := 1.0                 # inner door opening: 2.0 x 2.8 under a flat rear-arch lintel
 	var door_h := 2.8
 	var a := PORTAL_AT - half_w
 	var b := PORTAL_AT + half_w
-	# wall pieces around the opening (inner half) ...
-	L._box(wf, Vector3(t, 11.0, a), Vector3(-t * 0.5, 5.5, a * 0.5), stone, true)
-	L._box(wf, Vector3(t, 11.0, WEST_LEN - b), Vector3(-t * 0.5, 5.5, (b + WEST_LEN) * 0.5), stone, true)
-	L._box(wf, Vector3(t * 0.45, 11.0 - door_h, 2.0 * half_w), Vector3(-t * 0.225, (11.0 + door_h) * 0.5, PORTAL_AT), stone)
+	var top := 11.2
+	# wall pieces around the opening (inner half), footed below the floor (no slit under the wall)
+	# and run 0.5 m back into the north wall so the corner is closed
+	L._box(wf, Vector3(t, top + 0.4, a + 0.5), Vector3(-t * 0.5, (top - 0.4) * 0.5, (a - 0.5) * 0.5), stone, true)
+	L._box(wf, Vector3(t, top + 0.4, WEST_LEN - b), Vector3(-t * 0.5, (top - 0.4) * 0.5, (b + WEST_LEN) * 0.5), stone, true)
+	L._box(wf, Vector3(t * 0.45, top - door_h, 2.0 * half_w), Vector3(-t * 0.225, (top + door_h) * 0.5, PORTAL_AT), stone)
 	# ... and the outer half, cut to the portal's own 2.62 x 3.8 opening
-	L._box(wf, Vector3(t * 0.55, 11.0 - 3.8, 2.0 * half_w), Vector3(-t * 0.725, (11.0 + 3.8) * 0.5, PORTAL_AT), stone)
-	# stone dado and a plain chamfered plinth carried round from the north wall
-	L._box(wf, Vector3(0.12, 1.1, WEST_LEN), Vector3(0.06, 0.55, WEST_LEN * 0.5), stone_dk)
-	# rear-arch: a flat oak-and-stone lintel with relieving voussoirs over it, jamb reveals
+	L._box(wf, Vector3(t * 0.55, top - 3.8, 2.0 * half_w), Vector3(-t * 0.725, (top + 3.8) * 0.5, PORTAL_AT), stone)
+	# stone dado and the nave's painted bands carried round from the north wall (not across the door)
+	var red: Material = L._m(Color(0.58, 0.16, 0.12))
+	var gold: Material = L._gold()
+	for seg in [Vector2(-0.3, a - 0.2), Vector2(b + 0.2, WEST_LEN)]:
+		var ln: float = seg.y - seg.x
+		var mid: float = (seg.x + seg.y) * 0.5
+		L._box(wf, Vector3(0.12, 1.1, ln), Vector3(0.06, 0.55, mid), stone_dk)
+		L._box(wf, Vector3(0.05, 0.14, ln), Vector3(0.03, 1.18, mid), red)
+		L._box(wf, Vector3(0.05, 0.05, ln), Vector3(0.04, 1.28, mid), gold)
+	for seg in [Vector2(-0.3, a - 1.6), Vector2(b + 1.6, WEST_LEN)]:   # upper band, clear of the relieving arch
+		var ln2: float = seg.y - seg.x
+		var mid2: float = (seg.x + seg.y) * 0.5
+		L._box(wf, Vector3(0.05, 0.1, ln2), Vector3(0.03, 3.6, mid2), red)
+		L._box(wf, Vector3(0.05, 0.04, ln2), Vector3(0.04, 3.68, mid2), L._m(Color(0.72, 0.52, 0.22)))
+	# corner pilaster where the west front meets the north wall (the end reads as its own plane)
+	L._box(wf, Vector3(0.36, 8.4, 0.7), Vector3(0.18, 4.2, 0.15), stone_dk)
+	# rear-arch: a flat stone lintel with relieving voussoirs over it, jamb reveals
 	L._box(wf, Vector3(0.5, 0.36, 2.0 * half_w + 0.5), Vector3(0.05, door_h + 0.18, PORTAL_AT), stone_dk)
 	for k in 7:
 		var ang := PI * (0.12 + 0.76 * k / 6.0)
@@ -51,6 +80,64 @@ static func west_front(L: Node, root: Node3D, stone: Material, stone_dk: Materia
 		v.rotation.x = -(ang - PI * 0.5)
 	for side in [-1.0, 1.0]:
 		L._box(wf, Vector3(0.16, door_h + 0.36, 0.2), Vector3(0.02, (door_h + 0.36) * 0.5, PORTAL_AT + side * (half_w + 0.1)), stone_dk)
+	# moonlit oculus over the portal: stone ring, cool glass with lead cames, a soft cool spot
+	var oc_y := 4.55
+	var ring := MeshInstance3D.new()
+	var tor := TorusMesh.new()
+	tor.inner_radius = 0.36
+	tor.outer_radius = 0.56
+	ring.mesh = tor
+	ring.material_override = stone_dk
+	ring.rotation.z = PI * 0.5
+	ring.position = Vector3(0.04, oc_y, PORTAL_AT)
+	wf.add_child(ring)
+	var glass := StandardMaterial3D.new()
+	glass.albedo_color = Color(0.32, 0.4, 0.62)
+	glass.emission_enabled = true
+	glass.emission = Color(0.46, 0.56, 0.86)
+	glass.emission_energy_multiplier = 0.7
+	var disc := MeshInstance3D.new()
+	var dm := CylinderMesh.new()
+	dm.top_radius = 0.4
+	dm.bottom_radius = 0.4
+	dm.height = 0.04
+	disc.mesh = dm
+	disc.material_override = glass
+	disc.rotation.z = PI * 0.5
+	disc.position = Vector3(0.02, oc_y, PORTAL_AT)
+	disc.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	disc.name = "Oculus"
+	wf.add_child(disc)
+	for k in 4:   # lead cames
+		var cm: MeshInstance3D = L._box(wf, Vector3(0.03, 0.8, 0.03), Vector3(0.05, oc_y, PORTAL_AT), iron)
+		cm.rotation.x = PI * 0.25 * k
+	var moon := SpotLight3D.new()
+	moon.name = "OculusMoon"
+	moon.light_color = Color(0.6, 0.7, 1.0)
+	moon.light_energy = 0.8
+	moon.spot_range = 9.0
+	moon.spot_angle = 18.0
+	moon.spot_angle_attenuation = 1.6
+	moon.shadow_enabled = false
+	moon.position = Vector3(0.3, oc_y, PORTAL_AT)
+	moon.rotation = Vector3(0, -PI * 0.5, 0)        # spot looks along local +X (into the nave) ...
+	moon.rotate_object_local(Vector3.RIGHT, -0.55)  # ... and down onto the floor
+	wf.add_child(moon)
+	# the watchman's lantern by the door: wrought-iron wall bracket, the env lamp on a short chain
+	var lz := b + 0.75
+	L._box(wf, Vector3(0.05, 0.26, 0.18), Vector3(0.03, 2.95, lz), iron)                   # wall plate
+	L._box(wf, Vector3(0.55, 0.045, 0.045), Vector3(0.3, 3.05, lz), iron)                  # arm
+	var stt: MeshInstance3D = L._box(wf, Vector3(0.4, 0.03, 0.03), Vector3(0.18, 2.88, lz), iron)
+	stt.rotation.z = 0.75                                                                    # strut
+	var lamp := Node3D.new()
+	lamp.name = "DoorLamp"
+	lamp.position = Vector3(0.52, 2.35, lz)
+	wf.add_child(lamp)
+	if EnvProps.hang("church_lamp", lamp, Vector3.ZERO, 3.03 - 2.35) == null:
+		L._cyl(lamp, 0.09, 0.22, Vector3(0, 0.11, 0), L._m(Color(0.7, 0.55, 0.32), 0.2, Color(1.0, 0.6, 0.25), 0.9), 0.04)
+	var lf := ChurchFlame.make(lamp, Vector3(0, 0.12, 0), "lamp", 0.85, 4.2)
+	lf.light.light_color = Color(1.0, 0.62, 0.32)
+	L.flames.append(lf)
 	# the portal itself, front to the street (west)
 	var portal: Node3D = EnvProps.spawn("church_portal", wf, Vector3(-t * 0.72, 0.0, PORTAL_AT), -90.0)
 	if portal:
@@ -71,8 +158,8 @@ static func west_front(L: Node, root: Node3D, stone: Material, stone_dk: Materia
 	anchor.name = "Anchor"            # child 0: never reparented into the leaf
 	d.add_child(anchor)
 	# two oak leaves (plank faces, ledges and braces, strap hinges, ring handle) - the falling Leaf
-	var oak: Material = L._m(Color(0.36, 0.22, 0.12))
-	var oak_dk: Material = L._m(Color(0.22, 0.13, 0.07))
+	var oak: Material = L._m(Color(0.42, 0.27, 0.15))
+	var oak_dk: Material = L._m(Color(0.26, 0.16, 0.09))
 	for side in [-1.0, 1.0]:
 		var cx: float = side * half_w * 0.5
 		L._box(d, Vector3(half_w - 0.02, door_h - 0.02, 0.07), Vector3(cx, door_h * 0.5, 0.0), oak)
@@ -102,29 +189,54 @@ static func portal_broken(root: Node) -> void:
 		p.visible = false
 
 
-## Builds the apse, half-dome, chancel arch wall and the Madonna fresco.
+## Builds the raked chancel-arch wall, the apse, its half-dome and Our Lady painted on the curved
+## wall. Local frame of "Apse": origin at the north-east corner, +Z along the wall toward the
+## camera, +X away from the nave (into the apse); the nave face of the wall is x = 0.
 static func east_end(L: Node, root: Node3D, stone: Material, stone_dk: Material, plaster: Material, fresco: Texture2D, dome_tex: Texture2D) -> void:
 	var e := Node3D.new()
 	e.name = "Apse"
+	e.position = E_HINGE
+	e.rotation.y = E_SPLAY
 	root.add_child(e)
-	var c := APSE_C
+	var t := WALL_T
+	var top := 11.0
+	var z0 := ARCH_Z - ARCH_R
+	var z1 := ARCH_Z + ARCH_R
+	# the wall: two full-height piers either side of the opening (footed below the floor) and the
+	# plastered spandrel over the arch up to the roof
+	L._box(e, Vector3(t, top + 0.5, z0 + 0.5), Vector3(t * 0.5, (top - 0.5) * 0.5, (z0 - 0.5) * 0.5), stone, true)
+	L._box(e, Vector3(t, top + 0.5, E_LEN - z1), Vector3(t * 0.5, (top - 0.5) * 0.5, (z1 + E_LEN) * 0.5), stone, true)
+	e.add_child(_spandrel(Vector3(t * 0.5, IMPOST, ARCH_Z), ARCH_R, z0, z1, top, t, plaster))
+	# solid voussoir ring (13 stones, alternating tones, radial joints), slightly proud of both faces
+	e.add_child(_arch_ring(Vector3(t * 0.5, IMPOST, ARCH_Z), ARCH_R, ARCH_R + 0.5, t + 0.12, 13, stone, stone_dk))
+	# moulded imposts and a plain plinth at each jamb
+	for zz in [z0 - 0.15, z1 + 0.15]:
+		L._box(e, Vector3(t + 0.24, 0.2, 0.6), Vector3(t * 0.5, IMPOST - 0.1, zz), stone_dk)
+		L._box(e, Vector3(t + 0.16, 0.3, 0.5), Vector3(t * 0.5, 0.15, zz + (0.05 if zz < ARCH_Z else -0.05)), stone_dk)
+	# dado and painted bands on the nave face (not across the opening)
+	var red: Material = L._m(Color(0.58, 0.16, 0.12))
+	var gold: Material = L._gold()
+	for seg in [Vector2(-0.3, z0 - 0.45), Vector2(z1 + 0.45, E_LEN)]:
+		var ln: float = seg.y - seg.x
+		var mid: float = (seg.x + seg.y) * 0.5
+		L._box(e, Vector3(0.12, 0.92, ln), Vector3(-0.06, 0.46, mid), stone_dk)
+		L._box(e, Vector3(0.05, 0.14, ln), Vector3(-0.03, 1.0, mid), red)
+		L._box(e, Vector3(0.05, 0.05, ln), Vector3(-0.04, 1.1, mid), gold)
+	# corner pilaster at the north-east corner
+	L._box(e, Vector3(0.36, 8.4, 0.7), Vector3(-0.18, 4.2, 0.15), stone_dk)
+	# --- the apse: curved wall (dado, painted wall), ochre bands, half-dome, masonry skin
+	var c := Vector3(t, 0.0, ARCH_Z)
 	var r := APSE_R
-	# curved wall, painted dado below and plaster above
-	var dado: Material = L._m(Color(0.46, 0.17, 0.12))
-	e.add_child(_ring(c, r, APSE_A0, APSE_A1, 0.0, 1.3, dado, 28))
-	e.add_child(_ring(c, r, APSE_A0, APSE_A1, 1.3, APSE_SPRING, plaster, 28))
-	e.add_child(_ring(c, r - 0.02, APSE_A0, APSE_A1, 1.26, 1.36, L._m(Color(0.72, 0.52, 0.22)), 28))   # ochre band
-	# outer skin (the masonry thickness reads at the cut)
-	e.add_child(_ring(c, r + 0.7, APSE_A0, APSE_A1, 0.0, APSE_SPRING + 0.4, stone_dk, 28, true))
-	var cap := MeshInstance3D.new()
-	var capm := BoxMesh.new()
-	capm.size = Vector3(0.7, APSE_SPRING + 0.4, 0.12)
-	cap.mesh = capm
-	cap.material_override = stone_dk
-	cap.position = c + Vector3(cos(APSE_A1) * (r + 0.35), (APSE_SPRING + 0.4) * 0.5, sin(APSE_A1) * (r + 0.35))
-	cap.rotation.y = -APSE_A1
-	e.add_child(cap)
-	# Our Lady painted on the curved wall, centred where the wall faces the camera (no frame)
+	var a0 := -PI * 0.5
+	var a1 := PI * 0.5
+	var ochre: Material = L._m(Color(0.72, 0.52, 0.22))
+	e.add_child(_ring(c, r, a0, a1, -0.1, 0.95, L._m(Color(0.56, 0.25, 0.17)), 28))
+	e.add_child(_ring(c, r, a0, a1, 0.95, IMPOST, plaster, 28))
+	e.add_child(_ring(c, r - 0.02, a0, a1, 0.93, 1.0, ochre, 28))
+	e.add_child(_ring(c, r - 0.02, a0, a1, IMPOST - 0.06, IMPOST + 0.02, ochre, 28))
+	e.add_child(_ring(c, r + 0.6, a0, a1, -0.3, IMPOST + 0.4, stone_dk, 28, true))
+	# Our Lady enthroned with two angels, painted ON the curved wall (fresco, no frame): the lunette
+	# runs round 120 degrees of the curve, centred on the gameplay camera's line of sight
 	if fresco:
 		var fm := StandardMaterial3D.new()
 		fm.albedo_texture = fresco
@@ -133,12 +245,12 @@ static func east_end(L: Node, root: Node3D, stone: Material, stone_dk: Material,
 		fm.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 		fm.emission_enabled = true
 		fm.emission_texture = fresco
-		fm.emission_energy_multiplier = 0.06
-		var f := _ring(c, r - 0.03, deg_to_rad(-78.0), deg_to_rad(-12.0), 1.75, 5.35, fm, 24, false, Vector2(0.14, 0.86))
+		fm.emission_energy_multiplier = 0.12
+		var f := _ring(c, r - 0.03, deg_to_rad(-75.0), deg_to_rad(45.0), 1.02, IMPOST - 0.07, fm, 32, false, Vector2(1.0, 0.0))
 		f.name = "ApseFresco"
+		f.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		e.add_child(f)
-	# half-dome: lapis with gilt stars
-	var dm: Material
+	var dmat: Material
 	if dome_tex:
 		var sm := StandardMaterial3D.new()
 		sm.albedo_texture = dome_tex
@@ -146,42 +258,42 @@ static func east_end(L: Node, root: Node3D, stone: Material, stone_dk: Material,
 		sm.diffuse_mode = BaseMaterial3D.DIFFUSE_TOON
 		sm.emission_enabled = true
 		sm.emission_texture = dome_tex
-		sm.emission_energy_multiplier = 0.1
-		dm = sm
+		sm.emission_energy_multiplier = 0.12
+		dmat = sm
 	else:
-		dm = L._m(Color(0.12, 0.16, 0.36))
-	e.add_child(_dome(c + Vector3(0, APSE_SPRING, 0), r, APSE_A0, APSE_A1, dm))
-	var outer_dome := _dome(c + Vector3(0, APSE_SPRING, 0), r + 0.7, APSE_A0, APSE_A1, stone_dk, true)
-	e.add_child(outer_dome)
-	# chancel arch: a wall across the nave at the apse chord with a semicircular opening
-	var ax := c.x - 0.45
-	var z0 := -4.3
-	var z1 := c.z + r * sin(APSE_A1) + 0.4
-	var zc := (z0 + z1) * 0.5
-	var ar := (z1 - z0) * 0.5 - 0.35    # intrados radius (springs off 0.35 m imposts)
-	var spring := APSE_SPRING - 0.4
-	# jambs / imposts
-	for z in [z0 + 0.175, z1 - 0.175]:
-		L._box(e, Vector3(0.9, spring, 0.35), Vector3(ax, spring * 0.5, z), stone, true)
-		L._box(e, Vector3(1.0, 0.18, 0.5), Vector3(ax, spring + 0.09, z), stone_dk)
-	# voussoir ring (solid, radial joints) and the spandrel wall up to the roof
-	e.add_child(_arch_ring(Vector3(ax, spring + 0.18, zc), ar, ar + 0.62, 0.9, 15, stone, stone_dk))
-	e.add_child(_spandrel(Vector3(ax, spring + 0.18, zc), ar + 0.6, z0, z1, 11.2, 0.8, plaster))
-	# a narrow back-lit window in the apse axis (lets moonlight touch the fresco)
-	var win := StandardMaterial3D.new()
-	win.albedo_color = Color(0.3, 0.38, 0.6)
-	win.emission_enabled = true
-	win.emission = Color(0.42, 0.52, 0.8)
-	win.emission_energy_multiplier = 0.5
-	var wpos := c + Vector3(r - 0.04, 0, 0)
-	var w := MeshInstance3D.new()
-	var wq := QuadMesh.new()
-	wq.size = Vector2(0.32, 1.3)
-	w.mesh = wq
-	w.material_override = win
-	w.position = wpos + Vector3(0, APSE_SPRING - 0.75, 0)
-	w.rotation.y = -PI * 0.5
-	e.add_child(w)
+		dmat = L._m(Color(0.12, 0.16, 0.36))
+	var dome := _dome(c + Vector3(0, IMPOST, 0), r, a0, a1, dmat)
+	dome.name = "HalfDome"
+	e.add_child(dome)
+	e.add_child(_dome(c + Vector3(0, IMPOST, 0), r + 0.6, a0, a1, stone_dk, true))
+	# a lamp before Our Lady, hung on a short chain from the half-dome above her halo (never floating,
+	# never across her face)
+	var lamp := Node3D.new()
+	lamp.name = "ApseLamp"
+	var lp := Vector3(t + 0.55, IMPOST + 0.12, ARCH_Z - 0.2)
+	lamp.position = lp
+	e.add_child(lamp)
+	var hd := Vector2(lp.x - c.x, lp.z - c.z).length()
+	var dome_y := IMPOST + sqrt(maxf(r * r - hd * hd, 0.0)) - 0.02
+	if EnvProps.hang("church_lamp", lamp, Vector3.ZERO, dome_y - lp.y) == null:
+		L._cyl(lamp, 0.09, 0.22, Vector3(0, 0.11, 0), L._m(Color(0.7, 0.55, 0.32), 0.2, Color(1.0, 0.6, 0.25), 0.9), 0.04)
+	var lf := ChurchFlame.make(lamp, Vector3(0, 0.12, 0), "lamp", 1.1, 4.2)
+	lf.light.light_color = Color(1.0, 0.64, 0.36)
+	L.flames.append(lf)
+	# the clergy's stone bench (synthronon) running round the foot of the apse wall: no dark void
+	# under Our Lady, and the apse reads as a room, not a niche
+	for k in 12:
+		var ang := lerpf(a0 + 0.08, a1 - 0.08, (k + 0.5) / 12.0)
+		var seat: MeshInstance3D = L._box(e, Vector3(0.42, 0.44, 2.0 * PI * (r - 0.21) / 24.0 + 0.03), c + Vector3(cos(ang) * (r - 0.21), 0.22, sin(ang) * (r - 0.21)), stone)
+		seat.rotation.y = -ang
+	var glow := OmniLight3D.new()
+	glow.name = "ApseFill"
+	glow.light_color = Color(1.0, 0.66, 0.4)
+	glow.light_energy = 0.35
+	glow.omni_range = 3.2
+	glow.shadow_enabled = false
+	glow.position = c + Vector3(0.2, 0.9, 0)
+	e.add_child(glow)
 
 
 ## Adds a triangle on both sides (winding-proof; the back side gets the flipped normal).

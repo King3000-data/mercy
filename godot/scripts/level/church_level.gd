@@ -166,17 +166,17 @@ func _build_church() -> void:
 	plaster = SW.material("church_intonaco")
 	(plaster as ShaderMaterial).set_shader_parameter("pigment", Color("a07c58"))
 	# floor, nave walls, west front, apse
-	_box(root, Vector3(LEN + 12.0, 0.4, 18.0), Vector3(LEN * 0.5, -0.2, 2.0), floor_m, true)   # v0.6: runs under the raked west wall and the apse
+	_box(root, Vector3(LEN + 28.0, 0.4, 20.0), Vector3(LEN * 0.5, -0.2, 2.0), floor_m, true)   # v0.6: runs under both raked end walls and the apse
 	_box(root, Vector3(36.6, 10.0, 0.6), Vector3(17.2, 5.0, -4.3), plaster)                  # north wall, west corner -> chancel arch
-	_box(root, Vector3(LEN + 4.0, 1.1, 0.7), Vector3(LEN * 0.5, 0.55, -4.25), stone)          # stone dado
+	_box(root, Vector3(37.3, 1.1, 0.7), Vector3(16.65, 0.55, -4.25), stone)          # stone dado
 	# v0.6 (Jared: "where are the front and back of the church?"): the real west front (raked stone
 	# wall, Romanesque portal, oak doors in a deep reveal) and the real east end (semicircular apse,
 	# half-dome, Madonna painted on the curved wall, solid voussoir chancel arch). See ChurchEnds.
 	ChurchEnds.west_front(self, root, stone, stone_dk, wood, iron)
 	ChurchEnds.east_end(self, root, stone, stone_dk, plaster, _tex("apse_fresco.png"), _tex("ceiling_stars.png"))
-	_box(root, Vector3(LEN + 12.0, 0.25, 18.0), Vector3(LEN * 0.5, 11.0, 2.0), wood)        # roof boarding over the whole set
+	_box(root, Vector3(LEN + 28.0, 0.25, 20.0), Vector3(LEN * 0.5, 11.0, 2.0), wood)        # roof boarding over the whole set (keeps the moon off the floor past the raked ends)
 	# chancel step and sanctuary floor (runs on into the apse)
-	_box(root, Vector3(LEN - STEP_U + 4.0, 0.18, 9.0), Vector3((STEP_U + LEN + 4.0) * 0.5, 0.09, -0.5), stone_dk, true)
+	_box(root, Vector3(LEN - STEP_U + 7.0, 0.18, 15.5), Vector3((STEP_U + LEN + 7.0) * 0.5, 0.09, 0.25), stone_dk, true)   # front lip below the frame
 	# pilasters and transverse arches (Romanesque-Gothic single nave, travertine)
 	for x in [6.0, 13.0, 20.0, 26.0]:
 		_box(root, Vector3(0.9, 8.4, 0.7), Vector3(x, 4.2, -3.75), stone)
@@ -194,15 +194,20 @@ func _build_church() -> void:
 		_box(root, Vector3(0.2, 1.8, 0.24), Vector3(x, 9.9, -0.3), wood)
 	_box(root, Vector3(LEN + 2.0, 0.3, 0.3), Vector3(LEN * 0.5, 10.7, -0.3), wood)
 	# (west door: ChurchEnds.west_front; holy-water stoup: EnvProps church_stoup at STOUP_U)
-	# bell-tower base: rope hanging through the vault
+	# bell-tower base: a plain hemp rope down through a bell hole in the boarded ceiling, with a
+	# natural undyed woollen sally (the grip) and a short free tail below it
 	var hemp := _m(Color(0.66, 0.52, 0.32))
-	_cyl(root, 0.022, 7.6, Vector3(ROPE_U, 5.6, -3.55), hemp).name = "BellRope"
-	for k in 6:   # sally: red / white / blue woollen grip
-		var sc: Color = [Color(0.7, 0.12, 0.1), Color(0.92, 0.88, 0.8), Color(0.18, 0.26, 0.6)][k % 3]
-		_cyl(root, 0.05, 0.12, Vector3(ROPE_U, 1.55 + k * 0.12, -3.55), _m(sc))
-	_cyl(root, 0.022, 0.5, Vector3(ROPE_U, 1.25, -3.55), hemp)
-	var tail := _cyl(root, 0.02, 0.5, Vector3(ROPE_U + 0.18, 1.0, -3.55), hemp)
-	tail.rotation.z = 1.2
+	_cyl(root, 0.02, 8.95, Vector3(ROPE_U, 6.125, -3.55), hemp).name = "BellRope"
+	_cyl(root, 0.2, 0.08, Vector3(ROPE_U, 10.6, -3.55), wood)                          # boss round the bell hole
+	_cyl(root, 0.06, 0.1, Vector3(ROPE_U, 10.6, -3.55), _m(Color(0.02, 0.02, 0.02)))    # the hole
+	var wool := _m(Color(0.84, 0.78, 0.66))
+	var wool_dk := _m(Color(0.66, 0.6, 0.5))
+	var sally := _cyl(root, 0.052, 0.62, Vector3(ROPE_U, 1.95, -3.55), wool, 0.046)
+	sally.name = "Sally"
+	for k in 7:   # spun-wool tufts, slightly irregular
+		_cyl(root, 0.056 - 0.003 * (k % 2), 0.035, Vector3(ROPE_U, 1.7 + k * 0.085, -3.55), wool_dk if k % 3 == 0 else wool)
+	_cyl(root, 0.02, 0.42, Vector3(ROPE_U, 1.43, -3.55), hemp)                         # tail
+	_cyl(root, 0.03, 0.06, Vector3(ROPE_U, 1.22, -3.55), hemp)                         # whipped end
 	# Mira's mother's votive candles before Our Lady's side altar (fresco of the Virgin, not veiled)
 	_box(root, Vector3(1.6, 0.9, 0.7), Vector3(MIRA_U + 0.4, 0.45, -3.55), stone)
 	_madonna_panel(root, Vector3(MIRA_U + 0.4, 2.3, -3.93))
@@ -313,8 +318,22 @@ func _build_church() -> void:
 	# step, in front of the pier, clear of the apse Madonna and the dossal (church-accuracy.md item 1)
 	cross.position = Vector3(STEP_U, 2.42, -1.6)
 	cross.rotation.y = -0.45   # corpus turned toward the nave but readable from the side camera
-	_box(root, Vector3(0.26, 0.3, 5.4), Vector3(STEP_U, 2.27, -1.3), wood).name = "RoodBeam"
+	# v0.6: no free-ended rood beam poking into the nave (the triumphal arch is now the raked east
+	# wall); the croce hangs from the tie-beam of the truss over the chancel step on two iron chains
 	root.add_child(cross)
+	for sx in [-0.78, 0.78]:
+		_cyl(cross, 0.011, 9.0 - 2.42 - 1.98, Vector3(sx, 1.98 + (9.0 - 2.42 - 1.98) * 0.5, -0.06), iron).name = "CrossChain"
+		for k in 3:   # links at the eye on the cross-arm and at the tie-beam hook
+			var lk := MeshInstance3D.new()
+			var tm := TorusMesh.new()
+			tm.inner_radius = 0.018
+			tm.outer_radius = 0.032
+			lk.mesh = tm
+			lk.material_override = iron
+			lk.rotation.x = PI * 0.5 if k % 2 == 0 else 0.0
+			lk.rotation.z = 0.0 if k % 2 == 0 else PI * 0.5
+			lk.position = Vector3(sx, (2.02 + k * 0.05) if k < 2 else (9.0 - 2.42 - 0.04), -0.06)
+			cross.add_child(lk)
 	_box(cross, Vector3(0.16, 2.9, 0.08), Vector3(0, 1.2, -0.06), wood)
 	_box(cross, Vector3(1.8, 0.16, 0.08), Vector3(0, 1.9, -0.06), wood)
 	var tit := Label3D.new()
@@ -637,10 +656,10 @@ func _dress_church(root: Node, wood: Material) -> void:
 	var red := _m(Color(0.58, 0.16, 0.12))
 	var ochre := _m(Color(0.80, 0.58, 0.26))
 	# painted border bands (red-ochre-gold) above the dado and under the windows
-	_box(root, Vector3(LEN + 4.0, 0.14, 0.05), Vector3(LEN * 0.5, 1.18, -3.97), red)
-	_box(root, Vector3(LEN + 4.0, 0.05, 0.05), Vector3(LEN * 0.5, 1.28, -3.96), gold)
-	_box(root, Vector3(LEN + 4.0, 0.1, 0.05), Vector3(LEN * 0.5, 3.6, -3.97), red)
-	_box(root, Vector3(LEN + 4.0, 0.04, 0.05), Vector3(LEN * 0.5, 3.68, -3.96), ochre)
+	_box(root, Vector3(37.3, 0.14, 0.05), Vector3(16.65, 1.18, -3.97), red)
+	_box(root, Vector3(37.3, 0.05, 0.05), Vector3(16.65, 1.28, -3.96), gold)
+	_box(root, Vector3(37.3, 0.1, 0.05), Vector3(16.65, 3.6, -3.97), red)
+	_box(root, Vector3(37.3, 0.04, 0.05), Vector3(16.65, 3.68, -3.96), ochre)
 	# saints frescoes in the bays (hand-painted; plausible c.1300 Tuscan programme)
 	var saints := _tex("saints_fresco.png")
 	if saints:
@@ -782,15 +801,19 @@ func _crypt_gate(root: Node) -> void:
 	g.name = "CryptGate"
 	g.position = Vector3(CRYPT_U, 0, -3.9)
 	root.add_child(g)
-	var dark := _m(Color(0.05, 0.04, 0.045))
+	var dark := _m(Color(0.13, 0.11, 0.1))
 	var arch := _m(Color(0.66, 0.57, 0.45))
 	_box(g, Vector3(1.3, 2.2, 0.12), Vector3(0, 1.1, -0.04), dark)                       # the stair's mouth
+	var tread := _m(Color(0.36, 0.31, 0.26))
+	for k in 4:   # the first treads of the stair going down, catching the candlelight (not a void)
+		_box(g, Vector3(1.26, 0.05, 0.03), Vector3(0, 0.62 - k * 0.15, 0.03), tread)
+		_box(g, Vector3(1.26, 0.16, 0.02), Vector3(0, 0.54 - k * 0.15, 0.025), _m(Color(0.2, 0.17, 0.15)))
 	_box(g, Vector3(0.18, 2.3, 0.22), Vector3(-0.74, 1.15, 0.02), arch)                  # jambs
 	_box(g, Vector3(0.18, 2.3, 0.22), Vector3(0.74, 1.15, 0.02), arch)
 	_box(g, Vector3(1.66, 0.22, 0.24), Vector3(0, 2.36, 0.02), arch)                     # lintel
 	for k in 4:   # rubble of the lane heaped behind the bars
 		_box(g, Vector3(0.36 - k * 0.04, 0.24, 0.1), Vector3(-0.35 + k * 0.24, 0.12 + (k % 2) * 0.16, -0.06), _m(Color(0.42, 0.37, 0.31)))
-	var iron := _m(Color(0.16, 0.15, 0.15))
+	var iron := _m(Color(0.3, 0.27, 0.25), 0.5)
 	for k in 7:
 		_box(g, Vector3(0.035, 2.1, 0.035), Vector3(-0.54 + k * 0.18, 1.08, 0.08), iron)
 	for y in [0.25, 1.15, 2.05]:
@@ -839,17 +862,28 @@ func _update_camera(delta: float) -> void:
 
 func _clamp_church_camera() -> void:
 	# Clamp the actual projected far-wall edges, not only the player's rail coordinate.
+	# v0.6 set bounds: the two raked end walls (ChurchEnds) close the set. Each frame-edge ray must
+	# meet its raked wall inside the wall's far end (0.6 m margin); otherwise slide the camera along x.
 	var vp := get_viewport().get_visible_rect().size
 	var yl := vp.y * 0.5
-	var a := cam.project_position(Vector2(0, yl), 13.6)
-	var b := cam.project_position(Vector2(vp.x, yl), 13.6)
+	var o := cam.global_position
 	var shift := 0.0
-	# v0.6 set bounds: the raked west wall (ChurchEnds) occludes everything left of the corner for
-	# far-edge x >= -4.0, and the apse wall (to x 38.6) everything right of it for x <= 40.0
-	if a.x < -4.0:
-		shift = -4.0 - a.x
-	if b.x + shift > 40.0:
-		shift += 40.0 - (b.x + shift)
+	var dl := cam.project_ray_normal(Vector2(0, yl))
+	var dr := cam.project_ray_normal(Vector2(vp.x, yl))
+	var w0 := Vector3(0, 0, -4.3)
+	var w1: Vector3 = ChurchEnds.west_end()
+	var wl := w0 + (w1 - w0) * (1.0 - 0.6 / ChurchEnds.WEST_LEN)
+	if absf(dl.z) > 0.001:
+		var need := wl.x - dl.x * (wl.z - o.z) / dl.z   # camera x whose left-edge ray passes wl
+		if o.x < need:
+			shift = need - o.x
+	var e0: Vector3 = ChurchEnds.E_HINGE
+	var e1: Vector3 = ChurchEnds.east_end_pt()
+	var el := e0 + (e1 - e0) * (1.0 - 0.6 / ChurchEnds.E_LEN)
+	if absf(dr.z) > 0.001:
+		var need_r := el.x - dr.x * (el.z - o.z) / dr.z
+		if o.x + shift > need_r:
+			shift = need_r - o.x
 	cam.global_position.x += shift
 	cam_u += shift
 

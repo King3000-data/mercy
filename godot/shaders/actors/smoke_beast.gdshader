@@ -16,6 +16,9 @@ uniform float moon_rim = 0.55;
 uniform float veins = 0.35;
 uniform float dissolve : hint_range(0.0, 1.0) = 0.0;
 uniform float wisp = 1.0;   // smoke fringe: the silhouette frays into drifting wisps (0 = hard edge)
+// helper #5 (wisp fray not visible at gameplay size): the surface billows outward in slow
+// smoke lobes (object-space noise, rising), so the outline itself boils at 1080p
+uniform float billow = 0.16;   // object units (wolf.glb is fit at ~0.39 scale: ~6 cm in the world)
 
 varying vec3 wpos;
 
@@ -32,6 +35,8 @@ float fbm3(vec3 p) { return n3(p) * 0.55 + n3(p * 2.1 + 3.7) * 0.3 + n3(p * 4.3 
 void vertex() {
 	// object space keeps the pattern glued to the running body (no swimming)
 	wpos = VERTEX;
+	float b = n3(VERTEX * 2.2 + vec3(0.0, -TIME * 0.9, TIME * 0.25));
+	VERTEX += NORMAL * (b - 0.35) * billow * wisp;
 }
 
 void fragment() {
@@ -47,8 +52,10 @@ void fragment() {
 	// smoke and not a solid animal (noise rises with time, in object space)
 	float fr0 = 1.0 - clamp(abs(dot(NORMAL, VIEW)), 0.0, 1.0);
 	if (wisp > 0.0) {
-		float wn = fbm3(wpos * 4.5 + vec3(0.0, -TIME * 1.3, TIME * 0.3));
-		if (wn < (fr0 - 0.45) * 1.9 * wisp) { discard; }
+		// helper #5: coarser, faster-rising noise and a wider fringe band so whole ragged
+		// tongues of the silhouette are eaten away (the old 4.5x fray was sub-pixel at gameplay size)
+		float wn = fbm3(wpos * 2.6 + vec3(0.0, -TIME * 1.6, TIME * 0.35));
+		if (wn < (fr0 - 0.30) * 1.6 * wisp) { discard; }
 	}
 	ALBEDO = mix(shade_col, body_col, smoothstep(0.25, 0.75, n));
 	ROUGHNESS = 1.0;

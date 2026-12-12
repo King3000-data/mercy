@@ -140,4 +140,6 @@ static func ink_camera(cam: Camera3D) -> void:
  m.shader=preload("res://shaders/style/depth_ink.gdshader")
  m.render_priority=120
  quad.material_override=m
+ # TOWN-V06 perf: swaps to the depth-only lite ink on shader tiers 0/1 (Low/Medium)
+ quad.set_script(preload("res://scripts/world/ink_quad.gd"))
  cam.add_child(quad)

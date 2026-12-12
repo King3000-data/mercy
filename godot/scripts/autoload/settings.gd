@@ -25,7 +25,7 @@ const PRESETS := {
 		"ssao": false, "ssil": false, "fog": false, "glow": true, "lod_bias": 0.75, "shader_tier": 1, "msaa": 0,
 	},
 	Quality.HIGH: {
-		"name": "High", "grass": 0.8, "scale": 0.7, "fsr": true, "omni_shadows": false, "shadows": true, "shadow_size": 2048,
+		"name": "High", "grass": 0.8, "scale": 0.67, "fsr": true, "omni_shadows": false, "shadows": true, "shadow_size": 2048,
 		"ssao": true, "ssil": false, "fog": true, "glow": true, "lod_bias": 1.0, "shader_tier": 2, "msaa": 0,
 	},
 	Quality.ULTRA: {

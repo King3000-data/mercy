@@ -92,9 +92,9 @@ func _rig_rope() -> void:
 	rope_pivot = Node3D.new()
 	rope_pivot.name = "RopePivot"
 	L.env.add_child(rope_pivot)
-	rope_pivot.position = Vector3(L.ROPE_U, 9.4, -3.55)
+	rope_pivot.position = Vector3(L.ROPE_U, 10.55, -3.55)   # the bell hole in the boarded ceiling
 	for c in L.env.get_children():
-		if c is MeshInstance3D and absf(c.position.x - L.ROPE_U) < 0.3 and absf(c.position.z + 3.55) < 0.02:
+		if c is MeshInstance3D and absf(c.position.x - L.ROPE_U) < 0.3 and absf(c.position.z + 3.55) < 0.02 and c.position.y < 10.4:
 			c.reparent(rope_pivot, true)
 
 
@@ -321,7 +321,9 @@ func intro() -> void:
 	anselm.sit()
 	await _until_still(mira)
 	await _until_still(tomas)
-	mira.face_wall()
+	mira.face(1.0, -0.45)   # three-quarter profile toward Our Lady
+	await mira.turn_done(1.0)
+	mira.kneel()
 	tomas.face_camera()
 	tomas.sit()
 	stage = "vigil"
@@ -341,7 +343,7 @@ func _settle_vigil() -> void:
 	tomas.face_camera()
 	tomas.sit()
 	mira.u = L.MIRA_U - 0.6
-	mira.face_wall()
+	mira.face(1.0, -0.45)   # three-quarter profile toward Our Lady (never a back-to-camera blob)
 	mira.kneel()
 	warp_elias(23.6)
 	L.player.y = L.ground_at(23.6, 0, 0)
@@ -543,17 +545,19 @@ func _song() -> void:
 
 
 func _ave() -> void:
-	_mark("p3_ave")
-	await elias_walk(L.MIRA_U + 0.0, 0.9)
-	mira.walk_to(L.MIRA_U + 0.8, 0.9)
+	# v0.6 staging: the two kneel either side of Our Lady's panel (MIRA_U + 0.4), 1.5 m apart, each
+	# in a three-quarter profile toward her, so neither hides the other and Mira's kneel reads
+	await elias_walk(L.MIRA_U - 0.35, 0.9)
+	await mira.walk_to(L.MIRA_U + 1.15, 0.9)
 	elias_face(1.0)
 	await _wait(1.0)
 	elias_kneel(true)
-	mira.face_wall()
+	mira.face(-1.0, -0.45)
 	await mira.turn_done()
 	mira.kneel()
 	cam_to(L.MIRA_U + 0.4, 1.2, 1.2)
 	await _wait(1.5)
+	_mark("p3_ave")
 	await _say("pro.ave")
 	_flag("prologue_prayed_for_the_lord")   # the grey-horse lord (Corrado) remembered later
 	await _wait(1.0)

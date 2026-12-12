@@ -61,6 +61,10 @@ func _ready() -> void:
 			_pick(String(level.args["pick"]))
 		# fps=1: frame times with the raid fires running, then with every fire hidden (same view)
 		if level.args.has("fps"):
+			# helper #5: fpsrep=N repeats the fire measurement (single 3 s runs vary +-3 fps)
+			for rep in maxi(0, int(level.args.get("fpsrep", "1")) - 1):
+				var r := await _measure(3.0)
+				print("FPSREP u=%d q=%s fire: avg=%.1f p95ms=%.1f gpu=%.1f" % [int(u), Settings.preset().name, r[0], r[1], r[3]])
 			var a := await _measure(3.0)
 			_set_fires(false)
 			await get_tree().create_timer(0.5).timeout
@@ -144,7 +148,42 @@ func _pick(spec: String) -> void:
 						bp = ip
 				mesh_name += " nearest_inst=%s off_ray=%.2f" % [bp, best]
 			print("PICK %s d=%.1f %s %s size=%s mesh=%s" % [pt, hits[k][0], n.get_class(), n.get_path(), (n.global_transform * n.get_aabb()).size, mesh_name])
-
+		# helper #5: triangle-exact hit (AABB picks list every big batch first)
+		var best_t := 1e9
+		var best_s := ""
+		for h in hits:
+			var n: GeometryInstance3D = h[1]
+			var xfs: Array = []
+			var mesh: Mesh = null
+			if n is MeshInstance3D and n.mesh:
+				mesh = n.mesh
+				xfs.append(n.global_transform)
+			elif n is MultiMeshInstance3D and n.multimesh and n.multimesh.mesh:
+				mesh = n.multimesh.mesh
+				var mab := mesh.get_aabb()
+				for i in n.multimesh.visible_instance_count if n.multimesh.visible_instance_count >= 0 else n.multimesh.instance_count:
+					var xf: Transform3D = n.global_transform * n.multimesh.get_instance_transform(i)
+					if (xf * mab).intersects_segment(o, o + d * 90.0) != null:
+						xfs.append(xf)
+			if mesh == null or n.get_path().get_concatenated_names().contains("DepthNormalInk"):
+				continue
+			var faces := mesh.get_faces()
+			for xf in xfs:
+				var inv: Transform3D = xf.affine_inverse()
+				var lo: Vector3 = inv * o
+				var ld: Vector3 = (inv.basis * d).normalized()
+				for f in range(0, faces.size(), 3):
+					var r = Geometry3D.ray_intersects_triangle(lo, ld, faces[f], faces[f + 1], faces[f + 2])
+					if r != null:
+						var t := o.distance_to(xf * (r as Vector3))
+						if t < best_t:
+							best_t = t
+							var mat_s := ""
+							if n is MeshInstance3D and n.mesh:
+								var mo: Material = n.material_override if n.material_override else n.get_active_material(0)
+								mat_s = str(mo.resource_path if mo else "") + (" shader=" + str((mo as ShaderMaterial).shader.resource_path) if mo is ShaderMaterial and (mo as ShaderMaterial).shader else "")
+							best_s = "%s %s inst_origin=%s mesh=%s/%s mat=%s" % [n.get_class(), n.get_path(), xf.origin, mesh.resource_path.get_file(), mesh.resource_name, mat_s]
+		print("PICKX %s d=%.2f %s" % [pt, best_t, best_s])
 
 ## [avg fps, p95 frame ms, avg cpu ms, avg gpu ms] over `secs`
 func _perf_breakdown(u: int) -> void:

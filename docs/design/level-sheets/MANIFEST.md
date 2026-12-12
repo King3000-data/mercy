@@ -8,7 +8,9 @@ Every planned image, written before generation so work can resume. Source of tru
 - Sacred images (painted cross, altar cross corpus, Madonna panel) are depicted art, not figures, and follow docs/church-accuracy.md.
 - Map labels are drawn in code from the legend below (the generator only places digits).
 
-**Progress: 51 / 453 images** (updated 2026-12-11 23:36).
+**Progress: 61 / 453 images** (updated 2026-12-11 23:59).
+
+**Stopped on the ChatGPT image-generation usage limit (HTTP 429) at 2026-12-11T23:52:17; resets Sat 12 Dec 2026 16:09 (local time).** Resume with the runner command above after that.
 
 ## 00_town_1295 — Monteriggioni: the whole walled town (1295) (4/4)
 
@@ -84,34 +86,34 @@ Legend: 1 Stair up from the piazza; 2 First tower (climb); 3 Wall-walk; 4 Hoardi
 - [x] `05_wall_walk/map_fire.jpg` — Masterplan map of Wall-walk and towers, route 3c (1295) — **ok**
 - [x] `05_wall_walk/elev_a_calm.jpg` — Side elevation panel 1/2: the stair up, the first open-backed tower with its ladders, the wall-walk — **ok**
 - [x] `05_wall_walk/elev_a_fire.jpg` — Side elevation panel 1/2: the stair up, the first open-backed tower with its ladders, the wall-walk — **ok**
-- [x] `05_wall_walk/elev_b_calm.jpg` — Side elevation panel 2/2: the hoarding, the gap in the walkway, the second tower and the tower over the north gate — **generated**
-- [x] `05_wall_walk/elev_b_fire.jpg` — Side elevation panel 2/2: the hoarding, the gap in the walkway, the second tower and the tower over the north gate — **generated**
-- [x] `05_wall_walk/aerial_calm.jpg` — Aerial 3/4 view of the whole of Wall-walk and towers, route 3c (1295) — **generated**
-- [x] `05_wall_walk/aerial_fire.jpg` — Aerial 3/4 view of the whole of Wall-walk and towers, route 3c (1295) — **generated**
-- [x] `05_wall_walk/int_tower_calm.jpg` — Interior: tower. Inside an open-backed square wall tower: stacked timber floors with ladders and trapdoors, arrow slits, a rope hoist, crossbow racks empty, vie — **generated**
-- [x] `05_wall_walk/int_tower_fire.jpg` — Interior: tower. Inside an open-backed square wall tower: stacked timber floors with ladders and trapdoors, arrow slits, a rope hoist, crossbow racks empty, vie — **generated**
+- [x] `05_wall_walk/elev_b_calm.jpg` — Side elevation panel 2/2: the hoarding, the gap in the walkway, the second tower and the tower over the north gate — **ok**
+- [x] `05_wall_walk/elev_b_fire.jpg` — Side elevation panel 2/2: the hoarding, the gap in the walkway, the second tower and the tower over the north gate — **ok**
+- [x] `05_wall_walk/aerial_calm.jpg` — Aerial 3/4 view of the whole of Wall-walk and towers, route 3c (1295) — **ok**
+- [x] `05_wall_walk/aerial_fire.jpg` — Aerial 3/4 view of the whole of Wall-walk and towers, route 3c (1295) — **ok**
+- [x] `05_wall_walk/int_tower_calm.jpg` — Interior: tower. Inside an open-backed square wall tower: stacked timber floors with ladders and trapdoors, arrow slits, a rope hoist, crossbow racks empty, vie — **ok**
+- [x] `05_wall_walk/int_tower_fire.jpg` — Interior: tower. Inside an open-backed square wall tower: stacked timber floors with ladders and trapdoors, arrow slits, a rope hoist, crossbow racks empty, vie — **ok**
 
-## 06_gate — Porta Fiorentina, gate and gatehouse (1295) (1/8)
+## 06_gate — Porta Fiorentina, gate and gatehouse (1295) (8/8)
 
 Legend: 1 Gate yard; 2 Gate tower; 3 Gate passage and doors; 4 Portcullis; 5 Guardroom (gatehouse); 6 Castellan's key board; 7 Road north outside the gate.
 
-- [x] `06_gate/map_calm.jpg` — Masterplan map of Porta Fiorentina, gate and gatehouse (1295) — **generated**
-- [ ] `06_gate/map_fire.jpg` — Masterplan map of Porta Fiorentina, gate and gatehouse (1295) — **planned**
-- [ ] `06_gate/elev_calm.jpg` — Side elevation panel 1/1: the gate yard, the gatehouse, the gate tower with the passage, and the road outside the walls — **planned**
-- [ ] `06_gate/elev_fire.jpg` — Side elevation panel 1/1: the gate yard, the gatehouse, the gate tower with the passage, and the road outside the walls — **planned**
-- [ ] `06_gate/aerial_calm.jpg` — Aerial 3/4 view of the whole of Porta Fiorentina, gate and gatehouse (1295) — **planned**
-- [ ] `06_gate/aerial_fire.jpg` — Aerial 3/4 view of the whole of Porta Fiorentina, gate and gatehouse (1295) — **planned**
-- [ ] `06_gate/int_gatehouse_calm.jpg` — Interior: gatehouse. Inside the gatehouse guardroom: stone vault, a hearth, a table and benches, a key board on the wall, the portcullis winch with its drum and — **planned**
-- [ ] `06_gate/int_gatehouse_fire.jpg` — Interior: gatehouse. Inside the gatehouse guardroom: stone vault, a hearth, a table and benches, a key board on the wall, the portcullis winch with its drum and — **planned**
+- [x] `06_gate/map_calm.jpg` — Masterplan map of Porta Fiorentina, gate and gatehouse (1295) — **ok**
+- [x] `06_gate/map_fire.jpg` — Masterplan map of Porta Fiorentina, gate and gatehouse (1295) — **ok**
+- [x] `06_gate/elev_calm.jpg` — Side elevation panel 1/1: the gate yard, the gatehouse, the gate tower with the passage, and the road outside the walls — **ok**
+- [x] `06_gate/elev_fire.jpg` — Side elevation panel 1/1: the gate yard, the gatehouse, the gate tower with the passage, and the road outside the walls — **ok**
+- [x] `06_gate/aerial_calm.jpg` — Aerial 3/4 view of the whole of Porta Fiorentina, gate and gatehouse (1295) — **ok**
+- [x] `06_gate/aerial_fire.jpg` — Aerial 3/4 view of the whole of Porta Fiorentina, gate and gatehouse (1295) — **ok**
+- [x] `06_gate/int_gatehouse_calm.jpg` — Interior: gatehouse. Inside the gatehouse guardroom: stone vault, a hearth, a table and benches, a key board on the wall, the portcullis winch with its drum and — **ok**
+- [x] `06_gate/int_gatehouse_fire.jpg` — Interior: gatehouse. Inside the gatehouse guardroom: stone vault, a hearth, a table and benches, a key board on the wall, the portcullis winch with its drum and — **ok**
 
-## 07_fields — Fields beyond the walls (1295) (0/8)
+## 07_fields — Fields beyond the walls (1295) (3/8)
 
 Legend: 1 Road from the gate; 2 Wayside cross; 3 Vine rows; 4 Haystacks; 5 Farmhouse and barn; 6 Olive grove; 7 Fork in the road (riders vanish).
 
-- [ ] `07_fields/map_calm.jpg` — Masterplan map of Fields beyond the walls (1295) — **planned**
-- [ ] `07_fields/map_fire.jpg` — Masterplan map of Fields beyond the walls (1295) — **planned**
-- [ ] `07_fields/elev_a_calm.jpg` — Side elevation panel 1/2: the road coming down from the gate, the wayside cross, vine rows — **planned**
-- [ ] `07_fields/elev_a_fire.jpg` — Side elevation panel 1/2: the road coming down from the gate, the wayside cross, vine rows — **planned**
+- [x] `07_fields/map_calm.jpg` — Masterplan map of Fields beyond the walls (1295) — **ok**
+- [x] `07_fields/map_fire.jpg` — Masterplan map of Fields beyond the walls (1295) — **ok**
+- [x] `07_fields/elev_a_calm.jpg` — Side elevation panel 1/2: the road coming down from the gate, the wayside cross, vine rows — **ok**
+- [ ] `07_fields/elev_a_fire.jpg` — Side elevation panel 1/2: the road coming down from the gate, the wayside cross, vine rows — **planned** — quota hit
 - [ ] `07_fields/elev_b_calm.jpg` — Side elevation panel 2/2: the haystacks, the farmhouse and barn, the olive grove and the dark fork in the road — **planned**
 - [ ] `07_fields/elev_b_fire.jpg` — Side elevation panel 2/2: the haystacks, the farmhouse and barn, the olive grove and the dark fork in the road — **planned**
 - [ ] `07_fields/aerial_calm.jpg` — Aerial 3/4 view of the whole of Fields beyond the walls (1295) — **planned**

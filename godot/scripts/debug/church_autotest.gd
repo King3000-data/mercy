@@ -67,6 +67,12 @@ func _wait(s: float) -> void:
 
 
 func shot(name: String) -> void:
+	# captures are 16:9 1080p: Windows sometimes maximises the off-screen window mid-run (2560x1369)
+	if DisplayServer.window_get_mode() != DisplayServer.WINDOW_MODE_WINDOWED or DisplayServer.window_get_size() != Vector2i(1920, 1080):
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+		DisplayServer.window_set_size(Vector2i(1920, 1080))
+		for i in 3:
+			await get_tree().process_frame
 	await RenderingServer.frame_post_draw
 	var p := shots_dir + "church_%s.png" % name
 	get_viewport().get_texture().get_image().save_png(ProjectSettings.globalize_path(p))

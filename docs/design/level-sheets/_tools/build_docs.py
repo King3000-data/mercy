@@ -23,7 +23,11 @@ def build():
          "- Map labels are drawn in code from the legend below (the generator only places digits).", "",
          f"**Progress: {ndone} / {tot} images** (updated {datetime.datetime.now():%Y-%m-%d %H:%M}).", ""]
     q = st.get("_quota")
-    if q: L += [f"**Stopped on ChatGPT usage limit at {q['time']}.** Message: `{q['msg'][-300:].strip()}`", ""]
+    if q:
+        import re
+        m = re.search(r"resets_at[^0-9]*(\d{10})", q["msg"])
+        when = datetime.datetime.fromtimestamp(int(m.group(1))).strftime("%a %d %b %Y %H:%M (local time)") if m else "see run log"
+        L += [f"**Stopped on the ChatGPT image-generation usage limit (HTTP 429) at {q['time']}; resets {when}.** Resume with the runner command above after that.", ""]
     for aid, js in byarea.items():
         a = next((x for x in plan.AREAS if x["id"] == aid), None)
         d = sum(1 for j in js if st.get(j["id"], {}).get("status") in ("ok", "generated"))

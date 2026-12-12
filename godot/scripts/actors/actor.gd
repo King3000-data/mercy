@@ -127,7 +127,21 @@ func _face_visual() -> void:
 		var dir := rail().tangent(u) * facing
 		var want := atan2(dir.x, dir.z)
 		if self is Player or not placed:
-			visual.rotation.y = lerp_angle(visual.rotation.y, want, 0.35)
+			# v0.6 (Jared: no walking with his back to the camera): Elias always turns THROUGH the
+			# camera-facing side (a 3/4-front swing), never through his back
+			var cam_a := want
+			if rail().has_method("side"):
+				var sd: Vector3 = rail().side(u)
+				cam_a = atan2(sd.x, sd.z)
+			var rc := wrapf(visual.rotation.y - cam_a, -PI, PI)
+			var rw := wrapf(want - cam_a, -PI, PI)
+			if self is Player:
+				rw *= 0.72   # a three-quarter-front stance (65 deg off the camera, not a flat 90 profile)
+				want = cam_a + rw
+			if self is Player and placed and absf(rc) <= PI * 0.5 + 0.25 and absf(rw) <= PI * 0.5 + 0.25:
+				visual.rotation.y = cam_a + lerpf(rc, rw, 0.35)
+			else:
+				visual.rotation.y = lerp_angle(visual.rotation.y, want, 0.35)
 		else:
 			# v0.5 boss QA: enemies turn at a readable max rate (no one-frame 180-degree snaps
 			# when Elias rolls through); Corrado, heavy in mail, turns slowest.

@@ -289,6 +289,8 @@ func _build_world() -> void:
 		# orthogonal map below Ultra; the side-on frame sits inside 40 m, blur hides the texel change
 		if Settings.quality < Settings.Quality.ULTRA:
 			key_light.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+			# helper #5: 40 -> 30 m (one map over less ground = finer texels; fewer casters drawn)
+			key_light.directional_shadow_max_distance = 30.0
 	add_child(key_light)
 	sun.sky_mode = DirectionalLight3D.SKY_MODE_SKY_ONLY
 	sun.shadow_enabled = false

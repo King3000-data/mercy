@@ -355,5 +355,83 @@
   "when": "2026-12-11T23:36:21",
   "redo": 0,
   "note": ""
+ },
+ "06_gate/map_fire": {
+  "status": "generated",
+  "src": "C:\\Users\\Jared King/.codex/generated_images\\01a268c0-9876-7883-a158-a49394c5d0cf\\exec-047f99f3-ffa5-4ad8-9e19-b4243d70b284.png",
+  "when": "2026-12-11T23:38:18",
+  "redo": 0,
+  "note": ""
+ },
+ "06_gate/elev_calm": {
+  "status": "generated",
+  "src": "C:\\Users\\Jared King/.codex/generated_images\\01a268c2-604b-77a2-8c22-9796ac2faa3e\\exec-b2af31d2-52f4-4938-a36f-7c1020e69969.png",
+  "when": "2026-12-11T23:39:19",
+  "redo": 0,
+  "note": ""
+ },
+ "06_gate/elev_fire": {
+  "status": "generated",
+  "src": "C:\\Users\\Jared King/.codex/generated_images\\01a268c3-4eac-7e10-8146-f16da5729462\\exec-c17bb866-af6c-4a1a-aca9-68b01f954884.png",
+  "when": "2026-12-11T23:41:29",
+  "redo": 0,
+  "note": ""
+ },
+ "06_gate/aerial_calm": {
+  "status": "generated",
+  "src": "C:\\Users\\Jared King/.codex/generated_images\\01a268c5-4baa-7361-8b61-e9ddc11b5b99\\exec-115f0c59-220e-4380-83be-b1be11810e63.png",
+  "when": "2026-12-11T23:42:33",
+  "redo": 0,
+  "note": ""
+ },
+ "06_gate/aerial_fire": {
+  "status": "generated",
+  "src": "C:\\Users\\Jared King/.codex/generated_images\\01a268c6-42fb-77c3-ad72-1275f7b592c5\\exec-638d762f-ef8c-48fd-8963-d442e7279acd.png",
+  "when": "2026-12-11T23:44:28",
+  "redo": 0,
+  "note": ""
+ },
+ "06_gate/int_gatehouse_calm": {
+  "status": "generated",
+  "src": "C:\\Users\\Jared King/.codex/generated_images\\01a268c8-07b7-70f1-a2d2-1850ea2143e2\\exec-df7a55e4-0aee-41ce-b54d-ccc8ff46eabc.png",
+  "when": "2026-12-11T23:45:33",
+  "redo": 0,
+  "note": ""
+ },
+ "06_gate/int_gatehouse_fire": {
+  "status": "generated",
+  "src": "C:\\Users\\Jared King/.codex/generated_images\\01a268c9-0657-72b0-9593-4cf2aac9512e\\exec-50960a52-f6da-4bc6-b0c4-19b9395543e3.png",
+  "when": "2026-12-11T23:46:29",
+  "redo": 0,
+  "note": ""
+ },
+ "07_fields/map_calm": {
+  "status": "generated",
+  "src": "C:\\Users\\Jared King/.codex/generated_images\\01a268c9-dfa4-7d03-bad3-cd02906b758c\\exec-49eb4e21-61c5-4fe1-b1d2-6662575575c8.png",
+  "when": "2026-12-11T23:48:44",
+  "redo": 0,
+  "note": ""
+ },
+ "07_fields/map_fire": {
+  "status": "generated",
+  "src": "C:\\Users\\Jared King/.codex/generated_images\\01a268cb-ee97-7d92-9584-4bc00da4e91b\\exec-3643fea8-7da0-47ed-a29c-5ff24cb38f29.png",
+  "when": "2026-12-11T23:50:38",
+  "redo": 0,
+  "note": ""
+ },
+ "07_fields/elev_a_calm": {
+  "status": "generated",
+  "src": "C:\\Users\\Jared King/.codex/generated_images\\01a268cd-ad48-7d41-a077-11d519fc2696\\exec-26de04bc-54f0-4c3e-bd3a-fc79c3fe44d7.png",
+  "when": "2026-12-11T23:51:49",
+  "redo": 0,
+  "note": ""
+ },
+ "07_fields/elev_a_fire": {
+  "status": "planned",
+  "note": "quota hit"
+ },
+ "_quota": {
+  "time": "2026-12-11T23:52:17",
+  "msg": "rs/Jared King/.codex/skills/.system/imagegen/SKILL.md'\\\\\\\"` rejected: blocked by policy\\\")\" }\n2026-12-12T05:52:11.924839Z ERROR codex_core::tools::router: error=image generation failed: http 429 Too Many Requests: Some(\"{\\\"error\\\":{\\\"type\\\":\\\"usage_limit_reached\\\",\\\"message\\\":\\\"The usage limit has been reached\\\",\\\"plan_type\\\":\\\"plus\\\",\\\"resets_at\\\":1797113347,\\\"eligible_promo\\\":null,\\\"limit_window_minutes\\\":null,\\\"resets_in_seconds\\\":58615}}\")\ncodex\nThe image generation tool hit its usage limit, so no image was created. The limit resets December 12 at 4:09 p.m. Central time.\ntokens used\n5,019\n"
  }
 }

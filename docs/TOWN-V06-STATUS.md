@@ -2,6 +2,60 @@
 
 **Helper #4 (current):** run tag `f1`+ (fullscreen batch4.sh). Changes in flight: presets Low 0.62 / Medium 0.67 / High 0.77 / Ultra 0.85, all FSR 1 with sharpness 0.1, High omni shadows off; fire wash lights only on the 2 nearest fires (`FIRE_WASH_LIGHTS`); cloud root cause found (see 1c); MultiMesh duplicate error fixed (`style_world._copy_multimesh`); station_shots `pick=x:y;..` (geometry under a screen point) and extra perf categories (ink post, sun, grass, smoke, screen AA).
 
+### Helper #4 handoff (23:35): 60 fps is NOT met at u66 with fire; captain fight and play-through NOT STARTED
+**FPS, fullscreen 1080p on AC (avg fire / no-fire, GPU ms), run tag f3** (logs `scratch/town/f3_q*.log`):
+
+| Preset (scale, FSR) | u141 | u66 (worst) | vs. before (u66 fire) |
+|---|---|---|---|
+| Low (0.62) | 76.0 / 76.2 (11.5) | **58.3** / 70.2 (15.1) | 51.2 |
+| Medium (0.62) | 67.1 / 66.9 (13.3) | **56.6** / 63.4 (15.8) | 44.1 |
+| High (0.70, no omni shadows) | 58.5 / 56.5 (15.6) | **44.5** / 48.2 (20.8) | 24.9 |
+| Ultra (0.85) "stronger GPUs" | – | 29.2 / 31.6 (33.1) | 25.9 |
+
+f1 (before the f3 cuts) was: Low u66 56.2, Medium (0.67) u66 49.1.
+
+**Applied for f3:**
+- Medium scale 0.67→0.62; High 0.77→0.70.
+- Key light shadow is one orthogonal map below Ultra (`slice_level.gd`). It had used 2 splits; the sun cost about 3.5 ms.
+- Backdrop SubViewport scales 0.42/0.5/0.6/0.8 (`ortho_backdrop.gd`).
+- Smoke amount × `Settings.fx_density()` (0.5/0.6/0.8/1.0).
+- One fire card layer fewer per clump on Low/Medium (`fire_fx.gd`).
+- Grass batches shuffled for even thinning (`style_dressing.gd`).
+
+**Remaining GPU costs** (perf=1, Medium u66, f2): ink post 4.0 ms, actors 4.0, sun 3.5, fog 3.0, multimesh 2.7, smoke 2.3. Removing the particles did not save time (measurement noise).
+
+**What next** to get the last 2–4 ms on Low/Medium:
+- Cheaper `depth_ink` (half-res, or fewer taps);
+- turn off fog on Low;
+- turn off key-light shadows on Low (already off).
+
+High needs about 4.5 ms more. Most likely it needs scale 0.62 plus all of the above.
+
+**Auto-detect:** `auto_detect` still maps Intel non-Arc to Medium. No preset holds 60 at the u66 fire station yet. Medium holds 60 everywhere except the fire stations. Revisit once the remaining costs are cut.
+
+**FSR sharpness check at 0.62:** viewed at full size (f3 st066). The image is acceptable and not mushy. Ink lines are slightly soft.
+
+**Clouds** (bd_sky mipmaps now generated; cloud bands use card UV.y):
+- Before, at st141, all bands moved together at about 2–4 px/s.
+- After (f2), the bands drift left at about 8–9 px/s with parallax: -31, -60 and -41 px after 7 s.
+- At st205 the lower two bands show no shift. That band region is covered by the town.
+- Root cause: `bd_sky.png.import` had `mipmaps/generate=false`. Because of that, `textureLod(grad_lod)` returned the full-detail image, the detail bands carried almost no signal, and only the slow `grad` term moved. The UV.y band split also only ever showed one band, because the camera sees only card UV.y ≈ 0.05–0.55.
+- Still to do: check that the cloud masses read as soft masses across 8 frames (f2 `seq=8`). Raising the per-band speeds further may help.
+
+**Set dressing:**
+- **Window depth:** done in code.
+  - `shaders/env/window_recess.gdshader` replaces the flat "hole" fill on dressing windows. About 45% of windows are dark rooms, 35% lit and 20% burning.
+  - `shaders/env/house_interior.gdshader` adds a room box inside each kit house (`_house_interiors()` in `slice_level.gd`; 26 made: 9 dark, 11 lit, 6 burning).
+  - Full-size before/after review is still owed.
+- **Hound:** `smoke_beast` was recoloured cooler and darker. The ember rim was halved and narrowed, lamp light is desaturated on the body, and a wisp-fray discard was added. The smoke stream now runs along the back and trails behind it (`enemy.gd`). In f3 (banish_141_0) it reads as a charcoal/violet animal, no longer red-brown. It still reads as a solid wolf: the fray is not visible at gameplay scale. Next step: raise `wisp` and the noise scale, and add more trailing smoke.
+- **Dark slab** behind the hound at the base of the u141 tower: this is still there. Pick it with `pick=` at about 900:700 in a st141 run.
+- **HUD canopy, floating pole near Elias, foreground layer:** not done. The pole is likely Elias's staff (`StaffGrip` / `drawn_staff`); verify it with a pick.
+- **MultiMesh "different size" error:** fixed (`_copy_multimesh`).
+
+**Not started:** wall_plaster seam/grade fix, wall_stone, the 1295 gate captain fight (step 5), and the roamer play-through (step 6).
+
+**Tests:** RESULT 106 tests, 2 failed (`church_prologue` furniture is the church lane; `foot_contact` is known), 1650 asserts. They have not been re-run since the f3 edits.
+
 Brief: docs/agent-briefs/demo-gaps-2026-12-11.md, docs/design/demo-progression.md. Older log: godot/docs/TOWN-CHASE-STATUS.md.
 Captures: `C:/Projects/Personal/Games/mercy-workfiles/caps/town_v06/<run>/<name>/`.
 Tools (scratch `C:/Users/Jared King/AppData/Local/hermes/cache/scratch/town/`):
