@@ -1,0 +1,70 @@
+{
+ "town_plan_top": {
+  "kind": "ortho",
+  "loc": [
+   0,
+   0,
+   300
+  ],
+  "target": null,
+  "lens": 35.0,
+  "ortho": 290.0,
+  "res": [
+   2400,
+   2400
+  ],
+  "clip": [
+   0.5,
+   3000.0
+  ],
+  "note": "Top-down plan, north up, 1 px = 0.121 m"
+ },
+ "aerial_town": {
+  "kind": "persp",
+  "loc": [
+   -172.07293090531385,
+   -250.74561328669753,
+   190
+  ],
+  "target": [
+   0,
+   -5,
+   0
+  ],
+  "lens": 42,
+  "ortho": 0.0,
+  "res": [
+   2400,
+   1600
+  ],
+  "clip": [
+   0.5,
+   3000.0
+  ],
+  "note": "3/4 aerial of the whole walled town from the south-west"
+ },
+ "church_long_section": {
+  "kind": "ortho_side",
+  "loc": [
+   34.3,
+   -321.0,
+   13.969388259581805
+  ],
+  "target": [
+   34.3,
+   -21.0,
+   13.969388259581805
+  ],
+  "lens": 35.0,
+  "ortho": 46.0,
+  "res": [
+   3000,
+   1500
+  ],
+  "clip": [
+   300.0,
+   400
+  ],
+  "note": "Long section on the axis, looking north = the GAME CAMERA view of the nave (crypt below the sanctuary)"
+ }
+}

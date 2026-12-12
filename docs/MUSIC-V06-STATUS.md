@@ -23,6 +23,44 @@ Cue timeline: title (1.25) → load gap with no music, 3.6–11.3 s → church (
 
 **Next step once the church stall is fixed:** run `-- autotest` (no skipintro) under HEAVY.lock, then run `awk -f peaks.awk` on the log (the per-cue music vs amb table, in `music_v06/`). Check that every P6–P13 cue appears and that its `below_amb` count is 0.
 
+## Full prologue run, church helper, 12 Dec 00:10 (`caps/church_v06/full7.log`, `caps/church_v06/full7_music_cues.log`) — P2–P13 VERIFIED
+No skipintro, `churchtest stall=150`. All 49 beats fired, ending in `CHURCHTEST done stage=after`. There was no `elias_walk timed out` (the P4 bug is gone) and no stall after `pro.bell` (P5 → `p6_shouts` at 216.67 s; the P5 bug is gone).
+
+Cue timeline (s):
+- church 8.2 → adoramus 14.4 (p2_vespers) → church 30.5 → **ave 87.1–120.9** (complete) → church
+- P4 church 140.3 → zone released 195.7 → P5 **silence** 201.3 (rope, then bell; intended)
+- **P6** dread 216.7 (p6_shouts) → adoramus 244.3 (consume) → ambush 254.5 (door breaks, held through shepherds, riders and fight)
+- **P7** dread 284.1 (accuse) → silence 288.1 (hammer, Tomas down, held; intended)
+- **P8** lullaby 322.6 (cord) → 374.5 (knock) → silence 402.8 (Anselm)
+- **P9** dread 416.9 (Ugolino) → demons 419.1 (curse, windows, lamp)
+- **P10** boss_legion 444.7 (appear; phase1 457.4, phase2 505.6, exsurgat 585.4, phase3 589.4) → silence 637.3 (expelled)
+- **P11** silence 655.3 (Vieri) → lament 656.0 (absolution, sword, chisel, anselm_last) → silence 685.5 (lamp out)
+- **P12** memory 694.5 (Cecco, spared)
+- **P13** dawn 726.2 → lullaby 732.8 (oath)
+
+`awk -f music_v06/peaks.awk full7_music_cues.log`, mean peaks in dB:
+
+| cue | n | music | amb | quiet (<-30) | below_amb |
+|-----|---|-------|-----|--------------|-----------|
+| church | 69 | -8.1 | -30.1 | 0 | 0 |
+| adoramus | 11 | -6.2 | -29.7 | 0 | 0 |
+| ave | 16 | -7.0 | -29.6 | 0 | 0 |
+| dread | 15 | -7.8 | -29.4 | 0 | 0 |
+| ambush | 13 | -3.4 | -30.0 | 0 | 0 |
+| lullaby | 65 | -6.6 | -30.0 | 0 | 0 |
+| demons | 12 | -6.5 | -29.5 | 0 | 0 |
+| boss_legion | 91 | -8.1 | -30.0 | 0 | 0 |
+| lament | 13 | -10.2 | -28.6 | 1 | 1 |
+| memory | 15 | -7.5 | -29.5 | 0 | 0 |
+| dawn | 3 | -4.4 | -28.2 | 0 | 0 |
+| `<silence>` | 43 | — | -21.0 | 32 | 33 |
+
+The `<silence>` rows are the scripted SILENT beats (P5 bell, P7 hammer, P8 Anselm, P10 expelled, P11 Vieri and lamp out); ambience carries them. The one `lament` sample below ambience is its 4 s fade-in. The lament +2 dB trim reads -10.2 dB, which is fine.
+
+Open items for the music helper:
+- **`requiem` and `fields` are not church beats.** `requiem` is only the slice death cue (`slice_level.gd:889`). `pro.fields` is in SCENE_BEATS, but no dialogue scene of that id exists, so it never fires. It belongs to the slice/road start, not the church.
+- **`p3_song` (lullaby) was skipped again.** This is an autotest timing issue, not drama: after the knock game, Mira was still walking back to her candle when the bot's 4th talk landed, so the talk did not open and the bot moved on. Two fixes are in place but not yet re-run: `_knock_game` now awaits her walk back, and `church_autotest.gd` retries the Mira talk until `drama.done` grows (up to 6 tries).
+
 ## Test runner (`res://tests/runner.tscn`, 21:39, `music_v06/runner.log`)
 `RESULT 106 tests, 2 failed, 2281 asserts, 816.4 s`. Neither failure involves music:
 - `test_foot_contact::test_feet_never_sink_or_float`: the known pre-existing demon slope failure.

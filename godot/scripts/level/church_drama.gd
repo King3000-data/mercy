@@ -471,7 +471,7 @@ func _mira_talk() -> void:
 	if opts.is_empty():
 		await _wait(0.4)
 		await cam_release()
-		mira.face_wall()
+		_mira_face_panel()
 		_cut(false)
 		return
 	opts.append({"text": "Later.", "action": "ui_cancel", "tone": ""})
@@ -479,7 +479,7 @@ func _mira_talk() -> void:
 	if pick < 0 or pick >= keys.size():
 		await L.dialogue.close()
 		await cam_release()
-		mira.face_wall()
+		_mira_face_panel()
 		_cut(false)
 		return
 	var o: Dictionary = keys[pick]
@@ -496,7 +496,7 @@ func _mira_talk() -> void:
 			await _knock_game()
 	await cam_release()
 	if not mira_asleep and o.key != "knock":
-		mira.face_wall()
+		_mira_face_panel()
 	_cut(false)
 
 
@@ -603,7 +603,13 @@ func _knock_game() -> void:
 	await _say("pro.knock_end")
 	_flag("prologue_knock")
 	await _wait(0.5)
-	mira.walk_to(L.MIRA_U - 0.6, 1.0)
+	await mira.walk_to(L.MIRA_U - 0.6, 1.0)   # awaited: the next talk must find her back at her candle
+	_mira_face_panel()
+
+
+## Mira turns to Our Lady's panel in a three-quarter profile (never a back-to-camera blob).
+func _mira_face_panel() -> void:
+	mira.face(1.0 if mira.u < L.MIRA_U + 0.4 else -1.0, -0.45)
 
 
 func _tomas_stones() -> void:
@@ -803,10 +809,12 @@ func _enter_crowd() -> void:
 	var ual := "res://assets/characters/ual/"
 	var tints := [Color(0.25, 0.18, 0.1, 0.18), Color(0.1, 0.1, 0.08, 0.22), Color(0.3, 0.2, 0.15, 0.12), Color(0.18, 0.14, 0.1, 0.2)]
 	for i in 4:
-		var s := _spawn(ual + "male_peasant.glb", "shepherd%d" % i, L.DOOR_U - 0.3 + i * 0.25, -2.2, tints[i])   # v0.6: in the west doorway
+		var s := _spawn(ual + "male_peasant.glb", "shepherd%d" % i, StageActor.PORTAL_OUT.x, StageActor.PORTAL_OUT.y, tints[i])   # v0.6: outside the west portal
+		s.visible = false
 		s.hold_prop("prop_torch", StageActor.build_torch)
 		shepherds.append(s)
-	vieri = _spawn(ual + "male_peasant.glb", "vieri", L.DOOR_U - 0.2, -2.0, Color(0.12, 0.06, 0.04, 0.28))
+	vieri = _spawn(ual + "male_peasant.glb", "vieri", StageActor.PORTAL_OUT.x, StageActor.PORTAL_OUT.y, Color(0.12, 0.06, 0.04, 0.28))
+	vieri.visible = false
 	vieri.model.scale = Vector3.ONE * 1.04
 	var targets := [[L.DOOR_U + 1.4, -1.6], [L.DOOR_U + 2.4, -2.4], [L.DOOR_U + 0.6, -1.0], [L.DOOR_U + 3.2, -1.4]]
 	for i in shepherds.size():
@@ -820,19 +828,24 @@ func _enter_crowd() -> void:
 	# the Count's men stand in the doorway and do not speak
 	for i in 2:
 		# riders[1] is the Captain (masked; he carries Mira off and is the 1295 gate boss, Ruffo in A12)
-		var r := _spawn(ual + "male_ranger.glb", "captain" if i == 1 else "rider", L.DOOR_U - 0.6 + i * 0.8, -2.3, Color(0.02, 0.02, 0.03, 0.55) if i == 0 else Color(0.05, 0.03, 0.02, 0.7))
-		r.face_camera()
+		var r := _spawn(ual + "male_ranger.glb", "captain" if i == 1 else "rider", StageActor.PORTAL_OUT.x, StageActor.PORTAL_OUT.y, Color(0.02, 0.02, 0.03, 0.55) if i == 0 else Color(0.05, 0.03, 0.02, 0.7))
+		r.visible = false
 		riders.append(r)
+		r.enter_west(StageActor.PORTAL_IN.x + 0.2 + i * 0.75, -1.7 - i * 0.5, 1.1)   # they fill the doorway
 	riders[1].model.scale = Vector3.ONE * 1.06
 	riders[0].hold_prop("prop_sword", func(h): h.add_child(Fx.make_sword()))
+	await _wait(0.2)
+	await _until_still(riders[0])
+	await _until_still(riders[1])
+	for r in riders:
+		r.face_camera()
 	await _wait(0.6)
 	_mark("p6_riders")
 
 
 func _walk_in(a: StageActor, u: float, lat: float, delay: float) -> void:
 	await _wait(delay)
-	await a.walk_lat(-2.4, 1.3)
-	await a.walk_to(u, 1.2, false, lat)
+	await a.enter_west(u, lat, 1.2)
 	a.face_u(L.player.u, 0.4)
 
 
@@ -930,10 +943,10 @@ func _mira_taken(rider: StageActor) -> void:
 	stage = "p8"
 	cam_to(L.DOOR_U + 1.4, 1.0, 0.9)
 	mira.act("Hit_Chest", 0.2, 0.6, true)
-	rider.walk_to(L.DOOR_U - 0.1, 1.0, false, -2.2)
+	rider.walk_to(StageActor.PORTAL_IN.x, 1.0, false, StageActor.PORTAL_IN.y)
 	await _wait(0.3)
 	_cord_snaps()
-	await mira.walk_to(L.DOOR_U + 0.5, 1.0, false, -2.4)
+	await mira.walk_to(StageActor.PORTAL_IN.x + 0.75, 1.0, false, -1.7)   # at the north jamb of the portal
 	await _until_still(rider)
 	# at the door she turns back, finds the post, and knocks three times
 	mira.face(1.0, 0.9)
@@ -947,8 +960,9 @@ func _mira_taken(rider: StageActor) -> void:
 		await _wait(0.42)
 	await _say("pro.taken")
 	await _wait(0.6)
-	rider.walk_lat(-4.6, 1.1)
-	await mira.walk_lat(-4.6, 1.1)
+	rider.exit_west(1.1)
+	await _wait(0.5)
+	await mira.exit_west(1.1)
 	mira.visible = false
 	rider.visible = false
 	Fx.sfx("env.horse", Vector3(L.DOOR_U, 1.0, -7.0))
@@ -968,9 +982,8 @@ func _mira_taken(rider: StageActor) -> void:
 	await anselm.fall(1.0)
 	anselm.drop_prop("prop_pyx")
 	await _wait(1.8)
-	r0.walk_lat(-4.6, 1.0)
+	r0.exit_west(1.0)
 	await _wait(1.6)
-	r0.visible = false
 	await _curse()
 
 
@@ -978,8 +991,9 @@ func _mira_taken(rider: StageActor) -> void:
 
 func _curse() -> void:
 	stage = "p9"
-	ugolino = _spawn("res://assets/characters/anselm/anselm.glb", "ugolino", L.DOOR_U - 0.1, -4.4, Color(0.38, 0.38, 0.36, 0.5))
-	await ugolino.walk_lat(-2.0, 0.7)
+	ugolino = _spawn("res://assets/characters/anselm/anselm.glb", "ugolino", StageActor.PORTAL_OUT.x, StageActor.PORTAL_OUT.y, Color(0.38, 0.38, 0.36, 0.5))
+	ugolino.visible = false
+	await ugolino.enter_west(0.4, -1.8, 0.7)
 	await ugolino.walk_to(anselm.u + 0.9, 0.7, false, -1.4)
 	ugolino.face_u(anselm.u, 0.5)
 	cam_to(ugolino.u + 0.5, 1.1, 1.0)
@@ -1025,8 +1039,7 @@ func _curse() -> void:
 
 func _flee(a: StageActor, delay: float) -> void:
 	await _wait(delay)
-	await a.walk_to(L.DOOR_U - 0.1, 2.6, true, -2.4)
-	await a.walk_lat(-4.6, 1.6)
+	await a.exit_west(2.6, true)
 	a.visible = false
 
 
@@ -1160,8 +1173,9 @@ func _cost() -> void:
 	elias_kneel(true)
 	await _wait(1.2)
 	# Vieri comes back in, alone, and stands over the man he struck
-	vieri = _spawn("res://assets/characters/ual/male_peasant.glb", "vieri2", L.DOOR_U - 0.1, -4.4, Color(0.12, 0.06, 0.04, 0.28))
-	await vieri.walk_lat(-2.0, 0.8)
+	vieri = _spawn("res://assets/characters/ual/male_peasant.glb", "vieri2", StageActor.PORTAL_OUT.x, StageActor.PORTAL_OUT.y, Color(0.12, 0.06, 0.04, 0.28))
+	vieri.visible = false
+	await vieri.enter_west(0.4, -1.6, 0.8)
 	await vieri.walk_to(tomas.u - 0.9, 0.8, false, -0.8)
 	vieri.face_u(tomas.u, 0.4)
 	_mark("p11_vieri")
@@ -1252,7 +1266,7 @@ func _cecco() -> void:
 	Fx.sfx("voice.hurt", cecco.global_position)
 	await _wait(0.8)
 	_cut(true)
-	cam_to(18.9, 0.6, 1.0)
+	cam_to(18.9, 0.3, 1.3)   # low and close: the boy and the beam on his legs sit above the dialogue box
 	_mark("p12_cecco")
 	await _say("pro.cecco")
 	_cut(false)
@@ -1298,8 +1312,7 @@ func _cecco() -> void:
 		tw.parallel().tween_property(truss, "rotation:z", 0.08, 0.4)
 		Fx.sfx("env.collapse", truss.global_position)
 		L.player.visual.play("Idle", 0.4)
-		await cecco.walk_to(L.DOOR_U, 2.6, true, -2.0)
-		await cecco.walk_lat(-4.6, 1.6)
+		await cecco.exit_west(2.6, true)
 		cecco.visible = false
 	else:
 		_flag("cecco_left")

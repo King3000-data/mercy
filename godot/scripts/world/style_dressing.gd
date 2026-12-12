@@ -1056,7 +1056,9 @@ func _lantern(p: Vector3, fb: Basis) -> void:
 # ------------------------------------------------------------------ props on the far verge
 func _props() -> void:
 	# carts and woodpiles on the far verge (never between lens and lane)
-	for u in [25.0, 82.0, 143.0, 202.0]:
+	# helper #5: only on the approach road. In town (u 82/143/202) the box-and-disc cart read as a
+	# dark slab at the tower base (u141 review); the town has the modelled TOWN_PROPS instead.
+	for u in [25.0]:
 		_cart(u)
 	# dry-stone field wall (muretto a secco) along the far side of the approach road
 	var u := 0.5

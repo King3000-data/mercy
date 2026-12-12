@@ -28,6 +28,9 @@ func run() -> void:
 	Input.action_release("path_up")
 	var entered:bool=level.style_fork.active
 	print("FORK_INPUT_ENTER ",entered)
+	# helper #5: verify the wall-walk music cue ("ridge" on the zone layer while the fork is active)
+	await get_tree().create_timer(2.5).timeout
+	print("FORK_MUSIC on_wall target=",Music.target," zone_req=",Music._requests.get("zone","")," fork_active=",level.style_fork.active)
 	var continuous:=before.distance_to(level.rail.pos(0))<0.15
 	var ascent:=await walk("move_right",level.u_max)
 	var descent:=await walk("move_left",0)
@@ -36,5 +39,7 @@ func run() -> void:
 	Input.action_release("path_down")
 	var returned:bool=not level.style_fork.active
 	print("FORK_INPUT_RETURN ",returned)
+	await get_tree().create_timer(2.5).timeout
+	print("FORK_MUSIC back_on_street target=",Music.target," zone_req=",Music._requests.get("zone",""))
 	print("FORK_COMPLETE continuous=",continuous," ascent=",ascent," descent=",descent," main_u=",level.player.u)
 	get_tree().quit(0 if entered and returned and continuous and ascent and descent else 2)

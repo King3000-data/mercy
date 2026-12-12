@@ -55,29 +55,59 @@ static func create(lv: Node, u0: float, u1: float) -> LegionBoss:
 	return b
 
 
+## One hanging, bowed figure (head and arms down, legs lost in the knot above), merged into a
+## single mesh for the MultiMesh: the mass reads as a crowd of people, not balloons.
+static func _hanging_body() -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var torso := CapsuleMesh.new()
+	torso.radius = 0.2
+	torso.height = 0.95
+	torso.radial_segments = 10
+	torso.rings = 4
+	st.append_from(torso, 0, Transform3D(Basis().scaled(Vector3(1.15, 1.0, 0.75)), Vector3(0, 0.05, 0)))
+	var legs := CapsuleMesh.new()
+	legs.radius = 0.12
+	legs.height = 0.8
+	legs.radial_segments = 8
+	legs.rings = 3
+	for sx in [-0.09, 0.09]:
+		st.append_from(legs, 0, Transform3D(Basis.from_euler(Vector3(0, 0, sx * 1.6)), Vector3(sx, 0.75, 0)))
+	var head := SphereMesh.new()
+	head.radius = 0.14
+	head.height = 0.3
+	head.radial_segments = 10
+	head.rings = 6
+	st.append_from(head, 0, Transform3D(Basis(), Vector3(0, -0.56, 0.07)))   # bowed: hangs below the shoulders
+	var arm := CapsuleMesh.new()
+	arm.radius = 0.06
+	arm.height = 0.72
+	arm.radial_segments = 6
+	arm.rings = 3
+	for sx in [-1.0, 1.0]:   # arms reaching down and out, fingers toward the nave
+		st.append_from(arm, 0, Transform3D(Basis.from_euler(Vector3(0.35, 0, sx * -0.42)), Vector3(sx * 0.3, -0.5, 0.08)))
+	return st.commit()
+
+
 func _build() -> void:
 	flesh_mat = ShaderMaterial.new()
 	flesh_mat.shader = FLESH
 	# the crowd: many bodies knotted in the vault, hanging heads and shoulders, never one shape
+	# (v0.6: each instance is a hanging figure -- torso, bowed head, reaching arms -- not a capsule)
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_custom_data = false
-	var cap := CapsuleMesh.new()
-	cap.radius = 0.32
-	cap.height = 1.5
-	cap.radial_segments = 12
-	cap.rings = 6
-	mm.mesh = cap
-	var n := 70
+	mm.mesh = _hanging_body()
+	var n := 64
 	mm.instance_count = n
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 1295
 	for i in n:
 		var x := rng.randf_range(u_min - 1.0, u_max + 1.0)
-		var y := ceiling - rng.randf_range(0.0, 1.3) - 0.35 * sin((x - u_min) / (u_max - u_min) * PI)
+		var y := ceiling - rng.randf_range(0.2, 1.2) - 0.35 * sin((x - u_min) / (u_max - u_min) * PI)
 		var z := rng.randf_range(-3.3, -1.7)
-		var bs := Basis.from_euler(Vector3(rng.randf_range(-0.6, 0.6), rng.randf_range(0, TAU), rng.randf_range(-1.2, 1.2)))
-		bs = bs.scaled(Vector3(rng.randf_range(0.7, 1.3), rng.randf_range(0.8, 1.6), rng.randf_range(0.7, 1.2)))
+		var bs := Basis.from_euler(Vector3(rng.randf_range(-0.5, 0.5), rng.randf_range(0, TAU), rng.randf_range(-0.7, 0.7)))
+		bs = bs.scaled(Vector3.ONE * rng.randf_range(0.85, 1.25))
 		mm.set_instance_transform(i, Transform3D(bs, Vector3(x, y, z)))
 	mass = MultiMeshInstance3D.new()
 	mass.multimesh = mm

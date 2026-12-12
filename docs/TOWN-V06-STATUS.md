@@ -2,6 +2,58 @@
 
 **Helper #4 (current):** run tag `f1`+ (fullscreen batch4.sh). Changes in flight: presets Low 0.62 / Medium 0.67 / High 0.77 / Ultra 0.85, all FSR 1 with sharpness 0.1, High omni shadows off; fire wash lights only on the 2 nearest fires (`FIRE_WASH_LIGHTS`); cloud root cause found (see 1c); MultiMesh duplicate error fixed (`style_world._copy_multimesh`); station_shots `pick=x:y;..` (geometry under a screen point) and extra perf categories (ink post, sun, grass, smoke, screen AA).
 
+### Helper #5 handoff (12 Dec 00:30): Low/Medium at 60 fps; High is borderline; captain fight NOT STARTED; play-through blocked by an autotest roamer stall
+**FPS, fullscreen 1080p on AC, u66 with fire** (logs `scratch/town/g1_*.log`, `g2_*.log`; FPSREP = repeated 3 s samples, about ±6 fps run to run):
+
+| Preset | u66 fire | u141 fire | Status |
+|---|---|---|---|
+| Low 0.62 | 80.2 (reps 76.6 / 78.3) | 69.6–83 | **holds 60** |
+| Medium 0.62 | 68.5–72.6 | 61.4–65.7 | **holds 60**; at scale 0.67 it was not reliable, so it was reverted to 0.62 |
+| High 0.67 (was 0.70) | 51–67, mostly 60–63 | 54–68 | **borderline, about 60 ±6**; not guaranteed |
+| Ultra | not re-measured (29 at f3) | | stronger GPUs |
+
+Changes:
+- **Ink outline shaders.**
+  - Both ink shaders now multiply onto the image (`blend_mul` + `line_mul`) instead of mixing with a copy of the screen, so the full-screen copy is gone.
+  - New `shaders/style/depth_ink_lite.gdshader` for Low/Medium (tier < 2): depth only, 4 taps, and it never reads the normal-roughness buffer.
+  - `depth_ink.gdshader` (High/Ultra) is fixed at 8 taps.
+  - The swap happens in `scripts/world/ink_quad.gd`, which `style_world.ink_camera` attaches.
+  - The ink pass now costs 0.2 ms, down from 4.0 ms.
+- **Sun shadows.** Max distance is 30 m below Ultra (was 40).
+- **Fog.** Removing fog on Low measured as noise (−0.9 ms), so the fog presets are unchanged.
+- **Auto-detect.** Left at Medium for Iris Xe, the highest preset that reliably holds 60. High is not safe on this GPU.
+- **Sharpness.** Crops `scratch/town/ink_q1_066.png` and `ink_q2_141.png` (f3 vs g1) were viewed, but no written verdict was recorded. Re-check before calling this done.
+
+Reviews:
+- **Clouds.** g2 `st` 8-frame set at u141: the clouds are soft painted masses with visible drift. Parallax was checked only by eye, not measured: `cloudshift.py` needs numpy, which is not installed.
+- **Grass MultiMesh error.** The `style_world.gd:82` error does not appear in any g1/g2/g3 log.
+- **Windows and room boxes.** Not re-reviewed this pass.
+
+Dressing:
+- **Dark slab at the u141 tower base.** The triangle pick resolved it to the procedural box-and-disc cart (`style_dressing._cart`, `wood_dark`). Carts are now placed only on the approach road (u25); town uses the modelled TOWN_PROPS. Needs an after capture.
+- **wall_plaster.** Wrap seam blended (offset plus feathered composite) and the orange desaturated, via `scratch/town/fix_plaster.py`. The original is backed up at `mercy-workfiles/backup/wall_plaster_orig.png`.
+  - Seen in the 2×2 tile view: no hard seam line, but a faint repeating soft blotch.
+  - `matseam` still reports a top/bottom ratio of 2.66, which may be a metric artefact.
+  - Not yet applied in game.
+- **wall_stone.** OK (ratio 1.0–1.2); not applied.
+- **Hound.**
+  - `smoke_beast.gdshader`: new vertex `billow` (0.16, rising noise) and a coarser, wider wisp discard.
+  - `enemy.gd`: smoke trail raised to 56 particles over 1.6 s.
+  - g3 `bn` ran clean, but the gameplay-size before/after has not been inspected yet.
+- **Canopy behind the HUD, floating pole, foreground lip.** The pole crop at u66 was reviewed, but the verdict was not recorded. **Still open.**
+
+Play-through and wall-walk (g3):
+- **Wall-walk (fork test).** It passes: enter, ascent, descent and return all OK.
+  - **Bug found:** the music target was `""` on the wall. `_physics_process` returned before `_music()` whenever `style_fork.active`.
+  - Fixed in `slice_level.gd` (calls `_music()` before the return). Re-run the fork test to confirm `target=ridge`.
+- **Full autotest.** `AUTOTEST stuck u=3.68`, 0 of 7 encounters.
+  - Likely cause: the walk loop only stops for encounters, Tomas or the shrine, so it never engages the u9.5 spearman roamer, which blocks the lane.
+  - Fix still needed in `slice_autotest.gd`: in `run()`, stop when a roamer is within about 3 m and fight it.
+  - Not yet established whether this is an autotest-only stall or a player soft-lock.
+- **Autotest Medium FPS** ran at about 45 with `scale=1.00` in PERFTICK. The autotest apparently does not apply the preset render scale; check this before trusting its FPS numbers.
+
+Not started: the captain fight (step 4) and the test suite (step 6).
+
 ### Helper #4 handoff (23:35): 60 fps is NOT met at u66 with fire; captain fight and play-through NOT STARTED
 **FPS, fullscreen 1080p on AC (avg fire / no-fire, GPU ms), run tag f3** (logs `scratch/town/f3_q*.log`):
 

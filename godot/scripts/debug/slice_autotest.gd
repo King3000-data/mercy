@@ -126,7 +126,14 @@ func _ready() -> void:
 		for l in level.find_children("*", "Light3D", true, false):
 			Settings.apply_light(l)
 		print("AUTOTEST quality=", Settings.preset().name)
-	get_viewport().scaling_3d_scale = float(level.args.get("scale", "1.0"))
+	# helper #6: the autotest used to force scale 1.0 here, so its FPS numbers measured a native-res
+	# render no player ever sees. Now it keeps the active preset's scale + FSR mode (Settings), and
+	# only an explicit `scale=` arg overrides it.
+	if level.args.has("scale"):
+		get_viewport().scaling_3d_scale = float(level.args["scale"])
+	else:
+		Settings.set_quality(Settings.quality, false)
+	print("AUTOTEST render quality=", Settings.preset().name, " scale=", get_viewport().scaling_3d_scale, " mode=", get_viewport().scaling_3d_mode)
 	seed(13000310)
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(shots_dir))
 	run.call_deferred()
@@ -273,11 +280,30 @@ func _strip_run() -> void:
 		get_viewport().get_texture().get_image().save_png(sp)
 
 
-func _fight(mercy: String, timeout: float, shot_name := "", demon_shot := "") -> void:
+## helper #6: the lone/paired roamers (slice_level.ROAMERS) hold the open lane between set pieces and
+## are solid, so the walk loop must fight them like a player does (it used to walk into the u9.5
+## spearman forever: AUTOTEST stuck u=3.68, 0/7 encounters).
+func _roamer_ahead() -> Node:
+	for e in level.enemies:
+		if not is_instance_valid(e) or not e.has_meta("roamer") or e.state in ["gone", "yield"]:
+			continue
+		var du: float = e.u - _p().u
+		# in the way (ahead, near), or close behind and already fighting him
+		if (du > -1.0 and du < 4.5) or (du <= -1.0 and du > -3.0 and e.state in ["windup", "attack"]):
+			return e
+	return null
+
+
+func _fight(mercy: String, timeout: float, shot_name := "", demon_shot := "", roamer: Node = null) -> void:
 	var t0 := t
 	var shot_done := shot_name == ""
 	var dshot_done := demon_shot == ""
 	var encounter: int = level.active_enc
+	var target_alive := func() -> bool:
+		if roamer == null:
+			return level.active_enc == encounter
+		# a roamer fight ends when he falls / yields and is dealt with, or a set piece starts
+		return is_instance_valid(roamer) and roamer.state != "gone" and level.active_enc < 0 and not level.busy
 	var jt: Node = null
 	if level.args.has("jitter"):
 		jt = preload("res://scripts/debug/jitter_trace.gd").new()
@@ -287,12 +313,12 @@ func _fight(mercy: String, timeout: float, shot_name := "", demon_shot := "") ->
 			csvp = str(level.args.get("jitter")).path_join("fight_%d.csv" % encounter)
 		jt.begin("fight_%d" % encounter, level, csvp)
 	var strip_left := 12 if (level.args.has("strip") and not _strip_done) else 0
-	while level.active_enc == encounter and t - t0 < timeout:
+	while target_alive.call() and t - t0 < timeout:
 		if strip_left > 0 and _nearest_enemy() != null and str(_nearest_enemy().get("kind")) == "corrado" and absf(_nearest_enemy().u - _p().u) < 2.4 and t - t0 > 4.0:
 			_strip_done = true
 			strip_left = 0
 			_strip_run()
-		var e = _nearest_enemy()
+		var e = roamer if roamer != null else _nearest_enemy()
 		if e == null:
 			await _wait(0.1)
 			continue
@@ -368,13 +394,27 @@ func run() -> void:
 	var n_enc := 0
 	var shrine_done := false
 	var t_start := Time.get_ticks_msec()
+	var n_roam := 0
 	while not level.ended and (Time.get_ticks_msec() - t_start) < 900000:
-		var ok := await _walk_until(func(): return level.busy or level.active_enc >= 0 or level.ended or (not shrine_done and absf(_p().u - 134.0) < 1.0), 60.0)
+		var ok := await _walk_until(func(): return level.busy or level.active_enc >= 0 or level.ended or (not shrine_done and absf(_p().u - 134.0) < 1.0) or _roamer_ahead() != null, 60.0)
 		if not ok:
 			print("AUTOTEST stuck u=", _p().u)
 			break
 		if level.ended:
 			break
+		var rm: Node = _roamer_ahead()
+		if rm != null and level.active_enc < 0 and not level.busy:
+			n_roam += 1
+			print("ROAMER ", n_roam, " ", rm.kind, " at u=", snappedf(rm.u, 0.1), " elias u=", snappedf(_p().u, 0.1))
+			await _fight("spare", 45.0, "", "", rm)
+			if is_instance_valid(rm) and rm.state not in ["gone"]:
+				print("ROAMER_UNRESOLVED ", rm.kind, " state=", rm.state, " u=", snappedf(rm.u, 0.1))
+				if rm.state == "yield":
+					continue
+				# a real player can always pass: roll through it (rolls are not solid)
+				_tap("roll")
+				await _wait(0.6)
+			continue
 		if not shrine_done and absf(_p().u - 134.0) < 1.0 and level.active_enc < 0 and not level.busy:
 			shrine_done = true
 			_press("pray")
@@ -420,7 +460,7 @@ func run() -> void:
 			if demon:
 				await _wait(0.4)
 				await shot("09_expulsus")
-	print("ENCOUNTERS fought=", n_enc, " of ", level.ENCOUNTERS.size())
+	print("ENCOUNTERS fought=", n_enc, " of ", level.ENCOUNTERS.size(), " roamers=", n_roam)
 	await _wait(2.5)
 	await shot("13_end_card")
 	_report()

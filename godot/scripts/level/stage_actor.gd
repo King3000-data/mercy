@@ -49,9 +49,32 @@ static func spawn(lv: Node, path: String, name_: String, u0: float, lat0 := -0.6
 
 
 func _place() -> void:
-	var p: Vector3 = level.rail.pos(u, lat)
-	p.y = level.ground_at(u, lat, 0.0)
+	var p: Vector3 = level.rail.pos(maxf(u, 0.0), lat)
+	if u < 0.0:   # v0.6: west of the rail's start, on the way through the raked west portal
+		p += level.rail.tangent(0.0) * u
+	p.y = level.ground_at(maxf(u, 0.0), lat, 0.0)
 	global_position = p
+
+
+## v0.6 west portal (ChurchEnds raked west front): its centre is at u=-1.58, lat=-2.48 and its
+## axis runs (-0.75, -0.66) in (u, lat). Figures pass THROUGH it instead of into the corner.
+const PORTAL_IN := Vector2(-0.62, -1.64)    # 1.3 m inside the door, on its axis
+const PORTAL_OUT := Vector2(-2.6, -3.38)    # 1.4 m outside: hidden behind the west wall
+
+
+func exit_west(speed := 1.1, run := false) -> void:
+	await walk_to(PORTAL_IN.x, speed, run, PORTAL_IN.y)
+	await walk_to(PORTAL_OUT.x, speed, run, PORTAL_OUT.y)
+	visible = false
+
+
+func enter_west(to_u: float, to_lat: float, speed := 1.0, run := false) -> void:
+	u = PORTAL_OUT.x
+	lat = PORTAL_OUT.y
+	_place()
+	visible = true
+	await walk_to(PORTAL_IN.x, speed, run, PORTAL_IN.y)
+	await walk_to(to_u, speed, run, to_lat)
 
 
 func _process(delta: float) -> void:
@@ -124,7 +147,11 @@ func walk_to(target_u: float, speed := 1.05, run := false, target_lat := INF) ->
 		return
 	moving = true
 	var dir := signf(target_u - u)
-	face(dir, 0.25)
+	if target_lat != INF:
+		# face along the real (u, lat) path, but never more than ~115 deg off the camera (no backs)
+		face(dir, clampf((target_lat - lat) / maxf(dist, 0.01), -0.45, 0.6))
+	else:
+		face(dir, 0.25)
 	await get_tree().create_timer(0.12, false).timeout
 	var clip := "Jog_Fwd" if run else "Walk"
 	var clip_speed := JOG_CLIP_SPEED if run else WALK_CLIP_SPEED
@@ -155,7 +182,9 @@ func walk_lat(target_lat: float, speed := 1.0) -> void:
 	if dist < 0.03:
 		return
 	moving = true
-	yaw = PI if target_lat < lat else 0.0
+	# v0.6: a three-quarter turn toward the side they last faced, never a flat back to the camera
+	var sx := 1.0 if sin(yaw) >= 0.0 else -1.0
+	yaw = atan2(sx * 1.0, -0.55) if target_lat < lat else atan2(sx * 0.6, 1.0)
 	act("Walk", 0.4, 0.3)
 	var v := 0.0
 	var dir := signf(target_lat - lat)

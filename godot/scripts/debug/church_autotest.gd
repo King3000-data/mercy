@@ -7,6 +7,8 @@ var level: Node
 var t := 0.0
 var shots_dir := "res://docs/shots/"
 var held: Array = []
+var _mira_done0 := 0   # drama.done size before the last Mira talk (retry when the talk did not open)
+var _mira_tries := 0
 
 
 func _ready() -> void:
@@ -320,6 +322,11 @@ func run() -> void:
 				await _tap("ui_accept")
 			if goal == "tomas" and not d.done.has("tomas"):
 				continue   # retry the talk until P4 starts
+			if goal == "mira" and not d.mira_asleep and d.done.size() == _mira_done0 and _mira_tries < 6:
+				_mira_tries += 1
+				continue   # she was still walking back from the knock game: try again (p3_song was skipped)
+			_mira_done0 = d.done.size()
+			_mira_tries = 0
 			plan.pop_front()
 			continue
 		await _wait(0.2)

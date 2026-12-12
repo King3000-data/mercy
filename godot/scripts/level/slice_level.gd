@@ -694,6 +694,18 @@ func clamp_bodies(a: Node, old_u: float, new_u: float) -> float:
 			side = -a.facing if a.facing != 0.0 else 1.0
 		var d_old: float = absf(old_u - b.u)
 		var d_new: float = absf(new_u - b.u)
+		# helper #6 (no soft-locks): a roamer outside a locked set piece never walls the lane for
+		# good. Elias can fight it, roll through or jump it; and if he keeps pressing into it for
+		# 2 s he shoulders past (it stops being solid to him until they are apart again).
+		if a is Player and b.has_meta("roamer") and (lock.x < 0.0 or b.u < lock.x or b.u > lock.y):
+			var pt: float = float(b.get_meta("press_t", 0.0))
+			if d_old < sep + 0.1 and new_u != old_u and signf(new_u - old_u) == -side:
+				pt += get_physics_process_delta_time()
+			elif d_old > sep + 0.4:
+				pt = 0.0
+			b.set_meta("press_t", pt)
+			if pt > 2.0:
+				continue
 		if d_old >= sep:
 			if d_new < sep or signf(new_u - b.u) != side:
 				new_u = b.u + side * sep
@@ -748,6 +760,7 @@ func _physics_process(delta: float) -> void:
 	_update_camera(delta)
 	style_fork.update(delta)
 	if style_fork.active:
+		_music()   # helper #5: the wall-walk "ridge" cue never fired (early return skipped _music; fork test logged target="")
 		return
 	_beats()
 	_area_titles()
@@ -881,7 +894,11 @@ func _update_camera(delta: float) -> void:
 func _music() -> void:
 	var u := player.u
 	zone_music = "road" if u < 40.0 else ("chase_town" if u < 230.0 else "gate")
-	Music.request("zone", "ridge" if zone_music == "chase_town" and style_fork != null and style_fork.active else zone_music)   # music v0.6: wall-walk route cue
+	# helper #6: on the wall-walk the level rail is the wall spur and player.u restarts at 0, so the
+	# u-based zone read "road" there and "ridge" never fired; the fork state alone picks the cue.
+	if style_fork != null and style_fork.active:
+		zone_music = "ridge"
+	Music.request("zone", zone_music)   # music v0.6: wall-walk route cue
 	if active_enc >= 0:
 		var m: String = ENCOUNTERS[active_enc].music
 		Music.request("boss" if ENCOUNTERS[active_enc].id == "corrado" else "combat", m)

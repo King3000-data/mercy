@@ -857,8 +857,16 @@ func _update_camera(delta: float) -> void:
 	cam.v_offset = 0.0
 	preload("res://scripts/camera/side_on_frame.gd").apply(cam, frame, shake)
 	cam.global_position += -cam.global_basis.z * float(c.dolly)
+	# v0.6 staging: while a dialogue box is up, tilt the lens down ~8.6 deg (eased) so the speakers
+	# stand clear ABOVE the box instead of behind it (full7 p3_ave: both figures hidden)
+	var talking: bool = dialogue != null and dialogue.get("panel") != null and dialogue.panel.visible
+	_talk_pitch = lerpf(_talk_pitch, 0.15 if talking else 0.0, 1.0 - exp(-delta * 2.4))
+	if _talk_pitch > 0.001:
+		cam.rotate_object_local(Vector3.RIGHT, -_talk_pitch)
 	_clamp_church_camera()
 
+
+var _talk_pitch := 0.0
 
 func _clamp_church_camera() -> void:
 	# Clamp the actual projected far-wall edges, not only the player's rail coordinate.
