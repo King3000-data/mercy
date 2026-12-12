@@ -157,11 +157,11 @@ func _physics_process(delta: float) -> void:
 			vu = move_toward(vu, 0.0, 10.0 * delta)
 			iframes = maxf(iframes, 0.2)
 			if st_t < 0.75:
-				visual.hold("Death01", clampf(st_t / 0.75, 0.0, 1.0) * 0.82, 0.08)
+				visual.hold("Death01", clampf(st_t / 0.75, 0.0, 1.0) * 0.97, 0.08)
 			elif st_t < 1.45:
-				visual.hold("Death01", 0.82, 0.05)
+				visual.hold("Death01", 0.97, 0.05)
 			elif st_t < 2.25:
-				visual.hold("Death01", 0.82 * (1.0 - (st_t - 1.45) / 0.8), 0.05)
+				visual.hold("Death01", 0.97 * (1.0 - (st_t - 1.45) / 0.8), 0.05)
 			else:
 				iframes = 0.5
 				_to_free()
@@ -453,6 +453,7 @@ func knock_down(from_u: float) -> void:
 	facing = from_dir
 	vu = -from_dir * 4.5
 	iframes = 2.4
+	print("KNOCKDOWN elias u=", snappedf(u, 0.1))
 	Fx.sfx("voice.hurt", center())
 	Game.shake(0.5)
 

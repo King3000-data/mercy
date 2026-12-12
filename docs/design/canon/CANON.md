@@ -328,13 +328,33 @@ Measured on every final image (PIL): mean luminance >= 75/255 and <= 25% of pixe
 | 6 · Dawn: the graves & the oath | L5 camposanto south of the church | church_south_elevation, aerial_piazza |
 | Act 1 A · Monteriggioni hub (1300) | same town, burnt houses rebuilt/ruined per a later 1300 pass; L10 smithy shrine | aerial_town (all views reused) |
 
-## 10. Fixed cameras (3)
+## 10. Fixed cameras (23)
 
 | View | Kind | Note |
 |---|---|---|
 | `town_plan_top` | ortho | Top-down plan, north up, 1 px = 0.121 m |
 | `aerial_town` | persp | 3/4 aerial of the whole walled town from the south-west |
-| `church_long_section` | ortho_side | Long section on the axis, looking north = the GAME CAMERA view of the nave (crypt below the sanctuary) |
+| `church_long_section` | ortho_side | TRUE long section: cut on the nave axis, looking north = the GAME CAMERA view of the nave (crypt below the sanctuary); north wall, trusses and campanile behind |
+| `aerial_piazza` | persp | Piazza + church west front |
+| `aerial_main_street` | persp | Route 3a main street to Porta Fiorentina |
+| `aerial_back_lanes` | persp | Route 3b back lanes & cistern, from the ESE |
+| `aerial_wall_walk` | persp | Route 3c: wall stair at T4, wall-walk T4-T3-T2-T1 to the gate |
+| `aerial_gate` | persp | Porta Fiorentina from inside the town |
+| `aerial_gate_outside` | persp | Porta Fiorentina from the fields road |
+| `elev_piazza_north` | ortho_side | Piazza: looking north from the cut at y=-34 (piazza south edge); church on the right |
+| `elev_route3a_main_street` | ortho_side | Route 3a: section along the main-street centreline x=-15.5, looking west (camera east); piazza at left, Porta Fiorentina at right |
+| `elev_route3b_back_lanes_s` | ortho_side | Route 3b south leg (piazza -> cistern), cut on the lane centreline, looking outward (west) |
+| `elev_route3b_back_lanes_n` | ortho_side | Route 3b north leg (cistern -> main street), cut on the lane centreline, looking outward (north-west) |
+| `elev_route3c_wall_walk` | ortho_side | Route 3c: the wall-walk T4 -> G1 seen from inside the town (houses nearer than 14 m to the chord removed by the cut) |
+| `elev_route4_gate_inside` | ortho_side | Porta Fiorentina, inner face (section at y=76) |
+| `elev_route4_gate_outside` | ortho_side | Porta Fiorentina, outer face from the fields |
+| `church_plan` | ortho | Church plan cut 1.6 m above the nave floor (roofs removed by the cut) |
+| `church_north_elevation` | ortho_side | North flank elevation from OUTSIDE (camera beyond every clip): campanile at the west end (right), crypt-stair annex, lancets, apse (left) |
+| `church_west_elevation` | ortho_side | West front (facade on the piazza) + campanile |
+| `church_east_elevation` | ortho_side | East end: apse with half-cone roof, east gable |
+| `church_south_elevation` | ortho_side | South flank elevation from OUTSIDE (no cut): churchyard wall in front, lancets, sacristy; campanile behind at the west end (left) |
+| `church_nave_interior` | persp | Nave from inside the west door, eye 1.6 m, toward the altar and apse |
+| `church_sanctuary_interior` | persp | Sanctuary: chancel step, altar, hanging cross, chancel arch, apse half-dome; aumbry left |
 
 ## 11. How to make new pictures
 

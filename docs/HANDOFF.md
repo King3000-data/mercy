@@ -1,4 +1,10 @@
-# MERCY — session handoff (updated 2026-12-11, Fri evening CST)
+# MERCY — session handoff (updated 2026-12-12, Sat 01:15 CST)
+
+## 12 Dec 2026: canonical town + church (Phase 1, awaiting Jared's approval)
+- The 61 level sheets in `docs/design/level-sheets/` are **SUPERSEDED** (inconsistent; banner in their MANIFEST.md/index.html; `_tools/STOP` set). The one canon is `docs/design/canon/`: `CANON.md` (spec, numbered buildings, house types, palette, calm/fire lighting, route mapping), `canon_town_1295.json`, `index.html` (review page), `town_plan_labelled.png`, `blockout/` (23 views).
+- Generators (no git): `mercy-workfiles/canon/` — `canon_data.py` → JSON; `run_blender.sh` (build_town.py, HEAVY.lock) → .blend + renders; `plan_labels.py`; `make_canon_md.py` (CANON.md is generated, edit the script); `make_index.py`.
+- Paint-over proof NOT done: ChatGPT image quota hit; resets Sat 12 Dec 16:09 CST. Run `mercy-workfiles/canon/paint_proof.sh`, then drift-check vs blockouts. `run_npr.sh` = rough NPR Blender prototype (not for approval).
+- Hold all mass generation / Meshy / new level geometry until Jared approves the canon.
 
 ## 11 Dec 2026 update (supersedes the Elias sections below)
 - **v0.5 demo shipped**: GitHub release `v0.5` (zip `MERCY-windows-v0.5.zip`), built from this commit. Previous stale v0.5 build kept locally as `godot/builds/*v0.5-stale-2026-12-08*`.

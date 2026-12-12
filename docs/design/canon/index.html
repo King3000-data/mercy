@@ -1,0 +1,98 @@
+<!doctype html><html><head><meta charset='utf-8'><title>MERCY canon: Monteriggioni 1295</title><style>body{font-family:Georgia,serif;background:#efe7d8;color:#3a2e2a;margin:0;padding:24px 40px;max-width:1700px}h1{margin:0 0 4px}h2{border-bottom:2px solid #b9a27f;padding-bottom:4px;margin-top:40px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(520px,1fr));gap:18px}figure{margin:0;background:#f8f2e6;border:1px solid #cdbb9c;padding:8px}figure img{width:100%;display:block}figcaption{font-size:14px;margin-top:6px}code{background:#e4d9c4;padding:0 3px}.sw{display:inline-block;width:150px;margin:4px;font-size:13px}.sw div{height:38px;border:1px solid #8a7a6a}.trio{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}.missing{display:flex;align-items:center;justify-content:center;min-height:200px;background:#e4d9c4;border:1px dashed #9a8a7a;font-size:15px;text-align:center;padding:10px}table{border-collapse:collapse}td,th{border:1px solid #cdbb9c;padding:3px 8px;font-size:14px}.note{background:#f6e3c8;border-left:5px solid #b4745a;padding:10px 14px}</style></head><body>
+<h1>MERCY canon: Monteriggioni &amp; Santa Maria Assunta, 10 March 1295</h1>
+<p>Canon 1.0 (2026-12-12). One data file &rarr; one Blender model &rarr; every picture. Full spec: <a href='CANON.md'>CANON.md</a> &middot; data: <a href='canon_town_1295.json'>canon_town_1295.json</a>. The 61 older level sheets are <b>superseded</b> (<a href='../level-sheets/index.html'>archive</a>).</p>
+<div class='note'><b>For Jared's approval:</b> the plan, the church and the 3-view paint-over proof below. Nothing else gets painted until this canon is approved.</div>
+<h2>1. Spec summary</h2><table>
+<tr><th>Wall</th><td>570.0 m circuit, 10.0 m high, 14 open-backed towers (16.0 m), 2 gate towers</td></tr>
+<tr><th>Gates</th><td>G1 Porta Fiorentina (north, to the fields: route 4 + boss Corrado) &middot; G2 Porta Romea (south, road to Siena)</td></tr>
+<tr><th>Town</th><td>137 houses of 4 types (A 44, B 21, C 52, D 20); 8 streets; piazza 46 x 30 m with well; 4 gardens</td></tr>
+<tr><th>Church</th><td>= the game church. Nave 8.0 x 36.0 m inside, eaves 10.0 m, ridge 11.98 m, 9 open trusses, 4 lancets per flank, round portal + oculus, apse with half-cone roof, crypt under the sanctuary</td></tr>
+<tr><th>Campanile</th><td>4 x 4 m, 21 m, north flank set back 1.2 m from the west front, pyramid roof, bifora belfry, one bell</td></tr>
+<tr><th>Annexes</th><td>sacristy (south), crypt-stair annex (north), camposanto (south)</td></tr>
+<tr><th>Fire 1295</th><td>burning 52, none 46, smoke 39 houses; one north wind, smoke leans south</td></tr>
+<tr><th>Routes</th><td>1 church &rarr; 2 piazza &rarr; 3a main street S1 / 3b back lanes S3 + cistern / 3c wall-walk from T4 &rarr; 4 Porta Fiorentina &rarr; 5 fields &rarr; 6 camposanto at dawn</td></tr>
+</table>
+<h2>2. Palette (low contrast: no near-blacks)</h2><div>
+<span class='sw'><div style='background:#a5a676'></div>grass <code>#a5a676</code></span>
+<span class='sw'><div style='background:#c2ae8c'></div>earth <code>#c2ae8c</code></span>
+<span class='sw'><div style='background:#b8a88e'></div>street <code>#b8a88e</code></span>
+<span class='sw'><div style='background:#cdbb9c'></div>piazza <code>#cdbb9c</code></span>
+<span class='sw'><div style='background:#c4b190'></div>road <code>#c4b190</code></span>
+<span class='sw'><div style='background:#c9b394'></div>city_wall <code>#c9b394</code></span>
+<span class='sw'><div style='background:#bea888'></div>tower <code>#bea888</code></span>
+<span class='sw'><div style='background:#e2cfa6'></div>travertine <code>#e2cfa6</code></span>
+<span class='sw'><div style='background:#d2bb96'></div>church_stone <code>#d2bb96</code></span>
+<span class='sw'><div style='background:#b19a78'></div>church_stone_dk <code>#b19a78</code></span>
+<span class='sw'><div style='background:#bba88e'></div>rubble <code>#bba88e</code></span>
+<span class='sw'><div style='background:#aea486'></div>rubble_mossy <code>#aea486</code></span>
+<span class='sw'><div style='background:#e0cba8'></div>plaster <code>#e0cba8</code></span>
+<span class='sw'><div style='background:#dcc4a0'></div>intonaco <code>#dcc4a0</code></span>
+<span class='sw'><div style='background:#c47a56'></div>roof_tile <code>#c47a56</code></span>
+<span class='sw'><div style='background:#b4745a'></div>roof_tile_old <code>#b4745a</code></span>
+<span class='sw'><div style='background:#a66a52'></div>roof_tile_dark <code>#a66a52</code></span>
+<span class='sw'><div style='background:#8a6c52'></div>timber <code>#8a6c52</code></span>
+<span class='sw'><div style='background:#6a6260'></div>iron <code>#6a6260</code></span>
+<span class='sw'><div style='background:#c48e6c'></div>cotto <code>#c48e6c</code></span>
+<span class='sw'><div style='background:#5a76aa'></div>lapis <code>#5a76aa</code></span>
+<span class='sw'><div style='background:#d0b48c'></div>fresco <code>#d0b48c</code></span>
+<span class='sw'><div style='background:#84688e'></div>altar_violet <code>#84688e</code></span>
+<span class='sw'><div style='background:#98a078'></div>olive <code>#98a078</code></span>
+<span class='sw'><div style='background:#5e7262'></div>cypress <code>#5e7262</code></span>
+<span class='sw'><div style='background:#8f9c66'></div>fruit <code>#8f9c66</code></span>
+<span class='sw'><div style='background:#86705c'></div>trunk <code>#86705c</code></span>
+<span class='sw'><div style='background:#ad8a58'></div>bronze <code>#ad8a58</code></span>
+<span class='sw'><div style='background:#6e5f66'></div>opening <code>#6e5f66</code></span>
+<span class='sw'><div style='background:#abaa7a'></div>garden <code>#abaa7a</code></span>
+<span class='sw'><div style='background:#d6cdb8'></div>grave <code>#d6cdb8</code></span>
+</div>
+<h2>3. Labelled plan</h2><figure><img src='town_plan_labelled.png'><figcaption>Top-down render of the canon model, labels and legend drawn in code (plan_labels.py). House numbers = H01..H137 in CANON.md &sect;6.</figcaption></figure>
+<h2>4. Paint-over proof (blockout &rarr; calm &rarr; fire)</h2>
+<div class='note'># Paint-over proof: status and verdict (2026-12-12 01:10)<br><br>- Codex paint-over NOT run: the first job (aerial_town_calm) hit the ChatGPT Plus image usage limit (HTTP usage_limit_reached; resets Sat 12 Dec 2026 16:09 Central). No image was generated, so drift could not be judged yet.<br>- Ready to run after the reset: mercy-workfiles/canon/paint_proof.sh (6 jobs, one at a time; calm attaches the blockout, fire attaches blockout + accepted calm; prompt says keep the geometry exactly). Then check each against its blockout: 14 towers + 2 gates, church west front with ONE portal + ONE oculus, campanile north-west, 4 lancets per flank, 9 trusses, street lines.<br>- NPR Blender prototype (npr_*.png): rough first pass only. Washed out, flat sky, fire is placeholder cones. It proves the zero-drift path works technically; it is not yet a style match for the 17 level-art paintings.</div>
+<h3>aerial_town</h3><div class='trio'>
+<figure><img src='blockout/aerial_town.png'><figcaption>blockout (source of truth)</figcaption></figure>
+<div class='missing'>calm: not generated yet (ChatGPT image quota hit; resets Sat 12 Dec ~16:09 Central)<br>run mercy-workfiles/canon/paint_proof.sh</div>
+<div class='missing'>fire: not generated yet (ChatGPT image quota hit; resets Sat 12 Dec ~16:09 Central)<br>run mercy-workfiles/canon/paint_proof.sh</div>
+</div>
+<h3>church_west_elevation</h3><div class='trio'>
+<figure><img src='blockout/church_west_elevation.png'><figcaption>blockout (source of truth)</figcaption></figure>
+<div class='missing'>calm: not generated yet (ChatGPT image quota hit; resets Sat 12 Dec ~16:09 Central)<br>run mercy-workfiles/canon/paint_proof.sh</div>
+<div class='missing'>fire: not generated yet (ChatGPT image quota hit; resets Sat 12 Dec ~16:09 Central)<br>run mercy-workfiles/canon/paint_proof.sh</div>
+</div>
+<h3>church_nave_interior</h3><div class='trio'>
+<figure><img src='blockout/church_nave_interior.png'><figcaption>blockout (source of truth)</figcaption></figure>
+<div class='missing'>calm: not generated yet (ChatGPT image quota hit; resets Sat 12 Dec ~16:09 Central)<br>run mercy-workfiles/canon/paint_proof.sh</div>
+<div class='missing'>fire: not generated yet (ChatGPT image quota hit; resets Sat 12 Dec ~16:09 Central)<br>run mercy-workfiles/canon/paint_proof.sh</div>
+</div>
+<h3>Experimental: NPR Blender render straight from the model (rough first pass, NOT for approval)</h3><p>EEVEE + Freestyle ink + banded toon shading, no AI, so zero drift. First pass is washed out and the fire is placeholder cones; shown only to judge whether this path is worth developing.</p><div class='grid'>
+<figure><img src='proof/npr_aerial_town_calm.png'><figcaption>npr_aerial_town_calm.png</figcaption></figure>
+<figure><img src='proof/npr_aerial_town_fire.png'><figcaption>npr_aerial_town_fire.png</figcaption></figure>
+<figure><img src='proof/npr_church_nave_interior_calm.png'><figcaption>npr_church_nave_interior_calm.png</figcaption></figure>
+<figure><img src='proof/npr_church_nave_interior_fire.png'><figcaption>npr_church_nave_interior_fire.png</figcaption></figure>
+<figure><img src='proof/npr_church_west_elevation_calm.png'><figcaption>npr_church_west_elevation_calm.png</figcaption></figure>
+<figure><img src='proof/npr_church_west_elevation_fire.png'><figcaption>npr_church_west_elevation_fire.png</figcaption></figure>
+</div>
+<h2>5. All blockout views (23)</h2><div class='grid'>
+<figure><a href='blockout/town_plan_top.png'><img loading='lazy' src='blockout/town_plan_top.png'></a><figcaption><b>town_plan_top</b> (ortho): Top-down plan, north up, 1 px = 0.121 m</figcaption></figure>
+<figure><a href='blockout/aerial_town.png'><img loading='lazy' src='blockout/aerial_town.png'></a><figcaption><b>aerial_town</b> (persp): 3/4 aerial of the whole walled town from the south-west</figcaption></figure>
+<figure><a href='blockout/church_long_section.png'><img loading='lazy' src='blockout/church_long_section.png'></a><figcaption><b>church_long_section</b> (ortho_side): TRUE long section: cut on the nave axis, looking north = the GAME CAMERA view of the nave (crypt below the sanctuary); north wall, trusses and campanile behind</figcaption></figure>
+<figure><a href='blockout/aerial_piazza.png'><img loading='lazy' src='blockout/aerial_piazza.png'></a><figcaption><b>aerial_piazza</b> (persp): Piazza + church west front</figcaption></figure>
+<figure><a href='blockout/aerial_main_street.png'><img loading='lazy' src='blockout/aerial_main_street.png'></a><figcaption><b>aerial_main_street</b> (persp): Route 3a main street to Porta Fiorentina</figcaption></figure>
+<figure><a href='blockout/aerial_back_lanes.png'><img loading='lazy' src='blockout/aerial_back_lanes.png'></a><figcaption><b>aerial_back_lanes</b> (persp): Route 3b back lanes &amp; cistern, from the ESE</figcaption></figure>
+<figure><a href='blockout/aerial_wall_walk.png'><img loading='lazy' src='blockout/aerial_wall_walk.png'></a><figcaption><b>aerial_wall_walk</b> (persp): Route 3c: wall stair at T4, wall-walk T4-T3-T2-T1 to the gate</figcaption></figure>
+<figure><a href='blockout/aerial_gate.png'><img loading='lazy' src='blockout/aerial_gate.png'></a><figcaption><b>aerial_gate</b> (persp): Porta Fiorentina from inside the town</figcaption></figure>
+<figure><a href='blockout/aerial_gate_outside.png'><img loading='lazy' src='blockout/aerial_gate_outside.png'></a><figcaption><b>aerial_gate_outside</b> (persp): Porta Fiorentina from the fields road</figcaption></figure>
+<figure><a href='blockout/elev_piazza_north.png'><img loading='lazy' src='blockout/elev_piazza_north.png'></a><figcaption><b>elev_piazza_north</b> (ortho_side): Piazza: looking north from the cut at y=-34 (piazza south edge); church on the right</figcaption></figure>
+<figure><a href='blockout/elev_route3a_main_street.png'><img loading='lazy' src='blockout/elev_route3a_main_street.png'></a><figcaption><b>elev_route3a_main_street</b> (ortho_side): Route 3a: section along the main-street centreline x=-15.5, looking west (camera east); piazza at left, Porta Fiorentina at right</figcaption></figure>
+<figure><a href='blockout/elev_route3b_back_lanes_s.png'><img loading='lazy' src='blockout/elev_route3b_back_lanes_s.png'></a><figcaption><b>elev_route3b_back_lanes_s</b> (ortho_side): Route 3b south leg (piazza -&gt; cistern), cut on the lane centreline, looking outward (west)</figcaption></figure>
+<figure><a href='blockout/elev_route3b_back_lanes_n.png'><img loading='lazy' src='blockout/elev_route3b_back_lanes_n.png'></a><figcaption><b>elev_route3b_back_lanes_n</b> (ortho_side): Route 3b north leg (cistern -&gt; main street), cut on the lane centreline, looking outward (north-west)</figcaption></figure>
+<figure><a href='blockout/elev_route3c_wall_walk.png'><img loading='lazy' src='blockout/elev_route3c_wall_walk.png'></a><figcaption><b>elev_route3c_wall_walk</b> (ortho_side): Route 3c: the wall-walk T4 -&gt; G1 seen from inside the town (houses nearer than 14 m to the chord removed by the cut)</figcaption></figure>
+<figure><a href='blockout/elev_route4_gate_inside.png'><img loading='lazy' src='blockout/elev_route4_gate_inside.png'></a><figcaption><b>elev_route4_gate_inside</b> (ortho_side): Porta Fiorentina, inner face (section at y=76)</figcaption></figure>
+<figure><a href='blockout/elev_route4_gate_outside.png'><img loading='lazy' src='blockout/elev_route4_gate_outside.png'></a><figcaption><b>elev_route4_gate_outside</b> (ortho_side): Porta Fiorentina, outer face from the fields</figcaption></figure>
+<figure><a href='blockout/church_plan.png'><img loading='lazy' src='blockout/church_plan.png'></a><figcaption><b>church_plan</b> (ortho): Church plan cut 1.6 m above the nave floor (roofs removed by the cut)</figcaption></figure>
+<figure><a href='blockout/church_north_elevation.png'><img loading='lazy' src='blockout/church_north_elevation.png'></a><figcaption><b>church_north_elevation</b> (ortho_side): North flank elevation from OUTSIDE (camera beyond every clip): campanile at the west end (right), crypt-stair annex, lancets, apse (left)</figcaption></figure>
+<figure><a href='blockout/church_west_elevation.png'><img loading='lazy' src='blockout/church_west_elevation.png'></a><figcaption><b>church_west_elevation</b> (ortho_side): West front (facade on the piazza) + campanile</figcaption></figure>
+<figure><a href='blockout/church_east_elevation.png'><img loading='lazy' src='blockout/church_east_elevation.png'></a><figcaption><b>church_east_elevation</b> (ortho_side): East end: apse with half-cone roof, east gable</figcaption></figure>
+<figure><a href='blockout/church_south_elevation.png'><img loading='lazy' src='blockout/church_south_elevation.png'></a><figcaption><b>church_south_elevation</b> (ortho_side): South flank elevation from OUTSIDE (no cut): churchyard wall in front, lancets, sacristy; campanile behind at the west end (left)</figcaption></figure>
+<figure><a href='blockout/church_nave_interior.png'><img loading='lazy' src='blockout/church_nave_interior.png'></a><figcaption><b>church_nave_interior</b> (persp): Nave from inside the west door, eye 1.6 m, toward the altar and apse</figcaption></figure>
+<figure><a href='blockout/church_sanctuary_interior.png'><img loading='lazy' src='blockout/church_sanctuary_interior.png'></a><figcaption><b>church_sanctuary_interior</b> (persp): Sanctuary: chancel step, altar, hanging cross, chancel arch, apse half-dome; aumbry left</figcaption></figure>
+</div></body></html>

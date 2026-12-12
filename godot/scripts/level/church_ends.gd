@@ -216,7 +216,7 @@ static func east_end(L: Node, root: Node3D, stone: Material, stone_dk: Material,
 	# dado and painted bands on the nave face (not across the opening)
 	var red: Material = L._m(Color(0.58, 0.16, 0.12))
 	var gold: Material = L._gold()
-	for seg in [Vector2(-0.3, z0 - 0.45), Vector2(z1 + 0.45, E_LEN)]:
+	for seg in [Vector2(-0.3, z0 - 0.45), Vector2(z1 + 0.45, SACRISTY_AT - 0.72), Vector2(SACRISTY_AT + 0.72, E_LEN)]:   # (not across the sacristy door)
 		var ln: float = seg.y - seg.x
 		var mid: float = (seg.x + seg.y) * 0.5
 		L._box(e, Vector3(0.12, 0.92, ln), Vector3(-0.06, 0.46, mid), stone_dk)
@@ -310,21 +310,28 @@ static func _sacristy_door(L: Node, e: Node3D, stone: Material, stone_dk: Materi
 	var w := 1.0
 	var h := 2.15
 	var oak := StandardMaterial3D.new()
-	oak.albedo_color = Color(0.26, 0.16, 0.09)
+	oak.albedo_color = Color(0.38, 0.25, 0.15)
 	oak.roughness = 0.9
 	var oak_dk := StandardMaterial3D.new()
-	oak_dk.albedo_color = Color(0.19, 0.115, 0.07)
+	oak_dk.albedo_color = Color(0.31, 0.2, 0.12)
 	oak_dk.roughness = 0.9
 	var iron: Material = L._m(Color(0.16, 0.15, 0.16), 0.55)
 	# dark reveal behind the leaf, then the planks (alternating tone, slight relief)
 	L._box(e, Vector3(0.03, h, w), Vector3(-0.015, h * 0.5 + 0.12, s), L._m(Color(0.05, 0.04, 0.035)))
+	# the leaf hangs on its west jamb (pivot node SacristyLeaf: church_drama swings it open inward
+	# when Anselm goes through); planks alternate tone with a slight relief
+	var hz := s - w * 0.5
+	var leaf := Node3D.new()
+	leaf.name = "SacristyLeaf"
+	leaf.position = Vector3(-0.02, 0.0, hz)
+	e.add_child(leaf)
 	var n := 5
 	for k in n:
-		var pz := s - w * 0.5 + w * (k + 0.5) / n
-		L._box(e, Vector3(0.05, h - 0.04, w / n - 0.012), Vector3(-0.045, h * 0.5 + 0.12, pz), oak if k % 2 == 0 else oak_dk)
+		var pz := w * (k + 0.5) / n
+		L._box(leaf, Vector3(0.05, h - 0.04, w / n - 0.012), Vector3(-0.025, h * 0.5 + 0.12, pz), oak if k % 2 == 0 else oak_dk)
 	for hy in [0.55, 1.75]:   # strap hinges with split ends, on the hinge (west) side
-		L._box(e, Vector3(0.02, 0.07, w * 0.82), Vector3(-0.08, 0.12 + hy, s + w * 0.07), iron)
-		L._cyl(e, 0.03, 0.09, Vector3(-0.08, 0.12 + hy, s - w * 0.47), iron)
+		L._box(leaf, Vector3(0.02, 0.07, w * 0.82), Vector3(-0.06, 0.12 + hy, w * 0.57), iron)
+		L._cyl(leaf, 0.03, 0.09, Vector3(-0.06, 0.12 + hy, w * 0.03), iron)
 	var ring := MeshInstance3D.new()
 	var tm := TorusMesh.new()
 	tm.inner_radius = 0.045
@@ -332,13 +339,13 @@ static func _sacristy_door(L: Node, e: Node3D, stone: Material, stone_dk: Materi
 	ring.mesh = tm
 	ring.material_override = iron
 	ring.rotation.z = PI * 0.5
-	ring.position = Vector3(-0.09, 1.08, s + w * 0.36)
-	e.add_child(ring)
+	ring.position = Vector3(-0.07, 1.08, w * 0.86)
+	leaf.add_child(ring)
 	# stone frame: jambs, lintel and a sill step, proud of the wall face
 	for side in [-1.0, 1.0]:
 		L._box(e, Vector3(0.16, h + 0.12, 0.2), Vector3(-0.08, (h + 0.12) * 0.5, s + side * (w * 0.5 + 0.1)), stone_dk)
 	L._box(e, Vector3(0.18, 0.26, w + 0.6), Vector3(-0.09, h + 0.12 + 0.13, s), stone_dk)
-	L._box(e, Vector3(0.36, 0.12, w + 0.3), Vector3(-0.18, 0.06, s), stone, true)
+	L._box(e, Vector3(0.36, 0.03, w + 0.3), Vector3(-0.18, 0.015, s), stone, true)   # worn sill, flush enough to walk over
 	# consecration cross: a red roundel with a gilt cross, painted on the wall over the door
 	var disc := MeshInstance3D.new()
 	var dm := CylinderMesh.new()
@@ -362,6 +369,14 @@ static func _sacristy_door(L: Node, e: Node3D, stone: Material, stone_dk: Materi
 	L.flames.append(fl)
 
 
+## (u, lat) of a spot on the sacristy door's axis, `out` metres out from the wall face into the
+## church (negative = through the door, inside the sacristy). The rail is the world x axis.
+static func sacristy_ul(out: float) -> Vector2:
+	var wall := Transform3D(Basis(Vector3.UP, E_SPLAY), E_HINGE)
+	var p: Vector3 = wall * Vector3(-out, 0.0, SACRISTY_AT)
+	return Vector2(p.x, p.z)
+
+
 ## World transform of the altar: centred in the mouth of the chancel arch on its two-step footpace,
 ## its front (+Z local) facing down the arch axis into the nave.
 static func altar_xform() -> Transform3D:
@@ -372,7 +387,7 @@ static func altar_xform() -> Transform3D:
 
 ## The conch painting: the quarter-sphere over the apse, UV-mapped by projecting from the gameplay
 ## eye onto a plane facing it, so the lunette reads undistorted; fragments outside it are discarded.
-const CONCH_EYE := Vector3(33.0, 1.3, 9.15)
+const CONCH_EYE := Vector3(35.3, 1.3, 9.15)   # the camera with Elias at the east bound (u_max)
 static func _conch_fresco(c: Vector3, r: float, tex: Texture2D) -> MeshInstance3D:
 	var wall := Transform3D(Basis(Vector3.UP, E_SPLAY), E_HINGE)
 	var cc := c + Vector3(0, IMPOST, 0)

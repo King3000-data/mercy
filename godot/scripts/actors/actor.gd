@@ -136,7 +136,7 @@ func _face_visual() -> void:
 			var rc := wrapf(visual.rotation.y - cam_a, -PI, PI)
 			var rw := wrapf(want - cam_a, -PI, PI)
 			if self is Player:
-				rw *= 0.72   # a three-quarter-front stance (65 deg off the camera, not a flat 90 profile)
+				rw *= 0.5   # v0.6b: a true three-quarter-front stance (45 deg off the camera; at 65 deg the cape read as his back)
 				want = cam_a + rw
 			if self is Player and placed and absf(rc) <= PI * 0.5 + 0.25 and absf(rw) <= PI * 0.5 + 0.25:
 				visual.rotation.y = cam_a + lerpf(rc, rw, 0.35)

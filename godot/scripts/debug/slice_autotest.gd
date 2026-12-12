@@ -477,7 +477,7 @@ func run() -> void:
 			if demon:
 				await _wait(0.4)
 				await shot("09_expulsus")
-	print("ENCOUNTERS fought=", n_enc, " of ", level.ENCOUNTERS.size(), " roamers=", n_roam)
+	print("ENCOUNTERS fought=", n_enc, " of ", level.ENCOUNTERS.filter(func(x): return not x.get("mill", false)).size(), " roamers=", n_roam)
 	await _wait(2.5)
 	await shot("13_end_card")
 	_report()

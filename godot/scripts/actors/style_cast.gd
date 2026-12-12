@@ -17,8 +17,10 @@ static func dress(visual: CharacterModel, kind: String) -> void:
 	# Corrado to a pale silhouette). Corrado: oxblood surcoat over grey mail (character bible).
 	var dyes := {
 		"corrado": {"surcoat": Color("8e2b22"), "mail": Color("a4a8b0"), "coif": Color("a4a8b0"), "gambeson": Color("5a4636"), "boots": Color("4a3226"), "belt": Color("3e2a1e")},
-		# helper #6: the Count's silent riders - unmarked black surcoat, blackened mail
-		"captain": {"surcoat": Color("1f1d22"), "mail": Color("5c606a"), "coif": Color("5c606a"), "gambeson": Color("2e2a2a"), "boots": Color("221a16"), "belt": Color("1a1412")},
+		# helper #6: the Count's silent riders - unmarked charcoal surcoat, blackened mail. The dye is
+		# a linear multiply (source_color): sRGB below ~0x70 crushes to black at night, so keep these
+		# mid values - they read as dark cloth/iron after the multiply.
+		"captain": {"surcoat": Color("8a8898"), "tunic": Color("7a7280"), "cloak": Color("6e6a78"), "mail": Color("c4c8d0"), "coif": Color("c4c8d0"), "gambeson": Color("8a7e76"), "boots": Color("6a5a50"), "belt": Color("5a4638")},
 		"spearman": {"surcoat": Color("8a3a2c"), "gambeson": Color("8c7556"), "boots": Color("4a3226")},
 		"crossbow": {"surcoat": Color("6e6248"), "gambeson": Color("7e6a4e"), "boots": Color("4a3226")},
 	}
@@ -76,7 +78,9 @@ static func dress(visual: CharacterModel, kind: String) -> void:
 		var hm := preload("res://scripts/world/style_world.gd").material("iron")
 		hm.set_shader_parameter("pigment", Color("2c2f36"))
 		helm.material_override = hm
-		helm.position.y = -0.11
+		# covers crown to chin (rest sits at the brow, 0.78-scaled): drop and stretch the drum
+		helm.position.y = -0.25
+		helm.scale = Vector3(1.08, 1.3, 1.08)
 		rest.add_child(helm)
 		var slit := MeshInstance3D.new()
 		slit.name = "HelmSlit"
@@ -85,7 +89,8 @@ static func dress(visual: CharacterModel, kind: String) -> void:
 		sm.albedo_color = Color(0.02, 0.015, 0.015)
 		sm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		slit.material_override = sm
-		slit.position.y = -0.11
+		slit.position.y = -0.25
+		slit.scale = Vector3(1.08, 1.3, 1.08)
 		rest.add_child(slit)
 	else:
 		# v0.2c cappello di ferro: lathed, slightly pointed rounded crown with a raised comb ridge,

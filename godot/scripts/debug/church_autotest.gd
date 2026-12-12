@@ -181,12 +181,27 @@ func paint_check() -> void:
 		level.cam_u = u
 		await _wait(1.6)
 		await shot("paint_u%04.1f" % u)
+		var pl = level.player
+		print("CHURCHTEST face u=%.1f facing=%.0f roty=%.2f side=%s basisz=%s cam=%s pos=%s state=%s" % [u, pl.facing, pl.visual.rotation.y, pl.rail().side(u), pl.visual.global_transform.basis.z, get_viewport().get_camera_3d().global_position, pl.global_position, pl.state])
+	for nm in ["church_candlestick_n", "church_candlestick_s", "church_altar", "AltarCross", "Dossal", "church_pricket_w"]:
+		var nd := level.find_child(nm, true, false) as Node3D
+		print("CHURCHTEST node %s %s" % [nm, (str(nd.global_position) + " vis=" + str(nd.is_visible_in_tree()) + " scale=" + str(nd.global_transform.basis.get_scale())) if nd else "MISSING"])
 	print("CHURCHTEST paintcheck done")
 	get_tree().quit()
 
 
 var _shot_n := 0
 var _beats: Array = []
+
+
+## Waits (polling each frame) until `cond` holds, then captures `n` frames `dt` apart for frame-step
+## review of one-off motion (tweens, falls, exits).
+func _seq_watch(tag: String, cond: Callable, n: int, dt: float) -> void:
+	while not bool(cond.call()):
+		await get_tree().process_frame
+	for i in n:
+		await shot("seq_%s_%02d" % [tag, i])
+		await _wait(dt)
 
 
 func _on_beat(n: String) -> void:
@@ -225,6 +240,9 @@ func run() -> void:
 	print("CHURCHTEST start")
 	var d: ChurchDrama = level.drama
 	d.beat.connect(_on_beat)
+	if level.args.has("seq"):   # v0.6b frame-step review: the bead scatter, the truss fall, Anselm's exit
+		_seq_watch("beads", func(): return not d.beads.is_empty(), 10, 0.07)
+		_seq_watch("truss", func(): return d.truss != null, 12, 0.08)
 	await _wait(1.0)
 	await shot("00_title")
 	var plan := ["mira", "mira", "mira", "mira", "tomas", "confess", "leave_anselm", "pray"]

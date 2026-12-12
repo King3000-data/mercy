@@ -22,6 +22,7 @@ const BEATS := [0.66, 0.33]          # hp fractions that throw him down (staged 
 const FALL_T := 0.7
 const DOWN_T := 1.2
 const RISE_T := 0.9
+const DOWN_FRAC := 0.97   # Death01 floor frame (0.82 was still a crouch at gameplay size)
 
 var level: Node
 var boss: Enemy
@@ -66,7 +67,7 @@ func _face_player(e: Enemy) -> void:
 func _fall(e: Enemy, t: float) -> void:
 	var n := maxi(1, int(t * 60.0))
 	for i in n + 1:
-		e.visual.hold("Death01", 0.82 * float(i) / n, 0.08)
+		e.visual.hold("Death01", DOWN_FRAC * float(i) / n, 0.08)
 		e.vu = move_toward(e.vu, 0.0, 9.0 / 60.0)   # "scripted" has no AI friction: slide to a stop
 		await get_tree().process_frame
 	e.vu = 0.0
@@ -75,7 +76,7 @@ func _fall(e: Enemy, t: float) -> void:
 func _rise(e: Enemy, t: float) -> void:
 	var n := maxi(1, int(t * 60.0))
 	for i in n + 1:
-		e.visual.hold("Death01", 0.82 * (1.0 - float(i) / n), 0.05)
+		e.visual.hold("Death01", DOWN_FRAC * (1.0 - float(i) / n), 0.05)
 		await get_tree().process_frame
 	e.visual.play("Sword_Idle", 0.25)
 
@@ -92,10 +93,11 @@ func _intro() -> void:
 	Fx.sfx("env.horse", level.rail.pos(gate_u + 4.0, 0.0))
 	_face_player(boss)
 	boss.visual.play("Sword_Idle", 0.2)
-	# Corrado: one of the riders, between the captain and the gate
+	# Corrado: one of the riders, a step behind the captain toward the gate and a little upstage
+	# (lat) so the arena frame holds all three
 	corrado = Enemy.new()
 	level.add_child(corrado)
-	corrado.setup_enemy(level, "corrado", boss.u + 2.6 * signf(boss.u - p.u), 0.0)
+	corrado.setup_enemy(level, "corrado", boss.u + 1.5 * signf(boss.u - p.u), -0.9)
 	corrado.state = "scripted"
 	_face_player(corrado)
 	corrado.visual.play("Sword_Idle", 0.2)
@@ -133,6 +135,7 @@ func _knockdown_beat(final: bool) -> void:
 	knockdowns += 1
 	boss.state = "scripted"
 	boss._release()
+	boss.visual.set_tint(Color.WHITE, 0.0)   # an interrupted red-flash wind-up must not stay red
 	boss.vu = -boss.facing * 3.0
 	Game.hitstop(0.12)
 	level.cam_shake = maxf(level.cam_shake, 0.6)

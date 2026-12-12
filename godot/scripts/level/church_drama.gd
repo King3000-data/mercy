@@ -1,5 +1,6 @@
 class_name ChurchDrama
 extends Node
+const ChurchEnds := preload("res://scripts/level/church_ends.gd")
 ## The 1295 prologue in Santa Maria Assunta, staged in-engine (15-demo-spec PROLOGUE P2-P13).
 ## church_level.gd builds the space and owns the player/camera; this node owns the cast and runs
 ## every beat with walking, kneeling, props, camera moves, pauses and music / silence cues.
@@ -555,8 +556,9 @@ func _ave() -> void:
 	mira.face(-1.0, -0.45)
 	await mira.turn_done()
 	mira.kneel()
-	cam_to(L.MIRA_U + 0.4, 1.2, 1.2)
-	await _wait(1.5)
+	# v0.6b: framed low so both kneeling figures (knees included) sit above the dialogue box
+	cam_to(L.MIRA_U + 0.4, 0.35, 1.0)
+	await _wait(2.2)
 	_mark("p3_ave")
 	await _say("pro.ave")
 	_flag("prologue_prayed_for_the_lord")   # the grey-horse lord (Corrado) remembered later
@@ -675,13 +677,39 @@ func _anselm_leaves() -> void:
 	anselm.rise()
 	await _wait(0.8)
 	await _say("pro.anselm_leaves")
-	anselm.walk_to(L.LEN - 1.6, 0.8)
+	_anselm_to_sacristy()
 	await _wait(2.2)
 	await cam_release()
 	_cut(false)
-	await _until_still(anselm)
-	anselm.visible = false   # into the sacristy behind the apse
+	var lim := 25.0
+	while anselm.visible and lim > 0.0:   # he goes through the sacristy door in the chancel wall
+		lim -= get_process_delta_time()
+		await get_tree().process_frame
+	anselm.visible = false
 	Game.show_toast("The church is quiet. Only the lamp and your mother's candle.", 3.2)
+
+
+## v0.6b: Anselm goes up past the altar to the sacristy door in the chancel wall, opens it and goes
+## through (he used to vanish in mid-floor at the end of the rail).
+func _anselm_to_sacristy() -> void:
+	var outs := ChurchEnds.sacristy_ul(0.7)
+	var ins := ChurchEnds.sacristy_ul(-0.25)
+	await anselm.walk_to(outs.x, 0.8, false, outs.y)
+	_sacristy_leaf(true, 0.8)
+	await _wait(0.6)
+	await anselm.walk_to(ins.x, 0.6, false, ins.y)
+	anselm.visible = false
+	_sacristy_leaf(false, 1.0)
+
+
+## Swings the sacristy door leaf (ChurchEnds._sacristy_door) open inward or shut.
+func _sacristy_leaf(open: bool, t: float) -> void:
+	var leaf := L.find_child("SacristyLeaf", true, false) as Node3D
+	if leaf == null:
+		return
+	Fx.sfx("env.latch", leaf.global_position + Vector3.UP, {"volume_db": -12.0, "pitch": 0.8})
+	var tw := create_tween()
+	tw.tween_property(leaf, "rotation:y", 1.45 if open else 0.0, t).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
 
 # ================================================================== P5 the bell
@@ -718,9 +746,15 @@ func _bell() -> void:
 	mira_asleep = false
 	tomas.rise()
 	# Anselm comes back running from the sacristy, oil flask forgotten
+	var ins := ChurchEnds.sacristy_ul(-0.2)
+	var outs := ChurchEnds.sacristy_ul(0.7)
+	anselm.u = ins.x
+	anselm.lat = ins.y
 	anselm.visible = true
-	anselm.u = L.LEN - 1.6
-	await anselm.walk_to(L.player.u + 1.3, 2.4, true)
+	_sacristy_leaf(true, 0.3)
+	await anselm.walk_to(outs.x, 2.0, true, outs.y)
+	_sacristy_leaf(false, 0.9)
+	await anselm.walk_to(L.player.u + 1.3, 2.4, true, -0.4)
 	anselm.face(-1.0, 0.5)
 	await _say("pro.bell")
 	await _wait(1.5)
@@ -825,7 +859,9 @@ func _enter_crowd() -> void:
 	Fx.sfx("voice.alert.bandit", Vector3(L.DOOR_U, 1.5, -3.0))
 	_mark("p6_shepherds")
 	await _wait(2.6)
-	# the Count's men stand in the doorway and do not speak
+	# the Count's men stand in the doorway and do not speak (v0.6b: the camera swings to the portal
+	# first, so they are seen arriving in it)
+	cam_to(L.DOOR_U + 1.0, 0.4, 0.8)
 	for i in 2:
 		# riders[1] is the Captain (masked; he carries Mira off and is the 1295 gate boss, Ruffo in A12)
 		var r := _spawn(ual + "male_ranger.glb", "captain" if i == 1 else "rider", StageActor.PORTAL_OUT.x, StageActor.PORTAL_OUT.y, Color(0.02, 0.02, 0.03, 0.55) if i == 0 else Color(0.05, 0.03, 0.02, 0.7))
@@ -841,6 +877,7 @@ func _enter_crowd() -> void:
 		r.face_camera()
 	await _wait(0.6)
 	_mark("p6_riders")
+	await _wait(1.8)   # hold on the doorway: the riders are SEEN before the fight releases the camera
 
 
 func _walk_in(a: StageActor, u: float, lat: float, delay: float) -> void:
@@ -1115,11 +1152,18 @@ func _on_legion_phase(p: int) -> void:
 func legion_phase2() -> void:
 	Fx.sfx("env.creak", Vector3(18.6, 6.0, -1.5))
 	await _wait(1.2)
-	truss = EnvAssets.place(L.env, "church_truss_fallen", Transform3D(Basis(), Vector3(18.6, 6.6, -1.3)), _build_truss)
+	# (yawed so its east end lands forward: in P12 it lies across Cecco's shins, the boy in front of it)
+	truss = EnvAssets.place(L.env, "church_truss_fallen", Transform3D(Basis(Vector3.UP, -0.5), Vector3(18.6, 6.6, -1.18)), _build_truss)
 	var tw := create_tween()
 	tw.tween_property(truss, "position:y", 0.16, 0.7).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	tw.parallel().tween_property(truss, "rotation:z", 0.08, 0.7)
 	await tw.finished
+	# v0.6b: the heavy oak kicks once on impact and settles (it no longer stops dead in one frame)
+	var kick := create_tween()
+	kick.tween_property(truss, "position:y", 0.27, 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	kick.parallel().tween_property(truss, "rotation:z", 0.02, 0.12)
+	kick.tween_property(truss, "position:y", 0.16, 0.14).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	kick.parallel().tween_property(truss, "rotation:z", 0.08, 0.14)
 	Fx.sfx("env.collapse", Vector3(18.6, 0.3, -1.3))
 	Fx.burst(L, Vector3(18.6, 0.3, -1.1), Color(0.55, 0.5, 0.42), 40, 3.4, 1.2, 0.06, -6.0, false)
 	L.cam_shake = 1.0
@@ -1260,13 +1304,32 @@ func _put_out_lamp() -> void:
 
 func _cecco() -> void:
 	stage = "p12"
-	cecco = _spawn("res://assets/characters/elias/elias.glb", "cecco", 18.9, -1.05, Color(0.2, 0.12, 0.06, 0.25), 0.82)
+	# v0.6b staging: the boy lies along the nave on the camera side of the fallen truss (head west,
+	# face up, his whole length readable from the side camera), and the truss is swung so its east
+	# end comes forward across his shins: pinned, not hidden behind the beam
+	cecco = _spawn("res://assets/characters/elias/elias.glb", "cecco", 19.3, -0.8, Color(0.2, 0.12, 0.06, 0.25), 0.82)
+	cecco.yaw = PI * 0.5
+	cecco.rotation.y = PI * 0.5
 	cecco.lie_now()
+	# a votive candle knocked from its stand still burns on the floor by his head: it lights his face
+	# and the beam across his shins (the nave lamps are out by now)
+	var cp: Vector3 = L.rail.pos(18.35, -0.25)
+	cp.y = 0.0
+	L._candle(L, cp, 0.14)
+	var fill := OmniLight3D.new()
+	fill.name = "CeccoFill"
+	fill.light_color = Color(1.0, 0.72, 0.48)
+	fill.light_energy = 0.9
+	fill.omni_range = 2.6
+	fill.shadow_enabled = false
+	fill.position = cp + Vector3(0.4, 0.7, 0.5)
+	L.add_child(fill)
+	# (the truss already lies yawed across his shins: legion_phase2)
 	cecco.hold_prop("prop_processional_cross", StageActor.build_cross)
 	Fx.sfx("voice.hurt", cecco.global_position)
 	await _wait(0.8)
 	_cut(true)
-	cam_to(18.9, 0.3, 1.3)   # low and close: the boy and the beam on his legs sit above the dialogue box
+	cam_to(18.9, 0.15, 2.0)   # v0.6b: lower and closer still; low and close: the boy and the beam on his legs sit above the dialogue box
 	_mark("p12_cecco")
 	await _say("pro.cecco")
 	_cut(false)
@@ -1395,12 +1458,22 @@ func _cord_snaps() -> void:
 		var b := EnvAssets.place(L.env, "prop_bone_bead", Transform3D(Basis(), mira.global_position + Vector3(0, 0.9, 0)), _build_bead)
 		var to: Vector3 = L.rail.pos(d.u, d.lat)
 		to.y = L.ground_at(d.u, d.lat, 0.0) + 0.012
+		# v0.6b: one ballistic arc per bead (was two straight tween legs: a visible kink at the top),
+		# flight time from the distance, then two small damped bounces where it lands
+		var from: Vector3 = b.position
+		var dist := Vector2(to.x - from.x, to.z - from.z).length()
+		var dur := clampf(0.35 + dist * 0.07, 0.35, 0.95)
+		var apex := 0.35 + dist * 0.06
 		var tw := create_tween()
-		var mid := (b.position + to) * 0.5 + Vector3(0, 0.5, 0)
-		tw.tween_property(b, "position", mid, 0.18).set_ease(Tween.EASE_OUT)
-		tw.tween_property(b, "position", to, 0.22 + 0.04 * absf(d.u - mira.u)).set_ease(Tween.EASE_IN)
-		tw.tween_property(b, "position:y", to.y + 0.05, 0.08)
-		tw.tween_property(b, "position:y", to.y, 0.08)
+		var fly := func(k: float) -> void:
+			if is_instance_valid(b):
+				b.position = from.lerp(to, k) + Vector3(0, 4.0 * apex * k * (1.0 - k), 0)
+				b.rotation.x = k * 9.0
+		tw.tween_method(fly, 0.0, 1.0, dur)
+		tw.tween_property(b, "position:y", to.y + 0.06, 0.09).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+		tw.tween_property(b, "position:y", to.y, 0.09).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+		tw.tween_property(b, "position:y", to.y + 0.02, 0.05).set_ease(Tween.EASE_OUT)
+		tw.tween_property(b, "position:y", to.y, 0.05).set_ease(Tween.EASE_IN)
 		beads.append({"def": d, "node": b})
 		Fx.sfx("ui.tick", to, {"volume_db": -18.0})
 

@@ -49,10 +49,12 @@ static func spawn(lv: Node, path: String, name_: String, u0: float, lat0 := -0.6
 
 
 func _place() -> void:
-	var p: Vector3 = level.rail.pos(maxf(u, 0.0), lat)
+	var p: Vector3 = level.rail.pos(clampf(u, 0.0, level.rail.length), lat)
 	if u < 0.0:   # v0.6: west of the rail's start, on the way through the raked west portal
 		p += level.rail.tangent(0.0) * u
-	p.y = level.ground_at(maxf(u, 0.0), lat, 0.0)
+	elif u > level.rail.length:   # v0.6b: east of the rail's end, to the sacristy door in the chancel wall
+		p += level.rail.tangent(level.rail.length) * (u - level.rail.length)
+	p.y = level.ground_at(clampf(u, 0.0, level.rail.length), lat, 0.0)
 	global_position = p
 
 
