@@ -8,7 +8,16 @@
 - **Code:** new `scripts/level/mount.gd` (class `Mount`: horse on the rail, gait from speed, wheels at a turn rate, seats a rider's pelvis on `Seat`, drapes a carried model on `Bow`). `gate_captain.gd` rewritten: captain and Corrado mounted; Corrado rides out; the first knockdown unhorses the captain (horse bolts to the gate); final beat = grey horse gallops in with Mira carried over the saddle, wheels, leaves; the captain remounts and rides after her. `enemy.gd`: mounted moveset = cut + ride_down; ride_down is a 9 m/s gallop pass (`lunge 9`, long run-out in recover). `slice_level._solid`: a mounted attacker isn't solid during its pass. `player.gd` knockdown: `Knockdown_Back` → lie 0.6 s → `GetUp_Back` (Death01 fallback kept only if the clips are missing).
 - **Helm:** `style_cast.gd` great helm is now grey iron `5a5f6a` with raised bright riveted bands (brow, below-slit, rim, crown strap) — `_helm_bands()`.
 - **Demon cloak plane:** `style_figure._shroud()` rebuilt: a two-shell mantle that wraps the shoulders and hangs close with folds (the old sheet flared 1.05 m sideways = the flat wing).
-- Captures/tests: see below when done.
+- **Arena moved** off the gate tower (`slice_level.gd` captain: trigger 204, lock [195,213], spawn 209.5). At u≥214 the near tower wall hid the horses and the knockdown at the 0.70 camera.
+- **Run h7c (05:28–05:38): COMPLETE=true**, 8/8 ENC, `CAPTAIN knockdowns=3`, intro mounted, Mira carried (`clip=true`), no SCRIPT ERROR, PERF avg 17.9 ms / p99 32.5. Captures are in `mercy-workfiles/caps/town_v06/h7c/autoslice_11*.png`.
+  - Verified by eye: `11b2_gallop_pass` shows the captain on the tacked horse in a gallop with the banded iron great helm. `11b_captain_fight` shows Elias thrown flat on his back while the horse runs out of frame-left.
+- **OPEN (not finish standard yet):**
+  1. The rider's legs hang straight down the horse's flank to the ground, so Ride_Idle/Ride_Charge isn't straddling. Check the leg keys in `build_anims.py`, and whether enemy.gd `play()` calls bypass the alias.
+  2. The grey horse with Mira is **not in frame** in `11e0`/`11e1` (Elias and the downed captain only). Check the grey Mount's position against the camera, and `horse_grey_paint.png`. To debug, run with `--` feature `mount_debug` (MOUNTDBG prints in `mount.gd`).
+  3. `11b3_elias_down` framing: Elias is at the right edge.
+  4. Demon mantle rebuilt but not yet eye-checked (`h7c/autoslice_07*`).
+  5. Hound, u66 canopy and pole crops not redone.
+  6. Full tests: `tests_h7` was queued after h7c (`scratch/town/tests_h7.out`). There was no RESULT at 05:47; read it when it lands.
 
 ### Helper #6 handoff (12 Dec ~01:40): play-through COMPLETE 7/7 + captain + end cards; captain fight built (art gaps listed)
 **Play-through CONFIRMED (run `h5`, after all fixes; `scratch/town/h5_auto.log`, caps `caps/town_v06/h5/`):** `ENCOUNTERS fought=7 of 7 roamers=4`, `CAPTAIN knockdown 1/2/3`, `BOSS captain knockdowns=3 enc_done=true`, `COMPLETE=true boss=true corrado_mill_untouched=true`, end card shot. PERF avg 16.95 ms, p50 16.55, p95 20.8, p99 32.5.

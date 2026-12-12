@@ -72,3 +72,44 @@ func test_lane_runs_captain_and_parks_corrado() -> void:
 	check(cap >= 0, "1295 gate encounter is the captain")
 	check(cap >= 0 and level.ENCOUNTERS[cap].music == "boss_captain", "boss_captain cue")
 	check(cor >= 0 and level.ENCOUNTERS[cor].get("mill", false), "Corrado's fight is kept, parked for the mill")
+
+
+## helper #8: a mounted rider sits astride, feet in the stirrups, knees bent (not legs hanging
+## straight down the horse's side to the ground); dismounting hands the legs back to the clip.
+func test_rider_straddles_in_stirrups() -> void:
+	var p: Player = level.player
+	var m := Mount.spawn(level, p.u + 3.0, 0.0, 1.0)
+	var r := CharacterModel.new()
+	m.add_child(r)
+	r.setup("res://assets/characters/elias/elias_modular.glb")
+	m.mount(r)
+	await frames(30)
+	var sk: Skeleton3D = r.skel
+	check(sk != null, "rider has a skeleton")
+	if sk == null:
+		return
+	var sts: Array = [m.model.find_child("Stirrup_L", true, false), m.model.find_child("Stirrup_R", true, false)]
+	check(sts[0] != null and sts[1] != null, "horse has stirrup sockets")
+	if sts[0] == null or sts[1] == null:
+		return
+	var ground: float = m.global_position.y
+	for side in ["l", "r"]:
+		var t: Vector3 = sk.global_transform * sk.get_bone_global_pose(Retarget.find_bone(sk, "thigh_" + side)).origin
+		var k: Vector3 = sk.global_transform * sk.get_bone_global_pose(Retarget.find_bone(sk, "calf_" + side)).origin
+		var f: Vector3 = sk.global_transform * sk.get_bone_global_pose(Retarget.find_bone(sk, "foot_" + side)).origin
+		var d := minf(f.distance_to(sts[0].global_position), f.distance_to(sts[1].global_position))
+		check(d < 0.15, "%s foot in its stirrup (%.2f m off)" % [side, d])
+		check(f.y - ground > 0.45, "%s foot well off the ground (%.2f m)" % [side, f.y - ground])
+		var knee_deg := rad_to_deg((t - k).angle_to(f - k))
+		check(knee_deg < 168.0, "%s knee bent (%.0f deg)" % [side, knee_deg])
+	var feet_apart: float = (sk.global_transform * sk.get_bone_global_pose(Retarget.find_bone(sk, "foot_l")).origin).distance_to(
+		sk.global_transform * sk.get_bone_global_pose(Retarget.find_bone(sk, "foot_r")).origin)
+	check(feet_apart > 0.45, "legs straddle the barrel (feet %.2f m apart)" % feet_apart)
+	m.dismount()
+	await frames(3)
+	var has_ik := false
+	for c in sk.get_children():
+		if c is RideIK and c.active:
+			has_ik = true
+	check(not has_ik, "dismount removes the ride IK")
+	m.queue_free()

@@ -1067,8 +1067,10 @@ func _tonsure(a: StageActor) -> void:
 	rest.name = "Tonsure"
 	head.add_child(rest)
 	rest.basis = a.model.skel.get_bone_global_rest(head.bone_idx).basis.orthonormalized().inverse()
-	rest.position = Vector3(0, 0.16, 0)
-	rest.scale = Vector3.ONE * 0.78
+	# v0.6d (c7_d1 close-up: the crown read as a bowler hat floating over a smaller head): sized to
+	# the model's skull and seated on it, so it reads as shaved skin ringed by hair
+	rest.position = Vector3(0, 0.1, 0)
+	rest.scale = Vector3.ONE * 0.5
 	var over := StandardMaterial3D.new()   # the same grey wash the drama lays over his figure
 	over.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	over.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -1120,8 +1122,10 @@ func _tonsure(a: StageActor) -> void:
 	beard.position = Vector3(0, -0.2, 0.075)
 	beard.scale = Vector3(1.12, 1.0, 0.72)
 	rest.add_child(beard)
-	for mi: MeshInstance3D in [cap, beard]:
-		mi.material_overlay = over
+	beard.material_overlay = over
+	var over_l := over.duplicate() as StandardMaterial3D   # lighter wash on the crown: it must read as skin
+	over_l.albedo_color.a = 0.12
+	cap.material_overlay = over_l
 func _curse() -> void:
 	stage = "p9"
 	ugolino = _spawn("res://assets/characters/anselm/anselm.glb", "ugolino", StageActor.PORTAL_OUT.x, StageActor.PORTAL_OUT.y, Color(0.38, 0.38, 0.36, 0.5))

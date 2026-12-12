@@ -94,6 +94,8 @@ var tomas: CharacterModel
 var tomas_u := TOMAS_U + 3.0
 var shrine_nodes: Array = []
 var cam_u := 0.0
+var cam_focus_u := NAN   ## helper #8: scripted beats set this to frame a point on the rail
+var cam_focus_k := 1.0
 var cam_shake := 0.0
 var gate_captain: Node   # helper #6: 1295 gate boss controller (scripts/level/gate_captain.gd)
 var _arena_k := 1.0      # boss arena framing: camera distance factor (1 = lane framing)
@@ -890,16 +892,24 @@ func _update_camera(delta: float) -> void:
 	# helper #6 boss arena: the camera locks to the arena, centred between the two fighters and
 	# pulled in so both read large mid-screen (no lead swing when Elias turns).
 	var arena: bool = active_enc >= 0 and ENCOUNTERS[active_enc].get("arena_cam", false) and is_instance_valid(boss) and boss.state != "gone"
+	var want_k := 1.0
 	if arena:
-		cam_target = clampf((player.u + boss.u) * 0.5, lock.x + 4.5, lock.y - 4.5)
-	_arena_k = move_toward(_arena_k, 0.7 if arena else 1.0, 0.5 * delta)
+		# both fighters stay well inside the frame: pull in when close, widen as they separate
+		var sep := absf(player.u - boss.u)
+		cam_target = clampf((player.u + boss.u) * 0.5, lock.x + 3.0, lock.y - 3.0)
+		want_k = clampf(0.62 + sep * 0.04, 0.7, 1.05)
+	# helper #8: a scripted beat (the grey rider with Mira) can own the frame: focus u and distance
+	if not is_nan(cam_focus_u):
+		cam_target = cam_focus_u
+		want_k = cam_focus_k
+	_arena_k = move_toward(_arena_k, want_k, 0.6 * delta)
 	cam_u = lerpf(cam_u, cam_target, 1.0 - exp(-delta * 3.2))
 	if not _cam_y_init:
 		cam_y = player.y
 		_cam_y_init = true
 	cam_y = lerpf(cam_y, player.y, 1.0 - exp(-delta * (6.0 if player.on_ground else 2.5)))
 	var frame: Dictionary = preload("res://scripts/camera/side_on_frame.gd").solve(rail, cam_u, cam_y, player.lat)
-	if _arena_k < 0.999:
+	if absf(_arena_k - 1.0) > 0.001:
 		frame.eye = frame.focus + (frame.eye - frame.focus) * _arena_k
 	# Smooth arc position, not a world-space chord: never introduce a diagonal camera on bends.
 	var shake := Vector2.ZERO

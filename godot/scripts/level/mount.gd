@@ -75,6 +75,19 @@ func mount(r: CharacterModel) -> void:
 		r.foot.enabled_ik = false
 	r.current = ""
 	r.play("Ride_Idle", 0.25)
+	if r.skel:
+		# the drawn-look contrapposto treats "Ride_Idle" as an idle and swings the thighs inward
+		for c in r.skel.get_children():
+			if c is DrawnPose:
+				c.active = false
+		# legs straddle the barrel, feet in the stirrups (last modifier: after clip, layer, foot IK)
+		var st_l := model.find_child("Stirrup_L", true, false) as Node3D
+		var st_r := model.find_child("Stirrup_R", true, false) as Node3D
+		if st_l and st_r:
+			var ik := RideIK.new()
+			ik.name = "RideIK"
+			r.skel.add_child(ik)
+			ik.setup(r.skel, st_l, st_r, model)
 
 
 func dismount() -> void:
@@ -83,6 +96,13 @@ func dismount() -> void:
 	rider.alias = {}
 	if rider.foot:
 		rider.foot.enabled_ik = true
+	if rider.skel:
+		for c in rider.skel.get_children():
+			if c is DrawnPose:
+				c.active = true
+			elif c is RideIK:
+				c.queue_free()
+				c.active = false
 	rider.current = ""
 	rider = null
 

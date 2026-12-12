@@ -65,6 +65,8 @@ func _mount_up(e: Enemy) -> Mount:
 
 
 func _exit_tree() -> void:
+	if level != null and is_instance_valid(level):
+		level.cam_focus_u = NAN
 	for m in [horse, corrado_horse, grey]:
 		if m != null and is_instance_valid(m) and not m.is_queued_for_deletion() and m.follow != null:
 			m.queue_free()
@@ -257,11 +259,15 @@ func _knockdown_beat(final: bool) -> void:
 
 
 ## The grey horse: a masked rider gallops in from behind Elias with Mira carried over the saddle
-## (she struggles: Carried_Over loop, draped toward the camera so she reads), wheels at the gate,
-## and is gone through it.
+## (she struggles: Carried_Over loop, draped toward the camera so she reads) and pulls up past him,
+## in frame, between the boy and the gate. Mira cries out; Elias runs at the horse and is ridden
+## down; the grey wheels and is gone through the gate. The camera owns this beat (level.cam_focus_u):
+## it frames Elias and the grey together, then follows the grey to the gate.
 func _grey_rider() -> void:
-	var from_u := arena.x - 4.0
-	grey = Mount.spawn(level, from_u, -0.55, 1.0, true)
+	var pl: Node = level.player
+	var to_gate := signf(gate_u - pl.u) if gate_u != pl.u else 1.0
+	var from_u: float = clampf(pl.u - to_gate * 11.0, arena.x - 4.0, arena.y + 4.0)
+	grey = Mount.spawn(level, from_u, -0.55, to_gate, true)
 	var rider := CharacterModel.new()
 	grey.add_child(rider)
 	rider.setup(RIDER_GLB)
@@ -278,27 +284,84 @@ func _grey_rider() -> void:
 	look.free()
 	preload("res://scripts/actors/style_figure.gd").outline(mira, 0.012, Color("#130f18"))
 	grey.carry(mira)
-	print("CAPTAIN grey rider: Mira carried clip=", mira.has_clip("Carried_Over"))
+	print("CAPTAIN grey rider: Mira carried clip=", mira.has_clip("Carried_Over"), " from_u=", snappedf(from_u, 0.1), " elias_u=", snappedf(pl.u, 0.1))
+	_frame_grey(true)
 	Fx.sfx("env.horse", level.rail.pos(clampf(from_u + 4.0, 0.0, level.rail.length), 0.0))
 	Game.show_toast("Hooves behind him. A grey horse, and Mira across its saddle.", 2.6)
-	grey.ride_to(gate_u - 7.0, 8.5)
+	# pulls up 4.5 m past Elias toward the gate: both in the same frame
+	var stop_u: float = pl.u + to_gate * 4.5
+	grey.ride_to(stop_u, 8.5)
 	var guard := 0.0
 	while not grey.arrived() and guard < 8.0:
 		guard += get_process_delta_time()
+		_frame_grey(true)
 		await get_tree().process_frame
-	# the horse wheels in the firelight: half a turn back toward the boy, and round again
-	grey.facing = -1.0
+	# the horse wheels in the firelight: half a turn back toward the boy
+	grey.facing = -to_gate
 	Fx.sfx("voice.alert", grey.global_position + Vector3.UP * 1.6)
 	Game.show_toast("\"Elias!\" Mira's cry.", 2.4)
-	await _wait(1.3)
-	grey.facing = 1.0
-	await _wait(0.7)
-	grey.ride_to(gate_u + 34.0, 9.0)
+	await _hold_frame(0.9)
+	# Elias runs at the horse...
+	pl.facing = to_gate
+	pl.visual.play("Jog_Fwd", 0.15)
+	var t := 0.0
+	while t < 0.55 and absf(grey.u - pl.u) > 1.6:
+		pl.vu = to_gate * 5.5
+		t += get_process_delta_time()
+		_frame_grey(true)
+		await get_tree().process_frame
+	# ...and is ridden down: the rider's charge, the grey's shoulder, Elias thrown flat
+	rider.play("Ride_Charge", 0.08)
+	Fx.sfx("parry", pl.center() if pl.has_method("center") else pl.global_position)
+	pl.state = "idle"
+	pl.knock_down(grey.u)
+	pl.control = false
+	level.cam_shake = maxf(level.cam_shake, 0.5)
+	print("CAPTAIN grey rides Elias down u=", snappedf(pl.u, 0.1))
+	await _hold_frame(0.6)
+	rider.play("Ride_Idle", 0.3)
+	grey.facing = to_gate
+	await _hold_frame(0.5)
+	grey.ride_to(gate_u + 34.0 * to_gate, 9.0)
 	Fx.sfx("env.horse", grey.global_position)
-	await _wait(1.6)
+	# follow her to the gate, then let the frame come back to the boy on the ground
+	t = 0.0
+	while t < 2.2:
+		t += get_process_delta_time()
+		_frame_grey(false)
+		await get_tree().process_frame
 	Game.show_toast("Then only hooves.", 2.0)
+	level.cam_focus_u = NAN
+	# wait out the get-up, then hold him for the captain's exit
+	t = 0.0
+	while pl.state == "down" and t < 4.0:
+		t += get_process_delta_time()
+		await get_tree().process_frame
+	pl.set_cutscene(true)
 	var g := grey
 	grey = null
 	get_tree().create_timer(5.0, false).timeout.connect(func():
 		if is_instance_valid(g):
 			g.queue_free())
+
+
+## Frame the grey and Elias together (both=true) or follow the grey alone toward the gate.
+func _frame_grey(both: bool) -> void:
+	if grey == null or not is_instance_valid(grey):
+		return
+	var pu: float = level.player.u
+	if both:
+		var sep := absf(grey.u - pu)
+		level.cam_focus_u = (grey.u + pu) * 0.5
+		level.cam_focus_k = clampf(0.72 + sep * 0.035, 0.8, 1.15)
+	else:
+		level.cam_focus_u = lerpf(pu, grey.u, 0.7)
+		level.cam_focus_k = 1.1
+
+
+func _hold_frame(s: float) -> void:
+	var t := 0.0
+	while t < s:
+		t += get_process_delta_time()
+		_frame_grey(true)
+		await get_tree().process_frame
