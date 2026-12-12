@@ -370,6 +370,16 @@ static func _piazza(L: Node, wf: Node3D, t: float) -> void:
 	wlit.shadow_enabled = false
 	wlit.position = Vector3(-t - 11.8, 3.2, PORTAL_AT - 6.0 + 1.0)
 	pz.add_child(wlit)
+	# cool moon fill on the stretch of square and house front actually seen through the door from the
+	# side camera (the roofline and sky sit above the door head at that camera height)
+	var mfill := OmniLight3D.new()
+	mfill.name = "PiazzaMoonFill"
+	mfill.light_color = Color(0.5, 0.6, 0.95)
+	mfill.light_energy = 1.3
+	mfill.omni_range = 9.0
+	mfill.shadow_enabled = false
+	mfill.position = Vector3(-t - 7.0, 4.5, PORTAL_AT - 2.0)
+	pz.add_child(mfill)
 
 
 ## Hide the GLB portal (doors broken in): the street shows through the opening.

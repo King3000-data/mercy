@@ -219,7 +219,7 @@ func _closeups() -> void:
 	d._tonsure(ug)
 	ug.visible = true
 	ug.face(-1.0, 0.1)
-	d.cam_to(6.0, 1.7, 4.5, true)
+	d.cam_to(6.0, 0.3, 3.2, true)
 	await _wait(2.0)
 	await shot("cu_ugolino")
 	print("CHURCHTEST closeups done")

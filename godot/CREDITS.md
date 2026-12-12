@@ -26,6 +26,8 @@ Character bodies are generated with **MPFB 2.0.18** (MakeHuman plugin for Blende
 | Skin `toigo_light_skin_female_freckles` | Mira | Margaret Toigo (skins01 pack) | CC0 | https://static.makehumancommunity.org/assets/assetpacks/skins01.html |
 | Animation clips (Universal Animation Library) | retarget tests, all | Quaternius | CC0 | https://quaternius.com |
 | Wayside crucifix corpus (Universal Base Characters: male body, long hair, beard; posed and baked in `scripts/world/crucifix.gd`) | wayside crosses | Quaternius | CC0 | https://quaternius.com |
+| Horse (Ultimate Animated Animals pack; restyled in Blender: painted coat, war tack, dark caparison, saddle — `assets/characters/beasts/horse.glb`, grey coat `horse_grey_paint.png`) | 1295 gate captain, riders | Quaternius | CC0 | https://poly.pizza/m/qvTrSG9pZF |
+| Knockdown / get-up clips (`Knockdown_Back` = UAL2 Hit_Knockback, `GetUp_Back` = UAL2 LayToIdle) and MERCY-authored `Ride_Idle`, `Ride_Charge`, `Carried_Over` on the UAL skeleton (`assets/characters/anims/mercy_anims.glb`) | gate captain fight | Quaternius (source clips) / MERCY | CC0 | https://quaternius.com |
 
 Tools: Blender 5.3 (GPL), MPFB 2.0.18 (GPL-3.0+), Godot 4.7.2 (MIT).
 

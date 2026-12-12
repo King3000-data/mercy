@@ -197,7 +197,7 @@ static func _shroud() -> ArrayMesh:
 			var rad := lerpf(0.2, 0.36, t) + fold            # hangs close; flares only slightly
 			var x := sin(a) * rad * 1.15
 			var z := -cos(a) * rad - t * 0.22                # trails behind (smoke drift)
-			var yy := 0.32 - t * (1.15 * tongues[i] + 0.1)
+			var yy: float = 0.32 - t * (1.15 * float(tongues[i]) + 0.1)
 			col.append(Vector3(x, yy, z))
 			icol.append(Vector3(x * 0.9, yy + 0.01, z * 0.9 + 0.02))
 		grid.append(col)
