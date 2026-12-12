@@ -8,31 +8,31 @@ Every planned image, written before generation so work can resume. Source of tru
 - Sacred images (painted cross, altar cross corpus, Madonna panel) are depicted art, not figures, and follow docs/church-accuracy.md.
 - Map labels are drawn in code from the legend below (the generator only places digits).
 
-**Progress: 1 / 453 images** (updated 2026-12-11 21:32).
+**Progress: 13 / 453 images** (updated 2026-12-11 22:06).
 
-## 00_town_1295 — Monteriggioni: the whole walled town (1295) (1/4)
+## 00_town_1295 — Monteriggioni: the whole walled town (1295) (4/4)
 
 Legend: 1 Porta Fiorentina (north gate); 2 Porta Romea (south gate); 3 Main street; 4 Piazza and well; 5 Santa Maria Assunta; 6 Back lanes and cistern; 7 Wall-walk and towers; 8 Castellan's house; 9 Kitchen gardens inside the walls; 10 Fields and farms beyond the north gate.
 
-- [x] `00_town_1295/map_calm.jpg` — Masterplan map of Monteriggioni: the whole walled town (1295) — **generated**
-- [ ] `00_town_1295/map_fire.jpg` — Masterplan map of Monteriggioni: the whole walled town (1295) — **planned**
-- [ ] `00_town_1295/aerial_calm.jpg` — Aerial 3/4 view of the whole of Monteriggioni: the whole walled town (1295) — **planned**
-- [ ] `00_town_1295/aerial_fire.jpg` — Aerial 3/4 view of the whole of Monteriggioni: the whole walled town (1295) — **planned**
+- [x] `00_town_1295/map_calm.jpg` — Masterplan map of Monteriggioni: the whole walled town (1295) — **ok**
+- [x] `00_town_1295/map_fire.jpg` — Masterplan map of Monteriggioni: the whole walled town (1295) — **ok**
+- [x] `00_town_1295/aerial_calm.jpg` — Aerial 3/4 view of the whole of Monteriggioni: the whole walled town (1295) — **ok**
+- [x] `00_town_1295/aerial_fire.jpg` — Aerial 3/4 view of the whole of Monteriggioni: the whole walled town (1295) — **ok**
 
-## 01_church — Santa Maria Assunta: church, sanctuary, crypt (1295) (0/14)
+## 01_church — Santa Maria Assunta: church, sanctuary, crypt (1295) (9/14)
 
 Legend: 1 West door and holy-water stoup; 2 Nave with wall benches; 3 Lenten veil; 4 Sanctuary and high altar; 5 Wall aumbry and lamp; 6 Sacristy; 7 Bell-tower stair; 8 Crypt stair and crypt; 9 Churchyard.
 Fire note: crypt: stone vault cannot burn; the fire version shows torches, candle prickets and a brazier, with smoke and burning debris falling down the stair.
 
-- [ ] `01_church/map_calm.jpg` — Masterplan map of Santa Maria Assunta: church, sanctuary, crypt (1295) — **planned**
-- [ ] `01_church/map_fire.jpg` — Masterplan map of Santa Maria Assunta: church, sanctuary, crypt (1295) — **planned**
-- [ ] `01_church/elev_a_calm.jpg` — Side elevation panel 1/2: the west door and holy-water stoup, the nave with wall benches and frescoed walls — **planned**
-- [ ] `01_church/elev_a_fire.jpg` — Side elevation panel 1/2: the west door and holy-water stoup, the nave with wall benches and frescoed walls — **planned**
-- [ ] `01_church/elev_b_calm.jpg` — Side elevation panel 2/2: the Lenten veil, the sanctuary with the altar and aumbry, the sacristy door and the bell-tower stair; the crypt shown in section below — **planned**
-- [ ] `01_church/elev_b_fire.jpg` — Side elevation panel 2/2: the Lenten veil, the sanctuary with the altar and aumbry, the sacristy door and the bell-tower stair; the crypt shown in section below — **planned**
-- [ ] `01_church/aerial_calm.jpg` — Aerial 3/4 view of the whole of Santa Maria Assunta: church, sanctuary, crypt (1295) — **planned**
-- [ ] `01_church/aerial_fire.jpg` — Aerial 3/4 view of the whole of Santa Maria Assunta: church, sanctuary, crypt (1295) — **planned**
-- [ ] `01_church/int_nave_calm.jpg` — Interior: nave. The nave seen side-on: timber truss roof, lime-washed walls with faded fresco bands, wall benches, the west door with the stoup, candle prickets — **planned**
+- [x] `01_church/map_calm.jpg` — Masterplan map of Santa Maria Assunta: church, sanctuary, crypt (1295) — **ok**
+- [x] `01_church/map_fire.jpg` — Masterplan map of Santa Maria Assunta: church, sanctuary, crypt (1295) — **ok**
+- [x] `01_church/elev_a_calm.jpg` — Side elevation panel 1/2: the west door and holy-water stoup, the nave with wall benches and frescoed walls — **ok**
+- [x] `01_church/elev_a_fire.jpg` — Side elevation panel 1/2: the west door and holy-water stoup, the nave with wall benches and frescoed walls — **ok**
+- [x] `01_church/elev_b_calm.jpg` — Side elevation panel 2/2: the Lenten veil, the sanctuary with the altar and aumbry, the sacristy door and the bell-tower stair; the crypt shown in section below — **ok**
+- [x] `01_church/elev_b_fire.jpg` — Side elevation panel 2/2: the Lenten veil, the sanctuary with the altar and aumbry, the sacristy door and the bell-tower stair; the crypt shown in section below — **generated**
+- [x] `01_church/aerial_calm.jpg` — Aerial 3/4 view of the whole of Santa Maria Assunta: church, sanctuary, crypt (1295) — **generated**
+- [x] `01_church/aerial_fire.jpg` — Aerial 3/4 view of the whole of Santa Maria Assunta: church, sanctuary, crypt (1295) — **generated**
+- [x] `01_church/int_nave_calm.jpg` — Interior: nave. The nave seen side-on: timber truss roof, lime-washed walls with faded fresco bands, wall benches, the west door with the stoup, candle prickets — **generated**
 - [ ] `01_church/int_nave_fire.jpg` — Interior: nave. The nave seen side-on: timber truss roof, lime-washed walls with faded fresco bands, wall benches, the west door with the stoup, candle prickets — **planned**
 - [ ] `01_church/int_sanctuary_calm.jpg` — Interior: sanctuary. The sanctuary: the violet Lenten veil drawn back, stone altar on a step with three white linen cloths and violet frontal, small altar cross — **planned**
 - [ ] `01_church/int_sanctuary_fire.jpg` — Interior: sanctuary. The sanctuary: the violet Lenten veil drawn back, stone altar on a step with three white linen cloths and violet frontal, small altar cross — **planned**

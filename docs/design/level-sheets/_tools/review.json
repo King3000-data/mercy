@@ -1,0 +1,47 @@
+{
+ "00_town_1295/map_calm": {
+  "status": "ok",
+  "note": "",
+  "src": "C:\\Users\\Jared King/.codex/generated_images\\01a2684c-c4a8-73f1-99c9-81e1a619f09e\\exec-61af02a5-f260-43c6-bb84-d03ce1be2ce1.png"
+ },
+ "00_town_1295/map_fire": {
+  "status": "ok",
+  "note": "",
+  "src": "C:\\Users\\Jared King/.codex/generated_images\\01a26851-f1a4-7242-b5c9-02579d1065d4\\exec-6e89acfc-d19d-4434-a1c2-67d329d06b07.png"
+ },
+ "00_town_1295/aerial_calm": {
+  "status": "ok",
+  "note": "",
+  "src": "C:\\Users\\Jared King/.codex/generated_images\\01a26854-c5e6-7dd2-a276-cebdf3ad4f3f\\exec-7fb83129-eb45-46e5-b7e6-a25823d151a9.png"
+ },
+ "00_town_1295/aerial_fire": {
+  "status": "ok",
+  "note": "",
+  "src": "C:\\Users\\Jared King/.codex/generated_images\\01a26856-5d16-7ff0-beb8-61bd4d316313\\exec-a7c2d699-d457-4457-8843-9b667a7fdc67.png"
+ },
+ "01_church/map_calm": {
+  "status": "ok",
+  "note": "",
+  "src": "C:\\Users\\Jared King/.codex/generated_images\\01a26858-d686-7202-985e-fc32686b9e07\\exec-7dd40d9c-2b9b-4a77-a50a-40787f96b1f0.png"
+ },
+ "01_church/map_fire": {
+  "status": "ok",
+  "note": "",
+  "src": "C:\\Users\\Jared King/.codex/generated_images\\01a2685b-9cd6-7220-a5ed-86fd52360a1d\\exec-98e59030-e4e8-4e03-b48a-3f8de0147521.png"
+ },
+ "01_church/elev_a_calm": {
+  "status": "ok",
+  "note": "",
+  "src": "C:\\Users\\Jared King/.codex/generated_images\\01a2685e-5373-7630-9627-aa7951a6f0ce\\exec-1dcf4dbe-6f8a-4c05-b21b-0bab82c39c63.png"
+ },
+ "01_church/elev_a_fire": {
+  "status": "ok",
+  "note": "",
+  "src": "C:\\Users\\Jared King/.codex/generated_images\\01a2685f-8bcd-7331-8e97-857b50f010af\\exec-48414bf4-1d6f-4547-9b69-1f2ab18aa27d.png"
+ },
+ "01_church/elev_b_calm": {
+  "status": "ok",
+  "note": "",
+  "src": "C:\\Users\\Jared King/.codex/generated_images\\01a26860-d731-7711-a5e1-43f586cf69b8\\exec-e97d3863-15ec-4807-8e36-b25657b053d8.png"
+ }
+}

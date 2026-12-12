@@ -101,7 +101,12 @@ func _rig_rope() -> void:
 func _rig_door() -> void:
 	var d: Node3D = L.env.get_node_or_null("WestDoor")
 	if d == null:
-		return
+		# never let a set change null the P6 door beat (it crashed and hung the prologue once)
+		push_warning("ChurchDrama: no WestDoor in the set; using an empty pivot at DOOR_U")
+		d = Node3D.new()
+		d.name = "WestDoor"
+		d.position = Vector3(L.DOOR_U - 0.2, 0, -3.93)
+		L.env.add_child(d)
 	door_leaf = Node3D.new()
 	door_leaf.name = "Leaf"
 	d.add_child(door_leaf)

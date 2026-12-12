@@ -30,6 +30,9 @@ Probe: `godot/scenes/env_test/fire_level_probe.tscn -- level=slice|church us=...
 ## Item 5 — church set
 - Dossal: replaced the generated Trecento-style `assets/environment/church/dossal.png` (gothic pinnacles, too late for 1295) with an authentic **13th-c. Sienese** dossal: Vigoroso da Siena, *Dossale di Santa Giuliana*, 1291 (Perugia, GNU; photo Sailko, CC BY 3.0). It is cut from the photo (`envassets/dossal_cut.py`, silhouette overlay `caps/dossal_cut_dbg.png`) and built as a real extruded 4.5 cm poplar panel with its five-gable silhouette and a red base moulding: `scripts/world/dossal.gd` (`Dossal.make(parent, pos, yaw, width=1.8)`). Texture: `godot/assets/env/church/dossal_vigoroso_1291.jpg`. Needs a capture.
 - Meshy batch submitted (see top). Process with `bash process_props.sh <names>` once downloaded.
+- 21:44 Processed + imported (Blender -> fix_glb_images -> Godot, RC=0): church_portal 2.62 x 3.80 x 0.58 m (round arch, carved tympanum, iron-strapped plank doors), church_aumbry 0.69 x 1.25 x 0.18 (wall-set; mount with back flush to wall), church_votive_stand 1.10 x 1.10 (iron rack, 6 candles, tripod scroll feet), church_candlestick 0.30 x 0.62 (gilt altar pair). Also town_well 1.63 x 1.52 x 2.6, town_cart 1.98 x 1.24 x 1.3, town_crates 0.75 x 0.6 x 1.1, town_barrel 0.76 x 0.9. All textured; all stand on y=0. Capture: `caps/props3_churchset_sheet.png`.
+- Dossal captured on the altar (`caps/props3_core_sheet.png`): 1.84 x 1.17 m panel, five gables, front face correct, standing on the mensa.
+- Meshy run3: church_pricket (iron pricket, twisted shaft, 3 scrolled feet, 1 beeswax candle) + town_stall = 60 credits. **Pass total 180 credits; balance 2523.** Processing queued.
 
 ## Log
 - Recovered state: 6 church props in `godot/assets/env/church/`; altar + Madonna import with extracted albedo JPGs, the 4 1k props have none extracted. All six GLBs have identical material/texture/image JSON (embedded JPEG, baseColorTexture index 0).

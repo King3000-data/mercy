@@ -1,6 +1,8 @@
 # Env assets — integration note (env-assets helper, 11 Dec 2026)
 
-**QA HOLD on prop installation:** initial review rendered the 1k props white while the 2k altar/statue were textured. Source GLBs contain valid colored textures; import/material diagnosis is in progress. Do NOT call dress_church yet. Ground and shared fire are implemented, but the last changes still need a clean gameplay capture and performance gate. This is partial work, not a finished environment.
+**Props: QA hold LIFTED (11 Dec, 21:45).** The white 1k props were a broken JPEG import, not a material bug. The GLBs are re-encoded and all props render textured (`caps/props3_core_sheet.png`). `EnvProps.dress_church(root)` is safe to call.
+**Fire, church: VERIFIED** in the real church level from the gameplay camera, 60–62 fps on Iris Xe (§1).
+**Fire, town: still on HOLD for perf.** Fires are attached to the roofs and the smoke is grey, but the raid-night town runs 52–55 fps on Iris Xe. A baseline without fires is pending to split fire cost from level cost (`docs/ENV-V06-STATUS.md` item 3).
 
 For the **town helper** (slice_level.gd) and **church helper** (church_level.gd). I did not edit
 either level file. Everything below is a drop-in; already-live changes are marked **LIVE**.
@@ -59,6 +61,22 @@ One call at the end of `_dress_church()`: `EnvProps.dress_church(root)`. It plac
 * Mensa top = 0.18 + 1.12 = **1.30 m** (your box mensa was ~1.27). Move the candle and cross y by +0.03.
 * Your benches and stoup are unnamed `_box`/`_cyl` children of `root`. Either name them (`WallBench`, `Stoup`), or simply don't build them when `EnvProps` returns nodes.
 * For the cesendelli, `EnvProps.spawn("church_lamp", root, at)`, then `FireFX.make("lamp")` at the wick (+0.12 m).
+
+## 4b. Church set, round 2 — for the church helper (church_level.gd)
+These are all `EnvProps.spawn(name, root, pos, yaw_deg)`, GLBs in `assets/env/church/`. Each is at real size, with the origin at the base centre and the front at +Z when yaw is 0. All are captured beside the 1.76 m figure in `caps/props3_churchset_sheet.png`.
+
+| prop | size w×h×d m | where |
+|---|---|---|
+| `church_portal` | 2.62 × 3.80 × 0.58 | **The west front.** Round-arched Romanesque portal: carved tympanum, iron-strapped plank double doors, colonnettes. Place it in the west wall at `DOOR_U` with its front facing **outward (west/street)**, centred on the wall thickness. It replaces the `_west_door` box door. This answers Jared's "where is the front of the church": the portal is the front (west); the apse and altar are the back (east). Put its twin (or a plain door) only on the street side. The interior side of the GLB is **not yet captured**. If the camera sees the doors from inside the nave, check them first, and if they're bare, back them with the existing plank door. |
+| `church_aumbry` | 0.69 × 1.25 × 0.18 | Wall-set sacrament cupboard. Back flush to the north sanctuary wall at `AUMBRY_U`, with the base at about 0.55 m above the floor (`pos.y = floor + 0.55`). It must not stand on the floor. |
+| `church_votive_stand` | 1.10 × 1.10 × 0.49 | Iron votive rack, 6 candles, scrolled tripod feet. Place it before the Madonna, about 1 m in front of her. Add `FireFX.make("candle")` on each candle top, which sits at y ≈ 1.06 m. Use 2 or 3 lit candles, not 6, to keep the light count down. |
+| `church_candlestick` | 0.30 × 0.62 × 0.31 | Gilt altar candlestick (pair). Put them on the mensa at y = 1.30, ±0.65 m from centre. Flame at the candle top. |
+| `church_pricket` | processing — see the status doc | Floor iron pricket (twisted shaft, three scrolled tripod feet, one beeswax candle on a spike), about 1.35 m. Place a pair flanking the altar step at `STEP_U`. This replaces the box prickets at church_level 739–746. |
+
+**Sienese dossal (replaces the generated `dossal.png` painting):** `Dossal.make(root, Vector3(ALTAR_U, 1.30, back_edge_z), yaw_deg, 1.8)` (`scripts/world/dossal.gd`). This is the authentic *Dossale di Santa Giuliana* by Vigoroso da Siena, 1291: a 1.84 × 1.17 m poplar panel with five gables, extruded 4.5 cm, on a red base moulding. The origin is at the bottom centre of the **front** face and the panel extends towards local −Z. Stand it on the mensa's back edge with the front facing the nave. Use the altar's yaw so it stays parallel to the mensa. Then delete the `_painting(... dossal ...)` call at church_level 707–710. Credit is already in `godot/CREDITS.md`.
+
+## 4c. Town props, round 1 — for the town helper (slice_level.gd)
+These are in `assets/env/town/`, via the same `EnvProps.spawn`: `town_well` 1.63 × 1.52 × 2.6 m (stone well with windlass, piazza centre), `town_cart` 1.98 × 1.24 × 1.3, `town_crates` 0.75 × 0.6 × 1.1, `town_barrel` 0.76 × 0.9. `town_stall` is in processing. Scatter barrels and crates with `EnvProps.dress_town(root, pts)`. Snap y to the ground with a raycast, because on slopes they would float.
 
 ## 5. Review captures
 `mercy-workfiles/envassets/caps/`: `fire_main.png` (gameplay + zooms: candle/lamp, torch, brazier, smoulder, burning roof), `fire_seq.png` (8-frame torch and roof-smoke sequences at zoom), `props.png` (each prop beside a 1.76 m capsule), `tiles.png` (2×2 tiling check).

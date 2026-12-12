@@ -23,6 +23,13 @@ Cue timeline: title (1.25) → load gap with no music, 3.6–11.3 s → church (
 
 **Next step once the church stall is fixed:** run `-- autotest` (no skipintro) under HEAVY.lock, then run `awk -f peaks.awk` on the log (the per-cue music vs amb table, in `music_v06/`). Check that every P6–P13 cue appears and that its `below_amb` count is 0.
 
+## Test runner (`res://tests/runner.tscn`, 21:39, `music_v06/runner.log`)
+`RESULT 106 tests, 2 failed, 2281 asserts, 816.4 s`. Neither failure involves music:
+- `test_foot_contact::test_feet_never_sink_or_float`: the known pre-existing demon slope failure.
+- `test_run_symmetry::test_run_speed_and_anim_identical_left_and_right`: **new**. At u=30, rightward running is 2.99 m/s vs leftward 6.21 m/s. This is movement or slice code (`slice_level.gd` has about 100 uncommitted lines from the town helper), and it goes to the town helper.
+
+Note: the suite takes about 800 s, so run it with a timeout of 1500 s or more. A 600 s timeout looks like a hang.
+
 ## Church hang points (for the church helper; music did not cause these)
 - **Full run without skipintro, 21:16 (`prologue_full.log`): CURRENT STALL, further on.** The run passes P2, P3 and P4 (`pro.tomas_knock` returns, then `pro.anselm_leaves` and `pro.pray`), then **stalls in P5**. Last beats: `p5_rope`, `p5_bell`, `DRAMA said pro.bell`, then `CHURCHTEST STALL t=378.1 last_beats=["p4_stones","p5_rope","p5_bell"] level.stage=explore drama.stage=doors waiting= busy=true u=29.03`, with `done=[mira,sparrow,ave,knock,tomas,anselm_left] player.state=cutscene cutscene=<null>`. The drama never reaches P6 (`p6_shouts`). Note that P5 is *meant* to be musically silent (`p5_rope`/`p5_bell` = SILENT, the ringerless bell), so this stall leaves the game in deliberate silence with ambience only (about -21 dB). The stall is not a music bug. `elias_walk timed out at u=25.79 (to 26.70)` occurs again in P4.
 - skipintro run at 20:59 (`prologue2.log`): the same build area stalled in P4 instead: The run now passes p3_ave, p3_knock, p3_song and p3_tomas_back, and stalls in **P4 `p4_stones`**. `DRAMA say pro.tomas_knock` is logged and `said` never comes. Just before that, `WARNING: elias_walk timed out at u=25.77 (to 26.70)` at `church_drama.gd:205`. The autotest then reports `CHURCHTEST STALL t=294.4 last_beats=["p3_song","p3_tomas_back","p4_stones"] level.stage=explore drama.stage=vigil waiting= busy=false u=26.70`, and `done=[mira,sparrow,ave,knock,song,tomas] player.state=cutscene cutscene=<null>`. In short, the player is stuck in the `cutscene` state with no cutscene, during or after the `pro.tomas_knock` line, so the church drama never moves to confess/leave_anselm/pray. Music kept playing (`church`, -11 dB over amb -31 dB) throughout.

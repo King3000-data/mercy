@@ -195,7 +195,10 @@ func _build_church() -> void:
 		_box(root, Vector3(0.2, 1.8, 0.24), Vector3(x, 9.9, -0.3), wood)
 	_box(root, Vector3(LEN + 2.0, 0.3, 0.3), Vector3(LEN * 0.5, 10.7, -0.3), wood)
 	# west door (open, daylight beyond) and holy-water stoup
-	# West portal is built on the actual west end by ChurchShell.
+	# West portal: the drama's WestDoor/Leaf contract (P6 battering, riders, Mira taken) lives on the
+	# north wall at DOOR_U. The ChurchShell end-portal was never wired, and removing this call left
+	# `outside_glow`/`door_leaf` null, which crashed P6 and hung the unattended prologue.
+	_west_door(root, wood, iron)
 	# holy-water stoup: red Verona marble basin on a carved white column, gilt ring
 	var rosso := _m(Color(0.62, 0.24, 0.18), 0.5)
 	var marble := _m(Color(0.88, 0.82, 0.72), 0.5)
