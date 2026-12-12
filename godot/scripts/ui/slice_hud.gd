@@ -90,8 +90,10 @@ func _ready() -> void:
 	soul_row.add_child(soul_bar)
 	# boss bar
 	boss_root = VBoxContainer.new()
-	boss_root.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	boss_root.position = Vector2(-420, -110)
+	# TOWN-V06 (Jared: "prompt/caption/boss bar overlapping the action"): fighters live in the lower half
+	# of the side-on frame; the boss bar sits in the top band right of the vitals panel
+	boss_root.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	boss_root.position = Vector2(-300, 30)
 	boss_root.custom_minimum_size = Vector2(840, 60)
 	boss_root.visible = false
 	root.add_child(boss_root)
@@ -110,14 +112,14 @@ func _ready() -> void:
 	toast_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	root.add_child(toast_lbl)
 	prompt_lbl = _label("", 24, GOLD)
-	prompt_lbl.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	prompt_lbl.position = Vector2(-500, -190)
+	prompt_lbl.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	prompt_lbl.position = Vector2(-500, 196)   # TOWN-V06: sky band, under the toast, never over Elias
 	prompt_lbl.size = Vector2(1000, 40)
 	prompt_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	root.add_child(prompt_lbl)
 	hint_lbl = _label("", 22, Color(0.9, 0.86, 0.78, 0.9))
-	hint_lbl.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	hint_lbl.position = Vector2(-600, -150)
+	hint_lbl.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	hint_lbl.position = Vector2(-600, 236)
 	hint_lbl.size = Vector2(1200, 40)
 	hint_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	root.add_child(hint_lbl)

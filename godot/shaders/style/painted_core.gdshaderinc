@@ -344,6 +344,21 @@ vec3 drawn_world_albedo(float cam_dist){
  // flat mean colour with distance, so far facades read as cel shapes, not busy stone noise.
  float cd=cam_dist;
  col=mix(col,textureLod(drawn_paint,uv,7.0).rgb,smoothstep(14.0,48.0,cd)*0.75);
+ // TOWN-V06 (Jared: "ground reads as wood planks"): at the side-on camera's grazing angle the
+ // 2.4 m cobble rows foreshorten into long horizontal strokes. On flat street ground, calm the fine
+ // marks toward the texture mean, then break it with large world-space patches: grey ash drifts,
+ // darker packed earth and soot, so the lane reads as worn cobbles/earth after a raid, never a tile.
+ if(flat_&&(family==7||family==8)){
+  vec3 mean=textureLod(drawn_paint,uv,9.0).rgb;
+  col=mix(col,mean,0.42);
+  float big=noise(world.xz*0.21+off)*0.65+noise(world.xz*0.67+off*1.7)*0.35;
+  float ash=smoothstep(0.56,0.82,big);
+  float earth=1.0-smoothstep(0.18,0.44,big);
+  float ml=dot(mean,vec3(0.3,0.59,0.11));
+  col=mix(col,vec3(ml*1.05,ml*1.02,ml*1.0),ash*0.55);
+  col=mix(col,col*vec3(0.78,0.72,0.66),earth*0.6);
+  col=mix(col,vec3(dot(col,vec3(0.3,0.59,0.11))),0.18);
+ }
  // r2: keep the material's own pigment (colour variety between houses, darker street earth):
  // tint the painted texture toward pigment/texture-mean, and ground sits a value step below walls.
  vec3 pg=pigment.rgb;

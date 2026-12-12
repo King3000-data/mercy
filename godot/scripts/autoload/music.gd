@@ -302,6 +302,12 @@ func cue(name, layer := "direct") -> void:
 		hold("zone", n)
 	if n == target:
 		return
+	# A one-shot (the Ave) is never cut off by a request for its own `then` cue: it finishes its text and
+	# hands over itself (_on_finished). Anything else (a fight, a story cue) may still interrupt it.
+	var cur: Dictionary = CUES.get(target, {})
+	if target != "" and not bool(cur.get("loop", true)) and n == str(cur.get("then", "")) \
+			and _players.has(target) and _players[target].p and _players[target].p.playing:
+		return
 	var was := target
 	var spec: Dictionary = CUES.get(n, {})
 	if n != "" and is_fight(n) and was != "" and not is_fight(was):

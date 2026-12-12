@@ -18,7 +18,9 @@ This commit is a **save point**, not the finished demo. If Claude usage ran out,
 2. Town: blocky lighting, clouds, fire/smoke integration, night grading, ground, trees through houses, actor overlap, UI placement; then the gate-captain fight; then enemy density/variety.
 3. Environment: white-textured props bug; fire/smoke verified in real levels at 60 fps; church west portal; town kit.
 4. Music: re-verify last edits; full prologue cue timeline; route-specific chase cues.
-5. Later (Jared): detailed reference drawings of every building, object and plant for Meshy generation.
+5. Full level design sheets (in progress): `docs/design/level-sheets/` — whole areas (masterplan, full side elevation, aerial, interiors) in calm and fire versions, no people/creatures, plus Meshy-ready object sheets for every building, prop and plant. Resume from `level-sheets/MANIFEST.md`. Meshy test runs need Jared's OK on credits.
+6. Art backup: `mercy-workfiles` split into private GitHub repos; map in `docs/ART-BACKUP.md`.
+Desktop folder `MERCY` (OneDrive Desktop) has shortcuts to everything.
 
 ## Rules
 Godot/Blender runs use the `mercy-workfiles/HEAVY.lock` protocol. No purchases; Meshy balance stays ≥ 400 (2,703 at this save). Art working files live outside the repo in `C:\Projects\Personal\Games\mercy-workfiles`.

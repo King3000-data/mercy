@@ -43,6 +43,7 @@ var bob := 0.0
 var aim_line: MeshInstance3D
 var smoke: CPUParticles3D
 var eye_light: OmniLight3D
+var beast_mat: ShaderMaterial   # TOWN-V06: hound smoke-beast body (shaded, rim-lit, dissolves)
 var cooldown := 0.0
 var poise_t := 0.0  # v0.5 anti-jitter: light hits flash but do not re-flinch while > 0
 var passive := false ## dark-path hook: demons do not attack their own instruments (06 §4b)
@@ -237,9 +238,15 @@ func _make_demon_look(humanoid := true) -> void:
 	m.emission_enabled = true
 	m.emission = Color(0.07, 0.012, 0.012)
 	m.cull_mode = BaseMaterial3D.CULL_DISABLED
-	visual.set_override(m)
 	if humanoid:
+		visual.set_override(m)
 		preload("res://scripts/actors/style_figure.gd").demon(visual, m)
+	else:
+		# TOWN-V06 (Jared: "the hound is a solid black unlit blob"): shaded smoke body with moon and
+		# ember rims, ember veins, and a burn-away dissolve when banished
+		beast_mat = ShaderMaterial.new()
+		beast_mat.shader = preload("res://shaders/actors/smoke_beast.gdshader")
+		visual.set_override(beast_mat)
 	smoke = CPUParticles3D.new()
 	smoke.amount = 28
 	smoke.lifetime = 1.4
@@ -853,9 +860,19 @@ func banish() -> void:
 	level.on_demon_banished(self)
 	var tw := create_tween()
 	tw.set_parallel(true)
-	tw.tween_property(visual, "scale", Vector3(0.6, 1.6, 0.6), 0.5)
 	if eye_light:
 		tw.tween_property(eye_light, "light_energy", 0.0, 0.3)
+	if beast_mat:
+		# TOWN-V06: the smoke body burns away into ash from glowing edges instead of popping out
+		Fx.burst(level, c, Color(0.35, 0.3, 0.32), 40, 1.6, 1.4, 0.1, 0.9, false) # grey ash drifting up
+		tw.tween_method(func(v: float): beast_mat.set_shader_parameter("dissolve", v), 0.0, 1.0, 0.9)
+		if smoke:
+			smoke.amount = 40
+			tw.tween_property(smoke, "emitting", false, 0.0).set_delay(0.6)
+		tw.chain().tween_interval(0.6)
+		tw.chain().tween_callback(queue_free)
+		return
+	tw.tween_property(visual, "scale", Vector3(0.6, 1.6, 0.6), 0.5)
 	if smoke:
 		smoke.emitting = false
 	tw.chain().tween_callback(queue_free)

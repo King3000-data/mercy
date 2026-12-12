@@ -1,17 +1,17 @@
 # Town v0.6 quality pass — status (town helper #2, 11 Dec 2026)
 
-Brief: docs/agent-briefs/demo-gaps-2026-12-11.md, docs/design/demo-progression.md. Previous helper's log: docs/../godot/docs/TOWN-CHASE-STATUS.md (died on a rate limit mid lighting diagnosis).
+Brief: docs/agent-briefs/demo-gaps-2026-12-11.md, docs/design/demo-progression.md. Previous helper's log: godot/docs/TOWN-CHASE-STATUS.md (died on a rate limit mid lighting diagnosis).
 Captures: `C:/Projects/Personal/Games/mercy-workfiles/caps/town_v06/` (older diagnosis: `caps/town/diag1/<toggle>/`).
-Capture tool: `scratch/town/v06.sh <outdir> <stations> [toggle] [seq]` (HEAVY.lock, --fullscreen, station_shots).
+Capture tool: `scratch/town/v06.sh <outdir> <stations> [toggle] [seq]` (HEAVY.lock, --fullscreen, station_shots; env EXTRA="hide=Pattern*" hides nodes).
 
 | # | Item | State | Evidence |
 |---|------|-------|----------|
-| 1 | Blocky / stair-stepped light | IN PROGRESS | Diagnosis (caps/town/diag1, station 141 foreground strip): squares vanish with `noomni` only; `noshadow`, `nofx`, `scale1` keep them. Root cause: shader light() terms not scaled by omni falloff run in every Forward+ cluster tile the omni touches -> flat square tiles. Fixed in painted_core (foreground lip/opening floor, family 13), foliage_card, silhouette_mass, buckler_cel, drawn_cel(+2s). Debug `smooth_light_probe` removed. After capture pending. |
-| 2 | Clouds: soft masses, 2-3 parallax layers, wind | NOT STARTED (prev helper edited drift_clouds / painted_backdrop, unverified) | |
-| 3 | Fire: windows/roof holes, glow, embers, smoke | NOT STARTED (prev helper rewrote _raid_fires, unverified) | |
-| 4 | Night grading | NOT STARTED | |
-| 5 | Ground / grass / brick repetition | NOT STARTED | |
-| 6 | Set dressing (trees vs houses + test, HUD canopy, pole, windows, foreground) | NOT STARTED | |
-| 7 | Actor separation, hound shading/dissolve, UI safe areas | NOT STARTED | |
+| 1 | Blocky / stair-stepped light | DONE (default preset) / PARTIAL (other presets + fps unmeasured) | Diagnosis caps/town/diag1 st141: squares vanish only with `noomni` (`noshadow`/`nofx`/`scale1` keep them). Root cause: light() terms not scaled by omni ATTENUATION run in every Forward+ cluster tile -> flat squares. Fixed in painted_core (lip/opening floor, family 13), foliage_card, silhouette_mass, buckler_cel, drawn_cel(+2s); probe removed. Before `caps/town/diag1/none/slice_st_141.png` -> after `town_v06/a1/slice_st_141.png` (crop compare scratch/town/c141.png). |
+| 2 | Clouds | DONE pending Jared | Isolation: `hide=SkyRibbons*` (town_v06/hr) keeps the streaks; `hide=DriftClouds*` (town_v06/hd) removes them -> the procedural DriftClouds overlay was the ribbons/panels. Off (`painted_backdrop.DRIFT_CLOUDS=false`, code kept); the painted sky's own masses drift in 3 parallax bands (layer_speed 0.45/1/2.2, one wind). Before `town_v06/a1/slice_st_205.png` -> after `town_v06/c1/slice_st_205.png`; 8 frames 1 s `town_v06/c1/slice_st_{141,160,205}_t01..t08.png`. First drift too slow (barely visible over 8 s) -> scroll 150->300, re-verify. |
+| 3 | Fire | IN PROGRESS | `_raid_fires`: env-kit `house` fires ridge-aligned in the roof (clumps, glow bed, embers, curling lit smoke on mercy_wind), smoulder variant every 3rd; facade flame cards removed -> ember bed at threshold + shadowless orange wall wash; one light per fire; looser rays. Capture d1 pending. |
+| 4 | Night grading | IN PROGRESS | New mood `town_night` (moods.json: moon key 9fb0ff, violet fill/ambient, warm highlight tint, no crush: contrast 1.0); slice loads it as base; clock fixed at 21:00 (`TOWN_HOUR`). First pass c1 (vs a1) still too bright -> darkened; d1 pending. Distant bd_far sunset painting not yet re-graded. |
+| 5 | Ground / grass / brick repetition | IN PROGRESS | Cause: 2.4 m cobble rows foreshortened at grazing camera angle = plank strokes. painted_core flat family 7/8: detail calmed toward mean + large world-space ash/packed-earth/soot patches. Brick tower / wall repetition NOT STARTED. |
+| 6 | Set dressing | PARTIAL | Trees vs buildings: `style_dressing._collect_building_boxes` + `tree_hits_building()` (canopy radius vs building AABBs; hero trees stepped along the rail); log `TREE_BOUNDS buildings=79 rejected=2`; test `tests/test_tree_bounds.gd`. HUD canopy, floating pole, window depth, foreground layer NOT STARTED. |
+| 7 | Actors / hound / UI | PARTIAL | Separation: `slice_level.clamp_bodies` now includes demons and enemy-vs-enemy spacing (0.7 m). Hound: new `shaders/actors/smoke_beast.gdshader` (shaded two-band body, moon + ember rim, ember veins, burn-away dissolve); `enemy.banish()` animates dissolve + grey ash. Not yet captured. UI safe areas NOT STARTED. |
 | 8 | Gate-captain staging | NOT STARTED | |
 | 9 | Enemy density/variety | NOT STARTED (only after 1-8) | |

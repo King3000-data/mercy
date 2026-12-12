@@ -234,7 +234,10 @@ func _build_world() -> void:
 	clock = GameClock.new()
 	clock.name = "GameClock"
 	add_child(clock)
-	clock.hour = float(SaveSystem.state.get("clock", {}).get("hour", 16.5))
+	# TOWN-V06 (Jared: "houses lit like daylight"): the 1295 raid and chase happen on one night
+	# (10 March 1295, after Compline), so the town always loads at night: moon key + fire light.
+	clock.hour = TOWN_HOUR
+	clock.game_hours_per_real_second = 0.0
 	clock.bind(sun, e, psm)
 	var painted_sky := ShaderMaterial.new()
 	painted_sky.shader = preload("res://shaders/lookdev/lookdev_sky.gdshader")
@@ -279,7 +282,7 @@ func _build_world() -> void:
 	mood.bind(e, key_light, fill, painted_sky, sun)
 	mood.contrast_damp = 0.45   # demo-gaps: softer value range in the town
 	_raid_fires()
-	mood.set_layer("base", "town_peace", 0.01)
+	mood.set_layer("base", "town_night", 0.01)
 
 
 # ---------------------------------------------------------------- the raid burns the town (15 v0.5, 18)
@@ -288,6 +291,7 @@ func _build_world() -> void:
 ## fading grey-blue, flickering light). Placed by ray on real roofs after physics is up; one light per
 ## two fires keeps the clustered light count low on the Iris Xe.
 const RAID_FIRE_U := [12.0, 33.0, 50.0, 62.0, 84.0, 101.0, 113.0, 125.0, 141.0, 158.0, 172.0, 186.0, 198.0, 210.0]
+const TOWN_HOUR := 21.0
 
 func _raid_fires() -> void:
 	await get_tree().physics_frame
@@ -301,7 +305,7 @@ func _raid_fires() -> void:
 		# 1. find the far-side facade at window height (Jared: no flames floating in the sky,
 		#    no flat flames stuck on walls: every fire belongs to a building we can see)
 		var a := g + Vector3.UP * 2.4
-		var q := PhysicsRayQueryParameters3D.create(a, a + far * 16.0)
+		var q := PhysicsRayQueryParameters3D.create(a, a + far * 24.0)
 		q.collision_mask = 1
 		var hf := space.intersect_ray(q)
 		if hf.is_empty():
@@ -313,23 +317,34 @@ func _raid_fires() -> void:
 		var qr := PhysicsRayQueryParameters3D.create(r0, r0 + Vector3.DOWN * 30.0)
 		qr.collision_mask = 1
 		var hr := space.intersect_ray(qr)
-		if hr.is_empty() or (hr.position as Vector3).y < g.y + 3.0 or (hr.position as Vector3).y > g.y + 16.0:
+		if hr.is_empty() or (hr.position as Vector3).y < g.y + 3.0 or (hr.position as Vector3).y > g.y + 20.0:
 			continue
 		var holder := Node3D.new()
 		holder.name = "RaidFire%d" % i
 		add_child(holder)
-		# roof burning through: the big layered house fire + smoke column, sat INTO the roof
-		var roof := FireFX.make("house" if i % 3 != 2 else "brazier", false, false)
-		_strip_shimmer(roof)
+		# roof burning through: the env-kit house fire (clump field along the ridge, glow bed of burning
+		# rafters, embers, curling lit smoke column on the shared wind), sat INTO the roof, local +X
+		# along the ridge (env-assets-integration §1). Every other house fire carries the light.
+		var roof := FireFX.make("house" if i % 3 != 2 else "smoulder", i % 2 == 0, false)
 		holder.add_child(roof)
 		roof.global_position = (hr.position as Vector3) - Vector3.UP * 0.35
-		if i % 3 == 2:
-			roof.scale = Vector3.ONE * 2.2
-		# fire licking out of a window / doorway below it, and its light on the walls and street
-		var win := FireFX.make("brazier", true, false)
-		_strip_shimmer(win)
-		holder.add_child(win)
-		win.global_position = fpos + fn * 0.12 - Vector3.UP * 0.4
+		var sd := rail.side(u)
+		roof.rotation.y = atan2(-sd.z, sd.x) + PI * 0.5
+		# TOWN-V06 (Jared: "flat flame sprites stuck on wall faces"): no flame card on the facade;
+		# the fire inside shows as a hot ember bed at the threshold and orange light washing the
+		# wall and street (shadowless: the shadow atlas stays for the moon)
+		var bed := FireFX.make("smoulder", false, false)
+		holder.add_child(bed)
+		bed.global_position = fpos + fn * 0.5 - Vector3.UP * 2.3
+		var wl := OmniLight3D.new()
+		wl.visible = i % 2 == 1   # one light per fire: roof light on even, wall wash on odd
+		wl.light_color = Color(1.0, 0.5, 0.22)
+		wl.light_energy = 1.4
+		wl.omni_range = 7.0
+		wl.omni_attenuation = 1.6
+		wl.shadow_enabled = false
+		holder.add_child(wl)
+		wl.global_position = fpos + fn * 1.6 - Vector3.UP * 0.6
 		n += 1
 	print("RAID fires placed=", n, " of ", RAID_FIRE_U.size())
 
@@ -473,6 +488,7 @@ func clamp_blockers(_old_u: float, new_u: float, _lat: float) -> float:
 ## against the arena edge. Rolls pass through (that is what the roll is for); kneeling, broken
 ## and departed enemies are not solid.
 const BODY_SEP := 0.85
+const BODY_SEP_ENEMIES := 0.7   # TOWN-V06: enemies keep their own spacing too (no stacked bodies)
 
 
 func _solid(a: Node) -> bool:
@@ -480,7 +496,9 @@ func _solid(a: Node) -> bool:
 		return false
 	if a is Player:
 		return a.state not in ["roll", "cutscene", "dead"]
-	return a.state not in ["gone", "yield", "broken"] and not a.is_demon()
+	# TOWN-V06 (Jared: "actors overlap/clip into Elias"): manifest demons are solid as well; once
+	# broken they scatter (not solid) so Elias can step in to banish them
+	return a.state not in ["gone", "yield", "broken"]
 
 
 func clamp_bodies(a: Node, old_u: float, new_u: float) -> float:
@@ -490,12 +508,13 @@ func clamp_bodies(a: Node, old_u: float, new_u: float) -> float:
 	if a is Player:
 		others = enemies
 	else:
-		others = [player]
+		others = [player] + enemies
 	var lo := lock.x if lock.x >= 0.0 else u_min
 	var hi := lock.y if lock.x >= 0.0 else u_max
 	for b in others:
 		if b == a or not _solid(b):
 			continue
+		var sep := BODY_SEP if (a is Player or b is Player) else BODY_SEP_ENEMIES
 		# a real jump (> 0.9 m) clears a body; a knock-back hop does not
 		if absf(b.lat - a.lat) > 1.0 or absf(b.y - a.y) > 0.9:
 			continue
@@ -504,23 +523,23 @@ func clamp_bodies(a: Node, old_u: float, new_u: float) -> float:
 			side = -a.facing if a.facing != 0.0 else 1.0
 		var d_old: float = absf(old_u - b.u)
 		var d_new: float = absf(new_u - b.u)
-		if d_old >= BODY_SEP:
-			if d_new < BODY_SEP or signf(new_u - b.u) != side:
-				new_u = b.u + side * BODY_SEP
+		if d_old >= sep:
+			if d_new < sep or signf(new_u - b.u) != side:
+				new_u = b.u + side * sep
 		else:
 			# already overlapping: never move further in; enemies are eased out at 3 m/s
 			if d_new < d_old and signf(new_u - b.u) == side:
 				new_u = old_u
 			if not (a is Player):
-				var out: float = b.u + side * BODY_SEP
+				var out: float = b.u + side * sep
 				var pinned: bool = out < lo + 0.05 or out > hi - 0.05
 				if not pinned:
 					new_u = move_toward(new_u, out, 3.0 * get_physics_process_delta_time())
 			else:
 				# Elias is eased out only if the enemy cannot move (pinned at the arena edge)
-				var e_out: float = a.u + (-side) * BODY_SEP
+				var e_out: float = a.u + (-side) * sep
 				if e_out < lo + 0.05 or e_out > hi - 0.05:
-					new_u = move_toward(new_u, b.u + side * BODY_SEP, 3.0 * get_physics_process_delta_time())
+					new_u = move_toward(new_u, b.u + side * sep, 3.0 * get_physics_process_delta_time())
 	return new_u
 
 
@@ -1277,6 +1296,20 @@ func _start_turn() -> void:
 	if not skipped[0]:
 		dialogue.play_scene("act1.corrado_turn")
 	Fx.sfx("env.fire.crack", rail.pos(nuccio_u, 0.0) + Vector3.UP * 4.0)
+	# TOWN-V06 boss-staging lesson (Jared: "falling hazards visible overhead for seconds, no boxes
+	# appearing from nowhere"): the burning beam is already hanging from the eave above the boy,
+	# burning and swaying, ~2.5 s before it breaks loose.
+	var fall_u: float = nuccio_u - signf(nuccio_u - e.u) * 0.6
+	var beam := _make_beam()
+	var hang_at := rail.pos(fall_u, 0.0)
+	hang_at.y = ground_at(fall_u, 0, 0) + 4.2
+	beam.global_position = hang_at
+	beam.rotation = Vector3(0.0, rail_yaw(fall_u), 0.42)
+	var sway := create_tween().set_loops(4)
+	sway.tween_property(beam, "rotation:z", 0.52, 0.32).set_trans(Tween.TRANS_SINE)
+	sway.tween_property(beam, "rotation:z", 0.40, 0.32).set_trans(Tween.TRANS_SINE)
+	await waitf.call(1.0)
+	Fx.sfx("env.fire.crack", hang_at)
 	await waitf.call(1.2)
 	if dialogue.has_method("close"):
 		dialogue.close()
@@ -1287,14 +1320,12 @@ func _start_turn() -> void:
 	create_tween().tween_property(e, "global_position", Vector3(to.x, e.global_position.y, to.z), 0.45)
 	await waitf.call(0.5)
 	e.u = nuccio_u - signf(nuccio_u - e.u) * 0.6
-	var beam := _make_beam()
+	sway.kill()
 	var hit_at := e.center() + Vector3.UP * 0.4
-	beam.global_position = hit_at + Vector3.UP * 5.0
-	beam.rotation = Vector3(0.0, rail_yaw(e.u), 1.25)   # falls from steep to resting nearly flat
 	var tw := create_tween()
-	tw.tween_property(beam, "global_position", Vector3(hit_at.x, ground_at(e.u, 0, 0) + 0.24, hit_at.z), 0.35).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
-	tw.parallel().tween_property(beam, "rotation:z", 0.14, 0.35)
-	await waitf.call(0.36)
+	tw.tween_property(beam, "global_position", Vector3(hit_at.x, ground_at(e.u, 0, 0) + 0.24, hit_at.z), 0.42).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+	tw.parallel().tween_property(beam, "rotation:z", 0.14, 0.42)
+	await waitf.call(0.43)
 	Game.shake(0.8)
 	Game.hitstop(0.12)
 	Fx.sfx("env.beam.fall", hit_at)
@@ -1369,14 +1400,15 @@ func _make_beam() -> Node3D:
 	bm.size = Vector3(0.36, 0.34, 3.6)
 	mi.mesh = bm
 	mi.rotation.y = PI * 0.5
-	var m := StandardMaterial3D.new()
-	m.albedo_color = Color(0.09, 0.05, 0.035)   # charred timber; the glow is in the embers + light
-	m.emission_enabled = true
-	m.emission = Color(1.0, 0.36, 0.08)
-	m.emission_energy_multiplier = 0.55
-	m.roughness = 0.9
+	# TOWN-V06: painted oak timber (drawn wood texture), charred, not a flat untextured box
+	var m: ShaderMaterial = preload("res://scripts/world/style_world.gd").material("charred_oak_beam")
+	m.set_shader_parameter("pigment", Color(0.30, 0.20, 0.14))
 	mi.material_override = m
 	root.add_child(mi)
+	for fx_x in [-1.1, 0.0, 1.2]:
+		var fl := FireFX.make("torch", false, false)
+		fl.position = Vector3(fx_x, 0.16, 0.0)
+		root.add_child(fl)
 	var l := OmniLight3D.new()
 	l.light_color = Color(1.0, 0.5, 0.18)
 	# small, shadowed fire light: a wide unshadowed omni blew out the dithered foreground

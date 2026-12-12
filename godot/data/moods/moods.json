@@ -338,5 +338,31 @@
     "vignette_col": "180608",
     "particles": "embers",
     "particle_amount": 2.0
+  },
+  "town_night": {
+    "blend": 2.0,
+    "key": "9fb0ff",
+    "key_mul": 0.55,
+    "fill": "6a64c0",
+    "fill_mul": 1.1,
+    "ambient": "3a3c78",
+    "ambient_mul": 0.95,
+    "fog": "6a3a50",
+    "fog_mul": 1.2,
+    "rim": "ff9a5a",
+    "rim_energy": 0.55,
+    "shadow_tint": "262858",
+    "highlight_tint": "ffb878",
+    "tint_amount": 0.28,
+    "exposure": 0.98,
+    "contrast": 1.0,
+    "saturation": 1.05,
+    "brightness": 1.0,
+    "glow": 0.5,
+    "bloom": 0.1,
+    "vignette": 0.25,
+    "vignette_col": "140a20",
+    "particles": "ash",
+    "particle_amount": 0.6
   }
 }

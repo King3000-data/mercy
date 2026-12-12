@@ -39,6 +39,7 @@ func build(lvl: Node, layout: Dictionary) -> void:
 	_make_materials()
 	_make_meshes()
 	_cut_corridor()
+	_collect_building_boxes()
 	_trees(layout)
 	_hero_trees()
 	r3 = preload("res://scripts/world/style_r3.gd").new(self)
@@ -53,6 +54,7 @@ func build(lvl: Node, layout: Dictionary) -> void:
 	_overhead()
 	_flush()
 	print("STYLE_DRESSING trees=%d facades=%d hidden=%d lip=%d batches=%d lights=%d eaves full/trim/none=%d/%d/%d r3=%s" % [stats.trees, stats.facades, stats.hidden, stats.lip, batches.size(), lights_placed, stats.eave_full, stats.eave_trim, stats.eave_none, str(r3.stats)])
+	print("TREE_BOUNDS buildings=%d rejected=%d" % [int(stats.get("building_boxes", 0)), int(stats.get("tree_rejects", 0))])
 
 # ------------------------------------------------------------------ materials / meshes
 func _mat(key: String, label: String, col: Color, family := -1) -> ShaderMaterial:
@@ -507,6 +509,49 @@ func _world_box(n: Node3D) -> AABB:
 	return box
 
 # ------------------------------------------------------------------ trees
+## TOWN-V06 (Jared: "trees intersect houses"): every tree is checked against the footprint of every
+## building (house / farmhouse / mason / tower / church kit pieces), grown by the tree's canopy
+## radius. Pure function so tests/test_tree_bounds.gd can check it without the level.
+const BUILDING_KEYS := ["house", "farmhouse", "mason", "tower", "church", "chapel", "gate"]
+const CANOPY_R := 2.4      # canopy radius in metres at tree scale 1.0
+var building_boxes: Array = []   # Array[AABB], world space
+
+func _collect_building_boxes() -> void:
+	building_boxes.clear()
+	for n in env.get_children():
+		if not n is Node3D or n == self:
+			continue
+		var path := str(n.scene_file_path).to_lower()
+		var hit := false
+		for k in BUILDING_KEYS:
+			if path.get_file().contains(k):
+				hit = true
+				break
+		if not hit:
+			continue
+		var box := _world_box(n)
+		if box.size != Vector3.ZERO:
+			building_boxes.append(box)
+	stats["building_boxes"] = building_boxes.size()
+
+static func tree_hits_building(p: Vector3, canopy_r: float, boxes: Array) -> bool:
+	for b in boxes:
+		var box: AABB = b
+		# only buildings that stand above the tree's base can intersect its canopy / trunk
+		if box.end.y < p.y + 1.0 or box.position.y > p.y + 12.0:
+			continue
+		var dx := maxf(maxf(box.position.x - p.x, 0.0), p.x - box.end.x)
+		var dz := maxf(maxf(box.position.z - p.z, 0.0), p.z - box.end.z)
+		if dx * dx + dz * dz < canopy_r * canopy_r:
+			return true
+	return false
+
+func _tree_clear(p: Vector3, s: float) -> bool:
+	if tree_hits_building(p, CANOPY_R * s, building_boxes):
+		stats["tree_rejects"] = int(stats.get("tree_rejects", 0)) + 1
+		return false
+	return true
+
 func _trees(layout: Dictionary) -> void:
 	var cands: Array = []
 	for v in layout.vegetation:
@@ -526,11 +571,14 @@ func _trees(layout: Dictionary) -> void:
 		if stats.trees >= 230:
 			break
 		var p := Vector3(v.pos[0], v.pos[1], v.pos[2])
+		p.y = _ground(p)
+		if not _tree_clear(p, float(v.s)):
+			continue
 		_tree(p, str(v.sp), float(v.s))
 	for piece in layout.pieces:
 		if piece.piece == "monteriggioni_garden":
 			var gp := Vector3(piece.pos[0], piece.pos[1], piece.pos[2])
-			if _lateral(gp).y < -3.0:
+			if _lateral(gp).y < -3.0 and _tree_clear(Vector3(gp.x, _ground(gp), gp.z), 0.9):
 				_tree(gp, "olive", 0.9)
 
 ## Round 3: one big characterful hero tree per outdoor area, just behind the lane so its trunk,
@@ -543,6 +591,15 @@ func _hero_trees() -> void:
 		var h: Array = HERO_TREES[i]
 		var p := rail.pos(float(h[0]), float(h[1]))
 		p.y = _ground(p) - 0.15
+		# TOWN-V06: a hero canopy is ~2x a field tree; step it along the rail until it clears houses
+		var tries := 0
+		while tree_hits_building(p, CANOPY_R * 1.6, building_boxes) and tries < 6:
+			tries += 1
+			p = rail.pos(float(h[0]) + (1.5 * tries if tries % 2 == 1 else -1.5 * tries), float(h[1]))
+			p.y = _ground(p) - 0.15
+		if tries >= 6:
+			stats["tree_rejects"] = int(stats.get("tree_rejects", 0)) + 1
+			continue
 		_put("hero_oak%d" % (i % 2), p, Vector3.ONE * rng.randf_range(0.95, 1.08), rng.randf_range(-0.4, 0.4) + PI * 0.5, 48.0)
 		stats.trees += 1
 

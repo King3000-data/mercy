@@ -13,7 +13,7 @@ const SHADER := preload("res://shaders/style/painted_backdrop.gdshader")
 ## tile = degrees of arc per image width; hero = image x placed at bearing hero_b.
 const LAYERS := [
 	{"tex": "bd_sky.png", "r": 15000.0, "e0": -3.0, "e1": 36.0, "v0": 0.0, "v1": 1.0, "tile": 90.0,
-		"hero": 0.5, "hero_b": 240.0, "scroll": 150.0, "alpha": false, "prio": -20, "lift": 0.0},
+		"hero": 0.5, "hero_b": 240.0, "scroll": 300.0, "alpha": false, "prio": -20, "lift": 0.0},
 	{"tex": "bd_far.png", "r": 11000.0, "e0": -1.0, "e1": 15.0, "v0": 0.40, "v1": 1.0, "tile": 90.0,
 		"hero": 0.71, "hero_b": 232.0, "scroll": 0.0, "alpha": true, "prio": -19, "lift": 0.10},
 	{"tex": "bd_mid.png", "r": 2600.0, "e0": -4.0, "e1": 7.0, "v0": 0.42, "v1": 1.0, "tile": 60.0,

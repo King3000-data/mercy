@@ -248,7 +248,7 @@ func run() -> void:
 				await _walk_to(d.waiting_u)
 				await _hold("interact", 3.0)
 				continue
-		if level.busy:
+		if level.busy or (level.dialogue and level.dialogue.panel and level.dialogue.panel.visible):
 			await _tap("jump")    # advances lines and picks the focused choice
 			await _wait(0.3)
 			continue
@@ -284,7 +284,7 @@ func run() -> void:
 				"mira":
 					await _walk_to(d.mira.u + 0.8)
 				"tomas":
-					await _walk_to(d.tomas.u + 0.8)
+					await _walk_to(d.tomas.u + 0.5)   # 0.8 overshot the 1.0 m talk radius
 				"confess":
 					await _walk_to(d.anselm.u - 0.8)
 				"leave_anselm":
@@ -304,6 +304,8 @@ func run() -> void:
 			await _wait(0.8)
 			if goal == "confess":
 				await _tap("ui_accept")
+			if goal == "tomas" and not d.done.has("tomas"):
+				continue   # retry the talk until P4 starts
 			plan.pop_front()
 			continue
 		await _wait(0.2)

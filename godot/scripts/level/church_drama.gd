@@ -615,8 +615,8 @@ func _tomas_stones() -> void:
 	elias_face(1.0)
 	_mark("p4_stones")
 	await _say("pro.tomas")
-	_cut(false)
-	L.player.set_cutscene(true)
+	# stays a cutscene through the knock and Tomas's reply (was _cut(false) here: the reply then
+	# played with L.busy off, so nothing advanced it and the unattended prologue hung after P4)
 	waiting = "knock"
 	waiting_u = L.player.u
 	var n := 0
