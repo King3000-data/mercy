@@ -20,6 +20,7 @@ const MODELS := {
 	"shieldbearer": "res://assets/characters/elias/elias_modular.glb",
 	"hound": "res://assets/characters/beasts/wolf.glb",
 	"corrado": "res://assets/characters/elias/elias_modular.glb",
+	"captain": "res://assets/characters/elias/elias_modular.glb",
 }
 
 var kind := "spearman"
@@ -144,8 +145,22 @@ func setup_enemy(lvl: Node, k: String, at_u: float, at_lat := 0.0) -> Enemy:
 			_attach(Fx.make_sword(), true)
 			_attach(Fx.make_buckler(), false)
 			pass  # v0.5: colours via StyleCast dye (oxblood surcoat), no flat overlay
-	set_meta("sfx_material", "demon" if is_demon() else ("mail" if kind == "corrado" else "gambeson"))
-	set_meta("sfx_armour", "mail" if kind == "corrado" else "cloth")
+		"captain":
+			# helper #6: 1295 gate boss, the masked captain of the Count's silent riders (demo-
+			# progression). Black surcoat over dark mail, closed great helm; a sword, no buckler.
+			# He cannot be killed here (he is Ruffo, the A12 rematch): GateCaptain floors his hp.
+			max_hp = 24.0
+			mass = 95.0
+			who = "captain"
+			personality = "cold"
+			can_yield = false
+			aggro = 14.0
+			visual.scale = Vector3.ONE * 1.1
+			body_height = 1.95
+			_attach(Fx.make_sword(), true)
+	var mailed := kind in ["corrado", "captain"]
+	set_meta("sfx_material", "demon" if is_demon() else ("mail" if mailed else "gambeson"))
+	set_meta("sfx_armour", "mail" if mailed else "cloth")
 	if is_demon():
 		breath_handle = SfxManager.get_instance().play("demon.breath", {"node": self})
 	hp = max_hp
@@ -423,6 +438,9 @@ func _ai_approach(p: Player, du: float, dist: float, lane_ok: bool, delta: float
 		"corrado":
 			speed = float(boss_phase_data().get("speed", 3.0))
 			reach = 2.3  # v0.5: hit reach matches the visible blade (no phantom 2.8-4.2 m hits)
+		"captain":
+			speed = 3.1
+			reach = 2.4
 	var target_vu := 0.0
 	if kind == "crossbow":
 		if dist < 5.5:
@@ -439,10 +457,10 @@ func _ai_approach(p: Player, du: float, dist: float, lane_ok: bool, delta: float
 		var jog: bool = absf(vu) > (2.2 if visual.current == "Jog_Fwd" else 2.7)
 		visual.play("Jog_Fwd" if jog else "Walk", 0.2, 1.0)
 	else:
-		visual.play("Sword_Idle" if kind == "corrado" else "Idle", 0.2)
-	if dist <= reach and lane_ok and cooldown <= 0.0 and absf(p.y - y) < 2.5:
-		if kind == "corrado" or Game.request_token(self):
-			has_token = kind != "corrado"
+		visual.play("Sword_Idle" if kind in ["corrado", "captain"] else "Idle", 0.2)
+	if dist <= reach and lane_ok and cooldown <= 0.0 and absf(p.y - y) < 2.5 and p.state != "down":
+		if kind in ["corrado", "captain"] or Game.request_token(self):
+			has_token = kind not in ["corrado", "captain"]
 			_begin_attack(dist)
 
 
@@ -467,6 +485,14 @@ static func attack_table(k: String, ph := 1) -> Array:
 	if k == "corrado" and boss_data().get("phase%d" % ph, {}).has("attacks"):
 		return (boss_data()["phase%d" % ph]["attacks"] as Array).duplicate(true)
 	match k:
+		"captain":
+			# helper #6: every wind-up >= 0.55 s; the ride-down (unblockable, red flash, 0.85 s)
+			# throws Elias flat (knockdown) - roll it; each blow leaves a >= 0.7 s punish window.
+			return [
+				{"name": "cut", "windup": 0.55, "active": 0.2, "recover": 0.75, "dmg": 1.0, "reach": 2.3, "lunge": 4.5, "clip": "Sword_Attack"},
+				{"name": "thrust", "windup": 0.6, "active": 0.18, "recover": 0.8, "dmg": 1.0, "reach": 2.7, "lunge": 6.5, "clip": "Punch_Jab"},
+				{"name": "ride_down", "windup": 0.85, "active": 0.24, "recover": 1.15, "dmg": 1.5, "reach": 2.5, "lunge": 5.0, "clip": "Sword_Attack", "unblockable": true, "knockdown": true},
+			]
 		"spearman":
 			return [{"name": "thrust", "windup": 0.55, "active": 0.18, "recover": 0.6, "dmg": 1.0, "reach": 2.7, "lunge": 5.0, "clip": "Punch_Jab"}]
 		"crossbow":
@@ -582,6 +608,8 @@ func _attack(p: Player, du: float, delta: float) -> void:
 				var landed: bool = p.take_hit(float(atk.dmg) * level.damage_mult(), u, self, bool(atk.get("unblockable", false)))
 				if landed and atk.get("pull", false):
 					p.vu = -facing * 7.0
+				if landed and atk.get("knockdown", false) and not p.dead and p.has_method("knock_down"):
+					p.knock_down(u)
 				if atk.get("push", false):
 					p.vu = facing * 9.0   # shield shove: sends Elias back even through his guard
 	else:
@@ -611,7 +639,7 @@ func _release() -> void:
 
 ## Returns true if the strike connected.
 func take_damage(dmg: float, from_dir: float, knock: float, heavy: bool, holy := false) -> bool:
-	if state in ["gone"]:
+	if state in ["gone", "scripted"]:
 		return false
 	if state == "yield":
 		# Damage / buffered combo tails never authorize a deliberate finisher.
@@ -644,7 +672,7 @@ func take_damage(dmg: float, from_dir: float, knock: float, heavy: bool, holy :=
 	# timer is extended instead), and after a flinch the enemy has a short poise window in which
 	# light hits only flash and push; Corrado also keeps hyper-armour while swinging.
 	var interrupt := true
-	if not heavy and kind == "corrado" and state == "attack":
+	if not heavy and kind in ["corrado", "captain"] and state == "attack":
 		interrupt = false
 	if not heavy and poise_t > 0.0 and state != "stagger":
 		interrupt = false
@@ -669,6 +697,9 @@ func take_damage(dmg: float, from_dir: float, knock: float, heavy: bool, holy :=
 		elif hp <= max_hp * float(boss_phase_data().get("yield_frac", 0.0)) + 0.001:
 			_yield()
 			return true
+	if kind == "captain":
+		hp = maxf(hp, 1.0)   # GateCaptain stages the beats; he is never killed at the gate
+		return true
 	if hp <= 0.0:
 		if is_demon():
 			_break()

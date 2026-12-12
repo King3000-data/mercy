@@ -59,7 +59,22 @@ The `<silence>` rows are the scripted SILENT beats (P5 bell, P7 hammer, P8 Ansel
 
 Open items for the music helper:
 - **`requiem` and `fields` are not church beats.** `requiem` is only the slice death cue (`slice_level.gd:889`). `pro.fields` is in SCENE_BEATS, but no dialogue scene of that id exists, so it never fires. It belongs to the slice/road start, not the church.
-- **`p3_song` (lullaby) was skipped again.** This is an autotest timing issue, not drama: after the knock game, Mira was still walking back to her candle when the bot's 4th talk landed, so the talk did not open and the bot moved on. Two fixes are in place but not yet re-run: `_knock_game` now awaits her walk back, and `church_autotest.gd` retries the Mira talk until `drama.done` grows (up to 6 tries).
+- **`p3_song` (lullaby) was skipped again in full7, but FIXED in full8.** It was an autotest timing problem, not a drama bug: after the knock game, Mira was still walking back when the bot's talk landed. Two changes fix it. `_knock_game` now waits for her walk back, and the autotest retries the Mira talk. full8 shows `BEAT p3_song` at 113.5 s, with lullaby at -6.3 dB.
+- **full8 `peaks.awk`** (`caps/church_v06/full8_music_cues.log`): every cue below_amb=0 except dread 1/16 (fade-in) and the scripted `<silence>` beats. Values are mean peak dB.
+
+  | cue | music (dB) |
+  |-----|-----------|
+  | church | -8.1 |
+  | adoramus | -6.3 |
+  | ave | -6.2 |
+  | lullaby | -6.3 |
+  | dread | -9.2 |
+  | ambush | -3.7 |
+  | demons | -6.3 |
+  | boss_legion | -8.5 |
+  | lament | -7.4 |
+  | memory | -8.2 |
+  | dawn | -4.0 |
 
 ## Test runner (`res://tests/runner.tscn`, 21:39, `music_v06/runner.log`)
 `RESULT 106 tests, 2 failed, 2281 asserts, 816.4 s`. Neither failure involves music:

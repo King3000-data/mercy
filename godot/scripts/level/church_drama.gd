@@ -81,7 +81,7 @@ func _init(level: Node) -> void:
 
 func build() -> void:
 	var cast := "res://assets/characters/"
-	anselm = StageActor.spawn(L, cast + "anselm/anselm.glb", "anselm", L.ALTAR_U - 0.9, -0.9, StageActor.yaw_for(-1.0, 0.6))
+	anselm = StageActor.spawn(L, cast + "anselm/anselm.glb", "anselm", L.STEP_U + 4.1, -0.9, StageActor.yaw_for(-1.0, 0.6))
 	mira = StageActor.spawn(L, cast + "mira/mira.glb", "mira", 20.2, -0.5, StageActor.yaw_for(1.0, 0.4))
 	tomas = StageActor.spawn(L, cast + "tomas/tomas.glb", "tomas", 19.4, -0.7, StageActor.yaw_for(1.0, 0.4))
 	_rig_rope()

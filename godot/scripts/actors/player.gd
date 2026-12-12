@@ -151,6 +151,20 @@ func _physics_process(delta: float) -> void:
 			vu = move_toward(vu, 0.0, 18.0 * delta)
 			if st_t > 0.38:
 				_to_free()
+		"down":
+			# helper #6 knockdown (gate captain's ride-down blow): thrown flat on the Death01 fall
+			# (held at the floor frame), a beat on the ground, then the same clip reversed = get-up.
+			vu = move_toward(vu, 0.0, 10.0 * delta)
+			iframes = maxf(iframes, 0.2)
+			if st_t < 0.75:
+				visual.hold("Death01", clampf(st_t / 0.75, 0.0, 1.0) * 0.82, 0.08)
+			elif st_t < 1.45:
+				visual.hold("Death01", 0.82, 0.05)
+			elif st_t < 2.25:
+				visual.hold("Death01", 0.82 * (1.0 - (st_t - 1.45) / 0.8), 0.05)
+			else:
+				iframes = 0.5
+				_to_free()
 		"throw":
 			vu = move_toward(vu, 0.0, ACCEL * delta)
 			if st_t > 0.42:
@@ -426,6 +440,21 @@ func take_hit(dmg: float, from_u: float, attacker: Node = null, unblockable := f
 			return true
 		_die()
 	return true
+
+
+## helper #6: a heavy blow (gate captain's ride-down) throws Elias flat; he gets up on his own
+## after a readable beat (state "down"). Never while dead or in a cutscene.
+func knock_down(from_u: float) -> void:
+	if dead or state == "cutscene":
+		return
+	var from_dir := signf(from_u - u) if from_u != u else facing
+	state = "down"
+	st_t = 0.0
+	facing = from_dir
+	vu = -from_dir * 4.5
+	iframes = 2.4
+	Fx.sfx("voice.hurt", center())
+	Game.shake(0.5)
 
 
 func _die() -> void:

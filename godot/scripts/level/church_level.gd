@@ -25,8 +25,8 @@ const TOMAS_AT := 15.0
 const ANSELM_U := 21.0
 const AUMBRY_U := 27.2
 const STEP_U := 26.0
-const ALTAR_U := 31.0
-const PRAY_U := 29.0
+const ALTAR_U := 37.4   # v0.6b: world x of the altar in the mouth of the chancel arch (ChurchEnds.altar_xform)
+const PRAY_U := 32.6   # v0.6b: kneeling spot before the altar, inside the player bound (u_max 33.8)
 
 var anselm: CharacterModel
 var mira: CharacterModel
@@ -286,8 +286,9 @@ func _build_church() -> void:
 	# (Innocent III, De sacro altaris mysterio II.21; church-accuracy.md item 2).
 	var altar := Node3D.new()
 	altar.name = "AltarFurnishing"
-	altar.position = Vector3(ALTAR_U, STEP_H, -1.6)
-	altar.rotation_degrees.y = -62.0
+	# v0.6b: the altar stands in the mouth of the chancel arch on its footpace, framed by the arch,
+	# the dossal behind it and Our Lady in the conch above (was 6 m west of the arch, in the nave)
+	altar.transform = ChurchEnds.altar_xform()
 	root.add_child(altar)
 	var mensa_y := 1.12
 	for sx in [-0.78, 0.78]:
@@ -674,7 +675,7 @@ func _dress_church(root: Node, wood: Material) -> void:
 		_painting(root, saints, Vector2(fh * 2.0, fh), Vector3(16.5, 2.45, -3.95)).name = "FrescoSaints3"
 		_frame(root, Vector2(fh * 2.0, fh), Vector3(16.5, 2.45, -3.96), gold, 0.06)
 	# (apse, half-dome, Madonna fresco on the curved wall and the chancel arch: ChurchEnds.east_end)
-	var ax := ALTAR_U
+	# (the altar group is placed by ChurchEnds.altar_xform)
 	var iron := _m(Color(0.20, 0.19, 0.20), 0.6)
 	# painted timber ceiling: lapis with gilt stars, carried down the top of the walls as a frieze
 	var stars := _tex("ceiling_stars.png")
@@ -684,13 +685,12 @@ func _dress_church(root: Node, wood: Material) -> void:
 		ceil.rotation.x = PI * 0.5
 		ceil.name = "StarCeiling"
 	_box(root, Vector3(LEN + 2.0, 0.12, 0.08), Vector3(LEN * 0.5, 7.16, -3.93), gold)
-	# sanctuary floor: plain stone slabs (the old cosmatesque sheet glared white). Slab joints only.
-	for k in range(int(STEP_U) + 1, int(LEN) + 1):
-		_box(root, Vector3(0.02, 0.004, 8.0), Vector3(float(k), 0.182, -0.5), _m(Color(0.2, 0.16, 0.13)))
+	# sanctuary floor: the floor material's own pavers (the old 8 m joint strips ended mid-floor and
+	# read as a stray stick standing on the floor when one ran straight at the camera)
 	# the Sienese dossal: Vigoroso da Siena, Dossale di Santa Giuliana (1291), poplar, five gables,
-	# standing on the mensa's back edge, parallel to the yawed altar (scripts/world/dossal.gd)
-	var dback := Vector3(ALTAR_U, STEP_H + 1.12, -1.6) + Basis(Vector3.UP, deg_to_rad(-62.0)) * Vector3(0, 0, -0.44)
-	Dossal.make(root, dback, -62.0, 1.8)
+	# standing on the mensa's back edge, as wide as the mensa (scripts/world/dossal.gd)
+	var ax_t := ChurchEnds.altar_xform()
+	Dossal.make(root, ax_t * Vector3(0, 1.12, -0.44), rad_to_deg(ax_t.basis.get_euler().y), 1.95)
 	# hanging oil lamps down the nave: the textured lamp on a chain from a wrought-iron pier bracket
 	for lx in [6.0, 13.0, 20.0]:
 		_nave_lamp(root, Vector3(lx, 2.45, -2.95), iron)
@@ -710,14 +710,21 @@ func _dress_church(root: Node, wood: Material) -> void:
 	var statue := root.find_child("church_madonna", false, false)
 	if statue:
 		statue.visible = false   # Our Lady is the apse fresco now (Jared: painted ON the apse wall)
-	# iron prickets with tripod feet either side of the altar, low and symmetric
-	for cx in [ax - 2.3, ax + 2.3]:
-		var pk := EnvProps.spawn("church_pricket", root, Vector3(cx, STEP_H, -3.1), 0.0)
+	# the env altar GLB joins its furnishings in the mouth of the arch
+	var env_altar := root.find_child("church_altar", true, false) as Node3D
+	if env_altar:
+		env_altar.position = ax_t.origin
+		env_altar.rotation = Vector3(0, ax_t.basis.get_euler().y, 0)
+	# iron prickets with tripod feet either side of the footpace, low and symmetric about the altar
+	for sx in [-1.0, 1.0]:
+		var at: Vector3 = ax_t * Vector3(sx * 1.75, 0.0, 0.75)
+		at.y = STEP_H
+		var pk := EnvProps.spawn("church_pricket", root, at, 0.0)
 		if pk != null:
-			pk.name = "church_pricket_%s" % ("w" if cx < ax else "e")   # unique names for both stands
-			flames.append(ChurchFlame.make(root, Vector3(cx, STEP_H + 1.36, -3.1), "candle", 0.9, 4.5))
+			pk.name = "church_pricket_%s" % ("w" if sx < 0.0 else "e")   # unique names for both stands
+			flames.append(ChurchFlame.make(root, at + Vector3(0, 1.36, 0), "candle", 0.9, 4.5))
 		else:
-			_pricket(root, Vector3(cx, STEP_H, -3.1), iron)
+			_pricket(root, at, iron)
 
 
 ## Floor pricket (wrought iron, c.1300): three scrolled tripod feet, twisted shaft, drip pan, spike,

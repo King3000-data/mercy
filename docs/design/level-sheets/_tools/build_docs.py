@@ -13,7 +13,7 @@ def build():
     byarea["objects"] = []
     for j in jobs: byarea[j["area"]].append(j)
     tot = len(jobs); ndone = sum(1 for j in jobs if st.get(j["id"], {}).get("status") in ("ok", "generated"))
-    L = ["# MERCY level design sheets: MANIFEST", "",
+    L = ["# MERCY level design sheets: MANIFEST", "", "> **SUPERSEDED (2026-12-12).** Jared rejected these sheets: each image invented its own church and town (\"zero consistency\"). They are kept only as an archive. The ONE canon is `docs/design/canon/` (CANON.md, canon_town_1295.json, Blender blockout, index.html). Do not resume `runner.py` and do not use these images as references for layout.", "",
          "Every planned image, written before generation so work can resume. Source of truth: `_tools/plan.py`; "
          "status lives in `_tools/state.json`; this file and `index.html` are rebuilt by `_tools/build_docs.py` after every image.", "",
          "- Resume: `cd docs/design/level-sheets/_tools && python runner.py` (one Codex generation at a time; skips finished images; create `_tools/STOP` to halt).",
@@ -58,6 +58,7 @@ def build():
          "table{border-collapse:collapse}td{padding:6px;vertical-align:top;width:440px}img{width:430px;display:block;border:1px solid #4a3d30;background:#c8c8c8}",
          ".obj td{width:260px}.obj img{width:250px}.c{font-size:12px;color:#b8a888}.ph div{width:430px;height:120px;border:1px dashed #5a4a3a;color:#7a6a5a;display:flex;align-items:center;justify-content:center;text-align:center;font-size:12px}",
          ".obj .ph div{width:250px}th{color:#b8a888;text-align:left;font-weight:normal}p.n{color:#b8a888}</style>",
+         "<div style='background:#7a2a20;color:#fff;padding:14px 18px;font-size:18px;border:2px solid #e2c482'><b>SUPERSEDED (2026-12-12)</b>: Jared rejected these sheets as inconsistent (each image invented its own church and town). Archive only. The canon is <a style='color:#ffe0a0' href='../canon/index.html'>docs/design/canon/index.html</a> (CANON.md + one Blender model).</div>",
          f"<h1>MERCY — level design sheets</h1><p class='n'>{ndone} / {tot} images. Left: NO FLAMES (calm). Right: WITH FLAMES. See MANIFEST.md.</p>"]
     for aid, js in byarea.items():
         a = next((x for x in plan.AREAS if x["id"] == aid), None)

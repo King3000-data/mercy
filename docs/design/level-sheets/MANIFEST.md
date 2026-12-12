@@ -1,5 +1,7 @@
 # MERCY level design sheets: MANIFEST
 
+> **SUPERSEDED (2026-12-12).** Jared rejected these sheets: each image invented its own church and town ("zero consistency"). They are kept only as an archive. The ONE canon is `docs/design/canon/` (CANON.md, canon_town_1295.json, Blender blockout, index.html). Do not resume `runner.py` and do not use these images as references for layout.
+
 Every planned image, written before generation so work can resume. Source of truth: `_tools/plan.py`; status lives in `_tools/state.json`; this file and `index.html` are rebuilt by `_tools/build_docs.py` after every image.
 
 - Resume: `cd docs/design/level-sheets/_tools && python runner.py` (one Codex generation at a time; skips finished images; create `_tools/STOP` to halt).
@@ -8,7 +10,7 @@ Every planned image, written before generation so work can resume. Source of tru
 - Sacred images (painted cross, altar cross corpus, Madonna panel) are depicted art, not figures, and follow docs/church-accuracy.md.
 - Map labels are drawn in code from the legend below (the generator only places digits).
 
-**Progress: 61 / 453 images** (updated 2026-12-11 23:59).
+**Progress: 61 / 453 images** (updated 2026-12-12 00:59).
 
 **Stopped on the ChatGPT image-generation usage limit (HTTP 429) at 2026-12-11T23:52:17; resets Sat 12 Dec 2026 16:09 (local time).** Resume with the runner command above after that.
 

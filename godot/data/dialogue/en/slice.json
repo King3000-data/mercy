@@ -1,4 +1,27 @@
 {
+	"act1.captain_gate": [
+		{
+			"name": "Elias",
+			"text": "Mira! Let her go!",
+			"id": "act1.captain_gate.001",
+			"speaker": "elias",
+			"emotion": "anger"
+		},
+		{
+			"name": "Mira",
+			"text": "Elias! Elias, don't!",
+			"id": "act1.captain_gate.002",
+			"speaker": "mira",
+			"emotion": "fear"
+		},
+		{
+			"name": "Corrado da Cave",
+			"text": "The mason's boy. Go home, ragazzo. Go home.",
+			"id": "act1.captain_gate.003",
+			"speaker": "corrado",
+			"emotion": "grief"
+		}
+	],
 	"act1.corrado_gate": [
 		{
 			"name": "Corrado da Cave",

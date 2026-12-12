@@ -36,3 +36,39 @@ Mira m1 (~3/10); cloth left/right asymmetry (0.677 m worst, 86.5% within 3 cm); 
 
 ## Rules that matter most
 No purchases/credits/trials ever. No posting on X. Don't touch "Data Workbench". Catholic orthodoxy and accurate crucifixes everywhere. Children have child proportions. Faithful to drawings in BC style; no BC game files in repo, no "Castlevania" in prompts. One heavy Blender/Godot process at a time; perf only on AC. Visible Godot windows fullscreen. Subagents never commit. Full list: `mercy-game-direction` skill.
+
+
+## Church helper, 12 Dec 2026 ~01:00 (see docs/CHURCH-V06-STATUS.md)
+
+### Ends
+- West front and apse are now raked box-set walls in `church_ends.gd`, with an analytic camera clamp.
+- `set5/`: 15 stations from u=0 to u=35 at 1920x1080. No voids.
+- Best shots: `mercy-workfiles/caps/church_v06/set5/church_paint_u00.0.png` (west) and `set5/church_paint_u35.0.png` (east).
+
+### Set dressing
+- Bell rope runs to a ceiling hole and has a wool sally.
+- Rood beam removed; the croce hangs on chains.
+- Crypt gate no longer reads as a black slot.
+- Mira kneels in 3/4 profile. Elias and Mira no longer overlap.
+- Elias holds a 3/4-front stance (`actor.gd`). `walk_lat`/`walk_to` no longer turn backs to the camera (`stage_actor.gd`).
+
+### Drama
+- Figures enter and exit through the west portal (`StageActor.enter_west`/`exit_west`).
+- Legion's crowd mesh is now hanging human figures.
+- The camera tilts while dialogue is up.
+- Autotest `shot()` forces 1920x1080.
+
+### Verification
+- full8: `CHURCHTEST done`, 50/50 beats including p3_song.
+- No P4 walk timeout and no P5 bell stall.
+- Music covers P6-P13: dread, ambush, demons, boss_legion, lament, memory, dawn, lullaby.
+- `requiem` and `fields` are not church cues.
+
+### Not run
+- `test_church_prologue` and `runner.tscn` have NOT been re-run after these changes.
+
+### Open
+- `p12_cecco` body readability.
+- `p6_riders` framing.
+- `p3_ave` box overlap.
+- Frame-step of the bead scatter and truss fall.

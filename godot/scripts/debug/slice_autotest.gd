@@ -299,11 +299,14 @@ func _fight(mercy: String, timeout: float, shot_name := "", demon_shot := "", ro
 	var shot_done := shot_name == ""
 	var dshot_done := demon_shot == ""
 	var encounter: int = level.active_enc
+	var roamer_id := roamer.get_instance_id() if roamer != null else 0
 	var target_alive := func() -> bool:
-		if roamer == null:
+		if roamer_id == 0:
 			return level.active_enc == encounter
 		# a roamer fight ends when he falls / yields and is dealt with, or a set piece starts
-		return is_instance_valid(roamer) and roamer.state != "gone" and level.active_enc < 0 and not level.busy
+		# (looked up by id: a captured freed Object spams "Lambda capture was freed")
+		var r = instance_from_id(roamer_id)
+		return r != null and is_instance_valid(r) and r.state != "gone" and level.active_enc < 0 and not level.busy
 	var jt: Node = null
 	if level.args.has("jitter"):
 		jt = preload("res://scripts/debug/jitter_trace.gd").new()
@@ -318,7 +321,9 @@ func _fight(mercy: String, timeout: float, shot_name := "", demon_shot := "", ro
 			_strip_done = true
 			strip_left = 0
 			_strip_run()
-		var e = roamer if roamer != null else _nearest_enemy()
+		var e = instance_from_id(roamer_id) if roamer_id != 0 else _nearest_enemy()
+		if roamer_id != 0 and (e == null or not is_instance_valid(e)):
+			break
 		if e == null:
 			await _wait(0.1)
 			continue
@@ -360,7 +365,11 @@ func _fight(mercy: String, timeout: float, shot_name := "", demon_shot := "", ro
 				_press("move_right" if du > 0 else "move_left")
 				await _wait(0.1)
 				_release_all()
-			if e.state == "windup" and randf() < 0.5:
+			if e.state == "windup" and bool((e.get("atk") as Dictionary).get("unblockable", false)):
+				# red-flash blow: roll through it like a player (guarding it is a knockdown)
+				await _tap("roll")
+				await _wait(0.5)
+			elif e.state == "windup" and randf() < 0.5:
 				_press("guard")
 				await _wait(0.35)
 				_release_all()
@@ -444,6 +453,14 @@ func run() -> void:
 			n_enc += 1
 			print("ENC ", n_enc, " ", id, " started u=", snappedf(_p().u, 0.1), " hp=", _p().hp)
 			_p().heal_full()   # QA walkthrough, not a difficulty run
+			if id == "captain":
+				_captain_shots()
+				await _advance_dialogue()
+				await _wait(0.5)
+				await _fight("spare", 240.0, "11_captain")
+				print("BOSS captain knockdowns=", level.gate_captain.knockdowns if is_instance_valid(level.gate_captain) else -1, " enc_done=", StoryState.flag("enc_captain"))
+				await shot("12_after_boss")
+				continue
 			if id == "corrado":
 				await _advance_dialogue()
 				await _wait(0.5)
@@ -477,7 +494,7 @@ func _report() -> void:
 	avg /= maxf(1, n)
 	print("PERF frames=%d avg_ms=%.2f p50=%.2f p95=%.2f p99=%.2f max=%.2f fps_log=%s" % [n, avg, fr[n / 2], fr[int(n * 0.95)], fr[int(n * 0.99)], fr[n - 1], str(level.fps_log)])
 	print("PHYSICS checks=%d penetrations=%d; OCCLUSION checks=%d opaque_failures=%d" % [body_checks, penetrations, visibility_checks, opaque_failures])
-	print("COMPLETE=", level.ended, " boss=", StoryState.flag("corrado_spared") or StoryState.flag("corrado_executed"))
+	print("COMPLETE=", level.ended, " boss=", StoryState.flag("enc_captain"), " corrado_mill_untouched=", not StoryState.flag("enc_corrado"))
 	print("KARMA ", StoryState.karma, " meter=", StoryState.meter(), " aid=", StoryState.holy_aid())
 
 
@@ -500,3 +517,35 @@ func _turn_shots() -> void:
 	print("TURN done phase=", level.boss.phase if is_instance_valid(level.boss) else -1, " struck=", StoryState.flag("corrado_struck_back"), " waited=", StoryState.flag("corrado_waited"))
 	await _wait(4.0)
 	await shot("11d_phase2_wounded")
+
+
+## helper #6: captain fight captures - Corrado's hesitation, the fight, each knockdown (down and
+## rising), the final beat at the gate.
+func _captain_shots() -> void:
+	var gc = level.gate_captain
+	if not is_instance_valid(gc):
+		print("CAPTAIN no controller")
+		return
+	var w := 0.0
+	while is_instance_valid(gc) and gc.staging and w < 30.0:
+		if is_instance_valid(gc.corrado) and gc.corrado.visual.current == "Sword_Attack":
+			await _wait(0.9)
+			await shot("11a_corrado_hesitates")
+			break
+		await get_tree().process_frame
+		w += get_process_delta_time()
+	await _wait(3.0)
+	await shot("11b_captain_fight")
+	var seen := 0
+	while is_instance_valid(gc) and not gc.done and w < 260.0:
+		if gc.knockdowns > seen:
+			seen = gc.knockdowns
+			await _wait(1.0)
+			await shot("11c_captain_down_%d" % seen)
+			await _wait(1.25)
+			await shot("11d_captain_rising_%d" % seen)
+		await get_tree().process_frame
+		w += get_process_delta_time()
+	if is_instance_valid(gc) and gc.done:
+		await _wait(2.4)
+		await shot("11e_captain_final")

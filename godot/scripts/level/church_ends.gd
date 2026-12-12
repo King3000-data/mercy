@@ -235,21 +235,18 @@ static func east_end(L: Node, root: Node3D, stone: Material, stone_dk: Material,
 	e.add_child(_ring(c, r - 0.02, a0, a1, 0.93, 1.0, ochre, 28))
 	e.add_child(_ring(c, r - 0.02, a0, a1, IMPOST - 0.06, IMPOST + 0.02, ochre, 28))
 	e.add_child(_ring(c, r + 0.6, a0, a1, -0.3, IMPOST + 0.4, stone_dk, 28, true))
-	# Our Lady enthroned with two angels, painted ON the curved wall (fresco, no frame): the lunette
-	# runs round 120 degrees of the curve, centred on the gameplay camera's line of sight
+	# Our Lady enthroned with two angels, painted in the CONCH (half-dome) over the altar, as in the
+	# Italian apses (v0.6b: on the curved wall the altar's dossal hid her). The lunette painting is
+	# projected onto the quarter-sphere from the gameplay eye, so from the nave it reads flat and
+	# undistorted, its arched border following the conch; outside the lunette the starry dome shows.
 	if fresco:
-		var fm := StandardMaterial3D.new()
-		fm.albedo_texture = fresco
-		fm.diffuse_mode = BaseMaterial3D.DIFFUSE_TOON
-		fm.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
-		fm.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
-		fm.emission_enabled = true
-		fm.emission_texture = fresco
-		fm.emission_energy_multiplier = 0.12
-		var f := _ring(c, r - 0.03, deg_to_rad(-75.0), deg_to_rad(45.0), 1.02, IMPOST - 0.07, fm, 32, false, Vector2(1.0, 0.0))
+		var f := _conch_fresco(c, r - 0.03, fresco)
 		f.name = "ApseFresco"
 		f.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		e.add_child(f)
+	# the curved wall below the conch, behind the altar: a painted hanging (velum) over the dado
+	e.add_child(_ring(c, r - 0.025, deg_to_rad(-80.0), deg_to_rad(80.0), 1.0, 2.35, L._m(Color(0.40, 0.13, 0.10)), 28))
+	e.add_child(_ring(c, r - 0.03, deg_to_rad(-80.0), deg_to_rad(80.0), 2.3, 2.38, ochre, 28))
 	var dmat: Material
 	if dome_tex:
 		var sm := StandardMaterial3D.new()
@@ -266,20 +263,17 @@ static func east_end(L: Node, root: Node3D, stone: Material, stone_dk: Material,
 	dome.name = "HalfDome"
 	e.add_child(dome)
 	e.add_child(_dome(c + Vector3(0, IMPOST, 0), r + 0.6, a0, a1, stone_dk, true))
-	# a lamp before Our Lady, hung on a short chain from the half-dome above her halo (never floating,
-	# never across her face)
-	var lamp := Node3D.new()
-	lamp.name = "ApseLamp"
-	var lp := Vector3(t + 0.55, IMPOST + 0.12, ARCH_Z - 0.2)
-	lamp.position = lp
-	e.add_child(lamp)
-	var hd := Vector2(lp.x - c.x, lp.z - c.z).length()
-	var dome_y := IMPOST + sqrt(maxf(r * r - hd * hd, 0.0)) - 0.02
-	if EnvProps.hang("church_lamp", lamp, Vector3.ZERO, dome_y - lp.y) == null:
-		L._cyl(lamp, 0.09, 0.22, Vector3(0, 0.11, 0), L._m(Color(0.7, 0.55, 0.32), 0.2, Color(1.0, 0.6, 0.25), 0.9), 0.04)
-	var lf := ChurchFlame.make(lamp, Vector3(0, 0.12, 0), "lamp", 1.1, 4.2)
-	lf.light.light_color = Color(1.0, 0.64, 0.36)
-	L.flames.append(lf)
+	# no lamp hangs in the apse any more (its chain would cross Our Lady in the conch): the altar's
+	# candles and a soft, shadowless warm uplight from the mensa light her (night vigil, not orange)
+	var up := OmniLight3D.new()
+	up.name = "ConchGlow"
+	up.light_color = Color(1.0, 0.70, 0.45)
+	up.light_energy = 0.55
+	up.omni_range = 3.4
+	up.omni_attenuation = 1.4
+	up.shadow_enabled = false
+	up.position = Vector3(t + 0.2, 2.6, ARCH_Z)
+	e.add_child(up)
 	# the clergy's stone bench (synthronon) running round the foot of the apse wall: no dark void
 	# under Our Lady, and the apse reads as a room, not a niche
 	for k in 12:
@@ -294,6 +288,147 @@ static func east_end(L: Node, root: Node3D, stone: Material, stone_dk: Material,
 	glow.shadow_enabled = false
 	glow.position = c + Vector3(0.2, 0.9, 0)
 	e.add_child(glow)
+	# --- the altar's footpace: two low stone steps in the mouth of the arch (the altar itself,
+	# its dossal and candles are placed by church_level through altar_xform())
+	L._box(e, Vector3(2.25, 0.12, 2.9), Vector3(-0.125, 0.06, ARCH_Z), stone_dk, true)
+	L._box(e, Vector3(1.85, 0.12, 2.6), Vector3(0.075, 0.18, ARCH_Z), stone, true)
+	# upper painted band carried along both piers (clear of the voussoirs)
+	for seg in [Vector2(-0.3, z0 - 0.75), Vector2(z1 + 0.75, E_LEN)]:
+		var ln3: float = seg.y - seg.x
+		var mid3: float = (seg.x + seg.y) * 0.5
+		L._box(e, Vector3(0.05, 0.1, ln3), Vector3(-0.03, 3.6, mid3), red)
+		L._box(e, Vector3(0.05, 0.04, ln3), Vector3(-0.04, 3.68, mid3), ochre)
+	_sacristy_door(L, e, stone, stone_dk, red, gold)
+
+
+## The sacristy door in the near pier of the chancel-arch wall (Anselm's way to the sacristy): stone
+## jambs and lintel proud of the wall so the oak leaf sits in a real reveal, iron strap hinges and a
+## ring, a painted consecration cross above, and a candle on a wall bracket lighting it.
+const SACRISTY_AT := 5.75   # metres along the raked east wall
+static func _sacristy_door(L: Node, e: Node3D, stone: Material, stone_dk: Material, red: Material, gold: Material) -> void:
+	var s := SACRISTY_AT
+	var w := 1.0
+	var h := 2.15
+	var oak := StandardMaterial3D.new()
+	oak.albedo_color = Color(0.26, 0.16, 0.09)
+	oak.roughness = 0.9
+	var oak_dk := StandardMaterial3D.new()
+	oak_dk.albedo_color = Color(0.19, 0.115, 0.07)
+	oak_dk.roughness = 0.9
+	var iron: Material = L._m(Color(0.16, 0.15, 0.16), 0.55)
+	# dark reveal behind the leaf, then the planks (alternating tone, slight relief)
+	L._box(e, Vector3(0.03, h, w), Vector3(-0.015, h * 0.5 + 0.12, s), L._m(Color(0.05, 0.04, 0.035)))
+	var n := 5
+	for k in n:
+		var pz := s - w * 0.5 + w * (k + 0.5) / n
+		L._box(e, Vector3(0.05, h - 0.04, w / n - 0.012), Vector3(-0.045, h * 0.5 + 0.12, pz), oak if k % 2 == 0 else oak_dk)
+	for hy in [0.55, 1.75]:   # strap hinges with split ends, on the hinge (west) side
+		L._box(e, Vector3(0.02, 0.07, w * 0.82), Vector3(-0.08, 0.12 + hy, s + w * 0.07), iron)
+		L._cyl(e, 0.03, 0.09, Vector3(-0.08, 0.12 + hy, s - w * 0.47), iron)
+	var ring := MeshInstance3D.new()
+	var tm := TorusMesh.new()
+	tm.inner_radius = 0.045
+	tm.outer_radius = 0.065
+	ring.mesh = tm
+	ring.material_override = iron
+	ring.rotation.z = PI * 0.5
+	ring.position = Vector3(-0.09, 1.08, s + w * 0.36)
+	e.add_child(ring)
+	# stone frame: jambs, lintel and a sill step, proud of the wall face
+	for side in [-1.0, 1.0]:
+		L._box(e, Vector3(0.16, h + 0.12, 0.2), Vector3(-0.08, (h + 0.12) * 0.5, s + side * (w * 0.5 + 0.1)), stone_dk)
+	L._box(e, Vector3(0.18, 0.26, w + 0.6), Vector3(-0.09, h + 0.12 + 0.13, s), stone_dk)
+	L._box(e, Vector3(0.36, 0.12, w + 0.3), Vector3(-0.18, 0.06, s), stone, true)
+	# consecration cross: a red roundel with a gilt cross, painted on the wall over the door
+	var disc := MeshInstance3D.new()
+	var dm := CylinderMesh.new()
+	dm.top_radius = 0.2
+	dm.bottom_radius = 0.2
+	dm.height = 0.012
+	disc.mesh = dm
+	disc.material_override = red
+	disc.rotation.z = PI * 0.5
+	disc.position = Vector3(-0.01, h + 0.85, s)
+	e.add_child(disc)
+	L._box(e, Vector3(0.012, 0.28, 0.06), Vector3(-0.02, h + 0.85, s), gold)
+	L._box(e, Vector3(0.012, 0.06, 0.28), Vector3(-0.02, h + 0.85, s), gold)
+	# wrought-iron wall bracket with one candle, on the camera side of the door
+	var bz := s + w * 0.5 + 0.75
+	L._box(e, Vector3(0.04, 0.22, 0.12), Vector3(-0.02, 2.05, bz), iron)        # wall plate
+	L._box(e, Vector3(0.3, 0.03, 0.03), Vector3(-0.17, 2.02, bz), iron)         # arm
+	L._cyl(e, 0.07, 0.02, Vector3(-0.32, 2.04, bz), iron)                       # drip pan
+	L._cyl(e, 0.022, 0.2, Vector3(-0.32, 2.15, bz), L._m(Color(0.92, 0.86, 0.70)))   # beeswax candle
+	var fl := ChurchFlame.make(e, Vector3(-0.32, 2.27, bz), "candle", 0.85, 4.0)
+	L.flames.append(fl)
+
+
+## World transform of the altar: centred in the mouth of the chancel arch on its two-step footpace,
+## its front (+Z local) facing down the arch axis into the nave.
+static func altar_xform() -> Transform3D:
+	var wall := Transform3D(Basis(Vector3.UP, E_SPLAY), E_HINGE)
+	var at: Vector3 = wall * Vector3(0.3, 0.24, ARCH_Z)
+	return Transform3D(Basis(Vector3.UP, E_SPLAY - PI * 0.5), at)
+
+
+## The conch painting: the quarter-sphere over the apse, UV-mapped by projecting from the gameplay
+## eye onto a plane facing it, so the lunette reads undistorted; fragments outside it are discarded.
+const CONCH_EYE := Vector3(33.0, 1.3, 9.15)
+static func _conch_fresco(c: Vector3, r: float, tex: Texture2D) -> MeshInstance3D:
+	var wall := Transform3D(Basis(Vector3.UP, E_SPLAY), E_HINGE)
+	var cc := c + Vector3(0, IMPOST, 0)
+	var q: Vector3 = wall * cc
+	var nrm := Vector3(q.x - CONCH_EYE.x, 0.0, q.z - CONCH_EYE.z).normalized()
+	var right := nrm.cross(Vector3.UP).normalized() * -1.0
+	if right.x < 0.0:
+		right = -right
+	var hgt := 2.0 * ARCH_R * float(tex.get_height()) / float(tex.get_width())
+	var wid := 2.0 * ARCH_R   # as wide as the arch opening: the angels are never cut by the jambs
+	var proj := func(v: Vector3) -> Vector3:
+		var ray: Vector3 = wall * v - CONCH_EYE
+		return CONCH_EYE + ray * ((q - CONCH_EYE).dot(nrm) / maxf(ray.dot(nrm), 0.001))
+	# the painting's foot sits on the springing where the eye sees it lowest (the back of the conch),
+	# so no strip of bare dome shows under it; above the lunette the starry conch carries on
+	var foot := INF
+	for i in 41:
+		var pp := lerpf(-PI * 0.5, PI * 0.5, i / 40.0)
+		foot = minf(foot, (proj.call(cc + Vector3(cos(pp), 0, sin(pp)) * r) as Vector3).y)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var seg := 40
+	var rings := 16
+	var P := func(i: int, j: int) -> Array:
+		var p := lerpf(-PI * 0.5, PI * 0.5, float(i) / seg)
+		var th := PI * 0.5 * float(j) / rings
+		var dir := Vector3(cos(th) * cos(p), sin(th), cos(th) * sin(p))
+		var v := cc + dir * r
+		var hit: Vector3 = proj.call(v)
+		var uv := Vector2((hit - q).dot(right) / wid + 0.5, 1.0 - (hit.y - foot + 0.01) / hgt)
+		return [v, uv, dir]
+	for i in seg:
+		for j in rings:
+			var a: Array = P.call(i, j)
+			var b: Array = P.call(i, j + 1)
+			var cq: Array = P.call(i + 1, j + 1)
+			var d: Array = P.call(i + 1, j)
+			var nn: Vector3 = -(a[2] + cq[2]).normalized()
+			_tri(st, [a[0], b[0], cq[0]], nn, [a[1], b[1], cq[1]])
+			_tri(st, [a[0], cq[0], d[0]], nn, [a[1], cq[1], d[1]])
+	var sh := Shader.new()
+	sh.code = """shader_type spatial;
+render_mode diffuse_toon, specular_disabled, cull_disabled;
+uniform sampler2D tex : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
+void fragment() {
+	if (UV.x < 0.0 || UV.x > 1.0 || UV.y < 0.0 || UV.y > 1.0) { discard; }
+	vec3 col = texture(tex, UV).rgb;
+	ALBEDO = col;
+	EMISSION = col * 0.12;
+	ROUGHNESS = 1.0;
+}
+"""
+	var m := ShaderMaterial.new()
+	m.shader = sh
+	m.set_shader_parameter("tex", tex)
+	return _commit(st, m)
 
 
 ## Adds a triangle on both sides (winding-proof; the back side gets the flipped normal).

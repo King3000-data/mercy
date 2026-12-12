@@ -3,20 +3,22 @@ extends RefCounted
 static func dress(visual: CharacterModel, kind: String) -> void:
 	var look := EliasLook.new()
 	look.character = visual.model
-	look.armour = EliasLook.Armour.MAIL if kind == "corrado" else EliasLook.Armour.GAMBESON
+	look.armour = EliasLook.Armour.MAIL if kind in ["corrado", "captain"] else EliasLook.Armour.GAMBESON
 	look.over = EliasLook.Over.CLOAK if kind == "larva" else EliasLook.Over.SURCOAT   # v0.2c: long sleeveless surcoat
 	look.coif = kind != "larva"
 	look.hood = false
 	look.boots = true
 	look.morality = -0.25
 	look.blood_override = 0.0
-	look.sword_belt = kind == "corrado"
+	look.sword_belt = kind in ["corrado", "captain"]
 	visual.add_child(look)
 	look._show(["paternoster", "badge", "cross", "surcoat_cross", "satchel", "satchel_strap"], false)
 	# v0.5: kit colours come from the cloth shader's dye (not a flat overlay tint, which flattened
 	# Corrado to a pale silhouette). Corrado: oxblood surcoat over grey mail (character bible).
 	var dyes := {
 		"corrado": {"surcoat": Color("8e2b22"), "mail": Color("a4a8b0"), "coif": Color("a4a8b0"), "gambeson": Color("5a4636"), "boots": Color("4a3226"), "belt": Color("3e2a1e")},
+		# helper #6: the Count's silent riders - unmarked black surcoat, blackened mail
+		"captain": {"surcoat": Color("1f1d22"), "mail": Color("5c606a"), "coif": Color("5c606a"), "gambeson": Color("2e2a2a"), "boots": Color("221a16"), "belt": Color("1a1412")},
 		"spearman": {"surcoat": Color("8a3a2c"), "gambeson": Color("8c7556"), "boots": Color("4a3226")},
 		"crossbow": {"surcoat": Color("6e6248"), "gambeson": Color("7e6a4e"), "boots": Color("4a3226")},
 	}
@@ -63,6 +65,28 @@ static func dress(visual: CharacterModel, kind: String) -> void:
 			horn.mesh = _horn(side)
 			horn.material_override = mat
 			rest.add_child(horn)
+	elif kind == "captain":
+		# helper #6: the mask - a closed flat-topped great helm (c.1290s), lathed, with a cross-
+		# shaped breathing/sight front (dark slit band + vertical nasal strip), blackened iron.
+		var helm := MeshInstance3D.new()
+		helm.name = "GreatHelm"
+		if _helm_mesh == null:
+			_helm_mesh = great_helm()
+		helm.mesh = _helm_mesh
+		var hm := preload("res://scripts/world/style_world.gd").material("iron")
+		hm.set_shader_parameter("pigment", Color("2c2f36"))
+		helm.material_override = hm
+		helm.position.y = -0.11
+		rest.add_child(helm)
+		var slit := MeshInstance3D.new()
+		slit.name = "HelmSlit"
+		slit.mesh = _helm_slit()
+		var sm := StandardMaterial3D.new()
+		sm.albedo_color = Color(0.02, 0.015, 0.015)
+		sm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		slit.material_override = sm
+		slit.position.y = -0.11
+		rest.add_child(slit)
 	else:
 		# v0.2c cappello di ferro: lathed, slightly pointed rounded crown with a raised comb ridge,
 		# a riveted brow band, and a BROAD brim sloping down and out at ~18 deg (not a pith helmet:
@@ -80,6 +104,55 @@ static func dress(visual: CharacterModel, kind: String) -> void:
 				m.set_shader_parameter("dye",Color("843b38") if kind != "crossbow" else Color("646c66"))
 
 static var _hat_mesh: ArrayMesh
+static var _helm_mesh: ArrayMesh
+
+
+## helper #6: closed great helm (barrel helm of the 1290s): a slightly tapering drum with a
+## low-domed top plate and a rolled lower edge. Head-socket space (0.78 scaled), +Z = face.
+static func great_helm() -> ArrayMesh:
+	var prof: Array[Vector2] = [
+		Vector2(0.0, 0.285), Vector2(0.06, 0.282), Vector2(0.11, 0.272), Vector2(0.138, 0.258),
+		Vector2(0.146, 0.24), Vector2(0.148, 0.15), Vector2(0.150, 0.06), Vector2(0.154, 0.012),
+		Vector2(0.158, 0.0), Vector2(0.15, -0.006)]
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var seg := 28
+	for j in prof.size() - 1:
+		for k in seg:
+			var a0 := TAU * k / seg
+			var a1 := TAU * (k + 1) / seg
+			var quad: Array[Vector3] = []
+			for q in [[j, a0], [j, a1], [j + 1, a1], [j + 1, a0]]:
+				var p: Vector2 = prof[q[0]]
+				var ang: float = q[1]
+				# slightly oval (deeper front-to-back), and a faint ridge down the face (+Z)
+				var r := p.x * (1.0 + 0.04 * cos(ang) * cos(ang)) + 0.006 * pow(maxf(sin(ang), 0.0), 30.0)
+				quad.append(Vector3(cos(ang) * r * 0.97, p.y, sin(ang) * r * 1.06))
+			for idx in [0, 2, 1, 0, 3, 2]:
+				st.add_vertex(quad[idx])
+	st.generate_normals()
+	return st.commit()
+
+
+## The sight slit and the breaths' vertical strip as thin dark arcs just proud of the face.
+static func _helm_slit() -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var arc := func(a0: float, a1: float, y0: float, y1: float) -> void:
+		var n := 10
+		for k in n:
+			var b0 := lerpf(a0, a1, float(k) / n)
+			var b1 := lerpf(a0, a1, float(k + 1) / n)
+			var r := 0.1565
+			var q := [Vector3(cos(b0) * r * 0.97, y0, sin(b0) * r * 1.06), Vector3(cos(b1) * r * 0.97, y0, sin(b1) * r * 1.06),
+				Vector3(cos(b1) * r * 0.97, y1, sin(b1) * r * 1.06), Vector3(cos(b0) * r * 0.97, y1, sin(b0) * r * 1.06)]
+			for idx in [0, 2, 1, 0, 3, 2, 0, 1, 2, 0, 2, 3]:
+				st.add_vertex(q[idx])
+	var c := PI * 0.5
+	arc.call(c - 0.85, c + 0.85, 0.165, 0.182)    # sight slit across the eyes
+	arc.call(c - 0.07, c + 0.07, 0.05, 0.165)     # vertical strip down the face
+	st.generate_normals()
+	return st.commit()
 
 static func _horn(side: float) -> ArrayMesh:
 	var st:=SurfaceTool.new();st.begin(Mesh.PRIMITIVE_TRIANGLES)

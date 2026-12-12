@@ -48,7 +48,12 @@ const ENCOUNTERS := [
 		"spawn": [["spearman", 214.0, 0], ["crossbow", 220.0, 0], ["shieldbearer", 210.0, 0],
 			["spearman", 190.0, 1], ["torchbearer", 212.0, 1], ["crossbow", 219.0, 1], ["shieldbearer", 191.0, 1]],
 		"wave_toast": ["The rearguard turns back for you."]},
-	{"id": "corrado", "trigger": 212.0, "lock": [199.0, 219.0], "music": "boss_captain",
+	{"id": "captain", "trigger": 212.0, "lock": [199.0, 219.0], "music": "boss_captain", "arena_cam": true,
+		"spawn": [["captain", 216.0, 0]]},
+	# helper #6: Corrado's full two-phase fight (THE TURN, Nuccio, the mercy beat) is the 1300 burnt
+	# mill boss now (demo-progression); in 1295 he only hesitates (GateCaptain intro). The encounter
+	# is kept intact and relocatable ("mill": skipped by the 1295 lane, still driven by tests/probes).
+	{"id": "corrado", "trigger": 212.0, "lock": [199.0, 219.0], "music": "boss_captain", "mill": true, "arena_cam": true,
 		"spawn": [["corrado", 216.0, 0]]},
 ]
 const TOMAS_U := 70.0
@@ -88,6 +93,8 @@ var tomas_u := TOMAS_U + 3.0
 var shrine_nodes: Array = []
 var cam_u := 0.0
 var cam_shake := 0.0
+var gate_captain: Node   # helper #6: 1295 gate boss controller (scripts/level/gate_captain.gd)
+var _arena_k := 1.0      # boss arena framing: camera distance factor (1 = lane framing)
 var cam_lead := 0.0
 var cam_y := 0.0
 var _cam_y_init := false
@@ -874,12 +881,21 @@ func _update_camera(delta: float) -> void:
 	# and knock-backs do not bob the frame; shake is smooth noise instead of per-frame random.
 	var target_lead := player.facing * (0.6 if active_enc >= 0 else 1.6)
 	cam_lead = move_toward(cam_lead, target_lead, 2.4 * delta)
-	cam_u = lerpf(cam_u, player.u + cam_lead, 1.0 - exp(-delta * 3.2))
+	var cam_target := player.u + cam_lead
+	# helper #6 boss arena: the camera locks to the arena, centred between the two fighters and
+	# pulled in so both read large mid-screen (no lead swing when Elias turns).
+	var arena: bool = active_enc >= 0 and ENCOUNTERS[active_enc].get("arena_cam", false) and is_instance_valid(boss) and boss.state != "gone"
+	if arena:
+		cam_target = clampf((player.u + boss.u) * 0.5, lock.x + 4.5, lock.y - 4.5)
+	_arena_k = move_toward(_arena_k, 0.74 if arena else 1.0, 0.35 * delta)
+	cam_u = lerpf(cam_u, cam_target, 1.0 - exp(-delta * 3.2))
 	if not _cam_y_init:
 		cam_y = player.y
 		_cam_y_init = true
 	cam_y = lerpf(cam_y, player.y, 1.0 - exp(-delta * (6.0 if player.on_ground else 2.5)))
 	var frame: Dictionary = preload("res://scripts/camera/side_on_frame.gd").solve(rail, cam_u, cam_y, player.lat)
+	if _arena_k < 0.999:
+		frame.eye = frame.focus + (frame.eye - frame.focus) * _arena_k
 	# Smooth arc position, not a world-space chord: never introduce a diagonal camera on bends.
 	var shake := Vector2.ZERO
 	if cam_shake > 0.0:
@@ -901,7 +917,7 @@ func _music() -> void:
 	Music.request("zone", zone_music)   # music v0.6: wall-walk route cue
 	if active_enc >= 0:
 		var m: String = ENCOUNTERS[active_enc].music
-		Music.request("boss" if ENCOUNTERS[active_enc].id == "corrado" else "combat", m)
+		Music.request("boss" if ENCOUNTERS[active_enc].id in ["corrado", "captain"] else "combat", m)
 	if player.dead:
 		Music.request("death", "requiem")
 
@@ -921,7 +937,7 @@ func _stage_ahead(u: float) -> void:
 		return
 	for i in ENCOUNTERS.size():
 		var enc: Dictionary = ENCOUNTERS[i]
-		if _staged.has(i) or i == active_enc or StoryState.flag("enc_" + enc.id):
+		if _staged.has(i) or i == active_enc or StoryState.flag("enc_" + enc.id) or enc.get("mill", false):
 			continue
 		if u >= float(enc.trigger) - STAGE_AHEAD:
 			_stage(i)
@@ -944,7 +960,7 @@ func _stage(i: int) -> void:
 ## enemy is ever constructed during play on the normal route.
 func _stage_all() -> void:
 	for i in ENCOUNTERS.size():
-		if StoryState.flag("enc_" + ENCOUNTERS[i].id):
+		if StoryState.flag("enc_" + ENCOUNTERS[i].id) or ENCOUNTERS[i].get("mill", false):
 			continue
 		var list: Array = []
 		for s in ENCOUNTERS[i].spawn:
@@ -1187,12 +1203,14 @@ func _beats() -> void:
 			var enc: Dictionary = ENCOUNTERS[i]
 			if StoryState.flag("enc_" + enc.id):
 				continue
+			if enc.get("mill", false):
+				continue
 			if enc.get("after_tomas", false) and not StoryState.flag("slice_tomas_done"):
 				continue
 			if u >= float(enc.trigger) - float(enc.get("early", 0.0)) and u <= float(enc.lock[1]):
 				_start_encounter(i)
 				return
-	if u >= END_U and StoryState.flag("enc_corrado"):
+	if u >= END_U and StoryState.flag("enc_captain"):
 		_end_slice()
 
 
@@ -1216,6 +1234,11 @@ func _start_encounter(i: int) -> void:
 		"corrado":
 			hud.show_boss("Corrado da Cave", "Sword for hire")
 			_corrado_intro()
+		"captain":
+			hud.show_boss("The Masked Captain", "Of the Count's silent riders")
+			gate_captain = preload("res://scripts/level/gate_captain.gd").new()
+			add_child(gate_captain)
+			gate_captain.start(self, boss, lock, 219.0)
 		_:
 			Fx.sfx("voice.alert.crossbow", rail.pos(float(enc.spawn[0][1]), 0.0))
 
@@ -1252,7 +1275,7 @@ func _spawn_wave(i: int, w: int) -> void:
 		if not e.defeated.is_connected(_on_enemy_defeated):
 			e.defeated.connect(_on_enemy_defeated)
 		enemies.append(e)
-		if s[0] == "corrado":
+		if s[0] in ["corrado", "captain"]:
 			boss = e
 		if w > 0 and e.is_human():
 			e.aggro = maxf(e.aggro, 30.0)   # later waves come straight for Elias
@@ -1960,6 +1983,11 @@ func _on_player_died() -> void:
 	active_enc = -1
 	lock = Vector2(-1, -1)
 	boss = null
+	if is_instance_valid(gate_captain):
+		if is_instance_valid(gate_captain.corrado):
+			gate_captain.corrado.queue_free()
+		gate_captain.queue_free()
+	gate_captain = null
 	hud.hide_boss()
 	var cp: Dictionary = SaveSystem.state.get("checkpoint", {})
 	player.u = float(cp.get("s", 3.0)) if cp.get("level", "") == LEVEL_ID else 3.0
@@ -1973,15 +2001,11 @@ func _end_slice() -> void:
 	ended = true
 	busy = true
 	player.set_cutscene(true)
-	# 1295 Option A end: the riders are gone through the gate with Mira; five years pass.
-	var spared := StoryState.flag("corrado_spared")
-	var line := "Corrado lies at the gate."
-	if spared and not StoryState.flag("corrado_bound"):
-		line = "Corrado walks out through the gate with his boy. \"I owe you a son.\""
-	elif StoryState.flag("corrado_bound"):
-		line = "Corrado sits bound at the gate. His boy will not look at you."
+	# 1295 Option A end (demo-progression): Elias won the fight at the gate, but not in time. The
+	# captain hands Mira to the grey-horse rider; the torches vanish into the fields; Elias falls
+	# in the burning hay. Corrado lowered his sword and rode off (he is met again at the 1300 mill).
 	Music.beat("endcard")   # music pass v0.6: end-card cue (Music.BEATS)
-	await hud.end_card("The riders are gone into the dark with Mira.", line, 4.5)
+	await hud.end_card("The torches go out into the fields with Mira.", "Elias falls in the burning hay at the gate.", 4.5)
 	await hud.end_card(StoryDates.time_skip("card", "Five years later."), "End of the demo", 4.0)
 	SaveSystem.save_slot(SaveSystem.active_slot, "manual")
 	get_tree().change_scene_to_file("res://scenes/main.tscn")
