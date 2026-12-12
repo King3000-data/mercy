@@ -3,3 +3,7 @@ docs/shots/
 godot/builds/
 godot/.godot/
 godot/assets/characters/cast_r4/
+
+# local-only / editor backups
+godot/assets/characters/elias/elias_modular.glb
+*.blend1

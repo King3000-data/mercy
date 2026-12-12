@@ -91,6 +91,7 @@ static func bc_material(src: BaseMaterial3D) -> ShaderMaterial:
 			sm.set_shader_parameter("shadow_hue", 0.0)
 			sm.set_shader_parameter("rim_amount", 0.35 * RIM_BOOST)
 		"cape":
+			sm.shader = CEL_2S
 			sm.set_shader_parameter("shadow_value", 0.62)
 			sm.set_shader_parameter("mid_value", 0.82)
 			sm.set_shader_parameter("rim_amount", 0.30 * RIM_BOOST)   # c1/c2: 1.3 left cyan specks along the cloak folds

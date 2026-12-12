@@ -1,0 +1,32 @@
+{
+ "front_tpose": {
+  "src": "e6_elias16_meshyviews.png",
+  "bbox": [
+   64,
+   77,
+   735,
+   848
+  ],
+  "px_per_cm_out": 5.177
+ },
+ "side_tpose": {
+  "src": "e6_elias16_meshyviews.png",
+  "bbox": [
+   734,
+   75,
+   941,
+   846
+  ],
+  "px_per_cm_out": 5.177
+ },
+ "back_tpose": {
+  "src": "e6_elias16_meshyviews.png",
+  "bbox": [
+   949,
+   76,
+   1608,
+   847
+  ],
+  "px_per_cm_out": 5.177
+ }
+}

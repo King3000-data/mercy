@@ -172,7 +172,7 @@ One canonical age per character. Design documents win over approved portraits an
 
 | Character | Age (canon) | Source line |
 |---|---|---|
-| Elias di Tomas at 16 (1295 prologue, DEMO) | 16 (10 Mar 1295 prologue) | docs/design/timeline.md §3 (canon table, Dec 2026); docs/design/02-characters-npcs.md line 11 (beardless, ~1.70 m); definitive look: elias/model_target_approved.png (Jared) |
+| Elias di Tomas at 16 (1295 prologue, DEMO) | 16 (10 Mar 1295 prologue) | docs/design/timeline.md §3 (canon table, Dec 2026); docs/design/02-characters-npcs.md line 11 (beardless, 1.763 m (5'9")); definitive look: elias/model_target_approved.png (Jared) |
 | Elias di Tomas at 21 (Lent 1300) | about 21 (Lent 1300); 16 in the 1295 prologue (see elias_young) | docs/design/timeline.md §3 (canon table, Dec 2026); docs/design/02-characters-npcs.md lines 10-12 (1.76 m, short dark beard) |
 | Mira di Tomas at 6 (1295 prologue, DEMO) | about 6 (1295 prologue) | docs/design/timeline.md §3 (canon table, Dec 2026) (gap-toothed child, ~5 heads) |
 | Mira di Tomas at 11 (Lent 1300) | about 11 (Lent 1300); about 6 in the 1295 prologue (see mira_young) | docs/design/timeline.md §3 (canon table, Dec 2026) (still a child, ~6 heads) |
@@ -649,7 +649,7 @@ These notes go with the sheets. **If a sheet and these notes disagree, these not
 
 **Definitive look: [`elias/model_target_approved.png`](elias/model_target_approved.png), approved by Jared.** This is the identity and style anchor for every Elias sheet, model, texture and portrait. If anything below or on an older sheet differs, this image wins.
 - **Ages (source: [timeline.md §3](../design/timeline.md), Jared 2026-12-08):**
-  - **16 in the 1295 prologue (the DEMO)**, sheets in [`elias_young/`](elias_young/): apprentice mason, smooth youthful freckled face, no beard or stubble, about 1.70–1.72 m, natural teenage proportions (about 7 heads), lean.
+  - **16 in the 1295 prologue (the DEMO)**, sheets in [`elias_young/`](elias_young/): apprentice mason, smooth youthful freckled face, no beard or stubble, **1.763 m (5′9″, Jared 11 Dec 2026; matches the Blender rig)**, natural teenage proportions (about 7.5 heads; see [measurements](elias_young/measurements.jpg)), lean.
   - **About 21 in Lent 1300 (main game)**, sheets in [`elias/`](elias/): the SAME face grown up, a **short real dark beard** (trimmed, not neat), about 1.76 m, broader shoulders and forearms, hair a little longer, a healed nick through the left eyebrow, weathered and patched kit.
 - **Hair and eyes:** tousled, curly, dark-brown hair of medium-short length. Dark eyes. Freckles across the nose and cheeks. Mason's scar on the left thumb.
 - **Costume layers, inside to out:**
@@ -728,7 +728,7 @@ These notes go with the sheets. **If a sheet and these notes disagree, these not
 
 ### Corrado da Cave
 - **Height and build:** about 1.80 m, broad. Age 38.
-- **Face:** heavy brow, short dark beard, scar across the left brow and cheek.
+- **Face:** heavy brow, short dark beard, scar across the right brow and cheek.
 - **Kit:**
   - broad-brimmed riveted kettle hat
   - mail coif and hauberk
@@ -796,7 +796,7 @@ These notes go with the sheets. **If a sheet and these notes disagree, these not
 - **Forbidden:** no gore or open flesh. No pentagrams, runes, inverted crosses, sigils, Tarot or yin-yang. No occult symbol of any kind.
 - **No gold on demons.** Mammon's coins are tarnished brass and blackened silver. The design doc's "golden cage" is overridden by the gold-only-on-holy-things rule.
 - **The possessed** (the Hound, Ciuto, the possessed crowds) are **victims**. Count Ruggero is **not possessed**: he consents (see below). Possession shows only through posture, smoke and shadow, never red or glowing eyes on humans.
-- **Scale beside Elias** (1.72 m at 16 for the prologue's Legion; 1.76 m, bearded, at 21 for every Lent 1300 creature):
+- **Scale beside Elias** (1.763 m (5′9″) at 16 for the prologue's Legion; 1.76 m, bearded, at 21 for every Lent 1300 creature):
 
   | Creature | Size |
   |---|---|
@@ -828,7 +828,7 @@ The detailed lead-cast notes above describe the intended reference design; numer
 ### Elias di Tomas at 16 (1295 prologue, DEMO)
 - **Definitive look (approved by Jared): [elias/model_target_approved.png](elias/model_target_approved.png).** Every Elias sheet must match it; the 21-year-old sheets show the same face grown up with a short real beard.
 - Story: 16-year-old apprentice mason, beardless; the definitive approved look (P).
-- Age (canon): 16 (10 Mar 1295 prologue) — source: docs/design/timeline.md §3 (canon table, Dec 2026); docs/design/02-characters-npcs.md line 11 (beardless, ~1.70 m); definitive look: elias/model_target_approved.png (Jared).
+- Age (canon): 16 (10 Mar 1295 prologue) — source: docs/design/timeline.md §3 (canon table, Dec 2026); docs/design/02-characters-npcs.md line 11 (beardless, 1.763 m / 5'9"); definitive look: elias/model_target_approved.png (Jared).
 - Coverage: Draft: all four dedicated sheets. Dedicated missing: none.
 - Secondary motion (cloth/hair physics; also printed on the details sheet):
   - Woad-blue hooded wool cloak (mid-calf) — heavy — slow swing, lags 2-3 frames, flares on run/jump/dodge
@@ -839,7 +839,7 @@ The detailed lead-cast notes above describe the intended reference design; numer
   - Leather wrap ties on the staff — light — flutter on swings
   - Rolled linen sleeves — light — barely move
   - Buckler on forearm — rigid, follows the arm
-- Generated design proposal (not additional story canon): ELIAS at 16 (1295 prologue): exactly the approved model - beardless freckled youth, tousled curly dark-brown hair, ~1.70-1.72 m; brick-red russet tunic, woad-blue hooded cloak with ring brooch, pewter scallop badge, pouch and trowel, crooked staff, small round buckler.
+- Generated design proposal (not additional story canon): ELIAS at 16 (1295 prologue): exactly the approved model - beardless freckled youth, tousled curly dark-brown hair, 1.763 m (5′9″); brick-red russet tunic, woad-blue hooded cloak with ring brooch, pewter scallop badge, pouch and trowel, crooked staff, small round buckler.
 - Sampled illustration palette: #E6BE93, #74422A, #9F5A37, #3D2820, #A48972, #434F61.
 - Do: preserve the approved identity, chapter role, period clothing, full-body proportions and reverent prayer where appropriate. Do not: substitute another face, invent heraldry as canon, modernize clothing, use occult marks, or copy unresolved errors. Human eyes never glow; fallen Elias remains human.
 
@@ -935,7 +935,7 @@ The detailed lead-cast notes above describe the intended reference design; numer
   - Belt end / cord — light pendulum
   - Sleeves — light-medium — flutter on arm swings
   - Short hair — light — minimal, flicks on hits
-- Generated design proposal (not additional story canon): CORRADO DA CAVE, a Remnant sergeant from Latium about 38, broad heavy build 7.5 heads, square jaw, heavy brows, short dark beard and moustache, tired grey-hazel eyes, a scar across his left brow and cheek; costume: iron kettle hat with a broad brim and riveted band, mail coif, long-sleeved mail hauberk to mid-thigh, faded madder-red sleeveless surcoat, brown leather belt with a plain buckle, brown leather gauntlets, brown hose, leather boots; weapon: a billhook (roncone) on an ash pole, and a sword with a small round buckler in his first phase.
+- Generated design proposal (not additional story canon): CORRADO DA CAVE, a Remnant sergeant from Latium about 38, broad heavy build 7.5 heads, square jaw, heavy brows, short dark beard and moustache, tired grey-hazel eyes, a scar across his right brow and cheek; costume: iron kettle hat with a broad brim and riveted band, mail coif, long-sleeved mail hauberk to mid-thigh, faded madder-red sleeveless surcoat, brown leather belt with a plain buckle, brown leather gauntlets, brown hose, leather boots; weapon: a billhook (roncone) on an ash pole, and a sword with a small round buckler in his first phase.
 - Sampled illustration palette: #5B4334, #822C24, #44241C, #7A5943, #9D7C62, #C8A582.
 - Do: preserve the approved identity, chapter role, period clothing, full-body proportions and reverent prayer where appropriate. Do not: substitute another face, invent heraldry as canon, modernize clothing, use occult marks, or copy unresolved errors. Human eyes never glow; fallen Elias remains human.
 
@@ -949,7 +949,7 @@ The detailed lead-cast notes above describe the intended reference design; numer
   - Mail — stiff and heavy — no cloth sim, slight hem jingle
   - Belt end / cord — light pendulum
   - Short hair — light — minimal, flicks on hits
-- Generated design proposal (not additional story canon): CORRADO DA CAVE at 38 (Lent 1300): kettle hat, mail coif and hauberk, faded madder-red surcoat, grey-flecked dark beard, scar over the left brow. Old crush injury to the RIGHT (sword) arm and shoulder, fully healed (no wound): the right shoulder sits low, the arm is carried bent in a leather arm-sling; he fights LEFT-handed, sword worn on the right hip, buckler at the belt, billhook across the back.
+- Generated design proposal (not additional story canon): CORRADO DA CAVE at 38 (Lent 1300): kettle hat, mail coif and hauberk, faded madder-red surcoat, grey-flecked dark beard, scar over the right brow and cheek. Old crush injury to the RIGHT (sword) arm and shoulder, fully healed (no wound): the right shoulder sits low, the arm is carried bent in a leather arm-sling; he fights LEFT-handed, sword worn on the right hip, buckler at the belt, billhook across the back.
 - Sampled illustration palette: #604637, #43291F, #886149, #7A3828, #A98A71, #DEB792.
 - Do: preserve the approved identity, chapter role, period clothing, full-body proportions and reverent prayer where appropriate. Do not: substitute another face, invent heraldry as canon, modernize clothing, use occult marks, or copy unresolved errors. Human eyes never glow; fallen Elias remains human.
 
@@ -2096,10 +2096,12 @@ The detailed lead-cast notes above describe the intended reference design; numer
 - Age (canon): n/a: a fallen angel (pure spirit) in an assumed shape — source: docs/design/13-liturgy-and-orthodoxy.md (demons are fallen angels).
 - Coverage: Draft: all four dedicated sheets. Dedicated missing: none.
 - Secondary motion (cloth/hair physics; also printed on the details sheet):
-  - Smoke / ash wisps — very light — continuous rising drift, faster when it attacks, bursts on banishment
-  - Ragged membranes or tattered shapes — light — flutter erratically, never like real cloth
-  - Limbs / chains / tendrils — follow-through with heavy lag
-  - Wings — large — slow beats, settle when folded
+  - Ragged wing feathers — light — flutter erratically, lag behind the extra wrong wing joint
+  - Ash-smoke feather tips — very light — continuous drifting ash chains, burst on banishment
+  - Long thin S-neck and head — medium — whips on head twists, follow-through on pecks
+  - Tail feathers — light — trail and flutter in flight
+  - Thin heron legs — rigid bone — dangle with lag in flight
+- Canon look (11 Dec 2026, from the regenerated turnaround; details/poses/expressions redrawn to match): a gaunt, wrong crow about 0.5 m standing, wingspan about 1.2 m; head twisted wrong on a long thin S-neck; bare-bone skull face with a cracked hooked beak and dim ember eyes; ash-brown ragged feathers whose tips drift off as ash and smoke; long thin bare heron legs, four crow toes (three forward, one back).
 - Generated design proposal (not additional story canon): TIER I LESSER DEMONIC MANIFESTATIONS called larvae: a crawling cluster of eyes on spidery limbs, a smoke-dog made of black smoke, crows that fly wrong with bent joints, a small child-shaped silhouette with no face (just a smooth blank shadow), pale hands reaching out of a well mouth.
 - Sampled illustration palette: #6D5A54, #534541, #857268, #A19082, #E2BC96, #38302E.
 - Do: preserve the approved identity, chapter role, period clothing, full-body proportions and reverent prayer where appropriate. Do not: substitute another face, invent heraldry as canon, modernize clothing, use occult marks, or copy unresolved errors. Human eyes never glow; fallen Elias remains human.

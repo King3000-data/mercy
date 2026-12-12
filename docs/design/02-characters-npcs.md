@@ -8,7 +8,7 @@ Proportions follow `character-turnaround-briefs.md`: adults 7–7.5 heads tall. 
 
 ### Elias di Tomas — protagonist
 - **Ages and build.** Born autumn 1278.
-  - **Prologue (1295), age 16:** an apprentice stonemason at Monteriggioni, where his father's crew keeps the walls and towers in repair for Siena [U: the arrangement is fiction on a real duty]. Beardless, about 1.70 m, lean, with dark hair cut short. Mason's scars on his left thumb.
+  - **Prologue (1295), age 16:** an apprentice stonemason at Monteriggioni, where his father's crew keeps the walls and towers in repair for Siena [U: the arrangement is fiction on a real duty]. Beardless, 1.763 m (5'9"), lean, with dark hair cut short. Mason's scars on his left thumb.
   - **Main game (1300), age 21:** a journeyman mason. About 1.76 m, broader through the shoulders and forearms. A **short dark beard**, trimmed but not neat. Hair a little longer and tied back for work. A healed nick through his left eyebrow from the Maremma (1297), plus the thumb scars. His eyes are older than his face.
 - **The five years** (timeline §4):
   - Orvieto cathedral works (1296).

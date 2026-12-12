@@ -1,4 +1,13 @@
-# MERCY — session handoff (updated 2026-12-10, Thu 11:35 PM CST)
+# MERCY — session handoff (updated 2026-12-11, Fri evening CST)
+
+## 11 Dec 2026 update (supersedes the Elias sections below)
+- **v0.5 demo shipped**: GitHub release `v0.5` (zip `MERCY-windows-v0.5.zip`), built from this commit. Previous stale v0.5 build kept locally as `godot/builds/*v0.5-stale-2026-12-08*`.
+- **In-game Elias is now the Meshy model** (Pro plan, image-to-3D t2.5, smart topology ~15k tris) bound to the unchanged 81-bone `Elias` rig, repainted to the MERCY palette, 1.763 m / 5'9". Old cloak (`elias_bc_cape`, woad, hood) kept because the Meshy cloak tore in motion; hair back reweighted onto `hair_back_*` spring chain. Old procedural Elias archived in `godot/blender/_archive/elias_bc_pre_meshy_2026-12-11/` (.gdignore). Bind work: `godot/blender/meshy/` (.gdignore).
+- Known: eyes read smudged in close-ups; no joint-limit guard yet (standing rule: rig + hair/cape physics + no unnatural bending for every character — see skill).
+- **Character bible fix pass** done: `docs/character-bible/FIX-STATUS-2026-12-11.md` (originals in `_archive/`). Decisions adopted 11 Dec: Corrado scar right; Ruggero plain mourning wool 183 cm; Gaoler/Asmodeus 3.5 m, Hound 0.9 m; Mira 118/142 cm; proposed heights + Gemma/Lena/widow looks + Berta 155 cm. wrong_bird redesigned as a gaunt crow (all four sheets match). "Proposed" removed from adopted-height captions. Sheet runner stopped (`charts/STOP`, `fix1211/wb/STOP`).
+- **Next**: environment assets via Meshy from concept sheets (piazza test piece ~150 credits first: church portal, well, stall, cart, wall pieces + road/grass materials). Meshy MCP configured (`meshy` server; key in HKCU registry, never in chat/config).
+
+# (older) MERCY — session handoff (2026-12-10, Thu 11:35 PM CST)
 
 Read this first in a new chat, then load the `mercy-game-direction` skill.
 
