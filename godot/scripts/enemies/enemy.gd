@@ -256,6 +256,14 @@ func _make_demon_look(humanoid := true) -> void:
 	smoke.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
 	smoke.emission_box_extents = Vector3(0.3, 0.9, 0.3)
 	smoke.position = Vector3(0, 1.0, 0)
+	if kind == "hound":
+		# TOWN-V06 #4: the hound is hip height now (fit 1.05 m); smoke streams off its back and flanks
+		# and trails behind it so the body reads as smoke, not a wolf
+		smoke.amount = 40
+		smoke.lifetime = 1.1
+		smoke.emission_box_extents = Vector3(0.55, 0.22, 0.18)
+		smoke.position = Vector3(0, 0.62, 0)
+		smoke.local_coords = false
 	smoke.gravity = Vector3(0, 0.9, 0)
 	smoke.initial_velocity_max = 0.4
 	smoke.scale_amount_min = 1.0

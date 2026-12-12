@@ -90,7 +90,9 @@ static func make(kind: String, light := true, shadows := false) -> Node3D:
 	for c in clumps.size():
 		var cpos: Vector3 = clumps[c][0]
 		var cs: float = clumps[c][1]
-		var nl := layers if c == 0 else maxi(2, layers - 2)
+		# TOWN-V06 perf (Low/Medium: fire costs 3-6 ms at u66): one back layer fewer per clump
+		var lowfx := Settings.fx_density() < 0.7
+		var nl := maxi(1, layers - (1 if lowfx and layers > 2 else 0)) if c == 0 else maxi(2, layers - (3 if lowfx else 2))
 		for i in nl:
 			var mi := MeshInstance3D.new()
 			var q := QuadMesh.new()
@@ -268,7 +270,8 @@ static func _smoke(_n: int, w: float, h: float, kind: String) -> GPUParticles3D:
 	var v: Array = SMOKE.get(kind, SMOKE["torch"])
 	var p := GPUParticles3D.new()
 	p.name = "Smoke"
-	p.amount = v[0]
+	# TOWN-V06 perf (smoke ~2.3 ms at u66 Medium): fewer, slightly larger puffs on lower presets
+	p.amount = maxi(4, int(round(v[0] * Settings.fx_density())))
 	p.lifetime = v[1]
 	p.preprocess = v[1]               # start mid-plume, no visible "spawn" pop
 	var reach: float = v[1] * v[4] + v[3]

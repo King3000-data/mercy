@@ -46,9 +46,15 @@ static func build(parent: Node3D, centre: Vector3) -> int:
 		m.set_shader_parameter("scroll_mps", float(L.scroll))
 		if float(L.scroll) > 0.0:
 			# TOWN-V06: the painting's own cloud masses drift on the tramontana in three parallax
-			# bands (high slow, low fast). e1 8-frame check (1 s apart, cshift.py): 0.45/1/2.2 drifted
-			# only ~4 px/s at 1080p (28 px in 7 s) -> x4 so the motion reads in a few seconds
-			m.set_shader_parameter("layer_speed", Vector3(1.8, 4.0, 8.0))
+			# bands (high slow, low fast). Root cause of the e1-e3 "only ~4 px/s, all bands together"
+			# (speed x4 changed nothing): the "gradient" term was a mip-4.5 blur of a 4096 px painting,
+			# i.e. it still held every cloud MASS (detail removed was < ~0.5 deg), and it drifts at
+			# base_speed for all bands. The bands only carried faint fine texture. grad_lod 9 leaves a
+			# true colour gradient, so the masses live in the bands. Scale: 1.0 = ~50 px/s at 1080p
+			# (fov 38): high ~8, mid ~15, low ~25 px/s.
+			m.set_shader_parameter("grad_lod", 9.0)
+			m.set_shader_parameter("base_speed", 0.05)
+			m.set_shader_parameter("layer_speed", Vector3(0.16, 0.30, 0.50))
 			m.set_shader_parameter("evolve", 0.22)
 		m.set_shader_parameter("v0", float(L.v0))
 		m.set_shader_parameter("v1", float(L.v1))

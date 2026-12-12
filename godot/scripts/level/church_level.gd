@@ -287,6 +287,8 @@ func _build_church() -> void:
 	var mensa_y := 1.12
 	for sx in [-0.78, 0.78]:
 		var cs := EnvProps.spawn("church_candlestick", altar, Vector3(sx, mensa_y, -0.22), 0.0, 0.75)
+		if cs:
+			cs.name = "church_candlestick_%s" % ("n" if sx < 0.0 else "s")   # unique (Godot renames duplicates to @-names)
 		if cs == null:
 			_cyl(altar, 0.07, 0.04, Vector3(sx, mensa_y + 0.02, -0.22), _gold())
 			_candle(altar, Vector3(sx, mensa_y + 0.04, -0.22), 0.3)
@@ -691,7 +693,9 @@ func _dress_church(root: Node, wood: Material) -> void:
 		statue.visible = false   # Our Lady is the apse fresco now (Jared: painted ON the apse wall)
 	# iron prickets with tripod feet either side of the altar, low and symmetric
 	for cx in [ax - 2.3, ax + 2.3]:
-		if EnvProps.spawn("church_pricket", root, Vector3(cx, STEP_H, -3.1), 0.0) != null:
+		var pk := EnvProps.spawn("church_pricket", root, Vector3(cx, STEP_H, -3.1), 0.0)
+		if pk != null:
+			pk.name = "church_pricket_%s" % ("w" if cx < ax else "e")   # unique names for both stands
 			flames.append(ChurchFlame.make(root, Vector3(cx, STEP_H + 1.36, -3.1), "candle", 0.9, 4.5))
 		else:
 			_pricket(root, Vector3(cx, STEP_H, -3.1), iron)

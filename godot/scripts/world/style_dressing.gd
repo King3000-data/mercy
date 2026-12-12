@@ -107,6 +107,13 @@ func _make_materials() -> void:
 	_mat("coppi", "roof_coppi", Color("8e4c36"), 3)
 	_mat("coppi_end", "roof_coppi_end", Color("5a2e22"), 10)
 	_mat("reveal", "reveal", Color("2e2420"), 10)
+	# TOWN-V06 #4: window openings get a painted recess with a room beyond (some lit, some burning)
+	# instead of the flat dark "hole" fill (doorways and putlog holes keep "hole")
+	var wm := ShaderMaterial.new()
+	wm.shader = preload("res://shaders/env/window_recess.gdshader")
+	if not burning_night:
+		wm.set_shader_parameter("fire_share", 0.0)
+	mats["win"] = wm
 	var glow := StandardMaterial3D.new()
 	glow.albedo_color = Color(1.0, 0.7, 0.35)
 	glow.emission_enabled = true
@@ -408,13 +415,30 @@ func _flush() -> void:
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
 		mm.mesh = meshes[b.key]
-		mm.instance_count = b.transforms.size()
-		for i in mm.instance_count:
-			mm.set_instance_transform(i, b.transforms[i])
-		var n := MultiMeshInstance3D.new()
 		var k: String = b.key
+		var xf: Array = b.transforms
+		# TOWN-V06 perf: grass batches are shuffled (fixed seed) so Settings can thin them evenly with
+		# visible_instance_count per preset (group density_grass; the foreground lip grass alone
+		# measured 3.7 ms GPU on the Iris Xe at u66)
+		var thin := k.contains("grass")
+		if thin:
+			var rs := RandomNumberGenerator.new()
+			rs.seed = hash(id)
+			for i in range(xf.size() - 1, 0, -1):
+				var j := rs.randi_range(0, i)
+				var tmp = xf[i]
+				xf[i] = xf[j]
+				xf[j] = tmp
+		mm.instance_count = xf.size()
+		for i in mm.instance_count:
+			mm.set_instance_transform(i, xf[i])
+		var n := MultiMeshInstance3D.new()
 		n.name = k.replace("|", "_")
 		n.multimesh = mm
+		if thin:
+			n.add_to_group("density_grass")
+			n.set_meta("full_count", mm.instance_count)
+			mm.visible_instance_count = Settings.thin_count(mm.instance_count)
 		n.set_meta("key", k)
 		if k.contains("lip"):
 			n.name = "lip_" + n.name
@@ -904,7 +928,7 @@ func _facade_body(at: Callable, fb: Basis, width: float, eave: float, floors: in
 
 func _window(at: Callable, fb: Basis, x: float, y: float, w: float, arched: bool, r: RandomNumberGenerator) -> void:
 	var h := w * 1.5
-	_part("hole", at.call(x, y + h * 0.5, 0.02), Vector3(w, h, 0.05), fb)
+	_part("win", at.call(x, y + h * 0.5, 0.02), Vector3(w, h, 0.05), fb)
 	# deep reveal: 0.2 m stone jambs stand proud of the wall, so the opening reads as a cut
 	for s in [-1.0, 1.0]:
 		_part("stone", at.call(x + s * (w * 0.5 + 0.07), y + h * 0.5, 0.1), Vector3(0.14, h + 0.05, 0.2), fb)

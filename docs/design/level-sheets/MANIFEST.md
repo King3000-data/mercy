@@ -8,7 +8,7 @@ Every planned image, written before generation so work can resume. Source of tru
 - Sacred images (painted cross, altar cross corpus, Madonna panel) are depicted art, not figures, and follow docs/church-accuracy.md.
 - Map labels are drawn in code from the legend below (the generator only places digits).
 
-**Progress: 31 / 453 images** (updated 2026-12-11 23:06).
+**Progress: 51 / 453 images** (updated 2026-12-11 23:36).
 
 ## 00_town_1295 — Monteriggioni: the whole walled town (1295) (4/4)
 
@@ -43,59 +43,59 @@ Fire note: crypt: stone vault cannot burn; the fire version shows torches, candl
 
 Legend: 1 Church facade; 2 Wellhead; 3 Market stalls; 4 Main street exit (route 3a); 5 Back-lane exit (route 3b); 6 Stair to the wall-walk (route 3c); 7 Houses round the piazza; 8 Wayside shrine.
 
-- [x] `02_piazza/map_calm.jpg` — Masterplan map of The piazza (1295) — **generated** — drew a separate wall enclosing the area (it lies inside the round town)
-- [x] `02_piazza/map_fire.jpg` — Masterplan map of The piazza (1295) — **generated** — drew a separate wall enclosing the area (it lies inside the round town)
+- [x] `02_piazza/map_calm.jpg` — Masterplan map of The piazza (1295) — **ok**
+- [x] `02_piazza/map_fire.jpg` — Masterplan map of The piazza (1295) — **ok**
 - [x] `02_piazza/elev_calm.jpg` — Side elevation panel 1/1: the church facade on the left, the piazza with the wellhead and stalls in the middle, the three route exits on the right — **ok**
 - [x] `02_piazza/elev_fire.jpg` — Side elevation panel 1/1: the church facade on the left, the piazza with the wellhead and stalls in the middle, the three route exits on the right — **ok**
-- [x] `02_piazza/aerial_calm.jpg` — Aerial 3/4 view of the whole of The piazza (1295) — **generated** — drew a separate wall enclosing the area (it lies inside the round town)
-- [x] `02_piazza/aerial_fire.jpg` — Aerial 3/4 view of the whole of The piazza (1295) — **generated** — drew a separate wall enclosing the area (it lies inside the round town)
+- [x] `02_piazza/aerial_calm.jpg` — Aerial 3/4 view of the whole of The piazza (1295) — **ok**
+- [x] `02_piazza/aerial_fire.jpg` — Aerial 3/4 view of the whole of The piazza (1295) — **ok**
 
-## 03_main_street — Main street, route 3a (1295) (7/8)
+## 03_main_street — Main street, route 3a (1295) (8/8)
 
 Legend: 1 Piazza end; 2 Shop fronts; 3 Timber balconies; 4 Smithy; 5 Covered passage; 6 Overturned cart; 7 Side door to back lanes; 8 Approach to the Porta Fiorentina.
 
-- [x] `03_main_street/map_calm.jpg` — Masterplan map of Main street, route 3a (1295) — **generated** — drew a separate wall enclosing the area (it lies inside the round town)
-- [x] `03_main_street/map_fire.jpg` — Masterplan map of Main street, route 3a (1295) — **generated** — drew a separate wall enclosing the area (it lies inside the round town)
+- [x] `03_main_street/map_calm.jpg` — Masterplan map of Main street, route 3a (1295) — **ok**
+- [x] `03_main_street/map_fire.jpg` — Masterplan map of Main street, route 3a (1295) — **ok**
 - [x] `03_main_street/elev_a_calm.jpg` — Side elevation panel 1/2: from the piazza end: shop fronts, balconies, the smithy — **ok**
 - [x] `03_main_street/elev_a_fire.jpg` — Side elevation panel 1/2: from the piazza end: shop fronts, balconies, the smithy — **ok**
 - [x] `03_main_street/elev_b_calm.jpg` — Side elevation panel 2/2: the covered passage, the cart, the last houses and the Porta Fiorentina tower at the right edge — **ok**
-- [x] `03_main_street/elev_b_fire.jpg` — Side elevation panel 2/2: the covered passage, the cart, the last houses and the Porta Fiorentina tower at the right edge — **generated**
-- [x] `03_main_street/aerial_calm.jpg` — Aerial 3/4 view of the whole of Main street, route 3a (1295) — **generated**
-- [ ] `03_main_street/aerial_fire.jpg` — Aerial 3/4 view of the whole of Main street, route 3a (1295) — **planned**
+- [x] `03_main_street/elev_b_fire.jpg` — Side elevation panel 2/2: the covered passage, the cart, the last houses and the Porta Fiorentina tower at the right edge — **ok**
+- [x] `03_main_street/aerial_calm.jpg` — Aerial 3/4 view of the whole of Main street, route 3a (1295) — **ok**
+- [x] `03_main_street/aerial_fire.jpg` — Aerial 3/4 view of the whole of Main street, route 3a (1295) — **ok**
 
-## 04_back_lanes — Back lanes and cistern, route 3b (1295) (0/8)
+## 04_back_lanes — Back lanes and cistern, route 3b (1295) (8/8)
 
 Legend: 1 Lane from the piazza; 2 Kitchen gardens; 3 Cistern and its cross; 4 Wall shrine; 5 Stepped lane; 6 Ruined shed (secret); 7 Collapsed lane (chisel gate); 8 Exit to the north gate.
 
-- [ ] `04_back_lanes/map_calm.jpg` — Masterplan map of Back lanes and cistern, route 3b (1295) — **planned**
-- [ ] `04_back_lanes/map_fire.jpg` — Masterplan map of Back lanes and cistern, route 3b (1295) — **planned**
-- [ ] `04_back_lanes/elev_a_calm.jpg` — Side elevation panel 1/2: the lane from the piazza, the kitchen gardens and the cistern with its cross — **planned**
-- [ ] `04_back_lanes/elev_a_fire.jpg` — Side elevation panel 1/2: the lane from the piazza, the kitchen gardens and the cistern with its cross — **planned**
-- [ ] `04_back_lanes/elev_b_calm.jpg` — Side elevation panel 2/2: the stepped lane, the wall shrine, the ruined shed and the collapsed lane, ending at the north gate — **planned**
-- [ ] `04_back_lanes/elev_b_fire.jpg` — Side elevation panel 2/2: the stepped lane, the wall shrine, the ruined shed and the collapsed lane, ending at the north gate — **planned**
-- [ ] `04_back_lanes/aerial_calm.jpg` — Aerial 3/4 view of the whole of Back lanes and cistern, route 3b (1295) — **planned**
-- [ ] `04_back_lanes/aerial_fire.jpg` — Aerial 3/4 view of the whole of Back lanes and cistern, route 3b (1295) — **planned**
+- [x] `04_back_lanes/map_calm.jpg` — Masterplan map of Back lanes and cistern, route 3b (1295) — **ok**
+- [x] `04_back_lanes/map_fire.jpg` — Masterplan map of Back lanes and cistern, route 3b (1295) — **ok**
+- [x] `04_back_lanes/elev_a_calm.jpg` — Side elevation panel 1/2: the lane from the piazza, the kitchen gardens and the cistern with its cross — **ok**
+- [x] `04_back_lanes/elev_a_fire.jpg` — Side elevation panel 1/2: the lane from the piazza, the kitchen gardens and the cistern with its cross — **ok**
+- [x] `04_back_lanes/elev_b_calm.jpg` — Side elevation panel 2/2: the stepped lane, the wall shrine, the ruined shed and the collapsed lane, ending at the north gate — **ok**
+- [x] `04_back_lanes/elev_b_fire.jpg` — Side elevation panel 2/2: the stepped lane, the wall shrine, the ruined shed and the collapsed lane, ending at the north gate — **ok**
+- [x] `04_back_lanes/aerial_calm.jpg` — Aerial 3/4 view of the whole of Back lanes and cistern, route 3b (1295) — **ok**
+- [x] `04_back_lanes/aerial_fire.jpg` — Aerial 3/4 view of the whole of Back lanes and cistern, route 3b (1295) — **ok**
 
-## 05_wall_walk — Wall-walk and towers, route 3c (1295) (0/10)
+## 05_wall_walk — Wall-walk and towers, route 3c (1295) (10/10)
 
 Legend: 1 Stair up from the piazza; 2 First tower (climb); 3 Wall-walk; 4 Hoarding; 5 Second tower; 6 Gap in the walkway (vault gate); 7 Tower over the north gate.
 
-- [ ] `05_wall_walk/map_calm.jpg` — Masterplan map of Wall-walk and towers, route 3c (1295) — **planned**
-- [ ] `05_wall_walk/map_fire.jpg` — Masterplan map of Wall-walk and towers, route 3c (1295) — **planned**
-- [ ] `05_wall_walk/elev_a_calm.jpg` — Side elevation panel 1/2: the stair up, the first open-backed tower with its ladders, the wall-walk — **planned**
-- [ ] `05_wall_walk/elev_a_fire.jpg` — Side elevation panel 1/2: the stair up, the first open-backed tower with its ladders, the wall-walk — **planned**
-- [ ] `05_wall_walk/elev_b_calm.jpg` — Side elevation panel 2/2: the hoarding, the gap in the walkway, the second tower and the tower over the north gate — **planned**
-- [ ] `05_wall_walk/elev_b_fire.jpg` — Side elevation panel 2/2: the hoarding, the gap in the walkway, the second tower and the tower over the north gate — **planned**
-- [ ] `05_wall_walk/aerial_calm.jpg` — Aerial 3/4 view of the whole of Wall-walk and towers, route 3c (1295) — **planned**
-- [ ] `05_wall_walk/aerial_fire.jpg` — Aerial 3/4 view of the whole of Wall-walk and towers, route 3c (1295) — **planned**
-- [ ] `05_wall_walk/int_tower_calm.jpg` — Interior: tower. Inside an open-backed square wall tower: stacked timber floors with ladders and trapdoors, arrow slits, a rope hoist, crossbow racks empty, vie — **planned**
-- [ ] `05_wall_walk/int_tower_fire.jpg` — Interior: tower. Inside an open-backed square wall tower: stacked timber floors with ladders and trapdoors, arrow slits, a rope hoist, crossbow racks empty, vie — **planned**
+- [x] `05_wall_walk/map_calm.jpg` — Masterplan map of Wall-walk and towers, route 3c (1295) — **ok**
+- [x] `05_wall_walk/map_fire.jpg` — Masterplan map of Wall-walk and towers, route 3c (1295) — **ok**
+- [x] `05_wall_walk/elev_a_calm.jpg` — Side elevation panel 1/2: the stair up, the first open-backed tower with its ladders, the wall-walk — **ok**
+- [x] `05_wall_walk/elev_a_fire.jpg` — Side elevation panel 1/2: the stair up, the first open-backed tower with its ladders, the wall-walk — **ok**
+- [x] `05_wall_walk/elev_b_calm.jpg` — Side elevation panel 2/2: the hoarding, the gap in the walkway, the second tower and the tower over the north gate — **generated**
+- [x] `05_wall_walk/elev_b_fire.jpg` — Side elevation panel 2/2: the hoarding, the gap in the walkway, the second tower and the tower over the north gate — **generated**
+- [x] `05_wall_walk/aerial_calm.jpg` — Aerial 3/4 view of the whole of Wall-walk and towers, route 3c (1295) — **generated**
+- [x] `05_wall_walk/aerial_fire.jpg` — Aerial 3/4 view of the whole of Wall-walk and towers, route 3c (1295) — **generated**
+- [x] `05_wall_walk/int_tower_calm.jpg` — Interior: tower. Inside an open-backed square wall tower: stacked timber floors with ladders and trapdoors, arrow slits, a rope hoist, crossbow racks empty, vie — **generated**
+- [x] `05_wall_walk/int_tower_fire.jpg` — Interior: tower. Inside an open-backed square wall tower: stacked timber floors with ladders and trapdoors, arrow slits, a rope hoist, crossbow racks empty, vie — **generated**
 
-## 06_gate — Porta Fiorentina, gate and gatehouse (1295) (0/8)
+## 06_gate — Porta Fiorentina, gate and gatehouse (1295) (1/8)
 
 Legend: 1 Gate yard; 2 Gate tower; 3 Gate passage and doors; 4 Portcullis; 5 Guardroom (gatehouse); 6 Castellan's key board; 7 Road north outside the gate.
 
-- [ ] `06_gate/map_calm.jpg` — Masterplan map of Porta Fiorentina, gate and gatehouse (1295) — **planned**
+- [x] `06_gate/map_calm.jpg` — Masterplan map of Porta Fiorentina, gate and gatehouse (1295) — **generated**
 - [ ] `06_gate/map_fire.jpg` — Masterplan map of Porta Fiorentina, gate and gatehouse (1295) — **planned**
 - [ ] `06_gate/elev_calm.jpg` — Side elevation panel 1/1: the gate yard, the gatehouse, the gate tower with the passage, and the road outside the walls — **planned**
 - [ ] `06_gate/elev_fire.jpg` — Side elevation panel 1/1: the gate yard, the gatehouse, the gate tower with the passage, and the road outside the walls — **planned**

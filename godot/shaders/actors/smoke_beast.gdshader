@@ -6,14 +6,16 @@
 shader_type spatial;
 render_mode cull_disabled, depth_draw_opaque;
 
-uniform vec3 body_col : source_color = vec3(0.16, 0.13, 0.18);
-uniform vec3 shade_col : source_color = vec3(0.07, 0.055, 0.10);
+// TOWN-V06 #4 (e3: under the warm street lights it read as a red-brown wolf): cooler, darker body
+uniform vec3 body_col : source_color = vec3(0.105, 0.10, 0.13);
+uniform vec3 shade_col : source_color = vec3(0.035, 0.035, 0.055);
 uniform vec3 ember_col : source_color = vec3(1.0, 0.42, 0.14);
 uniform vec3 moon_col : source_color = vec3(0.55, 0.62, 1.0);
-uniform float ember_rim = 0.9;
+uniform float ember_rim = 0.45;   // e3: 0.9 painted the whole faceted flank orange-brown
 uniform float moon_rim = 0.55;
 uniform float veins = 0.35;
 uniform float dissolve : hint_range(0.0, 1.0) = 0.0;
+uniform float wisp = 1.0;   // smoke fringe: the silhouette frays into drifting wisps (0 = hard edge)
 
 varying vec3 wpos;
 
@@ -41,12 +43,20 @@ void fragment() {
 		if (d < 0.0) { discard; }
 		edge = 1.0 - smoothstep(0.0, 0.09, d);
 	}
+	// smoke fringe: near the silhouette the body frays into rising wisps, so it reads as a shape of
+	// smoke and not a solid animal (noise rises with time, in object space)
+	float fr0 = 1.0 - clamp(abs(dot(NORMAL, VIEW)), 0.0, 1.0);
+	if (wisp > 0.0) {
+		float wn = fbm3(wpos * 4.5 + vec3(0.0, -TIME * 1.3, TIME * 0.3));
+		if (wn < (fr0 - 0.45) * 1.9 * wisp) { discard; }
+	}
 	ALBEDO = mix(shade_col, body_col, smoothstep(0.25, 0.75, n));
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;
 	float fres = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 2.2);
 	float vein = smoothstep(0.70, 0.80, fbm3(wpos * 6.0 + vec3(TIME * 0.2, -TIME * 0.9, 0.0))) * veins;
-	EMISSION = ember_col * (fres * ember_rim * (0.7 + 0.3 * n) + vein) + moon_col * fres * moon_rim * 0.35
+	float fres_t = fres * fres;   // narrower ember rim (only the true silhouette glows)
+	EMISSION = ember_col * (fres_t * ember_rim * (0.7 + 0.3 * n) + vein) + moon_col * fres * moon_rim * 0.35
 		+ ember_col * edge * 3.0;
 }
 
@@ -56,7 +66,9 @@ void light() {
 	float band = 0.35 + 0.65 * smoothstep(-0.1, 0.35, nd);
 	// e1 capture: at 1.6 the warm street lights lifted the body to a pale pink faceted plaster look;
 	// keep it a dark smoke mass the rims cut out of the night
-	DIFFUSE_LIGHT += band * ATTENUATION * LIGHT_COLOR / PI * 0.75;
+	// e3: the warm lamps tinted the body red-brown; smoke takes their value, little of their hue
+	vec3 lc = mix(vec3(dot(LIGHT_COLOR, vec3(0.30, 0.59, 0.11))), LIGHT_COLOR, 0.3);
+	DIFFUSE_LIGHT += band * ATTENUATION * lc / PI * 0.6;
 	float fres = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0);
 	float back = clamp(dot(-LIGHT, VIEW) * 0.5 + 0.5, 0.0, 1.0);
 	// silhouette rim is light itself, not tinted by the dark body

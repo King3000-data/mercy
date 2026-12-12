@@ -25,7 +25,10 @@ uniform float use_alpha = 1.0;
 uniform vec3 layer_speed = vec3(0.45, 1.0, 1.8);  // x high, y mid, z low band (multiples of scroll)
 uniform float base_speed = 0.08;                  // the gradient barely moves
 uniform float evolve = 0.16;                      // opacity breathing amplitude
-uniform float grad_lod = 4.5;
+uniform float grad_lod = 4.5;   // TOWN-V06: the sky uses ~9 (see painted_backdrop.gd)
+uniform float band_lo = 0.20;   // card height (UV.y) of the low/mid band boundary
+uniform float band_hi = 0.34;   // mid/high boundary
+uniform float band_soft = 0.05;
 uniform float time_override = -1.0;               // >= 0 freezes time (pixel-diff checks)
 uniform float horizon_cool = 0.0;                 // 0..1 desaturate warm low rows toward moonlit grey
 
@@ -54,9 +57,11 @@ void fragment() {
 	} else {
 		float s = t * scroll_mps / tile_m;
 		vec3 grad = textureLod(tex, vec2(mirror_u(ub + s * base_speed), iy), grad_lod).rgb;
-		// three height bands: smooth partition of unity over image rows (iy: 0 top .. 1 bottom)
-		float wh = 1.0 - smoothstep(0.22, 0.48, iy);
-		float wl = smoothstep(0.50, 0.78, iy);
+		// three height bands: smooth partition of unity over CARD height (UV.y 0 bottom .. 1 top).
+		// TOWN-V06: the bands used image rows (iy), but the gameplay camera only sees the lower ~half
+		// of the card (UV.y ~0.05-0.55), so the frame showed one band; band_lo/band_hi are card heights
+		float wl = 1.0 - smoothstep(band_lo - band_soft, band_lo + band_soft, UV.y);
+		float wh = smoothstep(band_hi - band_soft, band_hi + band_soft, UV.y);
 		vec3 w = vec3(wh, 1.0 - wh - wl, wl);
 		vec3 det = vec3(0.0);
 		float alpha = 0.0;

@@ -8,6 +8,8 @@ uniform sampler2D screen : hint_screen_texture, repeat_disable, filter_linear;
 uniform vec4 ink : source_color = vec4(0.13,0.07,0.12,1.0);
 uniform float strength = 0.97; // demo-gaps: per-level line opacity (town 0.62)
 uniform float width = 1.4; // v0.5: was 1.6 (slightly lighter world line)
+// TOWN-V06 perf (5.1 ms on the Iris Xe at High/u66): 4 cross taps below shader tier 2, 8 on tier 2+
+global uniform int mercy_shader_tier;
 void vertex(){POSITION=vec4(VERTEX.xy,1.0,1.0);}
 float linear_depth(vec2 uv,mat4 inv){float d=texture(depth_tex,uv).r;vec4 p=inv*vec4(uv*2.0-1.0,d,1.0);return -p.z/p.w;}
 void fragment(){
@@ -15,7 +17,8 @@ void fragment(){
  float d=linear_depth(SCREEN_UV,INV_PROJECTION_MATRIX);
  vec3 n=texture(normals,SCREEN_UV).rgb;
  float edge=0.0;float nearest=d;
- for(int i=0;i<8;i++){
+ int taps=mercy_shader_tier>=2?8:4;
+ for(int i=0;i<taps;i++){
   vec2 off=i==0?vec2(1,0):i==1?vec2(-1,0):i==2?vec2(0,1):i==3?vec2(0,-1):i==4?vec2(0.7,0.7):i==5?vec2(-0.7,0.7):i==6?vec2(0.7,-0.7):vec2(-0.7,-0.7);
   vec2 uv=SCREEN_UV+off*px;
   float dd=linear_depth(uv,INV_PROJECTION_MATRIX);

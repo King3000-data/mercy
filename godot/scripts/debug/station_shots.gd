@@ -56,6 +56,9 @@ func _ready() -> void:
 			await get_tree().create_timer(1.0).timeout
 			await RenderingServer.frame_post_draw
 			get_viewport().get_texture().get_image().save_png(dir.path_join("slice_st_%03d_t%02d.png" % [int(u), k + 1]))
+		# pick=x:y;x:y (1920x1080 viewport px): list the geometry under those screen points
+		if level.args.has("pick"):
+			_pick(String(level.args["pick"]))
 		# fps=1: frame times with the raid fires running, then with every fire hidden (same view)
 		if level.args.has("fps"):
 			var a := await _measure(3.0)
@@ -105,6 +108,44 @@ func _set_fires(on: bool) -> void:
 		level._cull_fires()
 
 
+func _pick(spec: String) -> void:
+	var cam := get_viewport().get_camera_3d()
+	for pt in spec.split(";", false):
+		var xy := pt.split(":")
+		var sp := Vector2(float(xy[0]), float(xy[1]))
+		var o := cam.project_ray_origin(sp)
+		var d := cam.project_ray_normal(sp)
+		var hits: Array = []
+		for n in get_tree().root.find_children("*", "GeometryInstance3D", true, false):
+			if not n.is_visible_in_tree():
+				continue
+			var bb: AABB = n.global_transform * n.get_aabb()
+			if bb.size.length() > 300.0:
+				continue
+			var hit = bb.intersects_segment(o, o + d * 90.0)
+			if hit != null:
+				hits.append([o.distance_to(hit), n])
+		hits.sort_custom(func(a, b): return a[0] < b[0])
+		for k in mini(hits.size(), 8):
+			var n: GeometryInstance3D = hits[k][1]
+			var mesh_name := ""
+			if n is MeshInstance3D and n.mesh:
+				mesh_name = n.mesh.resource_path.get_file() + "/" + n.mesh.resource_name
+			elif n is MultiMeshInstance3D and n.multimesh:
+				mesh_name = "key=%s mm=%s n=%d" % [n.get_meta("key", "?"), n.multimesh.mesh.resource_name if n.multimesh.mesh else "", n.multimesh.instance_count]
+				# nearest instance to the ray (which piece of the batch is it)
+				var best := 1e9
+				var bp := Vector3.ZERO
+				for i in n.multimesh.instance_count:
+					var ip: Vector3 = n.global_transform * n.multimesh.get_instance_transform(i).origin
+					var dd := (ip - o).cross(d).length()
+					if dd < best:
+						best = dd
+						bp = ip
+				mesh_name += " nearest_inst=%s off_ray=%.2f" % [bp, best]
+			print("PICK %s d=%.1f %s %s size=%s mesh=%s" % [pt, hits[k][0], n.get_class(), n.get_path(), (n.global_transform * n.get_aabb()).size, mesh_name])
+
+
 ## [avg fps, p95 frame ms, avg cpu ms, avg gpu ms] over `secs`
 func _perf_breakdown(u: int) -> void:
 	var root := get_tree().root
@@ -119,6 +160,10 @@ func _perf_breakdown(u: int) -> void:
 		"multimesh": func(n): return n is MultiMeshInstance3D,
 		"transparent_cards": func(n): return n is MeshInstance3D and n.material_override is ShaderMaterial and String((n.material_override as ShaderMaterial).shader.resource_path).contains("foliage"),
 		"actors": func(n): return n is CharacterBody3D or n.get_class() == "Actor" or String(n.name) in ["Player", "Elias"],
+		"ink_post": func(n): return String(n.name) == "DepthNormalInk",
+		"sun": func(n): return n is DirectionalLight3D,
+		"grass_mm": func(n): return n is MultiMeshInstance3D and String(n.name).to_lower().contains("grass"),
+		"smoke": func(n): return (n is GPUParticles3D or n is CPUParticles3D) and String(n.name).to_lower().contains("smoke"),
 	}
 	for c in cats:
 		var f: Callable = cats[c]
@@ -143,6 +188,12 @@ func _perf_breakdown(u: int) -> void:
 		var m := await _measure(2.0)
 		env.set(prop, was)
 		print("PERF u=%d -%s gpu=%.1f (saves %.1f ms) fps=%.1f" % [u, prop, m[3], base[3] - m[3], m[0]])
+	var was_aa := vp.screen_space_aa
+	vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_DISABLED
+	await get_tree().create_timer(0.3).timeout
+	var maa := await _measure(2.0)
+	print("PERF u=%d -screen_aa gpu=%.1f (saves %.1f ms) fps=%.1f" % [u, maa[3], base[3] - maa[3], maa[0]])
+	vp.screen_space_aa = was_aa
 	var was_s := vp.scaling_3d_scale
 	vp.scaling_3d_scale = 0.5
 	await get_tree().create_timer(0.3).timeout

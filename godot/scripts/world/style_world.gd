@@ -83,7 +83,7 @@ static func apply(root: Node) -> void:
   var path:=str(n.get_path()).to_lower()
   if "backdrop" in path or "sacred" in path:continue
   if n is MultiMeshInstance3D:
-   n.multimesh=n.multimesh.duplicate()
+   n.multimesh=_copy_multimesh(n.multimesh)
    n.multimesh.mesh=mesh.duplicate()
    mesh=n.multimesh.mesh
   if n is MeshInstance3D and n.material_override!=null:
@@ -102,6 +102,31 @@ static func apply(root: Node) -> void:
    if not cache.has(key):cache[key]=material(key)
    if n is MeshInstance3D:n.set_surface_override_material(i,cache[key])
    else:mesh.surface_set_material(i,cache[key])
+
+## TOWN-V06: Resource.duplicate() on a MultiMesh copied `buffer` before `instance_count` /
+## `use_colors`, so set_buffer saw a different size ("Cannot set a buffer on a Multimesh ... different
+## size", 1.1k errors per test run) and the copy came out empty. Copy the layout first, then the data.
+static func _copy_multimesh(src: MultiMesh) -> MultiMesh:
+ var mm:=MultiMesh.new()
+ mm.transform_format=src.transform_format
+ mm.use_colors=src.use_colors
+ mm.use_custom_data=src.use_custom_data
+ mm.instance_count=src.instance_count
+ if src.instance_count>0:
+  var buf:=src.buffer
+  var stride:=(12 if src.transform_format==MultiMesh.TRANSFORM_3D else 8)+(4 if src.use_colors else 0)+(4 if src.use_custom_data else 0)
+  if buf.size()==src.instance_count*stride:
+   mm.buffer=buf
+  else:
+   for i in src.instance_count:
+    if src.transform_format==MultiMesh.TRANSFORM_3D:mm.set_instance_transform(i,src.get_instance_transform(i))
+    else:mm.set_instance_transform_2d(i,src.get_instance_transform_2d(i))
+    if src.use_colors:mm.set_instance_color(i,src.get_instance_color(i))
+    if src.use_custom_data:mm.set_instance_custom_data(i,src.get_instance_custom_data(i))
+ mm.visible_instance_count=src.visible_instance_count
+ mm.custom_aabb=src.custom_aabb
+ mm.mesh=src.mesh
+ return mm
 
 static func ink_camera(cam: Camera3D) -> void:
  var quad:=MeshInstance3D.new()

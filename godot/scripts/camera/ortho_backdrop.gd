@@ -37,7 +37,9 @@ func setup(p_level, cam: Camera3D, env: Environment) -> void:
 	var q := 2
 	if level.get_node_or_null("/root/Settings"):
 		q = int(Settings.quality)
-	scale = [0.5, 0.6, 0.75, 1.0][clampi(q, 0, 3)]
+	# TOWN-V06 perf: the plate is a second full 3D render (not in the main viewport's GPU time); it
+	# holds the soft painted sky, curtains and far town, so it runs below the main render scale
+	scale = [0.42, 0.5, 0.6, 0.8][clampi(q, 0, 3)]
 	vp = SubViewport.new()
 	vp.world_3d = level.get_viewport().world_3d
 	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS

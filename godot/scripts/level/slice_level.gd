@@ -124,6 +124,7 @@ func _ready() -> void:
 		ob.setup(self, cam, world_env.environment)
 		cam.set_meta("ortho_backdrop", ob)
 		print("ORTHO backdrop ", ob.stats)
+	_house_interiors()
 	_build_ui()
 	_build_shrines()
 	_build_tomas()
@@ -284,6 +285,10 @@ func _build_world() -> void:
 	key_light.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_ONLY
 	if Settings.has_method("apply_light"):
 		Settings.apply_light(key_light)
+		# TOWN-V06 perf (f2 Medium/u66: the key light's 2-split shadow ~3.5 ms on the Iris Xe): one
+		# orthogonal map below Ultra; the side-on frame sits inside 40 m, blur hides the texel change
+		if Settings.quality < Settings.Quality.ULTRA:
+			key_light.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
 	add_child(key_light)
 	sun.sky_mode = DirectionalLight3D.SKY_MODE_SKY_ONLY
 	sun.shadow_enabled = false
@@ -353,6 +358,7 @@ func _raid_fires() -> void:
 		holder.add_child(bed)
 		bed.global_position = fpos + fn * 0.5 - Vector3.UP * 2.3
 		var wl := OmniLight3D.new()
+		wl.name = "Wash"
 		# e1 (fps fire vs nofire within noise on every preset): every fire washes its facade and the
 		# street now; the warmth on the walls read too weak with one light per two fires
 		wl.light_color = Color(1.0, 0.48, 0.20)
@@ -378,6 +384,7 @@ func _raid_fires() -> void:
 ## light); of the rest only the FIRE_MAX_VISIBLE nearest run. Hidden CPUParticles stop simulating.
 const FIRE_CULL_M := 40.0
 const FIRE_MAX_VISIBLE := 4
+const FIRE_WASH_LIGHTS := 2
 
 func _cull_fires() -> void:
 	var cam := get_viewport().get_camera_3d()
@@ -399,6 +406,11 @@ func _cull_fires() -> void:
 			h.visible = on
 			for p in h.find_children("*", "CPUParticles3D", true, false):
 				p.emitting = on
+		# TOWN-V06 perf (e3: at u66 fire cost 7-10 fps, one wash light per fire): only the
+		# FIRE_WASH_LIGHTS nearest fires wash their facade; the farther flames keep their own glow
+		var w := h.get_node_or_null("Wash") as Light3D
+		if w:
+			w.visible = on and k < FIRE_WASH_LIGHTS
 
 
 ## env-assets §4c (town props, round 1): the raid's leavings along the lane -- an abandoned cart, a
@@ -456,6 +468,54 @@ func _town_props() -> void:
 			n.add_to_group("env_props")
 			placed += 1
 	print("PROPS town placed=%d of %d" % [placed, TOWN_PROPS.size()])
+
+
+## TOWN-V06 #4 window depth (Jared: no flat dark rectangles; some lit or burning): an inward-facing
+## room box inside every lane-side kit house (shaders/env/house_interior.gdshader), on the same
+## render layers as the house so the ortho/backdrop split stays right. Mood per house: burnt
+## variants and ~30% of the rest burn inside, ~35% are lit, the rest are dark rooms.
+const INTERIOR_SHADER := preload("res://shaders/env/house_interior.gdshader")
+func _house_interiors() -> void:
+	var n_made := 0
+	var counts := [0, 0, 0]
+	for mi in find_children("monteriggioni_house*", "MeshInstance3D", true, false):
+		var m := mi as MeshInstance3D
+		if m == null or m.mesh == null or not m.is_visible_in_tree():
+			continue
+		var ab := m.mesh.get_aabb()
+		var gab: AABB = m.global_transform * ab
+		var c := gab.get_center()
+		var dist := INF
+		var uu := 0.0
+		while uu <= END_U + 20.0:
+			var rp := rail.pos(uu, 0.0)
+			dist = minf(dist, Vector2(c.x, c.z).distance_to(Vector2(rp.x, rp.z)))
+			uu += 3.0
+		if dist > 40.0:
+			continue
+		var h := hash(String(m.get_path()))
+		var burnt := String(m.name).contains("burnt")
+		var mood := 2 if burnt or h % 100 < 30 else (1 if h % 100 < 65 else 0)
+		var box := BoxMesh.new()
+		# inner room: 70% of the footprint (L-shaped plans never poke out), ground to 72% height
+		box.size = Vector3(ab.size.x * 0.7, ab.size.y * 0.72, ab.size.z * 0.7)
+		var inner := MeshInstance3D.new()
+		inner.name = "Interior"
+		inner.mesh = box
+		inner.position = Vector3(ab.get_center().x, ab.position.y + ab.size.y * 0.36 + 0.15, ab.get_center().z)
+		inner.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		inner.layers = m.layers
+		inner.set_meta("ortho_cls", true)
+		var mat := ShaderMaterial.new()
+		mat.shader = INTERIOR_SHADER
+		mat.set_shader_parameter("mood", float(mood))
+		mat.set_shader_parameter("seed", float(h % 997) * 0.01)
+		mat.set_shader_parameter("floor_y", gab.position.y + 0.15)
+		inner.material_override = mat
+		m.add_child(inner)
+		n_made += 1
+		counts[mood] += 1
+	print("INTERIORS made=%d dark/lit/burning=%s" % [n_made, counts])
 
 
 func _strip_shimmer(f: Node) -> void:
