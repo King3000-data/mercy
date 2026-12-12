@@ -887,7 +887,7 @@ func _update_camera(delta: float) -> void:
 	var arena: bool = active_enc >= 0 and ENCOUNTERS[active_enc].get("arena_cam", false) and is_instance_valid(boss) and boss.state != "gone"
 	if arena:
 		cam_target = clampf((player.u + boss.u) * 0.5, lock.x + 4.5, lock.y - 4.5)
-	_arena_k = move_toward(_arena_k, 0.62 if arena else 1.0, 0.5 * delta)
+	_arena_k = move_toward(_arena_k, 0.7 if arena else 1.0, 0.5 * delta)
 	cam_u = lerpf(cam_u, cam_target, 1.0 - exp(-delta * 3.2))
 	if not _cam_y_init:
 		cam_y = player.y

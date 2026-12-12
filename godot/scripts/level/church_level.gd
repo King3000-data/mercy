@@ -291,15 +291,15 @@ func _build_church() -> void:
 	altar.transform = ChurchEnds.altar_xform()
 	root.add_child(altar)
 	var mensa_y := 1.12
-	for sx in [-0.78, 0.78]:
-		var cs := EnvProps.spawn("church_candlestick", altar, Vector3(sx, mensa_y, -0.22), 0.0, 0.75)
+	for sx in [-0.84, 0.84]:   # v0.6b: full-size sticks near the mensa ends, clear against the dossal
+		var cs := EnvProps.spawn("church_candlestick", altar, Vector3(sx, mensa_y, -0.22), 0.0, 1.0)
 		if cs:
 			cs.name = "church_candlestick_%s" % ("n" if sx < 0.0 else "s")   # unique (Godot renames duplicates to @-names)
 		if cs == null:
 			_cyl(altar, 0.07, 0.04, Vector3(sx, mensa_y + 0.02, -0.22), _gold())
 			_candle(altar, Vector3(sx, mensa_y + 0.04, -0.22), 0.3)
 		else:
-			flames.append(ChurchFlame.make(altar, Vector3(sx, mensa_y + 0.62 * 0.75 + 0.01, -0.22), "candle", 0.8, 4.0))
+			flames.append(ChurchFlame.make(altar, Vector3(sx, mensa_y + 0.62 + 0.01, -0.22), "candle", 0.8, 4.0))
 	var acr := Node3D.new()
 	acr.name = "AltarCross"
 	acr.position = Vector3(0, 1.12, -0.22)
@@ -322,7 +322,7 @@ func _build_church() -> void:
 	# v0.6: no free-ended rood beam poking into the nave (the triumphal arch is now the raked east
 	# wall); the croce hangs from the tie-beam of the truss over the chancel step on two iron chains
 	root.add_child(cross)
-	for sx in [-0.78, 0.78]:
+	for sx in [-0.84, 0.84]:   # v0.6b: full-size sticks near the mensa ends, clear against the dossal
 		_cyl(cross, 0.011, 9.0 - 2.42 - 1.98, Vector3(sx, 1.98 + (9.0 - 2.42 - 1.98) * 0.5, -0.06), iron).name = "CrossChain"
 		for k in 3:   # links at the eye on the cross-arm and at the tie-beam hook
 			var lk := MeshInstance3D.new()

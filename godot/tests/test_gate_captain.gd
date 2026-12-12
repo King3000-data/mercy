@@ -38,13 +38,12 @@ func test_captain_blows_are_telegraphed() -> void:
 
 func test_knockdown_and_get_up() -> void:
 	var p: Player = level.player
-	p.control = false
 	p.iframes = 0.0
 	p._to_free()
 	p.knock_down(p.u + 1.5)
 	check(p.state == "down", "Elias is thrown down")
 	check(p.iframes > 1.5, "no hits while he is on the ground")
-	await frames(240)
+	await physics_frames(200)
 	check(p.state != "down", "he gets up on his own (state=%s)" % p.state)
 	check(not p.dead, "a knockdown is not a death")
 

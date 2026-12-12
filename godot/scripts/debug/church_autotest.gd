@@ -241,8 +241,8 @@ func run() -> void:
 	var d: ChurchDrama = level.drama
 	d.beat.connect(_on_beat)
 	if level.args.has("seq"):   # v0.6b frame-step review: the bead scatter, the truss fall, Anselm's exit
-		_seq_watch("beads", func(): return not d.beads.is_empty(), 10, 0.07)
-		_seq_watch("truss", func(): return d.truss != null, 12, 0.08)
+		_seq_watch("beads", func(): return _beats.has("p8_cord"), 12, 0.07)
+		_seq_watch("truss", func(): return _beats.has("p10_phase2") or d.truss != null, 12, 0.08)
 	await _wait(1.0)
 	await shot("00_title")
 	var plan := ["mira", "mira", "mira", "mira", "tomas", "confess", "leave_anselm", "pray"]

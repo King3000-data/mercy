@@ -47,6 +47,8 @@ var ugolino: StageActor
 var cecco: StageActor
 var legion: LegionBoss
 var truss: Node3D
+var _pin_z := 0.08   # the truss pose on Cecco's legs (P12), from _pin_truss_on
+var _pin_y := 0.16
 var rope_pivot: Node3D
 var door_leaf: Node3D
 var outside_glow: OmniLight3D
@@ -127,6 +129,14 @@ func _spawn(path: String, who: String, u: float, lat: float, tint := Color(0, 0,
 	var a := StageActor.spawn(L, path, who, u, lat, 0.0, scl)
 	if tint.a > 0.0:
 		a.model.set_tint(tint, tint.a)
+	return a
+
+
+## v0.6b: a period figure on the game's human base (elias_modular.glb + StyleCast kit: gambeson,
+## coif, surcoat; "captain" = the Count's riders in blackened mail and the closed great helm).
+func _spawn_human(kind: String, who: String, u: float, lat: float, tint := Color(0, 0, 0, 0)) -> StageActor:
+	var a := _spawn("res://assets/characters/elias/elias_modular.glb", who, u, lat, tint)
+	preload("res://scripts/actors/style_cast.gd").dress(a.model, kind)
 	return a
 
 
@@ -840,14 +850,15 @@ func _shouts() -> void:
 
 
 func _enter_crowd() -> void:
-	var ual := "res://assets/characters/ual/"
+	# v0.6b: the UAL peasant/ranger outfits have NO head or hands (full9/full10 showed a headless
+	# crowd): everyone here is the game's human base dressed by StyleCast, like the enemies
 	var tints := [Color(0.25, 0.18, 0.1, 0.18), Color(0.1, 0.1, 0.08, 0.22), Color(0.3, 0.2, 0.15, 0.12), Color(0.18, 0.14, 0.1, 0.2)]
 	for i in 4:
-		var s := _spawn(ual + "male_peasant.glb", "shepherd%d" % i, StageActor.PORTAL_OUT.x, StageActor.PORTAL_OUT.y, tints[i])   # v0.6: outside the west portal
+		var s := _spawn_human("villager", "shepherd%d" % i, StageActor.PORTAL_OUT.x, StageActor.PORTAL_OUT.y, tints[i])   # v0.6: outside the west portal
 		s.visible = false
 		s.hold_prop("prop_torch", StageActor.build_torch)
 		shepherds.append(s)
-	vieri = _spawn(ual + "male_peasant.glb", "vieri", StageActor.PORTAL_OUT.x, StageActor.PORTAL_OUT.y, Color(0.12, 0.06, 0.04, 0.28))
+	vieri = _spawn_human("villager", "vieri", StageActor.PORTAL_OUT.x, StageActor.PORTAL_OUT.y, Color(0.12, 0.06, 0.04, 0.28))
 	vieri.visible = false
 	vieri.model.scale = Vector3.ONE * 1.04
 	var targets := [[L.DOOR_U + 1.4, -1.6], [L.DOOR_U + 2.4, -2.4], [L.DOOR_U + 0.6, -1.0], [L.DOOR_U + 3.2, -1.4]]
@@ -864,7 +875,7 @@ func _enter_crowd() -> void:
 	cam_to(L.DOOR_U + 1.0, 0.4, 0.8)
 	for i in 2:
 		# riders[1] is the Captain (masked; he carries Mira off and is the 1295 gate boss, Ruffo in A12)
-		var r := _spawn(ual + "male_ranger.glb", "captain" if i == 1 else "rider", StageActor.PORTAL_OUT.x, StageActor.PORTAL_OUT.y, Color(0.02, 0.02, 0.03, 0.55) if i == 0 else Color(0.05, 0.03, 0.02, 0.7))
+		var r := _spawn_human("captain", "captain" if i == 1 else "rider", StageActor.PORTAL_OUT.x, StageActor.PORTAL_OUT.y)
 		r.visible = false
 		riders.append(r)
 		r.enter_west(StageActor.PORTAL_IN.x + 0.2 + i * 0.75, -1.7 - i * 0.5, 1.1)   # they fill the doorway
@@ -1151,6 +1162,10 @@ func _on_legion_phase(p: int) -> void:
 ## LegionBoss phase 2 hook: the truss comes down (later Cecco's beam), the stoup cracks.
 func legion_phase2() -> void:
 	Fx.sfx("env.creak", Vector3(18.6, 6.0, -1.5))
+	# v0.6b: the fall happens off-screen when Elias fights at the far end: give it a 3 s look
+	var swing := absf(L.player.u - 18.6) > 5.0 and not cine
+	if swing:
+		cam_to(18.6, 0.9, 0.2)
 	await _wait(1.2)
 	# (yawed so its east end lands forward: in P12 it lies across Cecco's shins, the boy in front of it)
 	truss = EnvAssets.place(L.env, "church_truss_fallen", Transform3D(Basis(Vector3.UP, -0.5), Vector3(18.6, 6.6, -1.18)), _build_truss)
@@ -1168,6 +1183,8 @@ func legion_phase2() -> void:
 	Fx.burst(L, Vector3(18.6, 0.3, -1.1), Color(0.55, 0.5, 0.42), 40, 3.4, 1.2, 0.06, -6.0, false)
 	L.cam_shake = 1.0
 	await _wait(0.8)
+	if swing and cine:
+		cam_release()
 	# the stoup by the door cracks across; the water runs out over the step
 	Fx.sfx("holy.flask.break", Vector3(L.STOUP_U, 1.0, -3.4))
 	Fx.burst(L, Vector3(L.STOUP_U, 1.0, -3.2), Color(0.75, 0.85, 1.0), 20, 1.6, 0.9, 0.03, -9.0)
@@ -1217,7 +1234,7 @@ func _cost() -> void:
 	elias_kneel(true)
 	await _wait(1.2)
 	# Vieri comes back in, alone, and stands over the man he struck
-	vieri = _spawn("res://assets/characters/ual/male_peasant.glb", "vieri2", StageActor.PORTAL_OUT.x, StageActor.PORTAL_OUT.y, Color(0.12, 0.06, 0.04, 0.28))
+	vieri = _spawn_human("villager", "vieri2", StageActor.PORTAL_OUT.x, StageActor.PORTAL_OUT.y, Color(0.12, 0.06, 0.04, 0.28))
 	vieri.visible = false
 	await vieri.enter_west(0.4, -1.6, 0.8)
 	await vieri.walk_to(tomas.u - 0.9, 0.8, false, -0.8)
@@ -1302,6 +1319,37 @@ func _put_out_lamp() -> void:
 
 # ================================================================== P12 Cecco
 
+## v0.6b: lays the fallen truss ACROSS the boy's shins (from his posed calf/foot bones): one end on
+## the floor west of him, the beam resting on his legs, so P12 reads "pinned", not "lying near".
+func _pin_truss_on(a: StageActor) -> void:
+	if truss == null or a == null:
+		return
+	var sk := a.find_children("*", "Skeleton3D", true, false)
+	if sk.is_empty():
+		return
+	var s := sk[0] as Skeleton3D
+	var pts: Array[Vector3] = []
+	for b in ["calf_l", "foot_l", "calf_r", "foot_r"]:
+		var i := s.find_bone(b)
+		if i >= 0:
+			pts.append(s.global_transform * s.get_bone_global_pose(i).origin)
+	if pts.size() < 4:
+		return
+	var shin := (pts[0] + pts[1] + pts[2] + pts[3]) * 0.25
+	var yaw := -0.5
+	var dir := Vector3(cos(yaw), 0.0, -sin(yaw))   # local +x of Basis(UP, yaw)
+	var at := 0.9                                  # the shin point sits 0.9 m east of the beam centre
+	var half_h := 0.13
+	var rest := 0.16                               # beam centre height lying on the floor
+	var top := maxf(shin.y + 0.06 + half_h, rest + 0.05)
+	var tilt := atan2(top - rest, at + 1.9)        # west end (local x -1.9) on the floor
+	var c := shin - dir * at
+	c.y = rest + sin(tilt) * 1.9
+	truss.transform = Transform3D(Basis(Vector3.UP, yaw) * Basis(Vector3.BACK, tilt), c)
+	_pin_z = truss.rotation.z
+	_pin_y = truss.position.y
+
+
 func _cecco() -> void:
 	stage = "p12"
 	# v0.6b staging: the boy lies along the nave on the camera side of the fallen truss (head west,
@@ -1324,12 +1372,15 @@ func _cecco() -> void:
 	fill.shadow_enabled = false
 	fill.position = cp + Vector3(0.4, 0.7, 0.5)
 	L.add_child(fill)
-	# (the truss already lies yawed across his shins: legion_phase2)
+	# (the truss already lies yawed across the nave from legion_phase2: now set it ON his shins)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_pin_truss_on(cecco)
 	cecco.hold_prop("prop_processional_cross", StageActor.build_cross)
 	Fx.sfx("voice.hurt", cecco.global_position)
 	await _wait(0.8)
 	_cut(true)
-	cam_to(18.9, 0.15, 2.0)   # v0.6b: lower and closer still; low and close: the boy and the beam on his legs sit above the dialogue box
+	cam_to(18.9, -0.25, 4.2)   # v0.6b: low and close: the boy and the beam on his legs above the dialogue box
 	_mark("p12_cecco")
 	await _say("pro.cecco")
 	_cut(false)
@@ -1347,15 +1398,15 @@ func _cecco() -> void:
 				lift += d
 				L.player.set_cutscene(true)
 				L.player.visual.play("Push", 0.3)
-				truss.rotation.z = lerpf(0.08, -0.12, clampf(lift / 2.5, 0.0, 1.0))
-				truss.position.y = lerpf(0.16, 0.42, clampf(lift / 2.5, 0.0, 1.0))
+				truss.rotation.z = lerpf(_pin_z, _pin_z + 0.16, clampf(lift / 2.5, 0.0, 1.0))   # the end on his legs comes up
+				truss.position.y = lerpf(_pin_y, _pin_y + 0.26, clampf(lift / 2.5, 0.0, 1.0))
 				if lift >= 2.5:
 					break
 			elif lift > 0.0:
 				L.player.set_cutscene(false)
 				lift = maxf(lift - d * 2.0, 0.0)
-				truss.rotation.z = lerpf(0.08, -0.12, clampf(lift / 2.5, 0.0, 1.0))
-				truss.position.y = lerpf(0.16, 0.42, clampf(lift / 2.5, 0.0, 1.0))
+				truss.rotation.z = lerpf(_pin_z, _pin_z + 0.16, clampf(lift / 2.5, 0.0, 1.0))   # the end on his legs comes up
+				truss.position.y = lerpf(_pin_y, _pin_y + 0.26, clampf(lift / 2.5, 0.0, 1.0))
 		else:
 			L.hud.prompt("")
 		await get_tree().process_frame
@@ -1395,7 +1446,8 @@ func _dawn() -> void:
 		if a:
 			a.visible = false
 	if truss:
-		truss.position.y = 0.16
+		truss.position.y = 0.16   # (let fall flat once he is free)
+		truss.rotation.z = 0.02
 	warp_elias(L.MIRA_U - 0.8)
 	L.player.y = 0.0
 	L.player.facing = 1.0
