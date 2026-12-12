@@ -52,6 +52,18 @@ const ENCOUNTERS := [
 		"spawn": [["corrado", 216.0, 0]]},
 ]
 const TOMAS_U := 70.0
+## VIGIL act1 `spawns` pattern (Jared: "think of the original demos"): besides the locked set pieces,
+## lone men and pairs hold the open stretches between them, so the lane is never empty. They are
+## staged hidden at load like the encounter spawns, wake when Elias is ~22 m away, and never lock the
+## camera or hold up an encounter's clear. [kind, u, lat]. Breathers stay clear: Tomas (64-74),
+## the cistern shrine (128-138). Humans only before the manifestation reveal (139).
+const ROAMERS := [
+	["spearman", 9.5, 0.0],
+	["crossbow", 49.0, -0.6], ["spearman", 52.5, 0.0],
+	["torchbearer", 57.0, 0.0], ["shieldbearer", 60.5, 0.3],
+	["hound", 187.5, 0.0], ["larva", 193.0, 0.0],
+]
+var _roamers: Array = []   # [Enemy, u] staged, waiting to wake
 const END_U := 217.0
 
 var rail: Rail
@@ -282,6 +294,7 @@ func _build_world() -> void:
 	mood.bind(e, key_light, fill, painted_sky, sun)
 	mood.contrast_damp = 0.45   # demo-gaps: softer value range in the town
 	_raid_fires()
+	_town_props()
 	mood.set_layer("base", "town_night", 0.01)
 
 
@@ -386,6 +399,63 @@ func _cull_fires() -> void:
 			h.visible = on
 			for p in h.find_children("*", "CPUParticles3D", true, false):
 				p.emitting = on
+
+
+## env-assets §4c (town props, round 1): the raid's leavings along the lane -- an abandoned cart, a
+## market stall, stacked crates and barrels -- on the FAR side of the lane against the facades (never
+## between the camera and the actors), y snapped to the real ground by ray (slopes), each prop
+## facing the camera within a few degrees so it reads as a shape. The piazza keeps its layout well.
+## [u, prop, yaw jitter deg, scale]
+const TOWN_PROPS := [
+	[19.0, "town_barrel", 10.0, 1.0], [20.1, "town_barrel", -25.0, 0.95],
+	[41.0, "town_crates", 5.0, 1.0], [42.2, "town_barrel", 30.0, 1.0],
+	[57.5, "town_cart", 8.0, 1.0],
+	[74.0, "town_stall", 0.0, 1.0],
+	[88.0, "town_barrel", -12.0, 1.0], [88.9, "town_crates", 14.0, 0.9],
+	[106.0, "town_crates", -6.0, 1.05],
+	[119.0, "town_cart", -10.0, 1.0],
+	[134.0, "town_barrel", 18.0, 1.0],
+	[150.5, "town_crates", 4.0, 1.0], [151.6, "town_barrel", -20.0, 0.95],
+	[167.0, "town_stall", 0.0, 1.0],
+	[181.0, "town_barrel", 6.0, 1.0], [182.0, "town_crates", -12.0, 1.0],
+	[195.0, "town_cart", 12.0, 1.0],
+]
+
+func _town_props() -> void:
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	var space := get_world_3d().direct_space_state
+	var root := Node3D.new()
+	root.name = "TownProps"
+	add_child(root)
+	var placed := 0
+	for e in TOWN_PROPS:
+		var u: float = e[0]
+		var g := rail.pos(u, 0.0)
+		var far := -rail.side(u)
+		# the facade on the far side at knee height; props sit just in front of it
+		var a := g + Vector3.UP * 0.8
+		var q := PhysicsRayQueryParameters3D.create(a, a + far * 14.0)
+		q.collision_mask = 1
+		var hf := space.intersect_ray(q)
+		var dist := 3.2
+		if not hf.is_empty():
+			dist = clampf(a.distance_to(hf.position) - 0.9, 1.6, 6.0)
+		var p := g + far * dist
+		var qd := PhysicsRayQueryParameters3D.create(p + Vector3.UP * 4.0, p + Vector3.DOWN * 6.0)
+		qd.collision_mask = 1
+		var hd := space.intersect_ray(qd)
+		if hd.is_empty():
+			continue
+		p.y = (hd.position as Vector3).y
+		var sd := rail.side(u)
+		var yaw := rad_to_deg(atan2(sd.x, sd.z)) + float(e[2])   # front (+Z) toward the camera side
+		var n: Node3D = EnvProps.spawn(String(e[1]), root, p, yaw, float(e[3]))
+		if n:
+			n.add_to_group("env_props")
+			placed += 1
+	print("PROPS town placed=%d of %d" % [placed, TOWN_PROPS.size()])
 
 
 func _strip_shimmer(f: Node) -> void:
@@ -801,6 +871,28 @@ func _stage_all() -> void:
 		for s in ENCOUNTERS[i].spawn:
 			list.append(_stage_one(s))
 		_staged[i] = list
+	if _roamers.is_empty() and not args.has("noroam"):
+		for r in ROAMERS:
+			var re := _stage_one([r[0], r[1]])
+			re.lat = float(r[2])
+			re.set_meta("roamer", true)
+			_roamers.append([re, float(r[1])])
+
+
+func _wake_roamers(u: float) -> void:
+	for r in _roamers:
+		if r.size() > 2 or not is_instance_valid(r[0]):
+			continue
+		var re: Enemy = r[0]
+		if u >= float(r[1]) - 22.0 and u < float(r[1]) + 6.0:
+			r.append(true)
+			_unstage(re)
+			if not re.defeated.is_connected(_on_enemy_defeated):
+				re.defeated.connect(_on_enemy_defeated)
+			enemies.append(re)
+		elif u >= float(r[1]) + 6.0:
+			r.append(true)   # ran past (respawn/teleport): leave it asleep
+			re.queue_free()
 
 
 func _stage_one(s: Array) -> Enemy:
@@ -1010,6 +1102,7 @@ func _beats() -> void:
 		_tomas_scene()
 		return
 	_stage_ahead(u)
+	_wake_roamers(u)
 	if active_enc < 0:
 		for i in ENCOUNTERS.size():
 			var enc: Dictionary = ENCOUNTERS[i]
@@ -1210,9 +1303,14 @@ func _corrado_intro() -> void:
 
 func _encounter_clear() -> bool:
 	for e in enemies:
+		# roamers only count when they fight inside this arena
+		if is_instance_valid(e) and e.has_meta("roamer") and (e.u < lock.x or e.u > lock.y):
+			continue
 		if is_instance_valid(e) and e.state not in ["gone", "yield"]:
 			return false
 	for e in enemies:
+		if is_instance_valid(e) and e.has_meta("roamer") and (e.u < lock.x or e.u > lock.y):
+			continue
 		if is_instance_valid(e) and e.state == "yield":
 			return false
 	return true
@@ -1496,7 +1594,9 @@ func _make_beam() -> Node3D:
 	em.material = emm
 	embers.mesh = em
 	root.add_child(embers)
-	get_tree().create_timer(14.0).timeout.connect(func(): if is_instance_valid(l): l.light_energy = 0.6)
+	# a freed captured light logs "Lambda capture at index 0 was freed": hold it weakly
+	var lw: WeakRef = weakref(l)
+	get_tree().create_timer(14.0).timeout.connect(func(): if lw.get_ref(): lw.get_ref().light_energy = 0.6)
 	return root
 
 

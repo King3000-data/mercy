@@ -61,6 +61,9 @@ TOWN = ("Monteriggioni, the Sienese walled hill castle on Monte Ala: an almost c
         "hill slopes with olive groves, vine rows, terraces, cypresses and farm fields, wooded Montagnola hills "
         "to the west. ")
 
+INSIDE = ("This area is only one part of the small round walled town: do NOT draw a wall or towers enclosing just this area; "
+          "the surrounding town houses, roofs and gardens simply continue to the edges of the frame; the town wall appears only where stated. ")
+
 AREAS = [
  area("00_town_1295", "Monteriggioni: the whole walled town (1295)", 1295, TOWN,
       ["Porta Fiorentina (north gate)", "Porta Romea (south gate)", "Main street", "Piazza and well",
@@ -88,7 +91,7 @@ AREAS = [
        "of the small Romanesque church of Santa Maria Assunta on one side, two- and three-storey stone and "
        "plastered houses with timber balconies and terracotta roofs around it, a stone wellhead with an iron "
        "pulley frame in the middle, wooden market stalls with awnings, carts, barrels and crates, the main street "
-       "leaving north, a narrow lane to the back lanes, a stair up toward the wall-walk. "),
+       "leaving north, a narrow lane to the back lanes, a stair up toward the wall-walk. " + INSIDE),
       ["Church facade", "Wellhead", "Market stalls", "Main street exit (route 3a)", "Back-lane exit (route 3b)",
        "Stair to the wall-walk (route 3c)", "Houses round the piazza", "Wayside shrine"],
       [("a", "the church facade on the left, the piazza with the wellhead and stalls in the middle, the three route exits on the right")]),
@@ -96,7 +99,7 @@ AREAS = [
       ("The straight main street of Monteriggioni from the piazza to the north gate in 1295: packed earth and stone "
        "street, continuous rows of two- and three-storey stone and plastered houses on both sides, overhanging "
        "timber balconies and shop fronts with wide arched openings and wooden counters, a cart, barrels and "
-       "crates, a smithy, a covered passage, the Porta Fiorentina tower visible at the far end. "),
+       "crates, a smithy, a covered passage, the Porta Fiorentina tower visible at the far end. " + INSIDE),
       ["Piazza end", "Shop fronts", "Timber balconies", "Smithy", "Covered passage", "Overturned cart",
        "Side door to back lanes", "Approach to the Porta Fiorentina"],
       [("a", "from the piazza end: shop fronts, balconies, the smithy"),
@@ -105,7 +108,7 @@ AREAS = [
       ("The back lanes of Monteriggioni in 1295: narrow stepped lanes between the backs of houses and the kitchen "
        "gardens and small orchards inside the walls, dry-stone garden walls, wattle fences, almond trees in "
        "blossom, a stone cistern wellhead with a small stone cross, a wall shrine niche, wood stacks, a chicken "
-       "coop, a ruinous shed, the inside face of the town wall behind. "),
+       "coop, a ruinous shed, the inside face of the town wall behind. " + INSIDE),
       ["Lane from the piazza", "Kitchen gardens", "Cistern and its cross", "Wall shrine", "Stepped lane",
        "Ruined shed (secret)", "Collapsed lane (chisel gate)", "Exit to the north gate"],
       [("a", "the lane from the piazza, the kitchen gardens and the cistern with its cross"),

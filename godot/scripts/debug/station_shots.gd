@@ -130,7 +130,8 @@ func _perf_breakdown(u: int) -> void:
 		await get_tree().create_timer(0.3).timeout
 		var m := await _measure(2.0)
 		for n in hidden:
-			n.visible = true
+			if is_instance_valid(n):
+				n.visible = true
 		print("PERF u=%d -%s (%d nodes) gpu=%.1f (saves %.1f ms) fps=%.1f" % [u, c, hidden.size(), m[3], base[3] - m[3], m[0]])
 	var env: Environment = level.world_env.environment
 	for prop in ["fog_enabled", "glow_enabled", "ssao_enabled", "volumetric_fog_enabled"]:

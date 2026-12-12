@@ -8,7 +8,7 @@ Every planned image, written before generation so work can resume. Source of tru
 - Sacred images (painted cross, altar cross corpus, Madonna panel) are depicted art, not figures, and follow docs/church-accuracy.md.
 - Map labels are drawn in code from the legend below (the generator only places digits).
 
-**Progress: 23 / 453 images** (updated 2026-12-11 22:36).
+**Progress: 31 / 453 images** (updated 2026-12-11 23:06).
 
 ## 00_town_1295 — Monteriggioni: the whole walled town (1295) (4/4)
 
@@ -37,30 +37,30 @@ Fire note: crypt: stone vault cannot burn; the fire version shows torches, candl
 - [x] `01_church/int_sanctuary_calm.jpg` — Interior: sanctuary. The sanctuary: the violet Lenten veil drawn back, stone altar on a step with three white linen cloths and violet frontal, small altar cross — **ok**
 - [x] `01_church/int_sanctuary_fire.jpg` — Interior: sanctuary. The sanctuary: the violet Lenten veil drawn back, stone altar on a step with three white linen cloths and violet frontal, small altar cross — **ok**
 - [x] `01_church/int_crypt_calm.jpg` — Interior: crypt. The small Romanesque crypt under the sanctuary: low groin vaults on squat columns with simple cushion capitals, a plain stone altar, niches, wo — **ok**
-- [x] `01_church/int_crypt_fire.jpg` — Interior: crypt. The small Romanesque crypt under the sanctuary: low groin vaults on squat columns with simple cushion capitals, a plain stone altar, niches, wo — **generated** — made from rejected calm cutaway
+- [x] `01_church/int_crypt_fire.jpg` — Interior: crypt. The small Romanesque crypt under the sanctuary: low groin vaults on squat columns with simple cushion capitals, a plain stone altar, niches, wo — **ok**
 
-## 02_piazza — The piazza (1295) (5/6)
+## 02_piazza — The piazza (1295) (6/6)
 
 Legend: 1 Church facade; 2 Wellhead; 3 Market stalls; 4 Main street exit (route 3a); 5 Back-lane exit (route 3b); 6 Stair to the wall-walk (route 3c); 7 Houses round the piazza; 8 Wayside shrine.
 
-- [x] `02_piazza/map_calm.jpg` — Masterplan map of The piazza (1295) — **generated**
-- [x] `02_piazza/map_fire.jpg` — Masterplan map of The piazza (1295) — **generated**
-- [x] `02_piazza/elev_calm.jpg` — Side elevation panel 1/1: the church facade on the left, the piazza with the wellhead and stalls in the middle, the three route exits on the right — **generated**
-- [x] `02_piazza/elev_fire.jpg` — Side elevation panel 1/1: the church facade on the left, the piazza with the wellhead and stalls in the middle, the three route exits on the right — **generated**
-- [x] `02_piazza/aerial_calm.jpg` — Aerial 3/4 view of the whole of The piazza (1295) — **generated**
-- [ ] `02_piazza/aerial_fire.jpg` — Aerial 3/4 view of the whole of The piazza (1295) — **planned**
+- [x] `02_piazza/map_calm.jpg` — Masterplan map of The piazza (1295) — **generated** — drew a separate wall enclosing the area (it lies inside the round town)
+- [x] `02_piazza/map_fire.jpg` — Masterplan map of The piazza (1295) — **generated** — drew a separate wall enclosing the area (it lies inside the round town)
+- [x] `02_piazza/elev_calm.jpg` — Side elevation panel 1/1: the church facade on the left, the piazza with the wellhead and stalls in the middle, the three route exits on the right — **ok**
+- [x] `02_piazza/elev_fire.jpg` — Side elevation panel 1/1: the church facade on the left, the piazza with the wellhead and stalls in the middle, the three route exits on the right — **ok**
+- [x] `02_piazza/aerial_calm.jpg` — Aerial 3/4 view of the whole of The piazza (1295) — **generated** — drew a separate wall enclosing the area (it lies inside the round town)
+- [x] `02_piazza/aerial_fire.jpg` — Aerial 3/4 view of the whole of The piazza (1295) — **generated** — drew a separate wall enclosing the area (it lies inside the round town)
 
-## 03_main_street — Main street, route 3a (1295) (0/8)
+## 03_main_street — Main street, route 3a (1295) (7/8)
 
 Legend: 1 Piazza end; 2 Shop fronts; 3 Timber balconies; 4 Smithy; 5 Covered passage; 6 Overturned cart; 7 Side door to back lanes; 8 Approach to the Porta Fiorentina.
 
-- [ ] `03_main_street/map_calm.jpg` — Masterplan map of Main street, route 3a (1295) — **planned**
-- [ ] `03_main_street/map_fire.jpg` — Masterplan map of Main street, route 3a (1295) — **planned**
-- [ ] `03_main_street/elev_a_calm.jpg` — Side elevation panel 1/2: from the piazza end: shop fronts, balconies, the smithy — **planned**
-- [ ] `03_main_street/elev_a_fire.jpg` — Side elevation panel 1/2: from the piazza end: shop fronts, balconies, the smithy — **planned**
-- [ ] `03_main_street/elev_b_calm.jpg` — Side elevation panel 2/2: the covered passage, the cart, the last houses and the Porta Fiorentina tower at the right edge — **planned**
-- [ ] `03_main_street/elev_b_fire.jpg` — Side elevation panel 2/2: the covered passage, the cart, the last houses and the Porta Fiorentina tower at the right edge — **planned**
-- [ ] `03_main_street/aerial_calm.jpg` — Aerial 3/4 view of the whole of Main street, route 3a (1295) — **planned**
+- [x] `03_main_street/map_calm.jpg` — Masterplan map of Main street, route 3a (1295) — **generated** — drew a separate wall enclosing the area (it lies inside the round town)
+- [x] `03_main_street/map_fire.jpg` — Masterplan map of Main street, route 3a (1295) — **generated** — drew a separate wall enclosing the area (it lies inside the round town)
+- [x] `03_main_street/elev_a_calm.jpg` — Side elevation panel 1/2: from the piazza end: shop fronts, balconies, the smithy — **ok**
+- [x] `03_main_street/elev_a_fire.jpg` — Side elevation panel 1/2: from the piazza end: shop fronts, balconies, the smithy — **ok**
+- [x] `03_main_street/elev_b_calm.jpg` — Side elevation panel 2/2: the covered passage, the cart, the last houses and the Porta Fiorentina tower at the right edge — **ok**
+- [x] `03_main_street/elev_b_fire.jpg` — Side elevation panel 2/2: the covered passage, the cart, the last houses and the Porta Fiorentina tower at the right edge — **generated**
+- [x] `03_main_street/aerial_calm.jpg` — Aerial 3/4 view of the whole of Main street, route 3a (1295) — **generated**
 - [ ] `03_main_street/aerial_fire.jpg` — Aerial 3/4 view of the whole of Main street, route 3a (1295) — **planned**
 
 ## 04_back_lanes — Back lanes and cistern, route 3b (1295) (0/8)

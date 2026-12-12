@@ -85,8 +85,63 @@
   "src": "C:\\Users\\Jared King/.codex/generated_images\\01a26868-ecd3-78f2-82a2-b5d651bf6e04\\exec-ab22c9f9-2601-4cb2-87bc-37be25d09803.png"
  },
  "01_church/int_crypt_fire": {
+  "status": "ok",
+  "note": "",
+  "src": "C:\\Users\\Jared King/.codex/generated_images\\01a2687d-80dc-7ec0-96a7-a7a5871fd583\\exec-f05790b7-e872-440f-8a7e-8ce5c9e03559.png"
+ },
+ "02_piazza/map_calm": {
   "status": "redo",
-  "note": "made from rejected calm cutaway",
-  "src": "C:\\Users\\Jared King/.codex/generated_images\\01a26875-332e-72d1-8a4e-f5c384fcbe27\\exec-cd9cc9d4-70a3-48a1-9eda-11acefb5e320.png"
+  "note": "drew a separate wall enclosing the area (it lies inside the round town)",
+  "src": "C:\\Users\\Jared King/.codex/generated_images\\01a2687e-b902-77f1-bd71-b272fb61649c\\exec-90f33a07-3a45-4a61-9834-12d1d88b875b.png"
+ },
+ "02_piazza/map_fire": {
+  "status": "redo",
+  "note": "drew a separate wall enclosing the area (it lies inside the round town)",
+  "src": "C:\\Users\\Jared King/.codex/generated_images\\01a26881-851a-7c50-a6b0-6a60eff73978\\exec-1d0c4d54-2606-4528-8ce2-09e0b58a6ae0.png"
+ },
+ "02_piazza/aerial_calm": {
+  "status": "redo",
+  "note": "drew a separate wall enclosing the area (it lies inside the round town)",
+  "src": "C:\\Users\\Jared King/.codex/generated_images\\01a26887-90d3-78b3-99b6-e902118650ff\\exec-71d42332-ebb8-4ab4-8947-f9ea3f8f2c04.png"
+ },
+ "02_piazza/aerial_fire": {
+  "status": "redo",
+  "note": "drew a separate wall enclosing the area (it lies inside the round town)",
+  "src": "C:\\Users\\Jared King/.codex/generated_images\\01a2688a-050d-70f1-9e89-e7fabab18f36\\exec-8944a8c3-80df-40e2-aa5c-57e4d5df0207.png"
+ },
+ "03_main_street/map_calm": {
+  "status": "redo",
+  "note": "drew a separate wall enclosing the area (it lies inside the round town)",
+  "src": "C:\\Users\\Jared King/.codex/generated_images\\01a2688c-753f-70b3-9764-430a07108b60\\exec-3d962682-b4ce-4f41-b1c4-3c613c48cba2.png"
+ },
+ "03_main_street/map_fire": {
+  "status": "redo",
+  "note": "drew a separate wall enclosing the area (it lies inside the round town)",
+  "src": "C:\\Users\\Jared King/.codex/generated_images\\01a2688e-94b4-7443-b1fb-2f916536c24f\\exec-62c42163-db09-4a34-b028-4f498891469c.png"
+ },
+ "02_piazza/elev_calm": {
+  "status": "ok",
+  "note": "",
+  "src": "C:\\Users\\Jared King/.codex/generated_images\\01a26883-fc8f-7f72-837a-bcb7810bea86\\exec-dd9cadc5-ac26-451e-a87a-1a961c78eda5.png"
+ },
+ "02_piazza/elev_fire": {
+  "status": "ok",
+  "note": "",
+  "src": "C:\\Users\\Jared King/.codex/generated_images\\01a26886-90d3-7062-86aa-92838ad4c70b\\exec-6c939f5f-01bc-4094-a760-43618779d9b0.png"
+ },
+ "03_main_street/elev_a_calm": {
+  "status": "ok",
+  "note": "",
+  "src": "C:\\Users\\Jared King/.codex/generated_images\\01a2688f-8e6f-7e70-90eb-73859018aa97\\exec-48fbd726-c211-4062-acbe-63f905e2e69e.png"
+ },
+ "03_main_street/elev_a_fire": {
+  "status": "ok",
+  "note": "",
+  "src": "C:\\Users\\Jared King/.codex/generated_images\\01a26890-bee9-7113-a86b-46dabe485ad1\\exec-2a0d2402-f3e4-4461-8772-b59c95120e09.png"
+ },
+ "03_main_street/elev_b_calm": {
+  "status": "ok",
+  "note": "",
+  "src": "C:\\Users\\Jared King/.codex/generated_images\\01a26891-fae9-79e3-9cd3-95b99fe0f454\\exec-d0df2769-7a21-4602-8902-3af3c56f1524.png"
  }
 }

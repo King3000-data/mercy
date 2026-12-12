@@ -840,10 +840,12 @@ func _clamp_church_camera() -> void:
 	var a := cam.project_position(Vector2(0, yl), 13.6)
 	var b := cam.project_position(Vector2(vp.x, yl), 13.6)
 	var shift := 0.0
-	if a.x < -0.2:
-		shift = -0.2 - a.x
-	if b.x + shift > 36.8:
-		shift += 36.8 - (b.x + shift)
+	# v0.6 set bounds: the raked west wall (ChurchEnds) occludes everything left of the corner for
+	# far-edge x >= -4.0, and the apse wall (to x 38.6) everything right of it for x <= 40.0
+	if a.x < -4.0:
+		shift = -4.0 - a.x
+	if b.x + shift > 40.0:
+		shift += 40.0 - (b.x + shift)
 	cam.global_position.x += shift
 	cam_u += shift
 

@@ -21,9 +21,9 @@ def sheet(n=12, cols=4, w=480):
     for i, (im, j) in enumerate(zip(ims, ids)):
         x, y = (i % cols) * w, (i // cols) * cell
         G.paste(im, (x, y + 22)); d.text((x + 4, y + 2), f"{i+1}: {j['id']}", font=f, fill=(255, 230, 120))
-    G.save(os.path.join(SCR, "review.jpg"), quality=88)
+    import time; out = os.path.join(SCR, f"review_{int(time.time())}.jpg"); G.save(out, quality=88)
     json.dump([j["id"] for j in ids], open(LAST, "w"))
-    print(os.path.join(SCR, "review.jpg"), len(ids))
+    print(out, len(ids))
 
 def resolve(xs):
     last = json.load(open(LAST)) if os.path.exists(LAST) else []

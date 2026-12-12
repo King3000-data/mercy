@@ -58,6 +58,23 @@ func _leg(action: String, secs: float) -> Dictionary:
 
 func test_run_speed_and_anim_identical_left_and_right() -> void:
 	var p: Player = level.player
+	# TOWN-V06: enemies are solid to Elias now (body separation) and roamers hold the lane, so a run
+	# into the gate spearman stops short. This test measures locomotion only: empty the lane.
+	for enc in level.ENCOUNTERS:
+		StoryState.set_flag("enc_" + String(enc.id))
+	for r in level._roamers:
+		if is_instance_valid(r[0]):
+			r[0].queue_free()
+	level._roamers.clear()
+	for e in level.enemies:
+		if is_instance_valid(e):
+			e.queue_free()
+	level.enemies.clear()
+	for k in level._staged:
+		for e in level._staged[k]:
+			if is_instance_valid(e):
+				e.queue_free()
+	await frames(2)
 	for u0 in [14.0, 30.0, 48.0]:
 		if level.dialogue and level.dialogue.has_method("close"):
 			level.dialogue.close()

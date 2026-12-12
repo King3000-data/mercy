@@ -127,17 +127,17 @@
  },
  "02_piazza/map_calm": {
   "status": "generated",
-  "src": "C:\\Users\\Jared King/.codex/generated_images\\01a2687e-b902-77f1-bd71-b272fb61649c\\exec-90f33a07-3a45-4a61-9834-12d1d88b875b.png",
-  "when": "2026-12-11T22:27:27",
+  "src": "C:\\Users\\Jared King/.codex/generated_images\\01a26894-ed2d-7031-9ca8-bd211cccbda6\\exec-1ddc999e-8d6f-4464-b2b0-992760680f30.png",
+  "when": "2026-12-11T22:51:45",
   "redo": 0,
-  "note": ""
+  "note": "drew a separate wall enclosing the area (it lies inside the round town)"
  },
  "02_piazza/map_fire": {
   "status": "generated",
-  "src": "C:\\Users\\Jared King/.codex/generated_images\\01a26881-851a-7c50-a6b0-6a60eff73978\\exec-1d0c4d54-2606-4528-8ce2-09e0b58a6ae0.png",
-  "when": "2026-12-11T22:30:09",
+  "src": "C:\\Users\\Jared King/.codex/generated_images\\01a26897-c4f5-7eb0-a1c3-e143220c4b59\\exec-472edc55-bd35-4498-b072-7b391f4541bd.png",
+  "when": "2026-12-11T22:54:41",
   "redo": 0,
-  "note": ""
+  "note": "drew a separate wall enclosing the area (it lies inside the round town)"
  },
  "02_piazza/elev_calm": {
   "status": "generated",
@@ -155,8 +155,64 @@
  },
  "02_piazza/aerial_calm": {
   "status": "generated",
-  "src": "C:\\Users\\Jared King/.codex/generated_images\\01a26887-90d3-78b3-99b6-e902118650ff\\exec-71d42332-ebb8-4ab4-8947-f9ea3f8f2c04.png",
-  "when": "2026-12-11T22:36:45",
+  "src": "C:\\Users\\Jared King/.codex/generated_images\\01a2689a-733a-76e3-97de-06681ae6292f\\exec-5266f44c-56d1-4066-b2db-7ec00399fab4.png",
+  "when": "2026-12-11T22:57:47",
+  "redo": 0,
+  "note": "drew a separate wall enclosing the area (it lies inside the round town)"
+ },
+ "02_piazza/aerial_fire": {
+  "status": "generated",
+  "src": "C:\\Users\\Jared King/.codex/generated_images\\01a2689d-4811-7702-a935-ce712ea561d9\\exec-6e03b61d-eb0e-4262-a9b3-81338e850063.png",
+  "when": "2026-12-11T22:59:00",
+  "redo": 0,
+  "note": "drew a separate wall enclosing the area (it lies inside the round town)"
+ },
+ "03_main_street/map_calm": {
+  "status": "generated",
+  "src": "C:\\Users\\Jared King/.codex/generated_images\\01a2689e-63ff-7ca0-99a9-1fe345eb1780\\exec-005491cc-3aa3-4628-9a8e-8a467aa5932d.png",
+  "when": "2026-12-11T23:01:20",
+  "redo": 0,
+  "note": "drew a separate wall enclosing the area (it lies inside the round town)"
+ },
+ "03_main_street/map_fire": {
+  "status": "generated",
+  "src": "C:\\Users\\Jared King/.codex/generated_images\\01a268a0-8755-7920-9b10-f289710ff042\\exec-38543a7f-0ea9-4961-a082-025dacfe7bbf.png",
+  "when": "2026-12-11T23:03:59",
+  "redo": 0,
+  "note": "drew a separate wall enclosing the area (it lies inside the round town)"
+ },
+ "03_main_street/elev_a_calm": {
+  "status": "generated",
+  "src": "C:\\Users\\Jared King/.codex/generated_images\\01a2688f-8e6f-7e70-90eb-73859018aa97\\exec-48fbd726-c211-4062-acbe-63f905e2e69e.png",
+  "when": "2026-12-11T22:44:05",
+  "redo": 0,
+  "note": ""
+ },
+ "03_main_street/elev_a_fire": {
+  "status": "generated",
+  "src": "C:\\Users\\Jared King/.codex/generated_images\\01a26890-bee9-7113-a86b-46dabe485ad1\\exec-2a0d2402-f3e4-4461-8772-b59c95120e09.png",
+  "when": "2026-12-11T22:45:26",
+  "redo": 0,
+  "note": ""
+ },
+ "03_main_street/elev_b_calm": {
+  "status": "generated",
+  "src": "C:\\Users\\Jared King/.codex/generated_images\\01a26891-fae9-79e3-9cd3-95b99fe0f454\\exec-d0df2769-7a21-4602-8902-3af3c56f1524.png",
+  "when": "2026-12-11T22:46:49",
+  "redo": 0,
+  "note": ""
+ },
+ "03_main_street/elev_b_fire": {
+  "status": "generated",
+  "src": "C:\\Users\\Jared King/.codex/generated_images\\01a26893-3db0-7893-bcf1-e09e4df2d53f\\exec-a267cd7f-e9b2-45f8-8004-72aa10be42ab.png",
+  "when": "2026-12-11T22:48:20",
+  "redo": 0,
+  "note": ""
+ },
+ "03_main_street/aerial_calm": {
+  "status": "generated",
+  "src": "C:\\Users\\Jared King/.codex/generated_images\\01a268a2-f5ba-7293-9897-447a0d34e066\\exec-1e277266-995e-4fdb-b63a-25148abb335d.png",
+  "when": "2026-12-11T23:06:50",
   "redo": 0,
   "note": ""
  }

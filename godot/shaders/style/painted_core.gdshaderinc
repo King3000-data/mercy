@@ -340,6 +340,18 @@ vec3 drawn_world_albedo(float cam_dist){
  vec2 uv=flat_?p/drawn_tile+off:vec2(p.x/drawn_tile+off.x,-p.y/drawn_tile+off.y);
  if(drawn_local>0.5)uv=vec2(clamp(lpos.x+0.5,0.004,0.996),clamp(0.5-lpos.y,0.004,0.996));
  vec3 col=texture(drawn_paint,uv).rgb;
+ // TOWN-V06 (Jared: "repeating brick on the right tower"): tall walls showed the same stone tile
+ // stacked in a grid. Blend a second sample (0.61x scale, shifted) through large world-space
+ // patches and add soft weathering/soot runs, so no two courses of the tile read the same.
+ if(!flat_&&drawn_local<0.5){
+  vec2 uv2=uv*0.61+vec2(0.37,0.71)+off.yx*0.29;
+  float pm=noise(p*0.19+off)*0.6+noise(p*0.53+off*1.3)*0.4;
+  float w2=smoothstep(0.38,0.62,pm);
+  col=mix(col,texture(drawn_paint,uv2).rgb,w2);
+  float stain=noise(vec2(p.x*0.35,p.y*0.08)+off*2.1);       // vertical rain/soot runs
+  col*=mix(1.0,0.80,smoothstep(0.55,0.85,stain));
+  col*=0.93+0.14*noise(p*0.09+off*0.7);                      // broad value drift per wall area
+ }
  // r4 (BC refs: flat graphic shapes, detail only up close): painted marks fade to the texture's
  // flat mean colour with distance, so far facades read as cel shapes, not busy stone noise.
  float cd=cam_dist;

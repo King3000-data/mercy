@@ -1,20 +1,67 @@
-# Town v0.6 quality pass — status (town helper #2, 11 Dec 2026, stopped at the ~200 tool-call budget)
+# Town v0.6 quality pass — status (town helper #3, 11 Dec 2026)
 
-Brief: docs/agent-briefs/demo-gaps-2026-12-11.md, docs/design/demo-progression.md. Previous helper's log: godot/docs/TOWN-CHASE-STATUS.md.
-Captures: `C:/Projects/Personal/Games/mercy-workfiles/caps/town_v06/` (older diagnosis: `caps/town/diag1/<toggle>/`).
-Tools (scratch `C:/Users/Jared King/AppData/Local/hermes/cache/scratch/town/`): `v06.sh <outdir> <stations> [toggle] [seq]` (HEAVY.lock, --fullscreen, station_shots; env EXTRA="hide=Pattern*"), `cmp.py out.png x0,y0,x1,y1 img...` (stacked crops), `tests.sh` (runner under the lock).
-Runs: a1 = baseline after the light fix; c1 = clouds + first night grade (+8 frames); d1 = darker night, fires reworked, ground patches, tree bounds (all RC=0, no script/shader errors). Changes after d1 (UI move, beam staging, fire scale, fire cull) are NOT yet captured.
+Brief: docs/agent-briefs/demo-gaps-2026-12-11.md, docs/design/demo-progression.md. Older log: godot/docs/TOWN-CHASE-STATUS.md.
+Captures: `C:/Projects/Personal/Games/mercy-workfiles/caps/town_v06/<run>/<name>/`.
+Tools (scratch `C:/Users/Jared King/AppData/Local/hermes/cache/scratch/town/`):
+- `batch3.sh <tag> "name|args" ...`: ONE HEAVY.lock for several Godot runs, off-screen 1920x1080. Env `IMPORT=1` reimports new textures; `CHECK=1` runs a parse check. Logs go to `<tag>_<name>.log`.
+- `godot/scripts/debug/station_shots.gd` args:
+  - `at=u,u,..` stations to capture
+  - `seq=N` N extra frames, 1 s apart
+  - `banish=1` spawns a hound and banishes it; frames 0/15/45/80/130
+  - `quality=0..3` sets the preset (unsaved)
+  - `fps=1` vsync off; fire vs no-fire avg/p95/cpu/gpu
+  - `perf=1` GPU breakdown: hides particles/omni/backdrop/multimesh/cards/actors in turn, toggles fog/glow/ssao/volfog, tries scale 0.5, counts instances
+- `cshift.py <dir> <station> [x0 x1 [y0-y1 ...]]` measures cloud drift (px) per band from the seq frames.
+- `make_lane.py` builds the town lane ground texture.
+
+Runs:
+- a1/c1/d1: helper #2's runs.
+- **e1**: first run of all of helper #2's code (all RC=0).
+- **e2**: this helper's fixes (in progress).
 
 | # | Item | State | Evidence |
 |---|------|-------|----------|
-| 1 | Blocky light | DONE on the default preset; other presets and fps NOT measured | Toggle diagnosis caps/town/diag1 st141: squares vanish only with `noomni`. Cause: light() terms not scaled by omni ATTENUATION fill every Forward+ cluster tile. Fixed in painted_core, foliage_card, silhouette_mass, buckler_cel, drawn_cel(+2s); probe removed. Before `caps/town/diag1/none/slice_st_141.png` -> after `town_v06/a1/slice_st_141.png`, `d1/slice_st_141.png` (no squares). |
-| 2 | Clouds | PARTIAL | Isolated: `hide=DriftClouds*` (town_v06/hd) removes the streaks/panels; SkyRibbons were not the cause (town_v06/hr). DriftClouds off (`painted_backdrop.DRIFT_CLOUDS=false`, code kept). The painted sky's own soft masses drift in 3 parallax bands (layer_speed 0.45/1/2.2, one wind). Before `a1/slice_st_205.png` -> after `c1/slice_st_205.png`, `d1/slice_st_160.png` (soft masses, no streaks). 8 frames c1/slice_st_205_t01..t08: drift barely visible -> scroll doubled to 300 after c1; 8-frame recheck NOT done. |
-| 3 | Fire | PARTIAL | Facade flame cards removed (ember bed + shadowless wall wash instead); roof fires ray-placed in roofs, ridge-aligned, 7/14 placed. d1: still thin lone tongues on roofs, smoke columns hard to read -> scaled up 1.6x / 2.2x (brazier body every 3rd), not captured yet. Perf: fire LOD added (`_cull_fires`: nearest 4 within 40 m run; the others are hidden and their particles stopped; one light per fire; all fire lights are shadowless). The 60 fps no-fire vs fire measurement is NOT done; station_shots has no fps logging yet. |
-| 4 | Night grade | PARTIAL | Mood `town_night` (moods.json) as base, clock fixed at 21:00 (`TOWN_HOUR`). Before `a1/slice_st_160.png` -> after `d1/slice_st_160.png`: walls moonlit violet, no crushed blacks. Fire warmth on walls is still weak. The far backdrop's sunset band at st141 (d1) still reads as dusk. |
-| 5 | Ground / brick | PARTIAL | Cause: the cobble texture foreshortened at a grazing angle. painted_core flat family 7/8 calmed and broken with ash/earth patches. d1: the lane still reads red-brown streaky; it needs a greyer cobble/earth value and the env helper's town_mat textures. Brick tower repetition NOT STARTED. |
-| 6 | Set dressing | PARTIAL | Tree-vs-building bounds check (`style_dressing.tree_hits_building`, `_collect_building_boxes`; hero trees step along the rail); log `TREE_BOUNDS buildings=79 rejected=2`; test `tests/test_tree_bounds.gd`. Before `a1/slice_st_141.png` (oak through the tower) -> after `d1/slice_st_141.png` (gone). HUD canopy, floating pole, window depth, foreground layer NOT STARTED. Env town props (well/cart/crates/barrel) NOT placed. |
-| 7 | Actors / hound / UI | PARTIAL, uncaptured | Separation now includes demons and enemy-vs-enemy (0.7 m) in `slice_level.clamp_bodies`. Hound: `shaders/actors/smoke_beast.gdshader` (shaded body, moon/ember rim, veins, dissolve) and `enemy.banish()` burn-away. UI: boss bar moved to the top-centre band; prompt/hint moved to the sky band under the toast (`ui/slice_hud.gd`). None of this is captured yet. |
-| 8 | Captain staging | PARTIAL | Turn beam (staging lesson): it now hangs burning and swaying overhead for ~2.2 s before it falls, using painted oak material plus 3 torch flames instead of a flat box. The gate captain fight itself (arena camera lock, knockdown/get-up, telegraphs) is NOT STARTED. |
-| 9 | Enemy density | NOT STARTED | |
+| 1 | Uncaptured code runs | DONE (e1) | All e1 runs RC=0 with no script or shader errors. UI top band, bigger roof fires, fire cull, beam staging and hound shader all render: `e1/cmp_d1_e1.png`, `e1/turn_sheet.png`. One runtime error per run: `Lambda capture at index 0 was freed`. Its source was the beam light timer lambda in `slice_level._make_beam`; now held by weakref (verify in e2). turn_probe placed the player at u=4.8 because the Actor re-derived u; fixed with `_place()`. |
+| 1b | Hound + banish | MOSTLY DONE (e2) | e1 `e1/banish141.png`: wolf ~2 m tall, pale pink and faceted. Fixes: `enemy._fit_visual_height(1.05)` (log `HOUND fit top=2.67 scale=0.39`); smoke_beast diffuse 1.6 -> 0.75. After, `e2/banish141.png`: hip-height dog; the banish reads as flash -> charred smoke heap -> scattering ash (dissolve 0.17/0.52/0.92/1.0). OPEN: the body still reads red-brown wolf under the street lights, not dark smoke. |
+| 1c | Clouds | PARTIAL | e1 st205 (8 frames 1 s apart, cshift): ~4 px/s at 1080p, all bands equal. `layer_speed` set to (1.8,4,8). e2 (2560-wide window): 6/19/47 px after 1/3/7 s, i.e. only ~1.25x faster in 1080p terms, and bands still equal. The shader math says 4x, so the cause is unresolved (check whether visible motion is the `grad` term at `base_speed` 0.08 rather than the `det` bands). e3/st has new seq frames to measure. |
+| 2 | 60 fps on every preset | NOT MET | e1 table below (fullscreen 1920x1080). GPU-bound (CPU 1.3–2.6 ms); fire costs ≤ ~4 fps. e2 perf breakdown (2560x1369 window, so absolute fps NOT comparable; batch3's `--resolution` gets DPI-scaled, use batch4 `--fullscreen` for fps): render scale 0.5 saves 7–13 ms; all omni lights ~2–3 ms; multimesh (grass/foliage) 1–5 ms; particles ≤1.6 ms; fog/glow/backdrop within noise (±3 ms). Conclusion: cutting pixels is the lever. Proposal (not applied): Low/Medium fixed ~720p 3D height with FSR, High 0.77+FSR, SSAO off below Ultra. e3 re-measures all four presets fullscreen. |
+| 3 | Ground / backdrop / warmth / brick | MOSTLY DONE | **Lane:** before `e1/st/slice_st_141.png` -> after `e2/st/slice_st_141.png` (sheet `e2/cmp_e1_e2_141_066.png`). It now reads grey cobble and packed earth; no red-brown planks. Built from `assets/env/ground/ground_lane_town.png` (make_lane.py: earth_ash greyed, ruts blurred, worn-cobble patches, ash drifts, tileable); base colour 837a6e. **Sunset band:** e2 still showed pink/orange at the u141 horizon; image-row weighting missed the visible low sky. Now card-relative (`UV.y`), warm pixels only, `horizon_cool` 0.85; recaptured in e3, NOT yet inspected. **Wall warmth:** a wash light per fire (2.3, 9 m); e2 is only slightly warmer, so raise further if e3 still reads weak. **Tower brick:** painted_core wall anti-tiling (second sample at 0.61x through world patches, soot runs, value drift); slightly less uniform in e2, needs a zoomed check. |
+| 4 | Town props | PARTIAL | `slice_level._town_props()` + `TOWN_PROPS`: 17 placed of 17 (log `PROPS town placed=17`), on the far side of the lane, ray-snapped, facing the camera. Stall reads at u66, barrel at u141 (`e2/props6.png`, `e2/props/`). The piazza well already exists in the layout. town_mat seam check (`scratch/town/town_mat_tiles.png`, matseam.py): **wall_plaster REJECTED** (visible horizontal wrap seam, saturated orange); **wall_stone OK** (seam ratio ~1.0–1.2). Not applied yet; candidate for the brick tower. |
+| 5 | Set dressing | PARTIAL | Tree bounds done (helper #2). HUD canopy, floating pole, window depth and foreground layer NOT STARTED. |
+| 6 | Gate captain fight | NOT STARTED | Beam staging only. e1 `e1/turn_sheet.png` was taken at the wrong spot (turn_probe player at u=4.8; fixed). |
+| 7 | Enemy density | PARTIAL | ENCOUNTERS already hold 43 enemies in 7 locks. Added the VIGIL act1 `spawns` pattern: `ROAMERS` (7: spearman 9.5; crossbow/spearman/torchbearer/shieldbearer 49–60.5; hound 187.5, larva 193). They are staged at load, wake within 22 m, don't lock the camera and don't block an encounter clear (`_wake_roamers`, `_encounter_clear`). A roamer spearman is visible at u66 in e2. Not yet play-tested in a full autotest run; no new kinds (VIGIL's bandit/zealot/brute have no Godot models). |
 
-Tests: `res://tests/runner.tscn` launched via tests.sh at 22:14 and was waiting for HEAVY.lock when this helper stopped (log scratch/town/tests.log). Result unknown.
+Fixes this session:
+- `Lambda capture at index 0 was freed` (once per run, many in tests) came from the beam light timer in `slice_level._make_beam`; now uses a `WeakRef`.
+- `_wake_roamers` freed-instance spam (2.3k lines in e2) is fixed.
+- `tests/test_run_symmetry.gd` failed because enemies are now solid to Elias: running right at u=30 hit the gate spearman. The test now empties the lane before measuring locomotion.
+- Pre-existing, not mine: `Cannot set a buffer on a Multimesh ... different size` at style_world.gd:82 in tests.
+
+Tests: helper #2's run finished with **106 tests, 3 failed**: foot_contact (known), run_symmetry (fixed above), church_prologue (church helper's lane). Re-run queued after e3 (`scratch/town/tests.log`, previous run kept as `tests_prev.log`).
+
+**e3 fps** (after this session's changes, same conditions, fire / no-fire avg fps; logs `scratch/town/e3_q*.log`). Every run RC=0 and the Lambda-capture error is gone.
+
+| Preset | u141 | u66 |
+|---|---|---|
+| Low (0.77 FSR) | 60.1 / 61.5 | 51.2 / 58.3 |
+| Medium (0.77 FSR) | 53.4 / 53.1 | 44.1 / 51.1 |
+| High (1.0) | 38.0 / 38.3 | 24.9 / 34.4 |
+| Ultra (1.0, MSAA2, SSIL) | 29.0 / 28.5 | 25.9 / 28.3 |
+
+At u66 (several fires in view), fire now costs 7–10 fps because each fire has its own wall wash light. Next steps, in order:
+1. Cap the fire wash lights at 2 nearest (keep 4 flames).
+2. Change the scales: Low 0.62, Medium 0.67, High 0.77+FSR, Ultra 0.85+FSR. The perf breakdown shows pixels are the lever.
+3. Re-measure with `batch4.sh` (fullscreen) at u66/u141 per preset.
+
+On this Iris Xe, Ultra is unlikely to reach 60 without major cuts. Decide whether Ultra is labelled "for stronger GPUs".
+
+**e1 fps.** Fullscreen 1920x1080, vsync off, volumetric fog off, 3 s samples. Each cell is fire / no-fire avg fps.
+
+| Preset | u141 | u205 | u66 |
+|---|---|---|---|
+| Low | 59.9 / 58.9 | 64.9 / 63.6 | 51.2 / 53.7 |
+| Medium | 56.1 / 53.1 | 51.1 / 49.1 | 47.8 / 52.2 |
+| High | 33.9 / 35.1 | 40.6 / 41.5 | 25.5 / 29.2 |
+| Ultra | 32.0 / 30.8 | 32.7 / 33.0 | 28.4 / 30.9 |
+
+Tests: helper #2's runner (tests.sh) took the lock at 22:30 and was still running at 22:37 (scratch/town/tests.log). Its many Lambda-capture lines come from the same beam lambda.

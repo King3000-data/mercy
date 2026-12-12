@@ -76,11 +76,13 @@ void fragment() {
 		c = vec4(clamp(grad + det, 0.0, 1.0), alpha);
 	}
 	vec3 col = mix(c.rgb * tint, haze_col, lift);
-	// TOWN-V06 (sunset band at the horizon read as dusk): cool the painting's low warm rows to a
-	// moonlit violet-grey, keeping their value so the cloud shapes stay
-	float hz = horizon_cool * smoothstep(0.50, 0.88, iy);
+	// TOWN-V06 (sunset band at the horizon read as dusk): cool the warm rows near the BOTTOM OF THE
+	// CARD (UV.y 0; e2: image-row weighting never reached the visible low sky) to moonlit violet-grey,
+	// keeping their value so the cloud shapes stay; the rest of the sky loses a little warmth too
+	float hz = horizon_cool * (0.35 + 0.65 * (1.0 - smoothstep(0.04, 0.55, UV.y)));
 	float lum = dot(col, vec3(0.30, 0.59, 0.11));
-	col = mix(col, lum * vec3(0.86, 0.84, 1.12), hz);
+	float warm = clamp((col.r - col.b) * 3.0, 0.0, 1.0);   // only warm (pink/orange) pixels
+	col = mix(col, lum * vec3(0.80, 0.82, 1.18), hz * warm);
 	ALBEDO = col;
 	if (use_alpha > 0.5) {
 		ALPHA = c.a;

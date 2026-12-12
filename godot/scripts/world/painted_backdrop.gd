@@ -62,7 +62,7 @@ static func build(parent: Node3D, centre: Vector3) -> int:
 		m.set_shader_parameter("tint", Vector3(night_tint.r, night_tint.g, night_tint.b))
 		m.set_shader_parameter("haze_col", Vector3(0.55, 0.26, 0.16))
 		if String(L.tex) == "bd_sky.png":
-			m.set_shader_parameter("horizon_cool", 0.6)
+			m.set_shader_parameter("horizon_cool", 0.85)
 		var mi := MeshInstance3D.new()
 		mi.name = "PaintedBackdrop_" + String(L.tex).get_basename()
 		mi.mesh = _curtain(centre, r, float(L.e0), float(L.e1), 115.0, 475.0, 180)
