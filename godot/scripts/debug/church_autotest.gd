@@ -222,6 +222,26 @@ func _closeups() -> void:
 	d.cam_to(6.0, 0.3, 3.2, true)
 	await _wait(2.0)
 	await shot("cu_ugolino")
+	# v0.6d: a true close-up of the tonsure - a temporary camera above and in front of his head
+	var ton := ug.find_child("Tonsure", true, false) as Node3D
+	if ton:
+		var hc := Camera3D.new()
+		hc.fov = 35.0
+		level.add_child(hc)
+		var head := ton.global_position + Vector3(0, -0.05, 0)
+		hc.global_position = head + Vector3(-0.75, 0.55, 0.55)
+		hc.look_at(head, Vector3.UP)
+		var prev := get_viewport().get_camera_3d()
+		hc.make_current()
+		await _wait(0.6)
+		await shot("cu_ugolino_tonsure")
+		hc.global_position = head + Vector3(0.1, 0.8, 0.6)
+		hc.look_at(head, Vector3.UP)
+		await _wait(0.3)
+		await shot("cu_ugolino_tonsure_top")
+		if prev:
+			prev.make_current()
+		hc.queue_free()
 	print("CHURCHTEST closeups done")
 
 

@@ -329,7 +329,7 @@ func _build_church() -> void:
 	# edges, the broad apron (tabellone) behind the body painted azurite with a red border, square
 	# terminals at the arm ends, top (cimasa) and foot; the 3D corpus on it; a plain weathered titulus.
 	# v0.6d (coordinator: the flat block-built croce read as a dim silhouette): the croce IS a real
-	# Tuscan croce dipinta - Coppo di Marcovaldo, Crucifix, c.1261-74 (San Gimignano, Pinacoteca):
+	# Tuscan croce dipinta - Coppo di Marcovaldo, painted Crucifix, c.1260s-70s (Google Art Project photo):
 	# Christus patiens, head fallen on His right shoulder, no crown of thorns, the IHS NAZARENUS REX
 	# IUDEORUM titulus and the Passion stories on the apron, all painted on the shaped panel
 	# (public-domain photograph, Wikimedia Commons; CREDITS.md). Cut-out panel, a dark chestnut back

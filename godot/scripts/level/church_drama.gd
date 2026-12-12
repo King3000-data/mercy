@@ -1278,17 +1278,68 @@ func legion_phase2() -> void:
 
 
 func _build_truss(holder: Node3D) -> void:
+	# v0.6d (coordinator: the fall rendered as an unlit black shape): an adzed oak tie-beam with real
+	# grain, charred black along its burning east end where the ember cracks glow orange, two layered
+	# flames licking along it with embers and smoke, and its own warm flicker light so the timber
+	# reads lit in the dark nave (and lights Cecco in P12).
+	var grain := FastNoiseLite.new()
+	grain.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+	grain.frequency = 0.012
+	grain.fractal_octaves = 4
+	var gt := NoiseTexture2D.new()
+	gt.width = 512
+	gt.height = 64
+	gt.seamless = true
+	gt.noise = grain
+	var ramp := Gradient.new()
+	ramp.set_color(0, Color(0.2, 0.12, 0.06))
+	ramp.set_color(1, Color(0.58, 0.4, 0.24))
+	gt.color_ramp = ramp
 	var wood := StandardMaterial3D.new()
-	wood.albedo_color = Color(0.32, 0.21, 0.13)
-	wood.roughness = 0.92
-	var dark := StandardMaterial3D.new()
-	dark.albedo_color = Color(0.2, 0.13, 0.08)
+	wood.albedo_texture = gt
+	wood.uv1_scale = Vector3(1.0, 6.0, 1.0)     # long grain along the beam
+	wood.uv1_triplanar = true
+	wood.uv1_triplanar_sharpness = 4.0
+	wood.roughness = 0.88
+	# the charred east half: black-brown char with ember cracks that glow through it
+	var cracks := FastNoiseLite.new()
+	cracks.noise_type = FastNoiseLite.TYPE_CELLULAR
+	cracks.frequency = 0.05
+	cracks.cellular_return_type = FastNoiseLite.RETURN_DISTANCE2_SUB
+	var ct := NoiseTexture2D.new()
+	ct.width = 256
+	ct.height = 256
+	ct.seamless = true
+	ct.noise = cracks
+	var er := Gradient.new()
+	er.set_color(0, Color(1.0, 0.45, 0.1))
+	er.set_color(1, Color(0.0, 0.0, 0.0))
+	er.set_offset(1, 0.22)
+	ct.color_ramp = er
+	var charm := StandardMaterial3D.new()
+	charm.albedo_texture = gt
+	charm.albedo_color = Color(0.28, 0.24, 0.22)
+	charm.uv1_triplanar = true
+	charm.roughness = 0.95
+	charm.emission_enabled = true
+	charm.emission_texture = ct
+	charm.emission_energy_multiplier = 1.6
 	var beam := MeshInstance3D.new()
-	var b := BoxMesh.new()
-	b.size = Vector3(3.8, 0.26, 0.24)
-	beam.mesh = b
+	beam.name = "TrussBeam"
+	var bm := BoxMesh.new()
+	bm.size = Vector3(2.3, 0.26, 0.24)
+	beam.mesh = bm
 	beam.material_override = wood
+	beam.position.x = -0.75
 	holder.add_child(beam)
+	var burnt := MeshInstance3D.new()
+	burnt.name = "TrussCharred"
+	var cb := BoxMesh.new()
+	cb.size = Vector3(1.5, 0.25, 0.23)
+	burnt.mesh = cb
+	burnt.material_override = charm
+	burnt.position.x = 1.15
+	holder.add_child(burnt)
 	var post := MeshInstance3D.new()
 	var pb := BoxMesh.new()
 	pb.size = Vector3(0.2, 1.1, 0.2)
@@ -1297,15 +1348,29 @@ func _build_truss(holder: Node3D) -> void:
 	post.position = Vector3(-0.6, 0.38, -0.05)
 	post.rotation.z = 0.9
 	holder.add_child(post)
-	for k in 5:   # splintered end
+	for k in 5:   # splintered, burning end
 		var sp := MeshInstance3D.new()
 		var pm := PrismMesh.new()
 		pm.size = Vector3(0.06, 0.28 + 0.05 * k, 0.05)
 		sp.mesh = pm
-		sp.material_override = dark if k % 2 else wood
+		sp.material_override = charm if k % 2 else wood
 		sp.position = Vector3(1.95 + 0.04 * k, -0.08 + 0.05 * k, -0.08 + 0.04 * k)
 		sp.rotation.z = -PI * 0.5 + 0.15 * (k - 2)
 		holder.add_child(sp)
+	# flames along the charred end (layered torch flames: core, tongues, embers, smoke) + their light
+	var f1 := ChurchFlame.make(holder, Vector3(1.55, 0.14, 0.0), "torch", 1.6, 5.0)
+	f1.name = "TrussFlame"
+	var f2 := ChurchFlame.make(holder, Vector3(0.75, 0.14, 0.02), "torch", 0.9, 3.5)
+	f2.scale = Vector3.ONE * 0.7
+	# a low warm key from the fire's side so the grain reads on the near faces
+	var key := OmniLight3D.new()
+	key.name = "TrussFireKey"
+	key.light_color = Color(1.0, 0.6, 0.3)
+	key.light_energy = 1.2
+	key.omni_range = 3.2
+	key.shadow_enabled = false
+	key.position = Vector3(0.6, 0.7, 0.8)
+	holder.add_child(key)
 
 
 # ================================================================== P11 the cost
@@ -1425,15 +1490,19 @@ func _pin_truss_on(a: StageActor) -> void:
 	if pts.size() == 4:
 		shin = (pts[0] + pts[1] + pts[2] + pts[3]) * 0.25
 	print("CHURCH pin_truss bones=%d shin=%s root=%s" % [pts.size(), shin, a.global_position])
-	var yaw := -0.5
-	var dir := Vector3(cos(yaw), 0.0, -sin(yaw))   # local +x of Basis(UP, yaw)
-	var at := 0.9                                  # the shin point sits 0.9 m east of the beam centre
+	# v0.6d (coordinator, full13: the beam STILL drew behind his legs): at yaw -0.5 the beam ran
+	# almost parallel to the legs, so behind the shin contact it passed BEHIND his knees and thighs.
+	# Now it crosses the shins at 60 deg: its west end on the floor on the far side of the boy, the
+	# timber resting ON his shins (bottom face at the bone line + leg radius) and its burnt east end
+	# coming up toward the camera, every metre of it in front of / above the legs.
+	var yaw := -PI / 3.0
+	var dir := Vector3(cos(yaw), 0.0, -sin(yaw))   # local +x of Basis(UP, yaw): east and toward the camera
+	var at := 0.5                                  # the shin contact sits 0.5 m east of the beam centre
 	var half_h := 0.13
 	var rest := 0.16                               # beam centre height lying on the floor
-	var top := maxf(shin.y + 0.06 + half_h, rest + 0.05)
+	var top := maxf(shin.y + 0.07 + half_h, rest + 0.05)
 	var tilt := atan2(top - rest, at + 1.9)        # west end (local x -1.9) on the floor
 	var c := shin - dir * at
-	c.z += 0.17   # v0.6c: nudged to the camera side of his shins (full13: STILL reads behind him, open item)
 	c.y = rest + sin(tilt) * 1.9
 	truss.transform = Transform3D(Basis(Vector3.UP, yaw) * Basis(Vector3.BACK, tilt), c)
 	_pin_z = truss.rotation.z
@@ -1715,4 +1784,3 @@ func _take_bead(b: Dictionary) -> void:
 	await _say(b.def.scene)
 	L.player.visual.play("Idle", 0.4)
 	_cut(false)
-                                                       

@@ -148,6 +148,18 @@ Photographs of 13th-century paintings from Wikimedia Commons. The works themselv
 | `conch_cavallini.jpg` | Christ presiding at the Last Judgement (Santa Cecilia in Trastevere, Rome, c.1293) | Pietro Cavallini; photo: Luistxo Fernandez | [Jesus presiding Last Judgement - Cavallini - Santa Cecilia.jpg](https://commons.wikimedia.org/wiki/File:Jesus_presiding_Last_Judgement_-_Cavallini_-_Santa_Cecilia.jpg) | CC BY-SA 4.0 (photograph; artwork public domain) |
 | `apostles_cavallini.jpg` | Last Judgement (fragment): the Apostles, c.1293 | Pietro Cavallini | [Cavallini - Last Judgment (fragment), c. 1300.jpg](https://commons.wikimedia.org/wiki/File:Cavallini_-_Last_Judgment_%28fragment%29%2C_c._1300.jpg) | Public Domain (PD-Art) |
 
+#### Godot church panels and croce (v0.6d, `godot/assets/environment/church/`)
+
+The same kind of source as above: photographs of 13th-century Tuscan panels from Wikimedia Commons, cropped and resized for the nave bays. The croce was cut out from its photographic background with alpha. Licences were read from each file's Commons imageinfo (extmetadata) on 2026-12-12.
+
+| File | Work | Artist | Source | Licence |
+|---|---|---|---|---|
+| `croce_coppo.png` | Painted Crucifix (croce dipinta), Christus patiens, c.1260s-70s | Coppo di Marcovaldo (Google Art Project photograph) | [Coppo di Marcovaldo - Cross - Google Art Project.jpg](https://commons.wikimedia.org/wiki/File:Coppo_di_Marcovaldo_-_Cross_-_Google_Art_Project.jpg) | Public Domain (PD-Art) |
+| `panel_francis.png` | St Francis and six stories of his life, 1235 (San Francesco, Pescia); crop: the saint and upper stories | Bonaventura Berlinghieri (Web Gallery of Art scan) | [Bonaventura Berlinghieri - St Francis - WGA01955.jpg](https://commons.wikimedia.org/wiki/File:Bonaventura_Berlinghieri_-_St_Francis_-_WGA01955.jpg) | Public Domain (PD-Art) |
+| `panel_michael.png` | St Michael Archangel and his legend, c.1250-60 (Museo d'arte sacra, San Casciano in Val di Pesa) | Coppo di Marcovaldo | [Coppo di marcovaldo St Michael and his legend 1250-60 san casciano val di pesa museum of sacred art.jpg](https://commons.wikimedia.org/wiki/File:Coppo_di_marcovaldo_St_Michael_and_his_legend_1250-60_san_casciano_val_di_pesa_museum_of_sacred_art.jpg) | Public Domain (PD-Art) |
+| `panel_magdalen.png` | Penitent Magdalen with eight stories of her life, c.1280-85 (Accademia, Florence); crop: upper half | Master of the Magdalen | [Maestro della maddalena, maddalena e otto storie della sua vita, 1280-1285 178x90c,.jpg](https://commons.wikimedia.org/wiki/File:Maestro_della_maddalena,_maddalena_e_otto_storie_della_sua_vita,_1280-1285_178x90c,.jpg) | Public Domain (PD-Art) |
+| `panel_peter.png` | Paliotto di San Pietro, c.1280 (Pinacoteca Nazionale, Siena); 3:2 crop of `antependium_guido.jpg` above | Guido di Graziano; photo: Fabrizio Garrisi | [0250 - Guido di Graziano, Paliotto di S. Pietro -FG01.jpg](https://commons.wikimedia.org/wiki/File:0250_-_Guido_di_Graziano%2C_Paliotto_di_S._Pietro_-FG01.jpg) | CC BY-SA 4.0 (photograph; artwork public domain); this crop is shared under the same licence |
+
 #### Surface textures (PBR: colour, normal, AO/roughness/metal)
 
 All from Poly Haven, CC0 1.0 (public domain dedication). Resized to 1024/512 px.
