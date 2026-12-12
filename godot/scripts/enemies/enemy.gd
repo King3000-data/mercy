@@ -129,6 +129,9 @@ func setup_enemy(lvl: Node, k: String, at_u: float, at_lat := 0.0) -> Enemy:
 			can_yield = false
 			aggro = 16.0
 			body_height = 0.9
+			# e1 capture: the native wolf rig stood ~2 m tall, taller than Elias; a smoke dog sits
+			# about hip-high to him (body_height 0.9) -- fit the model to ~1.05 m at the head
+			_fit_visual_height(1.05)
 			_make_demon_look(false)
 		"corrado":
 			max_hp = 30.0
@@ -843,6 +846,20 @@ func _broken_step(p: Player, dist: float, delta: float) -> void:
 		var tw := create_tween()
 		tw.tween_property(visual, "scale", Vector3(1.05, 1.12, 1.05), 0.4)
 		Game.show_toast("It re-forms", 1.0)
+
+
+func _fit_visual_height(h: float) -> void:
+	var top := 0.0
+	for m in visual.meshes:
+		var mi := m as MeshInstance3D
+		if mi == null or mi.mesh == null:
+			continue
+		var xf: Transform3D = visual.global_transform.affine_inverse() * mi.global_transform if mi.is_inside_tree() else mi.transform
+		var ab: AABB = xf * mi.mesh.get_aabb()
+		top = maxf(top, ab.end.y)
+	if top > 0.2:
+		visual.scale = Vector3.ONE * (h / top)
+	print("HOUND fit top=%.2f scale=%.2f" % [top, visual.scale.x])
 
 
 func banish() -> void:

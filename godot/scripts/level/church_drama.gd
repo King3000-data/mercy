@@ -213,7 +213,9 @@ func elias_walk(to_u: float, speed := 1.1) -> void:
 		var left := absf(to_u - p.u)
 		v = move_toward(v, speed * clampf(left / 0.55, 0.25, 1.0), 2.4 * d)
 		p.u += signf(to_u - p.u) * minf(v * d, left)
-		p.y = L.ground_at(p.u, 0, 0)
+		# seat on the highest floor under the capsule's leading edge: seated at ground_at(u) the
+		# capsule's front clipped the 18 cm chancel step and was pushed back each frame (stalled 25.79)
+		p.y = maxf(L.ground_at(p.u, 0, 0), L.ground_at(p.u + signf(to_u - p.u) * 0.4, 0, 0))
 		p.placed = false   # physics_step -> _place() puts the body at the new u
 		p.visual.anim.speed_scale = clampf(v / StageActor.WALK_CLIP_SPEED, 0.25, 1.6)
 		await get_tree().process_frame
@@ -797,10 +799,10 @@ func _enter_crowd() -> void:
 	var ual := "res://assets/characters/ual/"
 	var tints := [Color(0.25, 0.18, 0.1, 0.18), Color(0.1, 0.1, 0.08, 0.22), Color(0.3, 0.2, 0.15, 0.12), Color(0.18, 0.14, 0.1, 0.2)]
 	for i in 4:
-		var s := _spawn(ual + "male_peasant.glb", "shepherd%d" % i, L.DOOR_U - 0.3 + i * 0.25, -3.6, tints[i])
+		var s := _spawn(ual + "male_peasant.glb", "shepherd%d" % i, L.DOOR_U - 0.3 + i * 0.25, -2.2, tints[i])   # v0.6: in the west doorway
 		s.hold_prop("prop_torch", StageActor.build_torch)
 		shepherds.append(s)
-	vieri = _spawn(ual + "male_peasant.glb", "vieri", L.DOOR_U - 0.2, -3.6, Color(0.12, 0.06, 0.04, 0.28))
+	vieri = _spawn(ual + "male_peasant.glb", "vieri", L.DOOR_U - 0.2, -2.0, Color(0.12, 0.06, 0.04, 0.28))
 	vieri.model.scale = Vector3.ONE * 1.04
 	var targets := [[L.DOOR_U + 1.4, -1.6], [L.DOOR_U + 2.4, -2.4], [L.DOOR_U + 0.6, -1.0], [L.DOOR_U + 3.2, -1.4]]
 	for i in shepherds.size():
@@ -814,7 +816,7 @@ func _enter_crowd() -> void:
 	# the Count's men stand in the doorway and do not speak
 	for i in 2:
 		# riders[1] is the Captain (masked; he carries Mira off and is the 1295 gate boss, Ruffo in A12)
-		var r := _spawn(ual + "male_ranger.glb", "captain" if i == 1 else "rider", L.DOOR_U - 0.6 + i * 0.8, -3.7, Color(0.02, 0.02, 0.03, 0.55) if i == 0 else Color(0.05, 0.03, 0.02, 0.7))
+		var r := _spawn(ual + "male_ranger.glb", "captain" if i == 1 else "rider", L.DOOR_U - 0.6 + i * 0.8, -2.3, Color(0.02, 0.02, 0.03, 0.55) if i == 0 else Color(0.05, 0.03, 0.02, 0.7))
 		r.face_camera()
 		riders.append(r)
 	riders[1].model.scale = Vector3.ONE * 1.06

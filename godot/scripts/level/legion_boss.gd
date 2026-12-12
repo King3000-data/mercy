@@ -278,6 +278,8 @@ func _make_arm() -> Node3D:
 
 ## Arm geometry for a given reach (0 = in the vault, 1 = hand flat on the floor).
 func _pose_arm(a: Dictionary, reach: float) -> void:
+	if not is_instance_valid(a.get("node")):
+		return   # arm freed (expelled / phase change) while its tween was still running
 	var root: Node3D = a.node
 	var top := Vector3(a.u + a.sway, ceiling - 0.6, -0.15)
 	var floor_y: float = level.ground_at(a.u, 0, 0) + 0.12
@@ -492,6 +494,7 @@ class LegionHand:
 	var radius := 0.45
 	var state := "lying"
 	var kind := "legion"
+	var dead := false   # ChurchLevel._solid (slice_level) reads `.dead` on every enemy
 	var hp := 1.0
 	var max_hp := 1.0
 

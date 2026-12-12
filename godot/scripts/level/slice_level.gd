@@ -325,9 +325,12 @@ func _raid_fires() -> void:
 		# roof burning through: the env-kit house fire (clump field along the ridge, glow bed of burning
 		# rafters, embers, curling lit smoke column on the shared wind), sat INTO the roof, local +X
 		# along the ridge (env-assets-integration §1). Every other house fire carries the light.
-		var roof := FireFX.make("house" if i % 3 != 2 else "smoulder", i % 2 == 0, false)
+		var roof := FireFX.make("house" if i % 3 != 2 else "brazier", i % 2 == 0, false)
 		holder.add_child(roof)
 		roof.global_position = (hr.position as Vector3) - Vector3.UP * 0.35
+		# d1 capture: the env-kit house clumps alone read as thin lone tongues at gameplay distance;
+		# the 2.2x brazier body reads as a roof burning through (keep both, larger)
+		roof.scale = Vector3.ONE * (2.2 if i % 3 == 2 else 1.6)
 		var sd := rail.side(u)
 		roof.rotation.y = atan2(-sd.z, sd.x) + PI * 0.5
 		# TOWN-V06 (Jared: "flat flame sprites stuck on wall faces"): no flame card on the facade;
@@ -337,16 +340,52 @@ func _raid_fires() -> void:
 		holder.add_child(bed)
 		bed.global_position = fpos + fn * 0.5 - Vector3.UP * 2.3
 		var wl := OmniLight3D.new()
-		wl.visible = i % 2 == 1   # one light per fire: roof light on even, wall wash on odd
-		wl.light_color = Color(1.0, 0.5, 0.22)
-		wl.light_energy = 1.4
-		wl.omni_range = 7.0
-		wl.omni_attenuation = 1.6
+		# e1 (fps fire vs nofire within noise on every preset): every fire washes its facade and the
+		# street now; the warmth on the walls read too weak with one light per two fires
+		wl.light_color = Color(1.0, 0.48, 0.20)
+		wl.light_energy = 2.3
+		wl.omni_range = 9.0
+		wl.omni_attenuation = 1.4
 		wl.shadow_enabled = false
 		holder.add_child(wl)
 		wl.global_position = fpos + fn * 1.6 - Vector3.UP * 0.6
 		n += 1
 	print("RAID fires placed=", n, " of ", RAID_FIRE_U.size())
+	# TOWN-V06 perf (env helper: town fire 52-55 fps on Iris Xe): only the nearest few fires run
+	var t := Timer.new()
+	t.name = "FireCull"
+	t.wait_time = 0.25
+	t.autostart = true
+	add_child(t)
+	t.timeout.connect(_cull_fires)
+	_cull_fires()
+
+
+## Fire LOD: holders beyond FIRE_CULL_M of the camera rail position are hidden (no particles, no
+## light); of the rest only the FIRE_MAX_VISIBLE nearest run. Hidden CPUParticles stop simulating.
+const FIRE_CULL_M := 40.0
+const FIRE_MAX_VISIBLE := 4
+
+func _cull_fires() -> void:
+	var cam := get_viewport().get_camera_3d()
+	if cam == null:
+		return
+	var c := cam.global_position
+	var list: Array = []
+	for ch in get_children():
+		if ch is Node3D and str(ch.name).begins_with("RaidFire"):
+			var d := Vector2(ch.global_position.x - c.x, ch.global_position.z - c.z).length()
+			if ch.get_child_count() > 0:
+				d = Vector2((ch.get_child(0) as Node3D).global_position.x - c.x, (ch.get_child(0) as Node3D).global_position.z - c.z).length()
+			list.append([d, ch])
+	list.sort_custom(func(a, b): return a[0] < b[0])
+	for k in list.size():
+		var on: bool = k < FIRE_MAX_VISIBLE and float(list[k][0]) < FIRE_CULL_M
+		var h: Node3D = list[k][1]
+		if h.visible != on:
+			h.visible = on
+			for p in h.find_children("*", "CPUParticles3D", true, false):
+				p.emitting = on
 
 
 func _strip_shimmer(f: Node) -> void:

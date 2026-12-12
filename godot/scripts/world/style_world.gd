@@ -9,7 +9,7 @@ static func material(label: String) -> ShaderMaterial:
  var family:=0
  var col:=Color("a58b63")
  if "street" in label or "earth_road" in label:
-  family=7;col=Color("8a7053")
+  family=7;col=Color("837a6e")
  elif "piazza" in label or "cobble_road" in label:
   family=8;col=Color("9a8a72")
  elif "city_wall" in label or "travertine_dressed" in label:
@@ -56,10 +56,14 @@ static func _drawn(m: ShaderMaterial, family: int, label: String) -> void:
  if tex=="":return
  # env-assets pass (Jared: proper roads/grass): Codex-painted ground tileables in assets/env/ground/
  # replace the scripted ground paint when present (cobble lanes, ash-strewn earth, dry grass).
- var groundtex:={4:"ground_grass_dry.png",7:"ground_earth_ash.png",8:"ground_cobble.png"}
+ # TOWN-V06 (Jared: lane "red-brown and streaky like planks"): streets use ground_lane_town.png, the
+ # ash earth greyed and its ruts calmed, with worn cobble patches (built by scratch make_lane.py).
+ var groundtex:={4:"ground_grass_dry.png",7:"ground_lane_town.png",8:"ground_cobble.png"}
+ if family==7 and not ResourceLoader.exists(GROUND_DIR+"ground_lane_town.png"):
+  groundtex[7]="ground_earth_ash.png"
  if groundtex.has(family) and ResourceLoader.exists(GROUND_DIR+groundtex[family]):
   tex=GROUND_DIR+groundtex[family]
-  tile={4:3.5,7:3.0,8:2.4}[family]
+  tile={4:3.5,7:3.2,8:2.4}[family]
  if not _tex_cache.has(tex):
   var tp:=tex if tex.begins_with("res://") else DRAWN_DIR+tex
   _tex_cache[tex]=load(tp) if ResourceLoader.exists(tp) else null

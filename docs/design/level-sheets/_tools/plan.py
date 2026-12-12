@@ -29,8 +29,10 @@ VIEW = {
           "mid-ground buildings and painted background layers up to the sky, like a wide level-design strip. "),
  "aerial": ("Aerial three-quarter bird's-eye ESTABLISHING VIEW of the ENTIRE area from about 40 degrees above, "
             "everything visible and nothing cropped: the full extent of the area with its surroundings. "),
- "int": ("INTERIOR view as a 2.5D side-scroller cutaway room: side-on, the near wall removed, the whole room "
-         "visible from floor to roof and end to end, floor lane in the lower third. "),
+ "int": ("INTERIOR view from INSIDE the room, side-on like a 2.5D side-scroller room: the camera stands inside, "
+         "the room fills the entire frame edge to edge (floor lane in the bottom third, the far wall facing the camera, "
+         "ceiling vault or roof timbers along the top). No exterior, no sky, no outside walls or roofs, NOT a cutaway "
+         "section of the whole building; only this one room, seen close. "),
 }
 
 # Mood per era

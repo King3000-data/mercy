@@ -85,8 +85,78 @@
  },
  "01_church/int_nave_calm": {
   "status": "generated",
-  "src": "C:\\Users\\Jared King/.codex/generated_images\\01a2686b-9f5f-7ab1-970c-e5c3ce417d99\\exec-6dc5f198-0e39-4cb6-8a7e-487506779077.png",
-  "when": "2026-12-11T22:06:25",
+  "src": "C:\\Users\\Jared King/.codex/generated_images\\01a26877-1b1c-76a1-8446-06a40431f3bc\\exec-84099979-b59b-4935-831c-7d0f264ad0fa.png",
+  "when": "2026-12-11T22:17:18",
+  "redo": 0,
+  "note": "interior rendered as whole-building cutaway, not inside the room"
+ },
+ "01_church/int_nave_fire": {
+  "status": "generated",
+  "src": "C:\\Users\\Jared King/.codex/generated_images\\01a26878-37ac-7641-bc3c-55dadfd0dfba\\exec-c39299c8-7238-4fcf-a797-de9e62862e2a.png",
+  "when": "2026-12-11T22:18:50",
+  "redo": 0,
+  "note": "interior rendered as whole-building cutaway, not inside the room"
+ },
+ "01_church/int_sanctuary_calm": {
+  "status": "generated",
+  "src": "C:\\Users\\Jared King/.codex/generated_images\\01a26879-a265-7e52-b64f-8ecb6d74039a\\exec-8a6933dc-2d7e-4046-9925-1f0e31b0f376.png",
+  "when": "2026-12-11T22:20:15",
+  "redo": 0,
+  "note": "interior rendered as whole-building cutaway, not inside the room"
+ },
+ "01_church/int_sanctuary_fire": {
+  "status": "generated",
+  "src": "C:\\Users\\Jared King/.codex/generated_images\\01a2687a-eb89-76f3-a007-4d0e5b44a13a\\exec-0cac9023-3127-443f-b9f1-0d9180c9eed6.png",
+  "when": "2026-12-11T22:21:43",
+  "redo": 0,
+  "note": "interior rendered as whole-building cutaway, not inside the room"
+ },
+ "01_church/int_crypt_calm": {
+  "status": "generated",
+  "src": "C:\\Users\\Jared King/.codex/generated_images\\01a2687c-4279-79d1-af6c-ec499287c6c2\\exec-535b5c6e-dd6f-4474-9946-3e6229386604.png",
+  "when": "2026-12-11T22:23:04",
+  "redo": 0,
+  "note": "interior rendered as whole-building cutaway, not inside the room"
+ },
+ "01_church/int_crypt_fire": {
+  "status": "generated",
+  "src": "C:\\Users\\Jared King/.codex/generated_images\\01a2687d-80dc-7ec0-96a7-a7a5871fd583\\exec-f05790b7-e872-440f-8a7e-8ce5c9e03559.png",
+  "when": "2026-12-11T22:24:24",
+  "redo": 0,
+  "note": "made from rejected calm cutaway"
+ },
+ "02_piazza/map_calm": {
+  "status": "generated",
+  "src": "C:\\Users\\Jared King/.codex/generated_images\\01a2687e-b902-77f1-bd71-b272fb61649c\\exec-90f33a07-3a45-4a61-9834-12d1d88b875b.png",
+  "when": "2026-12-11T22:27:27",
+  "redo": 0,
+  "note": ""
+ },
+ "02_piazza/map_fire": {
+  "status": "generated",
+  "src": "C:\\Users\\Jared King/.codex/generated_images\\01a26881-851a-7c50-a6b0-6a60eff73978\\exec-1d0c4d54-2606-4528-8ce2-09e0b58a6ae0.png",
+  "when": "2026-12-11T22:30:09",
+  "redo": 0,
+  "note": ""
+ },
+ "02_piazza/elev_calm": {
+  "status": "generated",
+  "src": "C:\\Users\\Jared King/.codex/generated_images\\01a26883-fc8f-7f72-837a-bcb7810bea86\\exec-dd9cadc5-ac26-451e-a87a-1a961c78eda5.png",
+  "when": "2026-12-11T22:32:58",
+  "redo": 0,
+  "note": ""
+ },
+ "02_piazza/elev_fire": {
+  "status": "generated",
+  "src": "C:\\Users\\Jared King/.codex/generated_images\\01a26886-90d3-7062-86aa-92838ad4c70b\\exec-6c939f5f-01bc-4094-a760-43618779d9b0.png",
+  "when": "2026-12-11T22:34:04",
+  "redo": 0,
+  "note": ""
+ },
+ "02_piazza/aerial_calm": {
+  "status": "generated",
+  "src": "C:\\Users\\Jared King/.codex/generated_images\\01a26887-90d3-78b3-99b6-e902118650ff\\exec-71d42332-ebb8-4ab4-8947-f9ea3f8f2c04.png",
+  "when": "2026-12-11T22:36:45",
   "redo": 0,
   "note": ""
  }

@@ -15,7 +15,8 @@ extends SliceLevel
 ## nave without pews, timber trussed roof. Single straight rail along +X; the camera looks from +Z.
 
 const LEN := 36.0
-const DOOR_U := 2.0
+const ChurchEnds := preload("res://scripts/level/church_ends.gd")
+const DOOR_U := 0.4   # v0.6: the real west doors (ChurchEnds portal, inner face at x≈-1.0, z≈-2.1)
 const STOUP_U := 3.6
 const ROPE_U := 1.2
 const CRYPT_U := 24.3   # crypt passage gate, north aisle (opened in 1300 with the chisel)
@@ -165,19 +166,17 @@ func _build_church() -> void:
 	plaster = SW.material("church_intonaco")
 	(plaster as ShaderMaterial).set_shader_parameter("pigment", Color("a07c58"))
 	# floor, nave walls, west front, apse
-	_box(root, Vector3(LEN + 4.0, 0.4, 10.0), Vector3(LEN * 0.5, -0.2, 0.0), floor_m, true)
-	_box(root, Vector3(35.0, 10.0, 0.6), Vector3(15.5, 5.0, -4.3), plaster)
+	_box(root, Vector3(LEN + 12.0, 0.4, 18.0), Vector3(LEN * 0.5, -0.2, 2.0), floor_m, true)   # v0.6: runs under the raked west wall and the apse
+	_box(root, Vector3(36.6, 10.0, 0.6), Vector3(17.2, 5.0, -4.3), plaster)                  # north wall, west corner -> chancel arch
 	_box(root, Vector3(LEN + 4.0, 1.1, 0.7), Vector3(LEN * 0.5, 0.55, -4.25), stone)          # stone dado
-	# v0.5 (Jared): the end walls were pale slabs covering a quarter of the screen. They are now
-	# dark framing piers: a simple near-black silhouette with a warm rim, BC-style foreground.
-	var sil := _m(Color(0.075, 0.055, 0.05))
-	var rim := _m(Color(0.42, 0.25, 0.14), 1.0, Color(0.55, 0.30, 0.12), 0.35)
-	_box(root, Vector3(0.8, 10.0, 10.0), Vector3(-0.4, 5.0, 0.0), sil, true)                   # west front
-	_box(root, Vector3(0.8, 10.0, 10.0), Vector3(LEN + 0.6, 5.0, 0.0), sil, true)              # east end
-	for ex in [0.02, LEN + 0.18]:
-		_box(root, Vector3(0.05, 10.0, 0.05), Vector3(ex, 5.0, -3.9), rim)                         # rim where pier meets wall
-	# chancel step and sanctuary floor
-	_box(root, Vector3(LEN - STEP_U + 1.0, 0.18, 9.0), Vector3((STEP_U + LEN + 1.0) * 0.5, 0.09, -0.5), stone_dk, true)   # v0.5: collider (feet sank 18 cm)
+	# v0.6 (Jared: "where are the front and back of the church?"): the real west front (raked stone
+	# wall, Romanesque portal, oak doors in a deep reveal) and the real east end (semicircular apse,
+	# half-dome, Madonna painted on the curved wall, solid voussoir chancel arch). See ChurchEnds.
+	ChurchEnds.west_front(self, root, stone, stone_dk, wood, iron)
+	ChurchEnds.east_end(self, root, stone, stone_dk, plaster, _tex("apse_fresco.png"), _tex("ceiling_stars.png"))
+	_box(root, Vector3(LEN + 12.0, 0.25, 18.0), Vector3(LEN * 0.5, 11.0, 2.0), wood)        # roof boarding over the whole set
+	# chancel step and sanctuary floor (runs on into the apse)
+	_box(root, Vector3(LEN - STEP_U + 4.0, 0.18, 9.0), Vector3((STEP_U + LEN + 4.0) * 0.5, 0.09, -0.5), stone_dk, true)
 	# pilasters and transverse arches (Romanesque-Gothic single nave, travertine)
 	for x in [6.0, 13.0, 20.0, 26.0]:
 		_box(root, Vector3(0.9, 8.4, 0.7), Vector3(x, 4.2, -3.75), stone)
@@ -194,20 +193,7 @@ func _build_church() -> void:
 		_box(root, Vector3(0.28, 0.32, 9.0), Vector3(x, 9.1, -0.3), wood)
 		_box(root, Vector3(0.2, 1.8, 0.24), Vector3(x, 9.9, -0.3), wood)
 	_box(root, Vector3(LEN + 2.0, 0.3, 0.3), Vector3(LEN * 0.5, 10.7, -0.3), wood)
-	# west door (open, daylight beyond) and holy-water stoup
-	# West portal: the drama's WestDoor/Leaf contract (P6 battering, riders, Mira taken) lives on the
-	# north wall at DOOR_U. The ChurchShell end-portal was never wired, and removing this call left
-	# `outside_glow`/`door_leaf` null, which crashed P6 and hung the unattended prologue.
-	_west_door(root, wood, iron)
-	# holy-water stoup: red Verona marble basin on a carved white column, gilt ring
-	var rosso := _m(Color(0.62, 0.24, 0.18), 0.5)
-	var marble := _m(Color(0.88, 0.82, 0.72), 0.5)
-	_cyl(root, 0.2, 0.08, Vector3(STOUP_U, 0.04, -1.6), rosso)
-	_cyl(root, 0.075, 0.86, Vector3(STOUP_U, 0.47, -1.6), marble)
-	_cyl(root, 0.1, 0.05, Vector3(STOUP_U, 0.88, -1.6), _gold())
-	_cyl(root, 0.29, 0.22, Vector3(STOUP_U, 1.01, -1.6), rosso, 0.15)
-	_cyl(root, 0.3, 0.03, Vector3(STOUP_U, 1.12, -1.6), marble)
-	_cyl(root, 0.24, 0.02, Vector3(STOUP_U, 1.125, -1.6), _m(Color(0.42, 0.62, 0.74), 0.2, Color(0.5, 0.7, 0.8), 0.25))
+	# (west door: ChurchEnds.west_front; holy-water stoup: EnvProps church_stoup at STOUP_U)
 	# bell-tower base: rope hanging through the vault
 	var hemp := _m(Color(0.66, 0.52, 0.32))
 	_cyl(root, 0.022, 7.6, Vector3(ROPE_U, 5.6, -3.55), hemp).name = "BellRope"
@@ -223,10 +209,18 @@ func _build_church() -> void:
 	var stand := Node3D.new()
 	stand.position = Vector3(MIRA_U - 0.6, 0.0, -2.9)
 	root.add_child(stand)
-	_cyl(stand, 0.04, 1.0, Vector3(0, 0.5, 0), iron)
-	_box(stand, Vector3(0.7, 0.04, 0.3), Vector3(0, 1.0, 0), iron)
-	for i in 4:
-		_candle(stand, Vector3(-0.25 + i * 0.17, 1.02, 0.0), 0.16 + 0.04 * (i % 2), i == 1)
+	if EnvProps.spawn("church_votive_stand", stand, Vector3.ZERO, 0.0):
+		# iron votive rack (scrolled tripod feet, six prickets): three lit, light count kept down
+		for i in 3:
+			var vf := ChurchFlame.make(stand, Vector3(-0.32 + i * 0.32, 1.07, 0.0), "candle", 0.7 if i == 1 else 0.0, 3.5 if i == 1 else 0.1)
+			if i != 1:
+				vf.light.visible = false
+			flames.append(vf)
+	else:
+		_cyl(stand, 0.04, 1.0, Vector3(0, 0.5, 0), iron)
+		_box(stand, Vector3(0.7, 0.04, 0.3), Vector3(0, 1.0, 0), iron)
+		for i in 4:
+			_candle(stand, Vector3(-0.25 + i * 0.17, 1.02, 0.0), 0.16 + 0.04 * (i % 2), i == 1)
 	# Father Anselm's confession seat: a faldstool set against the north wall by the pier, a rush mat
 	# and a low kneeling-step before it for the penitent (confession heard in the open church, c.1300)
 	var seat := Node3D.new()
@@ -241,36 +235,18 @@ func _build_church() -> void:
 		_box(seat, Vector3(0.05, 0.62, 0.05), Vector3(sx, 0.83, -0.22), wood)                        # back posts
 	_box(seat, Vector3(0.56, 0.3, 0.035), Vector3(0, 0.95, -0.23), wood)                             # back rail
 	_box(seat, Vector3(0.6, 0.1, 0.3), Vector3(-0.85, 0.05, 0.55), wood)                             # kneeling-step
-	# aumbry: carved stone frame with a trefoil head, iron door on strap hinges, the mason's mark
+	# aumbry: the carved wall cupboard (env set), back flush to the north wall, base 0.55 m above the
+	# sanctuary floor; the mason's mark stays incised on its right jamb
 	var aum := Node3D.new()
 	aum.name = "Aumbry"
-	aum.position = Vector3(AUMBRY_U, 1.75, -3.94)
+	aum.position = Vector3(AUMBRY_U, STEP_H + 0.55, -3.81)
 	root.add_child(aum)
-	var carve := _m(Color(0.74, 0.66, 0.53))
-	_box(aum, Vector3(0.86, 1.08, 0.05), Vector3(0, 0, 0.0), _m(Color(0.04, 0.035, 0.03)))          # recess
-	for sx in [-1.0, 1.0]:
-		_box(aum, Vector3(0.12, 1.2, 0.14), Vector3(sx * 0.49, 0.0, 0.07), carve)                    # jambs
-		_box(aum, Vector3(0.04, 1.12, 0.03), Vector3(sx * 0.415, 0.0, 0.15), stone_dk)               # chamfer
-		var hd := _box(aum, Vector3(0.6, 0.12, 0.14), Vector3(sx * 0.24, 0.72, 0.07), carve)         # gable head
-		hd.rotation.z = -sx * 0.42
-	_box(aum, Vector3(1.1, 0.12, 0.16), Vector3(0, -0.66, 0.08), carve)                              # sill
-	_cyl(aum, 0.07, 0.05, Vector3(0, 0.74, 0.12), stone_dk).rotation.x = PI * 0.5                   # trefoil oculus
-	var door := Node3D.new()
-	door.name = "AumbryDoor"
-	door.position = Vector3(0, 0, 0.09)
-	aum.add_child(door)
-	var ironp := _m(Color(0.17, 0.155, 0.15), 0.55)
-	_box(door, Vector3(0.66, 0.92, 0.03), Vector3.ZERO, ironp)
-	for hy in [-0.3, 0.3]:
-		_box(door, Vector3(0.6, 0.06, 0.02), Vector3(-0.03, hy, 0.02), _m(Color(0.1, 0.09, 0.09)))    # strap hinges
-		for rx in [-0.25, -0.05, 0.15]:
-			_cyl(door, 0.012, 0.015, Vector3(rx, hy, 0.035), _m(Color(0.3, 0.27, 0.24))).rotation.x = PI * 0.5
-	_box(door, Vector3(0.12, 0.16, 0.02), Vector3(0.22, 0.0, 0.025), _m(Color(0.26, 0.22, 0.17)))   # lock plate
-	_box(door, Vector3(0.02, 0.05, 0.03), Vector3(0.22, -0.01, 0.04), _m(Color(0.03, 0.03, 0.03)))  # keyhole
+	if EnvProps.spawn("church_aumbry", aum, Vector3.ZERO, 0.0) == null:
+		_box(aum, Vector3(0.69, 1.25, 0.18), Vector3(0, 0.62, 0), stone_dk)
 	# Tomas's mason's mark, incised in the right jamb: a square (set-square) and a hook
 	var mark := Node3D.new()
 	mark.name = "MasonMark"
-	mark.position = Vector3(0.49, 0.36, 0.145)
+	mark.position = Vector3(0.3, 0.42, 0.095)
 	aum.add_child(mark)
 	var cut := _m(Color(0.2, 0.16, 0.12))
 	_box(mark, Vector3(0.012, 0.1, 0.004), Vector3(-0.02, 0.0, 0), cut)     # square: upright
@@ -283,49 +259,42 @@ func _build_church() -> void:
 	var strut := _box(root, Vector3(0.035, 0.6, 0.035), Vector3(AUMBRY_U - 0.3, 3.1, -3.72), iron)
 	strut.rotation.x = 0.6
 	_box(root, Vector3(0.16, 0.2, 0.04), Vector3(AUMBRY_U - 0.3, 3.3, -3.9), iron)                   # wall plate
+	# the textured hanging lamp on its chain from the bracket arm (EnvProps.hang: never floating)
 	var lamp := Node3D.new()
-	lamp.position = Vector3(AUMBRY_U - 0.3, 2.85, -3.2)
+	lamp.position = Vector3(AUMBRY_U - 0.3, 2.2, -3.2)
 	root.add_child(lamp)
-	_cyl(lamp, 0.005, 0.12, Vector3(0, 0.5, 0), iron)
-	# red glass cup lit from within by its floating wick, in a gilt cradle on three chains
-	var cup_m := _m(Color(0.62, 0.10, 0.07), 0.25, Color(0.95, 0.22, 0.08), 1.2)
-	cup_m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	cup_m.albedo_color.a = 0.8
-	var cup := _cyl(lamp, 0.085, 0.15, Vector3(0, 0, 0), cup_m, 0.05)
+	if EnvProps.hang("church_lamp", lamp, Vector3.ZERO, 3.33 - 2.2) == null:
+		_cyl(lamp, 0.085, 0.15, Vector3(0, 0.08, 0), _m(Color(0.62, 0.10, 0.07)), 0.05)
+	# red oil glow inside the glass (hidden when the lamp goes out in P11)
+	var cup_m := _m(Color(0.62, 0.10, 0.07), 0.25, Color(0.95, 0.22, 0.08), 1.4)
+	var cup := _cyl(lamp, 0.05, 0.06, Vector3(0, 0.1, 0), cup_m, 0.04)
 	cup.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_cyl(lamp, 0.1, 0.025, Vector3(0, 0.075, 0), _gold(), 0.1)
-	for k in 3:
-		var a := k * TAU / 3.0
-		var ch := _cyl(lamp, 0.004, 0.44, Vector3(cos(a) * 0.045, 0.29, sin(a) * 0.045), iron)
-		ch.rotation = Vector3(sin(a) * 0.18, 0, -cos(a) * 0.18)
-	var lf := ChurchFlame.make(lamp, Vector3(0, 0.06, 0), "lamp", 1.15, 3.6)
+	var lf := ChurchFlame.make(lamp, Vector3(0, 0.14, 0), "lamp", 1.15, 3.6)
 	lf.light.light_color = Color(1.0, 0.45, 0.25)
 	sanctuary_lamp = lf.light
 	sanctuary_fire = lf
 	flames.append(lf)
 	sanctuary_flame = cup
-	# the altar: stone mensa, VIOLET Lenten frontal (antependium), linen cloth, two beeswax candles
+	# the altar (env set): stone mensa, Lenten-violet antependium, linen; yawed to the nave. The node
+	# is "AltarFurnishing" so EnvProps.dress_church (which hides "Altar") keeps the cross and candles.
+	# Two gilt candlesticks, low and symmetric at the mensa ends, clear of the dossal's faces
+	# (Innocent III, De sacro altaris mysterio II.21; church-accuracy.md item 2).
 	var altar := Node3D.new()
-	altar.name = "Altar"
-	altar.position = Vector3(ALTAR_U, 0.18, -1.6)
+	altar.name = "AltarFurnishing"
+	altar.position = Vector3(ALTAR_U, STEP_H, -1.6)
+	altar.rotation_degrees.y = -62.0
 	root.add_child(altar)
-	_box(altar, Vector3(1.1, 1.0, 2.2), Vector3(0, 0.5, 0), stone)
-	_box(altar, Vector3(1.24, 0.08, 2.36), Vector3(0, 1.04, 0), stone_dk)                       # mensa
-	var violet := _m(Color(0.36, 0.20, 0.44))
-	violet.resource_name = "LentenViolet"
-	_box(altar, Vector3(0.04, 0.94, 2.1), Vector3(-0.58, 0.5, 0), violet).name = "Antependium"   # nave face
-	_box(altar, Vector3(1.0, 0.94, 0.04), Vector3(0, 0.5, 1.12), violet)                         # camera face
-	_box(altar, Vector3(1.28, 0.02, 2.4), Vector3(0, 1.09, 0), _m(Color(0.95, 0.93, 0.86)))       # linen
-	# two candlesticks symmetric on the mensa (as the camera sees it), the altar cross between them
-	# (Innocent III, De sacro altaris mysterio II.21; church-accuracy.md item 2)
-	for sx in [-0.4, 0.4]:
-		_cyl(altar, 0.07, 0.04, Vector3(sx, 1.12, -0.9), _gold())
-		_cyl(altar, 0.018, 0.3, Vector3(sx, 1.28, -0.9), _gold())
-		_cyl(altar, 0.05, 0.02, Vector3(sx, 1.43, -0.9), _gold())
-		_candle(altar, Vector3(sx, 1.44, -0.9), 0.36)
+	var mensa_y := 1.12
+	for sx in [-0.78, 0.78]:
+		var cs := EnvProps.spawn("church_candlestick", altar, Vector3(sx, mensa_y, -0.22), 0.0, 0.75)
+		if cs == null:
+			_cyl(altar, 0.07, 0.04, Vector3(sx, mensa_y + 0.02, -0.22), _gold())
+			_candle(altar, Vector3(sx, mensa_y + 0.04, -0.22), 0.3)
+		else:
+			flames.append(ChurchFlame.make(altar, Vector3(sx, mensa_y + 0.62 * 0.75 + 0.01, -0.22), "candle", 0.8, 4.0))
 	var acr := Node3D.new()
 	acr.name = "AltarCross"
-	acr.position = Vector3(0, 1.1, -0.9)
+	acr.position = Vector3(0, 1.12, -0.22)
 	altar.add_child(acr)
 	_cyl(acr, 0.08, 0.05, Vector3(0, 0.025, 0), _gold(), 0.1)
 	_cyl(acr, 0.015, 0.16, Vector3(0, 0.13, 0), _gold())
@@ -683,18 +652,8 @@ func _dress_church(root: Node, wood: Material) -> void:
 			_frame(root, Vector2(fh * 0.8, fh), Vector3(f[0], 2.45, -3.96), gold, 0.06)
 		_painting(root, saints, Vector2(fh * 2.0, fh), Vector3(16.5, 2.45, -3.95)).name = "FrescoSaints3"
 		_frame(root, Vector2(fh * 2.0, fh), Vector3(16.5, 2.45, -3.96), gold, 0.06)
-	# apse: a deep painted niche behind the altar with the Virgin and Child on gold
-	var apse := _tex("apse_fresco.png")
-	var ax := ALTAR_U   # centred on the altar
-	_box(root, Vector3(5.4, 6.4, 0.2), Vector3(ax, 3.2, -3.92), _m(Color(0.22, 0.08, 0.07)))   # apse ground, deep red
-	if apse:
-		_painting(root, apse, Vector2(4.2, 2.37), Vector3(ax, 4.2, -3.8), Vector2.ONE, Vector2.ZERO, 0.06).name = "ApseFresco"
-	_frame(root, Vector2(4.2, 2.37), Vector3(ax, 4.2, -3.81), gold, 0.1)
-	# rounded arch over the apse (voussoirs in alternating stone and red)
-	for i in 13:
-		var a := PI * float(i) / 12.0
-		var v := _box(root, Vector3(0.42, 0.22, 0.24), Vector3(ax + cos(a) * 2.5, 5.55 + sin(a) * 0.7, -3.7), stone_for(i, red))
-		v.rotation.z = a + PI * 0.5
+	# (apse, half-dome, Madonna fresco on the curved wall and the chancel arch: ChurchEnds.east_end)
+	var ax := ALTAR_U
 	var iron := _m(Color(0.20, 0.19, 0.20), 0.6)
 	# painted timber ceiling: lapis with gilt stars, carried down the top of the walls as a frieze
 	var stars := _tex("ceiling_stars.png")
@@ -707,15 +666,14 @@ func _dress_church(root: Node, wood: Material) -> void:
 	# sanctuary floor: plain stone slabs (the old cosmatesque sheet glared white). Slab joints only.
 	for k in range(int(STEP_U) + 1, int(LEN) + 1):
 		_box(root, Vector3(0.02, 0.004, 8.0), Vector3(float(k), 0.182, -0.5), _m(Color(0.2, 0.16, 0.13)))
-	# gilded dossal (Sienese panel) centred behind the altar, standing on the mensa's back edge
-	var dossal := _tex("dossal.png")
-	if dossal:
-		_painting(root, dossal, Vector2(2.0, 0.9), Vector3(ALTAR_U, 1.78, -2.78), Vector2.ONE, Vector2.ZERO, 0.05).name = "Dossal"
-		_frame(root, Vector2(2.0, 0.9), Vector3(ALTAR_U, 1.78, -2.79), gold, 0.06)
-	# hanging oil lamps down the nave, and a halo on the sanctuary lamp
-	for lx in [6.0, 13.0, 20.0]:   # one per pier, on its bracket
-		_cesendello(root, Vector3(lx, 2.75, -2.95), iron)
-	_halo(root, Vector3(AUMBRY_U - 0.3, 2.85, -3.15), Color(1.0, 0.4, 0.2), 0.55)
+	# the Sienese dossal: Vigoroso da Siena, Dossale di Santa Giuliana (1291), poplar, five gables,
+	# standing on the mensa's back edge, parallel to the yawed altar (scripts/world/dossal.gd)
+	var dback := Vector3(ALTAR_U, STEP_H + 1.12, -1.6) + Basis(Vector3.UP, deg_to_rad(-62.0)) * Vector3(0, 0, -0.44)
+	Dossal.make(root, dback, -62.0, 1.8)
+	# hanging oil lamps down the nave: the textured lamp on a chain from a wrought-iron pier bracket
+	for lx in [6.0, 13.0, 20.0]:
+		_nave_lamp(root, Vector3(lx, 2.45, -2.95), iron)
+	_halo(root, Vector3(AUMBRY_U - 0.3, 2.35, -3.15), Color(1.0, 0.4, 0.2), 0.55)
 	# confraternity banners on the piers (crimson silk, gold cross)
 	var ban := _tex("banner_cross.png")
 	if ban:
@@ -726,27 +684,61 @@ func _dress_church(root: Node, wood: Material) -> void:
 			bm.cull_mode = BaseMaterial3D.CULL_DISABLED
 			_box(root, Vector3(0.74, 0.035, 0.04), Vector3(bx, 5.12, -3.35), gold)
 			bn.name = "Banner"
-	# benches along the wall (no pews in 1300)
-	for bx in [4.3, TOMAS_AT]:   # under the fresco of bay 1; Tomas's bench in bay 3
-		var b := Node3D.new()
-		b.position = Vector3(bx, 0, -3.55)
-		root.add_child(b)
-		var walnut := _m(Color(0.40, 0.22, 0.12))
-		var worn := _m(Color(0.62, 0.40, 0.22))
-		_box(b, Vector3(1.8, 0.08, 0.36), Vector3(0, 0.46, 0), walnut)
-		_box(b, Vector3(1.8, 0.02, 0.36), Vector3(0, 0.505, 0), worn)
-		_box(b, Vector3(1.7, 0.06, 0.04), Vector3(0, 0.3, 0.15), walnut)
-		for lx in [-0.78, 0.78]:
-			_box(b, Vector3(0.08, 0.46, 0.34), Vector3(lx, 0.23, 0), walnut)
-			_box(b, Vector3(0.1, 0.06, 0.38), Vector3(lx, 0.03, 0), worn)
-	# votive candles on prickets either side of the apse for a warm pool of light
-	for cx in [ax - 2.9, ax + 2.9]:
-		var st := Node3D.new()
-		st.position = Vector3(cx, 0, -3.3)
-		root.add_child(st)
-		_cyl(st, 0.035, 1.3, Vector3(0, 0.65, 0), _m(Color(0.25, 0.2, 0.16)))
-		_cyl(st, 0.14, 0.04, Vector3(0, 1.32, 0), gold)
-		_candle(st, Vector3(0, 1.34, 0), 0.4, true)
+	# wall benches, stoup, celebrant's chair (env set, EnvProps.CHURCH plan); no pews in 1300
+	EnvProps.dress_church(root)
+	var statue := root.find_child("church_madonna", false, false)
+	if statue:
+		statue.visible = false   # Our Lady is the apse fresco now (Jared: painted ON the apse wall)
+	# iron prickets with tripod feet either side of the altar, low and symmetric
+	for cx in [ax - 2.3, ax + 2.3]:
+		if EnvProps.spawn("church_pricket", root, Vector3(cx, STEP_H, -3.1), 0.0) != null:
+			flames.append(ChurchFlame.make(root, Vector3(cx, STEP_H + 1.36, -3.1), "candle", 0.9, 4.5))
+		else:
+			_pricket(root, Vector3(cx, STEP_H, -3.1), iron)
+
+
+## Floor pricket (wrought iron, c.1300): three scrolled tripod feet, twisted shaft, drip pan, spike,
+## one beeswax candle. Stand-in until the env set's church_pricket GLB lands.
+func _pricket(root: Node, at: Vector3, iron: Material) -> void:
+	var p := Node3D.new()
+	p.name = "Pricket"
+	p.position = at
+	root.add_child(p)
+	for k in 3:
+		var a := TAU * k / 3.0 + 0.5
+		var leg := _box(p, Vector3(0.03, 0.03, 0.36), Vector3(cos(a) * 0.15, 0.1, sin(a) * 0.15), iron)
+		leg.rotation = Vector3(0, -a + PI * 0.5, 0)
+		leg.rotate_object_local(Vector3.RIGHT, 0.55)
+		_cyl(p, 0.025, 0.02, Vector3(cos(a) * 0.29, 0.01, sin(a) * 0.29), iron)       # scrolled toe
+	_cyl(p, 0.04, 0.08, Vector3(0, 0.22, 0), iron)                                    # knop
+	for k in 6:   # twisted shaft: short rotated square sections
+		var sh := _box(p, Vector3(0.032, 0.17, 0.032), Vector3(0, 0.33 + k * 0.165, 0), iron)
+		sh.rotation.y = k * 0.4
+	_cyl(p, 0.035, 0.05, Vector3(0, 1.0, 0), iron)                                    # collar
+	_cyl(p, 0.13, 0.02, Vector3(0, 1.3, 0), iron, 0.1)                                # drip pan
+	_cyl(p, 0.008, 0.06, Vector3(0, 1.33, 0), iron, 0.001)                            # spike
+	_candle(p, Vector3(0, 1.31, 0), 0.34, true)
+
+
+## Nave lamp: wrought-iron bracket from the pier face (wall plate, arm, strut, ring) and the env
+## set's textured lamp hanging on a chain from the ring (EnvProps.hang), flame at the wick.
+func _nave_lamp(root: Node, at: Vector3, iron: Material) -> void:
+	var ring_y := at.y + 1.05
+	var reach: float = at.z - (-3.4)
+	_box(root, Vector3(0.16, 0.24, 0.04), Vector3(at.x, ring_y - 0.05, -3.4), iron)                       # wall plate
+	_box(root, Vector3(0.045, 0.045, reach + 0.05), Vector3(at.x, ring_y, -3.4 + reach * 0.5), iron)        # arm
+	var st := _box(root, Vector3(0.03, 0.55, 0.03), Vector3(at.x, ring_y - 0.2, -3.4 + reach * 0.4), iron)
+	st.rotation.x = 0.85                                                                                       # strut
+	_cyl(root, 0.035, 0.02, Vector3(at.x, ring_y - 0.02, at.z), iron)                                       # ring
+	var n := Node3D.new()
+	n.name = "Cesendello"
+	n.position = at
+	root.add_child(n)
+	if EnvProps.hang("church_lamp", n, Vector3.ZERO, ring_y - 0.03 - at.y) == null:
+		_cyl(n, 0.1, 0.26, Vector3(0, 0.13, 0), _m(Color(0.7, 0.55, 0.32), 0.2, Color(1.0, 0.6, 0.25), 0.9), 0.035)
+	var f := ChurchFlame.make(n, Vector3(0, 0.12, 0), "lamp", 0.9, 3.4)
+	f.light.light_color = Color(1.0, 0.62, 0.32)
+	flames.append(f)
 
 
 func stone_for(i: int, red: Material) -> Material:

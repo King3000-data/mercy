@@ -163,9 +163,13 @@ func diag_check() -> void:
 ## `paintcheck`: gameplay-camera shots along the nave for wall-painting placement review, then quit.
 func paint_check() -> void:
 	await _wait(4.0)
-	for u in [2.5, 6.0, 9.5, 13.0, 16.5, 20.0, 23.5, 27.0, 30.5, 33.0]:
+	var us: Array = [0.6, 2.5, 6.0, 9.5, 13.0, 16.5, 20.0, 23.5, 27.0, 30.5, 33.0, 33.8]
+	if level.args.has("us"):
+		us = Array(String(level.args.us).split(",")).map(func(x): return float(x))
+	for u in us:
 		level.player.u = u
 		level.player.y = level.ground_at(u, 0, 0)
+		level.player.placed = false   # move the body too (physics re-derives u from it)
 		level.cam_u = u
 		await _wait(1.6)
 		await shot("paint_u%04.1f" % u)
@@ -221,6 +225,10 @@ func run() -> void:
 	while t < t_end:
 		var p: Player = level.player
 		if d.stage == "leave" and level.stage == "after":
+			if level.busy or (level.dialogue and level.dialogue.panel and level.dialogue.panel.visible):
+				await _tap("jump")   # bead memory lines (was walking to the next bead mid-dialogue: stall)
+				await _wait(0.3)
+				continue
 			if d.beads.size() > 0:
 				await _walk_to(float(d.beads[0].def.u))
 				await _tap("interact")

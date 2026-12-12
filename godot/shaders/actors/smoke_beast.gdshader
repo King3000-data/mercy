@@ -54,7 +54,9 @@ void light() {
 	// two soft bands; every positional term carries ATTENUATION (no cluster-tile squares)
 	float nd = dot(NORMAL, LIGHT);
 	float band = 0.35 + 0.65 * smoothstep(-0.1, 0.35, nd);
-	DIFFUSE_LIGHT += band * ATTENUATION * LIGHT_COLOR / PI * 1.6;
+	// e1 capture: at 1.6 the warm street lights lifted the body to a pale pink faceted plaster look;
+	// keep it a dark smoke mass the rims cut out of the night
+	DIFFUSE_LIGHT += band * ATTENUATION * LIGHT_COLOR / PI * 0.75;
 	float fres = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0);
 	float back = clamp(dot(-LIGHT, VIEW) * 0.5 + 0.5, 0.0, 1.0);
 	// silhouette rim is light itself, not tinted by the dark body

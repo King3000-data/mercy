@@ -17,6 +17,8 @@ func _ready() -> void:
 	p.u = 214.0
 	p.vy = 0.0
 	p.y = level.ground_at(p.u, 0.0, 0.0)
+	p._place()   # e1: without this the Actor re-derived u from its old body position (u=4.8)
+	p.reset_physics_interpolation()
 	level.cam_u = p.u
 	level.cam_y = p.y
 	await get_tree().create_timer(0.5).timeout

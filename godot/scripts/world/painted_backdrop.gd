@@ -46,8 +46,9 @@ static func build(parent: Node3D, centre: Vector3) -> int:
 		m.set_shader_parameter("scroll_mps", float(L.scroll))
 		if float(L.scroll) > 0.0:
 			# TOWN-V06: the painting's own cloud masses drift on the tramontana in three parallax
-			# bands (high slow, low fast); ~0.25 / 0.57 / 1.25 deg of sky per second
-			m.set_shader_parameter("layer_speed", Vector3(0.45, 1.0, 2.2))
+			# bands (high slow, low fast). e1 8-frame check (1 s apart, cshift.py): 0.45/1/2.2 drifted
+			# only ~4 px/s at 1080p (28 px in 7 s) -> x4 so the motion reads in a few seconds
+			m.set_shader_parameter("layer_speed", Vector3(1.8, 4.0, 8.0))
 			m.set_shader_parameter("evolve", 0.22)
 		m.set_shader_parameter("v0", float(L.v0))
 		m.set_shader_parameter("v1", float(L.v1))
@@ -56,10 +57,12 @@ static func build(parent: Node3D, centre: Vector3) -> int:
 		# demo-gaps 2026-12-11 (Jared: "a bright sunset/daytime background behind a night scene"):
 		# the panorama was painted at dusk; grade it to the raid night (moonlit violet-blue, hills
 		# darker than the sky, a dull fire-glow haze low on the far hills instead of sunlight).
-		var night_tint: Color = {"bd_sky.png": Color(0.50, 0.50, 0.70), "bd_far.png": Color(0.30, 0.30, 0.46),
+		var night_tint: Color = {"bd_sky.png": Color(0.46, 0.46, 0.68), "bd_far.png": Color(0.26, 0.27, 0.42),
 			"bd_mid.png": Color(0.32, 0.30, 0.44)}.get(String(L.tex), Color(0.5, 0.5, 0.65))
 		m.set_shader_parameter("tint", Vector3(night_tint.r, night_tint.g, night_tint.b))
 		m.set_shader_parameter("haze_col", Vector3(0.55, 0.26, 0.16))
+		if String(L.tex) == "bd_sky.png":
+			m.set_shader_parameter("horizon_cool", 0.6)
 		var mi := MeshInstance3D.new()
 		mi.name = "PaintedBackdrop_" + String(L.tex).get_basename()
 		mi.mesh = _curtain(centre, r, float(L.e0), float(L.e1), 115.0, 475.0, 180)

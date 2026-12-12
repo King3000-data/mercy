@@ -8,10 +8,10 @@ This pass: one batch submitted (church_portal, church_candlestick, church_votive
 |---|---|---|---|
 | 1 | White 1k props (stoup, bench, chair, lamp): diagnose + fix, re-capture, scale vs 1.76 m | DONE | `mercy-workfiles/envassets/caps/props2_sheet.png`, `caps/props2/` |
 | 2 | Remove ENV_MAT debug print (env_props.gd) | DONE | replaced by a `push_warning` when a surface has no albedo |
-| 3 | Fire/smoke in the real town + church from the gameplay camera; 60 fps on Iris Xe; explain 14 fps preview | IN PROGRESS — church PASS, town FAILS 60 fps + sky streaks | `caps/fire_level_slice.png`, `caps/fire_level_church.png`, `caps/fire_level/` |
-| 4 | Lift QA hold, hand-off instructions | Props: hold lifted. Fire: still on hold (see 3) | integration note |
-| 5 | Church set: west portal + doors, aumbry, pricket candlesticks, votive stand, Sienese dossal | IN PROGRESS — dossal built (3D panel, needs capture); Meshy batch running | `scripts/world/dossal.gd` |
-| 6 | Town kit | NOT STARTED (stall + barrel in the Meshy batch) | — |
+| 3 | Fire/smoke in the real town + church from the gameplay camera; 60 fps on Iris Xe; explain 14 fps preview | Church PASS (60–62 fps). Town visuals OK, sky streaks resolved (drift clouds, town helper). **Town 52–55 fps FAILS**; baseline needs a re-run | `caps/fire_level_slice.png`, `caps/fire_level_church.png`, `caps/fire_level_nofire/` |
+| 4 | Lift QA hold, hand-off instructions | Props + church fire: hold lifted, hand-off written (§4b church, §4c town). Town fire: hold kept for perf | integration note |
+| 5 | Church set: west portal + doors, aumbry, pricket candlesticks, votive stand, Sienese dossal | Portal, aumbry, votive stand, candlesticks, dossal DONE + captured. Pricket: Meshy done, processing queued. Not yet placed in the level (church helper) | `caps/props3_churchset_sheet.png`, `caps/props3_core_sheet.png` |
+| 6 | Town kit | STARTED: well/cart/crates/barrel processed (style flag); stall processing; wall textures generating; modules/gates/wall-walk/rocks/scatter not started | `caps/props3_town_sheet.png` |
 
 ## Item 1 — white props (DONE)
 - Cause: Godot 4.7's glTF importer rejected the JPEGs Blender re-encoded after `Image.scale()` in `process.py` (libjpeg-turbo `ERR_PARSE_ERROR`, "Couldn't load image index '0' with its given mimetype: image/jpeg"). Materials got a null albedo and `env_prop.gdshader` fell back to `hint_default_white`. The 2k props (altar, Madonna) were not resized, so they worked.
@@ -33,6 +33,17 @@ Probe: `godot/scenes/env_test/fire_level_probe.tscn -- level=slice|church us=...
 - 21:44 Processed + imported (Blender -> fix_glb_images -> Godot, RC=0): church_portal 2.62 x 3.80 x 0.58 m (round arch, carved tympanum, iron-strapped plank doors), church_aumbry 0.69 x 1.25 x 0.18 (wall-set; mount with back flush to wall), church_votive_stand 1.10 x 1.10 (iron rack, 6 candles, tripod scroll feet), church_candlestick 0.30 x 0.62 (gilt altar pair). Also town_well 1.63 x 1.52 x 2.6, town_cart 1.98 x 1.24 x 1.3, town_crates 0.75 x 0.6 x 1.1, town_barrel 0.76 x 0.9. All textured; all stand on y=0. Capture: `caps/props3_churchset_sheet.png`.
 - Dossal captured on the altar (`caps/props3_core_sheet.png`): 1.84 x 1.17 m panel, five gables, front face correct, standing on the mensa.
 - Meshy run3: church_pricket (iron pricket, twisted shaft, 3 scrolled feet, 1 beeswax candle) + town_stall = 60 credits. **Pass total 180 credits; balance 2523.** Processing queued.
+
+## Item 3 update (22:13)
+- **The sky streaks are resolved, but not by fire changes.** They were the `painted_backdrop` drift-cloud rafts, which the town helper disabled (TOWN-V06, `DRIFT_CLOUDS := false`, 20:54) after my 20:51 capture. A re-run at 22:0x (`caps/fire_level_nofire/slice_u84_game.png`) shows a clean painted sky.
+- The no-fire baseline run completed, but its FIREPERF lines were lost: `fire_probe.sh` pipes through `head -120` and the DUMP list filled it. **Next step:** re-run without `dump=1` to get baseline vs fire ms, then cut cost (merge raid fire lights to 1 per 2–3 fires, drop embers and smoke puffs on fires more than 40 m from the camera). This run placed 7 of 14 raid fires; the first run placed 5. The town helper changed `_raid_fires` at 21:15.
+- The 14 fps preview reading is explained as a measurement artifact. The preview timed frames that included `get_viewport().get_texture().get_image()` GPU readbacks at fullscreen, which stall the Iris Xe pipeline. The level probe excludes readback frames and reads 52–62 fps with the same FireFX.
+
+## Item 6 — town kit (started)
+- Processed + captured (`caps/props3_town_sheet.png`): town_well, town_cart, town_crates, town_barrel. All are textured, grounded and at plausible scale. **Art-direction flag:** the crates (painted heraldry and castle scenes) and the well (gothic tracery, fleur-de-lis crest) are over-decorated for a burning 1295 hill town. Re-generate plainer versions or tone down the texture saturation before Jared sees them.
+- town_stall + church_pricket: Meshy done, `process_props.sh church_pricket town_stall` queued (`log_process3.txt`), waiting on HEAVY.lock.
+- Wall/roof materials: `gen_tex.py wall_plaster wall_stone roof_tile wall_charred` running (Codex, one at a time) -> `godot/assets/env/town_mat/` (`log_tex2.txt`). Not yet graded or reviewed.
+- NOT STARTED: sacks, brazier, torch and woodpile props; house wall/roof/window/door/arch modules with real window depth (the gameplay capture confirms the windows are still flat dark rectangles); both gates; wall-walk; rocks; LOD/MultiMesh scatter.
 
 ## Log
 - Recovered state: 6 church props in `godot/assets/env/church/`; altar + Madonna import with extracted albedo JPGs, the 4 1k props have none extracted. All six GLBs have identical material/texture/image JSON (embedded JPEG, baseColorTexture index 0).

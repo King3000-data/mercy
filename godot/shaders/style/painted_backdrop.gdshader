@@ -27,6 +27,7 @@ uniform float base_speed = 0.08;                  // the gradient barely moves
 uniform float evolve = 0.16;                      // opacity breathing amplitude
 uniform float grad_lod = 4.5;
 uniform float time_override = -1.0;               // >= 0 freezes time (pixel-diff checks)
+uniform float horizon_cool = 0.0;                 // 0..1 desaturate warm low rows toward moonlit grey
 
 float h21(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float vnoise(vec2 p) {
@@ -75,6 +76,11 @@ void fragment() {
 		c = vec4(clamp(grad + det, 0.0, 1.0), alpha);
 	}
 	vec3 col = mix(c.rgb * tint, haze_col, lift);
+	// TOWN-V06 (sunset band at the horizon read as dusk): cool the painting's low warm rows to a
+	// moonlit violet-grey, keeping their value so the cloud shapes stay
+	float hz = horizon_cool * smoothstep(0.50, 0.88, iy);
+	float lum = dot(col, vec3(0.30, 0.59, 0.11));
+	col = mix(col, lum * vec3(0.86, 0.84, 1.12), hz);
 	ALBEDO = col;
 	if (use_alpha > 0.5) {
 		ALPHA = c.a;
